@@ -2,366 +2,280 @@
 {% load static %}
 
 {% block content %}
-<!-- Header Row with Back Button, Title, Action Buttons, and Menu Button -->
+
+<!-- ===== PRINT CSS (as-is) ===== -->
+<style>
+  @media print {
+    @page { size: A4; margin: 22mm 18mm; }
+
+    body, html, main, .container, .wrapper, .content {
+      width: auto !important; max-width: none !important;
+      margin: 0 !important; padding: 0 !important;
+      background: #fff !important; box-shadow: none !important;
+      border: none !important; border-radius: 0 !important;
+      overflow: visible !important;
+    }
+
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .emoji { display: none !important; }
+
+    table{
+      width:100% !important; border-collapse: separate !important;
+      border-spacing: 0 !important; table-layout:auto !important;
+      page-break-inside:auto !important; break-inside:auto !important;
+    }
+    thead{ display:table-header-group !important; break-inside:avoid-page !important; }
+    tfoot{ display:table-footer-group !important; break-inside:avoid-page !important; }
+    tbody{ display:table-row-group  !important; break-inside:avoid-page !important; }
+    tr{
+      display: table-row !important; page-break-inside: avoid !important;
+      break-inside: avoid-page !important; -webkit-column-break-inside: avoid !important;
+      -webkit-region-break-inside: avoid !important; page-break-after: auto !important;
+      overflow: visible !important;
+    }
+    th,td{
+      display: table-cell !important; border:1px solid #000 !important;
+      padding:8px !important; vertical-align:top !important; word-break: break-word !important;
+      white-space: normal !important; page-break-inside: avoid !important;
+      break-inside: avoid-page !important; -webkit-column-break-inside: avoid !important;
+      -webkit-region-break-inside: avoid !important; overflow: visible !important;
+      line-height: 1.25 !important;
+    }
+    thead tr{
+      background:#eee !important; color:#000 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-section,
+    [style*="overflow-x: auto"], [style*="overflow: auto"],
+    [style*="overflow-x:auto"], [style*="overflow:auto"]{
+      overflow: visible !important; page-break-inside: avoid !important; break-inside: avoid-page !important;
+    }
+    .print-block{ page-break-inside: avoid !important; break-inside: avoid-page !important; }
+    .keep-with-next{ page-break-after: avoid !important; break-after: avoid-page !important; }
+    * { transform: none !important; }
+    h1,h2,h3,h4 { page-break-after: avoid !important; }
+    a { color:#000 !important; text-decoration:none !important; }
+  }
+
+  .print-only{ display:none; }
+  .emoji{ display:inline; }
+
+  /* ====== NEW: Icon styles (remove backgrounds) ====== */
+  .sc-actions a, .sc-icon{
+    width:28px; height:28px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:transparent !important; border:none !important; box-shadow:none !important;
+    padding:0 !important; margin:0; border-radius:8px; line-height:1; font-size:18px;
+    text-decoration:none !important; color:inherit;
+    cursor:pointer;
+  }
+  .sc-view{ color:#0ea5e9 !important; }   /* 👁️ */
+  .sc-edit{ color:#f59e0b !important; }   /* ✏️ */
+  .sc-del { color:#dc3545 !important; }   /* 🗑️ */
+  .sc-add { color:#22c55e !important; }   /* ➕ kijani */
+  .sc-actions a:hover, .sc-icon:hover{ outline:1px solid #e5e7eb; transform:translateY(-1px); }
+</style>
+
+<!-- ===== Header Row (screen) ===== -->
 <div style="
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    max-width: 100%;
-    padding: 0 clamp(5px, 1vw, 10px);
-    box-sizing: border-box;
-    gap: clamp(5px, 1vw, 10px);
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-">
-    <!-- Back Button -->
-    <button onclick="window.history.back()" style="
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: clamp(6px, 1.5vw, 8px) clamp(8px, 2vw, 12px);
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0;
-    " onmouseover="this.style.background='linear-gradient(130deg, #bbdefb, #bbdefb)'; this.style.transform='scale(1.05)'" 
-      onmouseout="this.style.background='linear-gradient(130deg, #e3f2fd, #bbdefb)'; this.style.transform='scale(1)'">
-        <span style="font-size: clamp(16px, 3vw, 20px);">⬅️</span>
-    </button>
+    display:flex; justify-content:space-between; align-items:center;
+    width:100%; padding:0 clamp(5px,1vw,10px); gap:clamp(5px,1vw,10px);
+    margin-bottom:20px; flex-wrap:wrap;">
+  <button onclick="window.history.back()" class="no-print" style="
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:clamp(12px,2.5vw,14px); font-weight:700; color:#007bff;
+      padding:clamp(6px,1.5vw,8px) clamp(8px,2vw,12px); border-radius:20px;
+      background:linear-gradient(130deg,#e3f2fd,#bbdefb); border:none; cursor:pointer;">
+    ⬅️
+  </button>
 
-    <!-- Title -->
-    <h2 style="
-        font-size: clamp(18px, 3.5vw, 26px);
-        font-weight: bold;
-        color: #007bff;
-        margin: 0;
-        text-align: center;
-        flex-grow: 1;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
-    ">
-        🌟 Special Contributions
-    </h2>
+  <h2 style="font-size:clamp(18px,3.5vw,26px); font-weight:700; color:#007bff; margin:0; flex:1; text-align:center;">
+    <span class="emoji">🌟 </span>Special Contributions
+  </h2>
 
-    <!-- Action Buttons -->
-    <div style="display: flex; gap: clamp(5px, 1vw, 10px); flex-shrink: 0;">
-        <!-- 👁️ View All Donations -->
-        <a href="{% url 'all_donation_item_funds' %}"
-           style="
-             background-color: #17a2b8;
-             color: white;
-             padding: clamp(8px, 1.5vw, 10px);
-             border-radius: 50%;
-             text-decoration: none;
-             transition: transform 0.2s ease;
-             display: flex;
-             align-items: center;
-             justify-content: center;
-             flex-shrink: 0;"
-           onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            👁️
-        </a>
-        <!-- ➕ Add Contribution -->
-        <a href="{% url 'special_contribution_create' %}"
-           style="
-             background-color: #28a745;
-             color: white;
-             padding: clamp(8px, 1.5vw, 10px);
-             border-radius: 50%;
-             text-decoration: none;
-             transition: transform 0.2s ease;
-             display: flex;
-             align-items: center;
-             justify-content: center;
-             flex-shrink: 0;"
-           onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            ➕
-        </a>
-    </div>
+  <div class="no-print" style="display:flex; gap:8px;">
+    <!-- VIEW (no bag) -->
+    <a class="sc-icon sc-view" href="{% url 'all_donation_item_funds' %}" title="View">👁️</a>
+    <!-- ADD (no bag, green) -->
+    <a class="sc-icon sc-add" href="{% url 'special_contribution_create' %}" title="Add">➕</a>
+    <!-- Print button unchanged -->
+    <button type="button" onclick="prepareAndPrintSC()" style="background:#17a2b8;color:#fff;padding:10px 14px;border:none;border-radius:12px;cursor:pointer;">🖨️ Print</button>
+  </div>
 
-    <!-- Menu Button Partial -->
-    {% include 'accounts/partials/menu_button_partial.html' %}
+  <div class="no-print">{% include 'accounts/partials/menu_button_partial.html' %}</div>
 </div>
 
-<!-- Filter Form -->
-<form method="GET" style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-    <label style="font-weight: bold;">Filter by Type:</label>
-    <select name="type" style="
-        padding: 14px; 
-        border-radius: 15px;
-        border: 1px solid #ccc;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        font-size: 16px;
-        outline: none;"
-    >
-        <option value="ALL" {% if selected_type == 'ALL' %}selected{% endif %}>All</option>
-        <option value="DIOCESAN" {% if selected_type == 'DIOCESAN' %}selected{% endif %}>Diocesan</option>
-        <option value="JIMBO" {% if selected_type == 'JIMBO' %}selected{% endif %}>Jimbo</option>
-        <option value="FELLOWSHIP" {% if selected_type == 'FELLOWSHIP' %}selected{% endif %}>Fellowship</option>
-    </select>
+<!-- ===== Print-only header (LOGO added) ===== -->
+<div class="print-only" style="text-align:center; margin-bottom:10px;">
+  <img src="{% static 'images/church.png' %}" alt="Church Logo"
+       style="display:block; margin:0 auto 8px auto; max-height:70px; width:auto;">
+  <div style="font-size:20px; font-weight:700;">Special Contributions</div>
+  <div id="print-meta" style="font-size:12px; color:#333;"></div>
+  <div style="font-size:14px; margin-top:6px;">
+    Overall Total (All Types): <strong id="print-overall-total">{{ total_all }}</strong>
+  </div>
+</div>
 
-    <label style="font-weight: bold;">Filter by Name:</label>
-    <input 
-        type="text" 
-        name="name" 
-        value="{{ q_name }}" 
-        placeholder="Enter part of name..." 
-        style="
-            padding: 14px; 
-            border-radius: 15px; 
-            border: 1px solid #ccc; 
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            font-size: 16px;
-            outline: none;
-            width: 200px;"
-    >
+<!-- ===== Filters (screen only) ===== -->
+<form method="GET" class="no-print" style="margin-bottom:20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+  <label style="font-weight:bold;">Filter by Type:</label>
+  <select name="type" style="padding:14px;border-radius:15px;border:1px solid #ccc;">
+    <option value="ALL" {% if selected_type == 'ALL' %}selected{% endif %}>All</option>
+    <option value="DIOCESAN" {% if selected_type == 'DIOCESAN' %}selected{% endif %}>Diocesan</option>
+    <option value="JIMBO" {% if selected_type == 'JIMBO' %}selected{% endif %}>Jimbo</option>
+    <option value="FELLOWSHIP" {% if selected_type == 'FELLOWSHIP' %}selected{% endif %}>Fellowship</option>
+  </select>
 
-    <!-- Apply Button -->
-    <button type="submit" style="
-        padding: 14px 20px;
-        border-radius: 15px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        font-size: 16px;
-        cursor: pointer;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    ">
-        Apply Filter
-    </button>
+  <label style="font-weight:bold;">Filter by Name:</label>
+  <input type="text" name="name" value="{{ q_name }}" placeholder="Enter part of name..."
+         style="padding:14px;border-radius:15px;border:1px solid #ccc;width:200px;">
 
-    <!-- Reset Filters Button -->
-    <button 
-        type="button" 
-        style="
-            padding: 14px 20px;
-            border-radius: 15px;
-            background-color: #6c757d;
-            color: white;
-            border: none;
-            font-size: 16px;
-            cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-        "
-        onclick="window.location.href='?type=ALL&name='"
-    >
-        Reset Filters
-    </button>
+  <button type="submit" style="padding:14px 20px;border-radius:15px;background:#007bff;color:#fff;border:none;">Apply Filter</button>
+  <button type="button" onclick="window.location.href='?type=ALL&name='" style="padding:14px 20px;border-radius:15px;background:#6c757d;color:#fff;border:none;">Reset Filters</button>
 </form>
 
-<!-- If no results after filtering, fallback message -->
 {% if not diocesan_contribs and not jimbo_contribs and not fellowship_contribs %}
-<p style="text-align: center; font-weight: bold; color: #6c757d; margin-top: 20px;">
-    No special contributions found (with your current filters).
-</p>
+  <p style="text-align:center; font-weight:bold; color:#6c757d; margin-top:20px;">No special contributions found (with your current filters).</p>
 {% else %}
-
-<!-- Grand Total (only if we have something) -->
-<p style="font-weight: bold; color: #28a745; font-size: 18px;">
+  <p class="no-print" style="font-weight:bold; color:#28a745; font-size:18px;">
     Overall Total of All Contribution Types (Filtered):
-    <span style="color: #dc3545;">{{ total_all }}</span>
-</p>
+    <span id="screen-overall-total" style="color:#dc3545;">{{ total_all }}</span>
+  </p>
 
-<!-- DIOCESAN Table -->
-{% if diocesan_contribs %}
-<h3 style="color: #007bff; font-size: 20px; margin-top: 30px;">Special Diocesan Contributions</h3>
-<p style="font-weight: bold; color: #28a745;">
-    Overall Total: {{ total_diocesan }}
-</p>
-<div style="overflow-x: auto; margin-bottom: 30px;">
-    <table style="width: 100%; border-collapse: collapse; text-align: center;">
+  <!-- ===== Diocesan ===== -->
+  {% if diocesan_contribs %}
+  <section class="print-block">
+    <h3 class="keep-with-next" style="color:#007bff; font-size:20px; margin-top:30px;">Special Diocesan Contributions</h3>
+    <p class="keep-with-next" style="font-weight:bold; color:#28a745;">Overall Total: {{ total_diocesan }}</p>
+    <div class="print-section" style="overflow-x:auto; margin-bottom:30px;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
         <thead>
-            <tr style="background-color: #007bff; color: white;">
-                <th style="padding: 12px;">S/N</th>
-                <th style="padding: 12px;">⚙️ Actions</th>
-                <th style="padding: 12px;">📛 Name</th>
-                <th style="padding: 12px;">📝 Description</th>
-                <th style="padding: 12px;">💰 Total (This Contribution)</th>
-                <th style="padding: 12px;">📅 Date Created</th>
-                <th style="padding: 12px;">🕰️ Date Updated</th>
-            </tr>
+          <tr style="background:#007bff; color:#fff;">
+            <th style="padding:12px;">S/N</th>
+            <th class="no-print" style="padding:12px;">Actions</th>
+            <th style="padding:12px;"><span class="emoji">📛 </span>Name</th>
+            <th style="padding:12px;"><span class="emoji">📝 </span>Description</th>
+            <th style="padding:12px;"><span class="emoji">💰 </span>Total (This Contribution)</th>
+            <th style="padding:12px;"><span class="emoji">📅 </span>Date Created</th>
+            <th style="padding:12px;"><span class="emoji">🕰️ </span>Date Updated</th>
+          </tr>
         </thead>
         <tbody>
-            {% for c in diocesan_contribs %}
-            <tr style="border-bottom: 1px solid #ccc;">
-                <td style="padding: 10px;">{{ forloop.counter }}</td>
-                <td style="padding: 10px; display: flex; justify-content: center; gap: 5px;">
-                    <a href="{% url 'special_contribution_update' c.pk %}"
-                       style="background-color: #ffc107; color: black; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        ✏️
-                    </a>
-                    <a href="{% url 'special_contribution_delete' c.pk %}"
-                       style="background-color: #dc3545; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        🗑️
-                    </a>
-                    <a href="{% url 'donation_item_fund_list' c.id %}"
-                       style="background-color: #17a2b8; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        👁️
-                    </a>
-                    <a href="{% url 'donation_item_fund_create' c.id %}"
-                       style="background-color: #28a745; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        ➕
-                    </a>
-                </td>
-                <td style="padding: 10px;">{{ c.name }}</td>
-                <td style="padding: 10px;">{{ c.description|default:"N/A" }}</td>
-                <td style="padding: 10px; font-weight: bold;">
-                    {{ c.total_amount|default_if_none:"0" }}
-                </td>
-                <td style="padding: 10px;">{{ c.date_created|date:"Y-m-d H:i" }}</td>
-                <td style="padding: 10px;">{{ c.date_updated|date:"Y-m-d H:i" }}</td>
-            </tr>
-            {% endfor %}
+          {% for c in diocesan_contribs %}
+          <tr style="border-bottom:1px solid #ccc;">
+            <td style="padding:10px;">{{ forloop.counter }}</td>
+            <td class="no-print sc-actions" style="padding:10px; display:flex; justify-content:center; gap:6px;">
+              <a class="sc-icon sc-edit" href="{% url 'special_contribution_update' c.id %}" title="Edit">✏️</a>
+              <a class="sc-icon sc-del"  href="{% url 'special_contribution_delete' c.id %}" title="Delete">🗑️</a>
+              <a class="sc-icon sc-view" href="{% url 'donation_item_fund_list' c.id %}" title="View">👁️</a>
+              <a class="sc-icon sc-add"  href="{% url 'donation_item_fund_create' c.id %}" title="Add">➕</a>
+            </td>
+            <td style="padding:10px; text-align:left;"><a href="{% url 'donation_item_fund_list' c.id %}" style="color:#0d6efd;font-weight:700;text-decoration:none;">{{ c.name }}</a></td>
+            <td style="padding:10px; text-align:left;">{{ c.description|default:"N/A" }}</td>
+            <td style="padding:10px; font-weight:bold;">{{ c.total_amount|default_if_none:"0" }}</td>
+            <td style="padding:10px;">{{ c.date_created|date:"Y-m-d H:i" }}</td>
+            <td style="padding:10px;">{{ c.date_updated|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
         </tbody>
-    </table>
-</div>
-{% endif %}
+      </table>
+    </div>
+  </section>
+  {% endif %}
 
-<!-- JIMBO Table -->
-{% if jimbo_contribs %}
-<h3 style="color: #007bff; font-size: 20px; margin-top: 30px;">Jimbo Contributions</h3>
-<p style="font-weight: bold; color: #28a745;">
-    Overall Total: {{ total_jimbo }}
-</p>
-<div style="overflow-x: auto; margin-bottom: 30px;">
-    <table style="width: 100%; border-collapse: collapse; text-align: center;">
+  <!-- ===== Jimbo ===== -->
+  {% if jimbo_contribs %}
+  <section class="print-block">
+    <h3 class="keep-with-next" style="color:#007bff; font-size:20px; margin-top:30px;">Jimbo Contributions</h3>
+    <p class="keep-with-next" style="font-weight:bold; color:#28a745;">Overall Total: {{ total_jimbo }}</p>
+    <div class="print-section" style="overflow-x:auto; margin-bottom:30px;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
         <thead>
-            <tr style="background-color: #007bff; color: white;">
-                <th style="padding: 12px;">S/N</th>
-                <th style="padding: 12px;">⚙️ Actions</th>
-                <th style="padding: 12px;">📛 Name</th>
-                <th style="padding: 12px;">📝 Description</th>
-                <th style="padding: 12px;">💰 Total (This Contribution)</th>
-                <th style="padding: 12px;">📅 Date Created</th>
-                <th style="padding: 12px;">🕰️ Date Updated</th>
-            </tr>
+          <tr style="background:#007bff; color:#fff;">
+            <th style="padding:12px;">S/N</th>
+            <th class="no-print" style="padding:12px;">Actions</th>
+            <th style="padding:12px;"><span class="emoji">📛 </span>Name</th>
+            <th style="padding:12px;"><span class="emoji">📝 </span>Description</th>
+            <th style="padding:12px;"><span class="emoji">💰 </span>Total (This Contribution)</th>
+            <th style="padding:12px;"><span class="emoji">📅 </span>Date Created</th>
+            <th style="padding:12px;"><span class="emoji">🕰️ </span>Date Updated</th>
+          </tr>
         </thead>
         <tbody>
-            {% for c in jimbo_contribs %}
-            <tr style="border-bottom: 1px solid #ccc;">
-                <td style="padding: 10px;">{{ forloop.counter }}</td>
-                <td style="padding: 10px; display: flex; justify-content: center; gap: 5px;">
-                    <a href="{% url 'special_contribution_update' c.pk %}"
-                       style="background-color: #ffc107; color: black; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        ✏️
-                    </a>
-                    <a href="{% url 'special_contribution_delete' c.pk %}"
-                       style="background-color: #dc3545; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        🗑️
-                    </a>
-                    <a href="{% url 'donation_item_fund_list' c.id %}"
-                       style="background-color: #17a2b8; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        👁️
-                    </a>
-                    <a href="{% url 'donation_item_fund_create' c.id %}"
-                       style="background-color: #28a745; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        ➕
-                    </a>
-                </td>
-                <td style="padding: 10px;">{{ c.name }}</td>
-                <td style="padding: 10px;">{{ c.description|default:"N/A" }}</td>
-                <td style="padding: 10px; font-weight: bold;">
-                    {{ c.total_amount|default_if_none:"0" }}
-                </td>
-                <td style="padding: 10px;">{{ c.date_created|date:"Y-m-d H:i" }}</td>
-                <td style="padding: 10px;">{{ c.date_updated|date:"Y-m-d H:i" }}</td>
-            </tr>
-            {% endfor %}
+          {% for c in jimbo_contribs %}
+          <tr style="border-bottom:1px solid #ccc;">
+            <td style="padding:10px;">{{ forloop.counter }}</td>
+            <td class="no-print sc-actions" style="padding:10px; display:flex; justify-content:center; gap:6px;">
+              <a class="sc-icon sc-edit" href="{% url 'special_contribution_update' c.id %}" title="Edit">✏️</a>
+              <a class="sc-icon sc-del"  href="{% url 'special_contribution_delete' c.id %}" title="Delete">🗑️</a>
+              <a class="sc-icon sc-view" href="{% url 'donation_item_fund_list' c.id %}" title="View">👁️</a>
+              <a class="sc-icon sc-add"  href="{% url 'donation_item_fund_create' c.id %}" title="Add">➕</a>
+            </td>
+            <td style="padding:10px; text-align:left;"><a href="{% url 'donation_item_fund_list' c.id %}" style="color:#0d6efd;font-weight:700;text-decoration:none;">{{ c.name }}</a></td>
+            <td style="padding:10px; text-align:left;">{{ c.description|default:"N/A" }}</td>
+            <td style="padding:10px; font-weight:bold;">{{ c.total_amount|default_if_none:"0" }}</td>
+            <td style="padding:10px;">{{ c.date_created|date:"Y-m-d H:i" }}</td>
+            <td style="padding:10px;">{{ c.date_updated|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
         </tbody>
-    </table>
-</div>
-{% endif %}
+      </table>
+    </div>
+  </section>
+  {% endif %}
 
-<!-- FELLOWSHIP Table -->
-{% if fellowship_contribs %}
-<h3 style="color: #007bff; font-size: 20px; margin-top: 30px;">Fellowship Contributions</h3>
-<p style="font-weight: bold; color: #28a745;">
-    Overall Total: {{ total_fellowship }}
-</p>
-<div style="overflow-x: auto; margin-bottom: 30px;">
-    <table style="width: 100%; border-collapse: collapse; text-align: center;">
+  <!-- ===== Fellowship ===== -->
+  {% if fellowship_contribs %}
+  <section class="print-block">
+    <h3 class="keep-with-next" style="color:#007bff; font-size:20px; margin-top:30px;">Fellowship Contributions</h3>
+    <p class="keep-with-next" style="font-weight:bold; color:#28a745;">Overall Total: {{ total_fellowship }}</p>
+    <div class="print-section" style="overflow-x:auto; margin-bottom:30px;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
         <thead>
-            <tr style="background-color: #007bff; color: white;">
-                <th style="padding: 12px;">S/N</th>
-                <th style="padding: 12px;">⚙️ Actions</th>
-                <th style="padding: 12px;">📛 Name</th>
-                <th style="padding: 12px;">📝 Description</th>
-                <th style="padding: 12px;">💰 Total (This Contribution)</th>
-                <th style="padding: 12px;">📅 Date Created</th>
-                <th style="padding: 12px;">🕰️ Date Updated</th>
-            </tr>
+          <tr style="background:#007bff; color:#fff;">
+            <th style="padding:12px;">S/N</th>
+            <th class="no-print" style="padding:12px;">Actions</th>
+            <th style="padding:12px;"><span class="emoji">📛 </span>Name</th>
+            <th style="padding:12px;"><span class="emoji">📝 </span>Description</th>
+            <th style="padding:12px;"><span class="emoji">💰 </span>Total (This Contribution)</th>
+            <th style="padding:12px;"><span class="emoji">📅 </span>Date Created</th>
+            <th style="padding:12px;"><span class="emoji">🕰️ </span>Date Updated</th>
+          </tr>
         </thead>
         <tbody>
-            {% for c in fellowship_contribs %}
-            <tr style="border-bottom: 1px solid #ccc;">
-                <td style="padding: 10px;">{{ forloop.counter }}</td>
-                <td style="padding: 10px; display: flex; justify-content: center; gap: 5px;">
-                    <a href="{% url 'special_contribution_update' c.pk %}"
-                       style="background-color: #ffc107; color: black; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        ✏️
-                    </a>
-                    <a href="{% url 'special_contribution_delete' c.pk %}"
-                       style="background-color: #dc3545; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        🗑️
-                    </a>
-                    <a href="{% url 'donation_item_fund_list' c.id %}"
-                       style="background-color: #17a2b8; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        👁️
-                    </a>
-                    <a href="{% url 'donation_item_fund_create' c.id %}"
-                       style="background-color: #28a745; color: white; padding: 6px 10px; border-radius: 50px;
-                              text-decoration: none; transition: transform 0.2s ease;"
-                       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        ➕
-                    </a>
-                </td>
-                <td style="padding: 10px;">{{ c.name }}</td>
-                <td style="padding: 10px;">{{ c.description|default:"N/A" }}</td>
-                <td style="padding: 10px; font-weight: bold;">
-                    {{ c.total_amount|default_if_none:"0" }}
-                </td>
-                <td style="padding: 10px;">{{ c.date_created|date:"Y-m-d H:i" }}</td>
-                <td style="padding: 10px;">{{ c.date_updated|date:"Y-m-d H:i" }}</td>
-            </tr>
-            {% endfor %}
+          {% for c in fellowship_contribs %}
+          <tr style="border-bottom:1px solid #ccc;">
+            <td style="padding:10px;">{{ forloop.counter }}</td>
+            <td class="no-print sc-actions" style="padding:10px; display:flex; justify-content:center; gap:6px;">
+              <a class="sc-icon sc-edit" href="{% url 'special_contribution_update' c.id %}" title="Edit">✏️</a>
+              <a class="sc-icon sc-del"  href="{% url 'special_contribution_delete' c.id %}" title="Delete">🗑️</a>
+              <a class="sc-icon sc-view" href="{% url 'donation_item_fund_list' c.id %}" title="View">👁️</a>
+              <a class="sc-icon sc-add"  href="{% url 'donation_item_fund_create' c.id %}" title="Add">➕</a>
+            </td>
+            <td style="padding:10px; text-align:left;"><a href="{% url 'donation_item_fund_list' c.id %}" style="color:#0d6efd;font-weight:700;text-decoration:none;">{{ c.name }}</a></td>
+            <td style="padding:10px; text-align:left;">{{ c.description|default:"N/A" }}</td>
+            <td style="padding:10px; font-weight:bold;">{{ c.total_amount|default_if_none:"0" }}</td>
+            <td style="padding:10px;">{{ c.date_created|date:"Y-m-d H:i" }}</td>
+            <td style="padding:10px;">{{ c.date_updated|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
         </tbody>
-    </table>
-</div>
+      </table>
+    </div>
+  </section>
+  {% endif %}
 {% endif %}
-{% endif %}
+
+<script>
+  function syncTotalsAndMetaSC() {
+    const screenTotal = document.getElementById('screen-overall-total');
+    const printTotal  = document.getElementById('print-overall-total');
+    if (screenTotal && printTotal) { printTotal.textContent = screenTotal.textContent; }
+    const meta = document.getElementById('print-meta');
+    if (meta) { meta.textContent = "Printed: " + new Date().toLocaleString(); }
+  }
+  function prepareAndPrintSC() { syncTotalsAndMetaSC(); window.print(); }
+</script>
 
 {% endblock %}

@@ -22,7 +22,7 @@ from .models import ChurchMember
 from leaders.forms import LeaderForm
 from leaders.models import Leader
 from sms.utils import send_sms  # NextSMS integration
-from .utils import get_membership_distribution_analysis  # your analysis helper
+from .utils import get_membership_distribution_analysis
 from settings.models import Cell, OutStation
 
 log = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ def is_admin_or_superuser(user):
 # =========================
 def _generate_member_id(length: int = 5) -> str:
     """
-    Returns a unique 5-character code containing at least:
+    Returns a unique code containing at least:
       • 1 uppercase letter, and
       • 1 digit.
     Only A–Z and 0–9 used. Ensures uniqueness against ChurchMember.member_id.
@@ -52,13 +52,11 @@ def _generate_member_id(length: int = 5) -> str:
     pool = letters + digits
 
     while True:
-        # guarantee mixture
-        core = [random.choice(letters), random.choice(digits)]
+        core = [random.choice(letters), random.choice(digits)]  # guarantee mixture
         core += random.choices(pool, k=length - 2)
         random.shuffle(core)
-        code = "".join(core)[:length]  # never exceed length
+        code = "".join(core)[:length]
 
-        # unique check
         if not ChurchMember.objects.filter(member_id=code).exists():
             return code
 
@@ -92,7 +90,7 @@ def safe_send_sms(*, to: str, message: str, member=None, reference: str = "") ->
 
 
 # =========================
-# Create / Update Church Member
+# Create / Update Church Member (single view)
 # =========================
 @login_required
 @user_passes_test(is_admin_or_superuser, login_url="login")
@@ -100,29 +98,30 @@ def create_or_update_church_member(request, member_id=None):
     """
     Create or update a church member.
 
+    NOTE: 'member_id' hapa ni PK ya ChurchMember (si ile member_id code ya mwanachama).
     On create:
-      • Ensure member_id exists and is 5-char alnum (A–Z/0–9) with a letter+digit mix.
-      • Send welcome SMS via NextSMS (skips silently if creds missing).
-      • If marked as a leader, redirect to create leader details; else to member list.
+      • Ensure member_id (code) exists — 5-char alnum A–Z/0–9 (letter+digit mix).
+      • Tuma SMS ya ujio (ikibidi).
+      • Akiwekwa kuwa kiongozi, mpeleke ukurasa wa kujaza taarifa za kiongozi.
 
     On update:
-      • Never change the member_id.
-      • Redirect to the list.
+      • Usibadilishe member.member_id (code).
     """
-    # Fetch or init instance
     obj = None
     is_update = False
     if member_id:
         obj = get_object_or_404(ChurchMember, id=member_id)
         is_update = True
 
+    FormClass = UpdateChurchMemberForm if is_update else ChurchMemberForm
+
     if request.method == "POST":
-        form = ChurchMemberForm(request.POST, request.FILES, instance=obj)
+        form = FormClass(request.POST, request.FILES, instance=obj)
         if form.is_valid():
             try:
                 member = form.save(commit=False)
 
-                # Assign member_id on create only
+                # Weka member_id (code) kwa create tu
                 if not is_update and not member.member_id:
                     member.member_id = _generate_member_id(5)
 
@@ -130,12 +129,12 @@ def create_or_update_church_member(request, member_id=None):
                 form.save_m2m()
 
                 if not is_update:
-                    # Prepare message + link (use absolute URI for current host)
+                    # Tayarisha ujumbe wa kuwakaribisha
                     request_account_url = request.build_absolute_uri("/accounts/request-account/")
                     sms_message = (
                         f"Habari {member.full_name}, karibu KKKT Mkwawa! "
-                        f"Unaweza kuomba akaunti kwa kutumia utambulisho wako (USIMPE YEYOTE): {member.member_id}. "
-                        f"Tembelea: {request_account_url}"
+                        f"Tumia utambulisho wako (USIMPE YEYOTE): {member.member_id}. "
+                        f"Omba akaunti hapa: {request_account_url}"
                     )
                     resp = safe_send_sms(
                         to=member.phone_number or "",
@@ -144,17 +143,17 @@ def create_or_update_church_member(request, member_id=None):
                         reference=f"member-create-{member.id}",
                     )
                     if resp.get("skipped"):
-                        messages.warning(request, "Member saved, but SMS not sent (NextSMS credentials missing).")
+                        messages.warning(request, "Msharika ameokolewa, lakini SMS haikutumwa (NextSMS credentials hazipo).")
                     elif not resp.get("success"):
-                        messages.warning(request, "Member saved, but SMS sending failed.")
+                        messages.warning(request, "Msharika ameokolewa, lakini kutuma SMS kume-shindikana.")
                     else:
-                        messages.success(request, "✅ Member saved and SMS notification sent.")
+                        messages.success(request, "✅ Msharika ameokolewa na SMS imetumwa.")
 
-                    # If marked as leader, continue to leader details
+                    # Ikiwa amewekwa kuwa kiongozi => nenda kutengeneza taarifa za kiongozi
                     if getattr(member, "is_this_church_member_a_leader", False):
                         return redirect("create_leader_from_member", member_id=member.id)
                 else:
-                    messages.success(request, "✅ Church member updated successfully!")
+                    messages.success(request, "✅ Taarifa za msharika zimesasishwa kikamilifu!")
 
                 return redirect("church_member_list")
 
@@ -162,9 +161,10 @@ def create_or_update_church_member(request, member_id=None):
                 for msg in e.messages:
                     messages.error(request, f"❌ {msg}")
         else:
-            messages.error(request, "❌ Failed to save church member. Please correct the errors below.")
+            log.debug("FORM ERRORS: %s", form.errors)
+            messages.error(request, "❌ Imeshindwa kuokoa msharika. Tafadhali sahihisha makosa yaliyo hapa chini.")
     else:
-        form = ChurchMemberForm(instance=obj)
+        form = FormClass(instance=obj)
 
     return render(request, "members/church_member_form.html", {"form": form, "is_update": is_update})
 
@@ -177,12 +177,12 @@ def create_or_update_church_member(request, member_id=None):
 def approve_church_member(request, member_id):
     """
     Approves a pending church member, changes their status to 'Active', and sends an SMS.
+    NOTE: 'member_id' hapa pia ni PK.
     """
     member = get_object_or_404(ChurchMember, id=member_id, status="Pending")
 
     if request.method == "POST":
         member.status = "Active"
-        # Ensure member_id exists
         if not member.member_id:
             member.member_id = _generate_member_id(5)
         member.save()
@@ -199,11 +199,11 @@ def approve_church_member(request, member_id):
             reference=f"member-approve-{member.id}",
         )
         if resp.get("skipped"):
-            messages.warning(request, "Approved, but SMS not sent (NextSMS credentials missing).")
+            messages.warning(request, "Imeidhinishwa, lakini SMS haikutumwa (NextSMS credentials hazipo).")
         elif not resp.get("success"):
-            messages.warning(request, "Approved, but SMS sending failed.")
+            messages.warning(request, "Imeidhinishwa, lakini kutuma SMS kume-shindikana.")
         else:
-            messages.success(request, f"✅ {member.full_name} approved and notified via SMS!")
+            messages.success(request, f"✅ {member.full_name} ameidhinishwa na amejulishwa kwa SMS!")
 
         return redirect("church_member_list")
 
@@ -218,11 +218,12 @@ def approve_church_member(request, member_id):
 def create_leader_from_member(request, member_id):
     """
     Create leader details for a member. Prevent duplicates.
+    NOTE: 'member_id' hapa ni PK.
     """
     church_member = get_object_or_404(ChurchMember, id=member_id)
 
     if Leader.objects.filter(church_member=church_member).exists():
-        messages.error(request, "❌ This church member already has leader details.")
+        messages.error(request, "❌ Msharika huyu tayari ana taarifa za uongozi.")
         return redirect("church_member_list")
 
     if request.method == "POST":
@@ -231,9 +232,9 @@ def create_leader_from_member(request, member_id):
             leader = form.save(commit=False)
             leader.church_member = church_member
             leader.save()
-            messages.success(request, f"✅ Leader details for {church_member.full_name} saved successfully!")
+            messages.success(request, f"✅ Taarifa za kiongozi kwa {church_member.full_name} zimehifadhiwa!")
             return redirect("church_member_list")
-        messages.error(request, "❌ Failed to save leader details. Please correct the errors below.")
+        messages.error(request, "❌ Imeshindwa kuhifadhi taarifa za kiongozi. Tafadhali sahihisha makosa yaliyo hapa chini.")
     else:
         form = LeaderForm(initial={"church_member": church_member})
 
@@ -385,7 +386,7 @@ def delete_church_member(request, pk):
     if request.method == "POST":
         name = church_member.full_name
         church_member.delete()
-        messages.success(request, f"✅ Church member '{name}' deleted successfully!")
+        messages.success(request, f"✅ Msharika '{name}' ameondolewa kikamilifu!")
         return redirect("church_member_list")
     return render(request, "members/confirm_delete_church_member.html", {"church_member": church_member})
 
@@ -402,13 +403,13 @@ def update_church_member(request, pk):
         if form.is_valid():
             try:
                 form.save()
-                messages.success(request, "✅ Church member updated successfully!")
+                messages.success(request, "✅ Taarifa za msharika zimesasishwa kikamilifu!")
                 return redirect("church_member_detail", pk=church_member.pk)
             except ValidationError as e:
                 for msg in e.messages:
                     messages.error(request, msg)
         else:
-            messages.error(request, "❌ Failed to update the church member. Please correct the errors below.")
+            messages.error(request, "❌ Imeshindwa kusasisha msharika. Tafadhali sahihisha makosa yaliyo hapa chini.")
     else:
         form = UpdateChurchMemberForm(instance=church_member)
 
@@ -426,9 +427,9 @@ def upload_passport(request, pk):
         form = ChurchMemberPassportForm(request.POST, request.FILES, instance=member)
         if form.is_valid():
             form.save()
-            messages.success(request, "✅ Passport uploaded successfully!")
+            messages.success(request, "✅ Picha ya passport imepakiwa!")
             return redirect("church_member_list")
-        messages.error(request, "❌ Failed to upload passport. Please try again.")
+        messages.error(request, "❌ Imeshindwa kupakia passport. Jaribu tena.")
     else:
         form = ChurchMemberPassportForm(instance=member)
 
@@ -470,7 +471,15 @@ def church_member_detail(request, pk):
     church_member = get_object_or_404(ChurchMember, pk=pk)
     since_created = calculate_since_created(church_member.date_created)
 
-    def yes_no(v): return "✅" if v else "❌"
+    def yes_no(v: bool) -> str:
+        return "✅" if bool(v) else "❌"
+
+    def yes_no_tri(v) -> str:
+        if v is True:
+            return "✅ Ndiyo"
+        if v is False:
+            return "❌ Hapana"
+        return "----"
 
     documents = {
         "📜 Baptism Certificate": church_member.baptism_certificate.url if church_member.baptism_certificate else None,
@@ -485,15 +494,16 @@ def church_member_detail(request, pk):
         "⚥ Gender": church_member.gender,
         "📞 Phone Number": church_member.phone_number,
         "📧 Email": church_member.email or "----",
-        "🏠 Address": church_member.address or "----",
+        "🏠 Address (Mtaa)": church_member.address or "----",
         "🏘️ Cell": f"{church_member.cell.name} ({church_member.cell.outstation.name})" if church_member.cell else "----",
         "🔘 Status": {"Active": "✅ Active", "Pending": "⏳ Pending", "Inactive": "❌ Inactive"}.get(church_member.status, "❓ Unknown"),
         "📅 Date Created": f"{localtime(church_member.date_created).strftime('%d %B, %Y %I:%M %p')} ({since_created})",
         # Sacramental
         "🌊 Baptized": yes_no(church_member.is_baptised),
         "🗓️ Date of Baptism": church_member.date_of_baptism.strftime("%d %B, %Y") if church_member.date_of_baptism else "----",
-        "🕊️ Confirmed": yes_no(bool(church_member.date_confirmed)),
+        "🕊️ Confirmed": yes_no(church_member.is_confirmed),
         "🗓️ Date of Confirmation": church_member.date_confirmed.strftime("%d %B, %Y") if church_member.date_confirmed else "----",
+        "🍞 Receives Holy Communion": yes_no_tri(church_member.receives_holy_communion),
         # Marriage
         "💍 Marital Status": church_member.marital_status or "----",
         "🗓️ Date of Marriage": church_member.date_of_marriage.strftime("%d %B, %Y") if church_member.date_of_marriage else "----",
@@ -547,8 +557,9 @@ def church_members_report(request):
 
         active_baptized_cell = all_members.filter(status="Active", is_baptised=True).count()
         active_unbaptized_cell = all_members.filter(status="Active", is_baptised=False).count()
-        active_confirmed_cell = all_members.filter(status="Active", date_confirmed__isnull=False).count()
-        active_unconfirmed_cell = all_members.filter(status="Active", date_confirmed__isnull=True).count()
+        # tumia is_confirmed badala ya kuweka condition juu ya date_confirmed
+        active_confirmed_cell = all_members.filter(status="Active", is_confirmed=True).count()
+        active_unconfirmed_cell = all_members.filter(status="Active", is_confirmed=False).count()
 
         married_males_cell = all_members.filter(status="Active", gender="Male", marital_status="Married").count()
         unmarried_males_cell = all_members.filter(
@@ -599,8 +610,8 @@ def church_members_report(request):
         "smallest_cell": smallest_cell,
         "active_baptized": ChurchMember.objects.filter(status="Active", is_baptised=True).count(),
         "active_unbaptized": ChurchMember.objects.filter(status="Active", is_baptised=False).count(),
-        "active_confirmed": ChurchMember.objects.filter(status="Active", date_confirmed__isnull=False).count(),
-        "active_unconfirmed": ChurchMember.objects.filter(status="Active", date_confirmed__isnull=True).count(),
+        "active_confirmed": ChurchMember.objects.filter(status="Active", is_confirmed=True).count(),
+        "active_unconfirmed": ChurchMember.objects.filter(status="Active", is_confirmed=False).count(),
         "married_males": ChurchMember.objects.filter(status="Active", gender="Male", marital_status="Married").count(),
         "unmarried_males": ChurchMember.objects.filter(
             status="Active", gender="Male", marital_status__in=["Single", "Divorced", "Widowed"]
@@ -629,7 +640,7 @@ def church_member_signup(request):
         if form.is_valid():
             member = form.save()
 
-            # Ensure ID exists even for public signup
+            # Hakikisha member_id (code) ipo
             if not member.member_id:
                 member.member_id = _generate_member_id(5)
                 member.save(update_fields=["member_id"])
@@ -645,7 +656,7 @@ def church_member_signup(request):
                 reference=f"member-signup-{member.id}",
             )
             if resp.get("skipped"):
-                messages.warning(request, "Usajili umefanikiwa, lakini SMS haikutumwa (missing NextSMS credentials).")
+                messages.warning(request, "Usajili umefanikiwa, lakini SMS haikutumwa (NextSMS credentials hazipo).")
             elif not resp.get("success"):
                 messages.warning(request, "Usajili umefanikiwa, lakini kutuma SMS kume-fail.")
             else:

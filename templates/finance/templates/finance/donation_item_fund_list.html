@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+  <button onclick="window.history.back()" style="padding:8px 12px;border-radius:20px;background:#e3f2fd;border:none;cursor:pointer;">⬅️</button>
+  <h2 style="margin:0;font-size:20px;font-weight:700;color:#0d6efd;">👥 Donors — {{ contribution.name }}</h2>
+  <a href="{% url 'donation_item_fund_create' contribution.id %}" style="background:#22c55e;color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:700;">➕ Add Donor</a>
+</div>
+
+<p style="margin:.25rem 0 1rem 0;color:#64748b;">
+  Type:
+  <strong>
+    {% if contribution.get_contribution_type_display %}
+      {{ contribution.get_contribution_type_display }}
+    {% else %}
+      {{ contribution.contribution_type }}
+    {% endif %}
+  </strong>
+  &nbsp;•&nbsp; Items: <strong>{{ donation_items|length }}</strong>
+</p>
+
+<div style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="background:#f1f5f9;">
+        <th style="padding:10px;border:1px solid #e5e7eb;text-align:left;">S/N</th>
+        <th style="padding:10px;border:1px solid #e5e7eb;text-align:left;">Donor</th>
+        <th style="padding:10px;border:1px solid #e5e7eb;text-align:right;">Amount (TZS)</th>
+        <th style="padding:10px;border:1px solid #e5e7eb;text-align:left;">Date</th>
+        <th style="padding:10px;border:1px solid #e5e7eb;text-align:left;">Note</th>
+        <th style="padding:10px;border:1px solid #e5e7eb;text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if donation_items %}
+        {% for i in donation_items %}
+          <tr>
+            <td style="padding:10px;border:1px solid #f1f5f9;">{{ forloop.counter }}</td>
+
+            <!-- Donor (salama bila kutaja field isiyokuwepo) -->
+            <td style="padding:10px;border:1px solid #f1f5f9;">
+              {% if i.donor_name %}
+                {{ i.donor_name }}
+              {% elif i.member %}
+                {{ i.member }}
+              {% elif i.person %}
+                {{ i.person }}
+              {% elif i.donor %}
+                {{ i.donor }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+
+            <!-- Amount -->
+            <td style="padding:10px;border:1px solid #f1f5f9;text-align:right;font-variant-numeric:tabular-nums;">
+              {{ i.amount|floatformat:2|intcomma }}
+            </td>
+
+            <!-- Date (chukua yoyote iliyopo) -->
+            <td style="padding:10px;border:1px solid #f1f5f9;">
+              {% if i.date_given %}
+                {{ i.date_given|date:"Y-m-d" }}
+              {% elif i.date %}
+                {{ i.date|date:"Y-m-d" }}
+              {% elif i.created_at %}
+                {{ i.created_at|date:"Y-m-d" }}
+              {% elif i.created %}
+                {{ i.created|date:"Y-m-d" }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+
+            <!-- Note/Description -->
+            <td style="padding:10px;border:1px solid #f1f5f9;">
+              {% if i.note %}
+                {{ i.note }}
+              {% elif i.description %}
+                {{ i.description }}
+              {% elif i.remarks %}
+                {{ i.remarks }}
+              {% else %}
+                <!-- empty -->
+              {% endif %}
+            </td>
+
+            <!-- Actions -->
+            <td style="padding:10px;border:1px solid #f1f5f9;">
+              <div style="display:flex;justify-content:center;gap:6px;">
+                <a href="{% url 'donation_item_fund_update' contribution.id i.id %}" style="background:#ffc107;color:#000;padding:6px 10px;border-radius:50px;text-decoration:none;">✏️</a>
+                <a href="{% url 'donation_item_fund_delete' contribution.id i.id %}" style="background:#dc3545;color:#fff;padding:6px 10px;border-radius:50px;text-decoration:none;">🗑️</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="6" style="padding:12px;text-align:center;color:#6b7280;border:1px solid #f1f5f9;">
+            No donor records yet. Click “➕ Add Donor” to add the first one.
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

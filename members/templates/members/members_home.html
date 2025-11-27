@@ -1,293 +1,212 @@
 {% extends 'base.html' %}
-{% load static %}
 
 {% block content %}
-<div class="members-container">
-    <!-- Header Row with Back Button, Title, and Menu Button -->
-    <div class="header-row">
-        <!-- Back Button -->
-        <button onclick="window.history.back()" class="back-btn">
-            <span class="emoji">⬅️</span>
-        </button>
 
-        <!-- Page Header -->
-        <h2 class="header-title">👥 Church Members Overview</h2>
+{# --------- Safe URLs (kuepuka TemplateSyntaxError) --------- #}
+{% url 'create_church_member'            as create_member_url %}
+{% if not create_member_url %}{% url 'members:create_church_member' as create_member_url %}{% endif %}
 
-        <!-- Menu Button Partial -->
-        {% include 'accounts/partials/menu_button_partial.html' %}
-    </div>
+{% url 'church_member_list'              as active_members_url %}
+{% if not active_members_url %}{% url 'members:church_member_list' as active_members_url %}{% endif %}
 
-    <!-- Full-Width iPhone-like Buttons -->
-    <div class="summary-buttons">
-        <!-- ✨ Add New Church Member Button -->
-        <a href="{% url 'create_church_member' %}" class="summary-button add-member-button">
-            <div class="button-content">
-                <span class="emoji">✨</span>
-                <div class="text-container">
-                    <span class="button-text">Add New Church Member</span>
-                    <span class="button-desc">Register a new member to the church</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
+{% url 'inactive_church_member_list'     as inactive_members_url %}
+{% if not inactive_members_url %}{% url 'members:inactive_church_member_list' as inactive_members_url %}{% endif %}
 
-        <!-- ✅ Active Members Button -->
-        <a href="{% url 'church_member_list' %}" class="summary-button active-button">
-            <div class="button-content">
-                <span class="emoji">✅</span>
-                <div class="text-container">
-                    <span class="button-text">Active Members: <span class="count">{{ total_active_members }}</span></span>
-                    <span class="button-desc">View list of current active members</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
+{# Fallbacks (raw paths) #}
+{% if not create_member_url %}{% firstof create_member_url '/members/create/' as create_member_url %}{% endif %}
+{% if not active_members_url %}{% firstof active_members_url '/members/' as active_members_url %}{% endif %}
+{% if not inactive_members_url %}{% firstof inactive_members_url '/members/inactive/' as inactive_members_url %}{% endif %}
 
-        <!-- ❌ Inactive Members Button -->
-        <a href="{% url 'inactive_church_member_list' %}" class="summary-button inactive-button">
-            <div class="button-content">
-                <span class="emoji">❌</span>
-                <div class="text-container">
-                    <span class="button-text">Inactive Members: <span class="count">{{ total_inactive_members }}</span></span>
-                    <span class="button-desc">See members no longer active</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
+<div class="members-wrap">
+  <!-- Header -->
+  <div class="hdr">
+    <button onclick="window.history.back()" class="back"><span>⬅️</span></button>
+    <h2 class="title">👥 Church Members Overview</h2>
+    {% include 'accounts/partials/menu_button_partial.html' %}
+  </div>
 
-        <!-- 📊 Report Button -->
-        <a href="{% url 'church_members_report' %}" class="summary-button report-button">
-            <div class="button-content">
-                <span class="emoji">📊</span>
-                <div class="text-container">
-                    <span class="button-text">Report: View Stats</span>
-                    <span class="button-desc">Analyze membership statistics</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
-    </div>
+  <!-- Tiles -->
+  <section class="tiles">
+    <!-- Active -->
+    <a class="tile tile--green" href="{{ active_members_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">✅</span>
+        <div class="tile__txt">
+          <div class="tile__title">Active Members</div>
+          <div class="tile__count">{{ total_active_members|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
 
-    <!-- 📊 Membership Distribution Analysis Graphs -->
-    <div class="members-distribution-section">
-        {% include 'members/partials/membership_distribution_analysis.html' %}
-    </div>
+    <!-- Inactive -->
+    <a class="tile tile--orange" href="{{ inactive_members_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">❌</span>
+        <div class="tile__txt">
+          <div class="tile__title">Inactive Members</div>
+          <div class="tile__count">{{ total_inactive_members|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Add New -->
+    <a class="tile tile--blue" href="{{ create_member_url }}">
+      <div class="tile__left">
+        <span class="tile__emoji">➕</span>
+        <div class="tile__txt">
+          <div class="tile__title">Add New Member</div>
+          <div class="tile__count">Create</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+
+    <!-- Pending -->
+    <a class="tile tile--grey" href="{{ active_members_url }}?pending=1">
+      <div class="tile__left">
+        <span class="tile__emoji">⏳</span>
+        <div class="tile__txt">
+          <div class="tile__title">Pending Members</div>
+          <div class="tile__count">{{ total_pending_members|default:"0" }}</div>
+        </div>
+      </div>
+      <span class="tile__chev">➜</span>
+    </a>
+  </section>
+
+  <!-- Kichwa cha grafu -->
+  <h3 class="section-caption">👥 Membership Distribution</h3>
+
+  <!-- Graphs/analysis -->
+  <div class="graphs">
+    {% include 'members/partials/membership_distribution_analysis.html' %}
+  </div>
 </div>
 
-<!-- 🚀 Styling -->
 <style>
-    /* Container */
-    .members-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        padding: 20px;
-        box-sizing: border-box;
-        width: 100%;
-        overflow-x: hidden; /* Prevent horizontal scroll */
+  .members-wrap{max-width:1000px;margin:0 auto;padding:16px;box-sizing:border-box}
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .back{border:none;background:linear-gradient(130deg,#e3f2fd,#bbdefb);border-radius:20px;padding:8px 12px;cursor:pointer}
+  .back span{font-size:18px}
+  .title{margin:0;text-align:center;flex:1;font-size:26px;color:#111}
+
+  /* Grid ya tiles (desktop) */
+  .tiles{
+    margin:18px auto 8px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:22px
+  }
+  .tile{
+    position:relative;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px;border-radius:16px;color:#fff;text-decoration:none;
+    box-shadow:0 10px 20px rgba(0,0,0,.08), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition:transform .15s ease, box-shadow .15s ease;
+    overflow:hidden;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 16px 28px rgba(0,0,0,.12)}
+  .tile::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(120% 120% at 0% 0%, rgba(255,255,255,.18), transparent 45%);
+    pointer-events:none;
+  }
+  .tile__left{display:flex;align-items:center;gap:12px;z-index:1}
+  .tile__emoji{font-size:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+  .tile__txt{display:flex;flex-direction:column;gap:4px}
+  .tile__title{font-weight:800;letter-spacing:.2px}
+  .tile__count{font-weight:700;opacity:.95;margin-top:2px}
+  .tile__chev{
+    z-index:1;background:rgba(255,255,255,.9);
+    color:#1f2937;min-width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-weight:800;
+    box-shadow:0 6px 14px rgba(0,0,0,.15);
+  }
+
+  /* Gradients */
+  .tile--green {background:linear-gradient(135deg,#43a047,#2e7d32)}
+  .tile--orange{background:linear-gradient(135deg,#ff5e3a,#ff2a00)}
+  .tile--blue  {background:linear-gradient(135deg,#1e88e5,#1565c0)}
+  .tile--grey  {background:linear-gradient(135deg,#80868b,#61656a)}
+
+  .section-caption{margin:16px 0 8px;text-align:center}
+  .graphs{margin-top:8px}
+
+  /* ===== 📱 MOBILE-ONLY (hakuna soft card, gradients zibaki) ===== */
+  @media (max-width: 768px){
+    /* safe-area & epuka side-scroll */
+    .members-wrap{
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      padding-top:max(12px, env(safe-area-inset-top));
+      overflow-x:hidden;
     }
 
-    /* Header Row Styling */
-    .header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        max-width: 100%;
-        margin-bottom: 25px;
-        padding: 0 10px;
-        box-sizing: border-box;
-        gap: 10px; /* Space between elements */
+    /* Header: back | title | menu; menu isikatwe */
+    .hdr{
+      display:grid;
+      grid-template-columns:44px 1fr minmax(44px, max-content);
+      align-items:center; gap:8px;
+    }
+    .hdr .back{ grid-column:1; justify-self:start; min-width:44px; min-height:44px; }
+    .hdr .title{
+      grid-column:2; text-align:center;
+      font-size: clamp(18px, 5vw, 22px);
+      line-height:1.25;
+      min-width:0;
+      white-space:normal;
+      text-wrap:balance;
+      overflow-wrap:break-word;
+    }
+    .hdr > *:last-child{
+      grid-column:3; justify-self:end;
+      min-width:max-content; white-space:nowrap;
+      transform:translateX(-4px);
+      padding-right:max(4px, env(safe-area-inset-right));
     }
 
-    /* Back Button Styling */
-    .back-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0; /* Prevent shrinking too much */
+    /* Tiles: safu 1, lakini bakisha gradient + rangi nyeupe */
+    .tiles{grid-template-columns:1fr; gap:16px; margin:14px 0 6px;}
+
+    .tile{
+      min-height:108px;
+      padding:16px 14px;
+      border-radius:18px;
+      -webkit-tap-highlight-color:transparent;
+      color:#fff !important; /* hakikisha maandishi yanabaki meupe juu ya gradient */
     }
 
-    .back-btn .emoji {
-        font-size: clamp(16px, 3vw, 20px);
+    /* Usikatwe maneno: ruhusu wrapping kikamilifu */
+    .tile__left{flex:1; min-width:0; padding-right:58px;}
+    .tile__txt{flex:1; min-width:0;}
+    .tile__title,.tile__count{
+      white-space:normal; overflow-wrap:anywhere; word-break:break-word; line-height:1.25;
+      font-size: clamp(16px, 4.6vw, 18px);
+    }
+    .tile__emoji{font-size:24px}
+
+    /* Chev: absolute kulia ili isibanane na text */
+    .tile__chev{
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      width:38px; height:38px; border-radius:10px;
+      background:rgba(255,255,255,.9); color:#1f2937;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 10px rgba(2,8,23,.10);
+      font-weight:800;
     }
 
-    .back-btn:hover {
-        background: #bbdefb;
-        transform: scale(1.05);
-    }
+    /* Graphs zi-fit kwenye upana wa simu */
+    .graphs{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .graphs canvas, .graphs svg, .graphs img{ max-width:100%; height:auto !important; }
+  }
 
-    .header-title {
-        font-size: clamp(20px, 4vw, 28px); /* Scale with viewport, max matches original */
-        font-weight: 600;
-        margin: 0; /* Adjusted for header row */
-        color: #333;
-        flex-grow: 1; /* Take available space */
-        text-align: center;
-        white-space: normal; /* Allow wrapping */
-    }
-
-    .summary-buttons {
-        width: 100%;
-        max-width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        overflow-x: hidden;
-    }
-
-    .summary-button {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        height: 85px; /* Increased height to accommodate description */
-        text-decoration: none;
-        font-size: 18px;
-        font-weight: 600;
-        padding: 0 20px;
-        color: white;
-        background-size: 200% 100%;
-        border-radius: 20px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        transition: opacity 0.2s ease, background-position 0.3s ease;
-        box-sizing: border-box;
-    }
-
-    .button-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-    }
-
-    .emoji {
-        font-size: 28px;
-        margin-right: 12px;
-    }
-
-    .text-container {
-        flex-grow: 1;
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .button-text {
-        font-size: 18px;
-    }
-
-    .button-desc {
-        font-size: 14px; /* Smaller for description */
-        font-weight: 400; /* Lighter weight */
-        color: rgba(255, 255, 255, 0.85); /* Slightly transparent white */
-        margin-top: 2px; /* Space between title and description */
-    }
-
-    .count {
-        font-size: 18px;
-        margin-left: 8px;
-        font-weight: 500;
-    }
-
-    .more-info {
-        font-size: 24px;
-        transition: transform 0.2s ease;
-    }
-
-    /* Button color gradients */
-    .add-member-button {
-        background: linear-gradient(130deg, #ab47bc, #8e24aa);
-    }
-    .active-button {
-        background: linear-gradient(130deg, #66bb6a, #4caf50);
-    }
-    .inactive-button {
-        background: linear-gradient(130deg, #ff7043, #f4511e);
-    }
-    .report-button {
-        background: linear-gradient(130deg, #5c6bc0, #3f51b5);
-    }
-
-    /* Hover effects */
-    .summary-button:hover {
-        opacity: 0.9;
-        background-position: right center;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-    .summary-button:hover .more-info {
-        transform: translateX(5px);
-    }
-
-    .members-distribution-section {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 30px;
-        width: 100%;
-        max-width: 900px;
-        margin: 20px auto;
-    }
-
-    .members-graphs-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-        gap: 20px;
-        width: 100%;
-        max-width: 1200px;
-        margin: auto;
-    }
-    .graph-container {
-        padding: 15px 0;
-        border-bottom: 2px solid #ddd;
-    }
-
-    @media screen and (max-width: 1024px) {
-        .members-graphs-grid {
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        }
-    }
-    @media screen and (max-width: 768px) {
-        .header-title {
-            font-size: clamp(18px, 3.5vw, 24px); /* Slightly smaller on small screens */
-        }
-
-        .members-graphs-grid {
-            grid-template-columns: 1fr;
-        }
-        .graph-container {
-            border-bottom: 1px solid #ddd;
-        }
-        .summary-button {
-            font-size: 16px;
-            height: 75px; /* Adjusted for mobile with description */
-            padding: 0 15px;
-        }
-        .emoji {
-            font-size: 24px;
-        }
-        .button-text {
-            font-size: 16px;
-        }
-        .button-desc {
-            font-size: 12px;
-        }
-        .more-info {
-            font-size: 20px;
-        }
-    }
+  /* 📱 Simu ndogo zaidi */
+  @media (max-width:380px){
+    .tile{min-height:100px}
+    .tile__left{padding-right:52px}
+    .tile__chev{right:8px;width:34px;height:34px}
+  }
 </style>
+
 {% endblock %}

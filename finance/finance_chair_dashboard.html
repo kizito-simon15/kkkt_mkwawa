@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Finance Chair Dashboard</h2>
+<ul>
+  <li>Pending: {{ stats.pending }} (TZS {{ stats.sum_pending }})</li>
+  <li>Approved: {{ stats.approved }} (TZS {{ stats.sum_approved }})</li>
+  <li>Released: TZS {{ stats.sum_released }}</li>
+</ul>
+<table class="table">
+  <thead><tr><th>Kusudi</th><th>Kiasi</th><th>Status</th><th>Aliyetuma</th><th>Kitendo</th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+    <tr>
+      <td>{{ r.purpose }}</td><td>{{ r.amount }}</td><td>{{ r.status }}</td><td>{{ r.requested_by }}</td>
+      <td><a class="btn btn-outline-primary btn-sm" href="{% url 'finance_chair_request_detail' r.id %}">Fungua</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">Hakuna maombi.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

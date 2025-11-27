@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container">
+<div class="container" id="assets-page">
 
     <!-- 🔹 Header Section -->
     {% include 'properties/partials/_church_assets_header.html' %}
@@ -17,43 +17,77 @@
 </div>
 
 <style>
-    /* 📌 Ensure Content is Closer to the Topbar */
-    .container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-        width: 100%;
-        max-width: 100vw;
-        margin: 0 auto;
-        padding-top: 30px; /* ✅ Default for Larger Screens */
-        padding-bottom: 20px;
-        box-sizing: border-box;
-    }
+  /* ===== Layout yako iliyokuwepo ===== */
+  #assets-page{
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    width:100%; max-width:100vw; margin:0 auto; padding-top:30px; padding-bottom:20px; box-sizing:border-box;
+  }
+  #assets-page .header-section, #assets-page .filter-form, #assets-page .summary-section, #assets-page .table-container{
+    margin-top:5px; padding:0;
+  }
+  #assets-page .header-section h2{ margin-bottom:5px; }
+  @media (max-width:768px){ #assets-page{ padding-top:30px !important; } }
+  @media (max-width:480px){ #assets-page{ padding-top:30px !important; } }
 
-    /* 📌 Reduce Margins & Spacing */
-    .header-section, .filter-form, .summary-section, .table-container {
-        margin-top: 5px; /* ✅ Less gap between elements */
-        padding: 0; /* ✅ Remove excessive padding */
-    }
+  /* =========================================================
+     🔧 ONDOA “BAG/BACKGROUND” KABISA KWENYE ICON BUTTONS
+     – Inalenga buttons zote ndani ya ukurasa huu: view/edit/delete/add
+     – Ina override Bootstrap (.btn, .btn-* , .btn-outline-*, .rounded-circle)
+     ========================================================= */
+  #assets-page a.btn,
+  #assets-page button.btn,
+  #assets-page [role="button"].btn,
+  #assets-page td [class*="btn"],                 /* action column */
+  #assets-page .actions [class*="btn"]{           /* kama kuna .actions wrapper */
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    padding:0 !important;
+    width:28px; height:28px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    line-height:0;
+    margin:0 4px;
+  }
 
-    /* 📌 Prevent Unnecessary Gaps */
-    .header-section h2 {
-        margin-bottom: 5px; /* ✅ Closer to the next section */
-    }
+  /* Zima kabisa style za outline variants */
+  #assets-page [class*="btn-outline-"]{
+    background:transparent !important; border:0 !important; box-shadow:none !important;
+  }
 
-    /* 📌 Fix Padding Issue on Small Screens */
-    @media only screen and (max-width: 768px) {
-        .container {
-            padding-top: 30px !important; /* ✅ Force Override on Mobile */
-        }
-    }
+  /* Acha rangi kwenye ICON yenyewe (si bg) kulingana na variant */
+  #assets-page .btn i, 
+  #assets-page .btn svg{ width:16px; height:16px; font-size:16px; line-height:1; }
 
-    /* 📌 Extra Fix for Smaller Phones */
-    @media only screen and (max-width: 480px) {
-        .container {
-            padding-top: 30px !important; /* ✅ Ensure Padding Stays */
-        }
-    }
+  #assets-page .btn-primary,
+  #assets-page .btn-primary i,
+  #assets-page .btn-primary svg{ color:#2563eb !important; }  /* view/eye */
+
+  #assets-page .btn-warning,
+  #assets-page .btn-warning i,
+  #assets-page .btn-warning svg{ color:#d97706 !important; }  /* edit/pencil */
+
+  #assets-page .btn-danger,
+  #assets-page .btn-danger i,
+  #assets-page .btn-danger svg{ color:#dc2626 !important; }   /* delete/trash */
+
+  #assets-page .btn-info,
+  #assets-page .btn-info i,
+  #assets-page .btn-info svg{ color:#0891b2 !important; }
+
+  #assets-page .btn-success,
+  #assets-page .btn-success i,
+  #assets-page .btn-success svg{ color:#16a34a !important; }  /* ADD ya juu pia bila bg */
+
+  /* Hakuna bg hata kwenye hover/focus */
+  #assets-page .btn:hover,
+  #assets-page .btn:focus{ background:transparent !important; filter:brightness(.92); outline:none; }
+
+  /* Zima classes zinazoleta duara/pill */
+  #assets-page .btn.rounded-circle,
+  #assets-page .btn.btn-circle,
+  #assets-page .btn[class*="pill"]{
+    background:transparent !important; box-shadow:none !important; border:0 !important;
+  }
 </style>
 {% endblock %}

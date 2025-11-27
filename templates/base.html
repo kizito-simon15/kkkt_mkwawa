@@ -1,173 +1,396 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="{% static 'manifest.json' %}">
-    <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
-    <meta name="theme-color" content="#007bff">
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
+  <meta name="theme-color" content="#007bff">
 
-    <title>{% block title %}KKKT Mkwawa{% endblock title %}</title>
+  <title>{% block title %}KKKT Mkwawa{% endblock title %}</title>
 
-    <!-- Global Styles -->
-    {% include 'partials/styles.html' %}
-    {% block styles %}{% endblock styles %}
+  <!-- Global Styles -->
+  {% include 'partials/styles.html' %}
+  {% block styles %}{% endblock styles %}
 
-    <style>
-        body {
-            margin: 0;
-            padding-top: 5px; 
-            padding-bottom: 50px; 
-        }
-        .main-content {
-            display: block;
-            margin: 0 auto;
-            min-height: auto;
-        }
+  <style>
+    /* ========== Layout Vars ========== */
+    :root{
+      --sidebar-w: 260px;
+      --sidebar-w-collapsed: 72px;
+    }
 
-        /*
-         * Hide base.html elements and all Google Translate
-         * frames/elements in print mode.
-         */
-        @media print {
-            /* Hide the google translate bar container */
-            #google_translate_element,
-            /* Hide topbar, bottombar, install button, or any base elements */
-            .topbar,
-            .bottombar,
-            #installButton,
-            .sidebar,
+    /* Mwili wa tovuti — text color ya msingi haiguswi na theme */
+    body{
+      margin: 0;
+      padding: 0;
+      background: #fff; /* body bg; theme haitabadili hii */
+      color: #111;      /* text kuu; theme haitabadili hii */
+    }
 
-            /* Hide Google Translate iframes & classes */
-            .goog-te-banner-frame,
-            .goog-te-menu-frame,
-            .skiptranslate,
-            .goog-te-menu2,
-            #goog-gt-tt {
+    /* ========== KINGA YA TOPBAR: isibadilike na theme yoyote ========== */
+    .topbar, .topbar *,
+    .topbar-guard, .topbar-guard *{
+      color-scheme: light;
+      --bs-bg-opacity: 1 !important;
+      --bs-body-bg: #ffffff !important;
+      --bs-body-color: #111111 !important;
+      --bs-navbar-bg: #ffffff !important;
+      --bs-navbar-color: #111111 !important;
+    }
+    /* (Hiari) ukitaka iforce mweupe kabisa, ondoa comment hapa chini */
+    /*
+    .topbar, .topbar *, .topbar-guard, .topbar-guard *{
+      background-color:#ffffff !important; color:#111111 !important;
+    }
+    */
 
-                display: none !important;
-                visibility: hidden !important;
-                height: 0 !important;
-                width: 0 !important;
-                overflow: hidden !important;
-                /* The above lines ensure it fully collapses and doesn't leave a blank area */
-            }
-        }
-    </style>
+    /* ========== Persistent Sidebar Layout ========== */
+    .layout{
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar{
+      position: sticky;
+      top: 0;                   /* iguse topbar bila gap kama topbar si fixed */
+      align-self: flex-start;
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid #eee;
+      background: #fff;         /* sidebar ina mandhari yake; theme haitagusi */
+      transition: width .25s ease, flex-basis .25s ease;
+      z-index: 2;
+    }
+
+    .content{
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 12px;
+    }
+
+    /* Collapse state ya sidebar */
+    body.sidebar-collapsed .sidebar{
+      width: var(--sidebar-w-collapsed);
+      flex-basis: var(--sidebar-w-collapsed);
+    }
+    .item-label{ display:inline; }
+    body.sidebar-collapsed .item-label{ display:none; }
+
+    /* Kitufe cha toggle (kiki-kosekana, base ita-inject) */
+    .toggle-btn{
+      display:flex; align-items:center; gap:8px; width:100%;
+      border:0; background:transparent; padding:10px 12px; cursor:pointer;
+      font-weight:600; border-bottom:1px solid #eee; color:inherit;
+    }
+    .toggle-btn:hover{ background:#f7f7f7; }
+
+    /* ========== THEME: SURFACES za mfumo wote (content) PEKEE ========== 
+       - Inatumika kwenye .app-main/.page (sehemu ya kurasa).
+       - HATUbadili color ya maandishi, wala topbar/sidebar.
+       - TUNATUMIA .app-main.is-dark (si body.class).
+    */
+
+    /* Light (default) */
+    .app-main{
+      --app-bg: #f6f7fb;         /* nyuma ya content area */
+      --app-surface: #ffffff;    /* “karatasi” ya maudhui */
+      --app-border: #e5e7eb;     /* mipaka ya karatasi */
+      --app-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      background: var(--app-bg);
+    }
+    .app-main .page{
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 12px;
+      box-shadow: var(--app-shadow);
+      padding: 16px;
+    }
+
+    /* Dark (surfaces only) — scoped kwa .app-main tu */
+    .app-main.is-dark{
+      --app-bg: #0a1020;
+      --app-surface: #0f1b31;
+      --app-border: #1f2a44;
+      --app-shadow: 0 8px 24px rgba(2,8,23,0.45);
+      background: var(--app-bg);
+    }
+
+    /* (Hiari) kama kuna CSS nyingine inajaribu kubadili text color ndani ya content, washa hii: */
+    /* .app-main, .app-main * { color: inherit; } */
+
+    /* ========== Print rules ========== */
+    @media print {
+      #google_translate_element,
+      .topbar,
+      .bottombar,
+      #installButton,
+      .sidebar,
+      .goog-te-banner-frame,
+      .goog-te-menu-frame,
+      .skiptranslate,
+      .goog-te-menu2,
+      #goog-gt-tt {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+        overflow: hidden !important;
+      }
+    }
+
+    /* Kama topbar yako ni fixed (urefu ~60px), tumia body.topbar-fixed */
+    body.topbar-fixed .sidebar{ top: 60px; }
+    body.topbar-fixed .layout{ padding-top: 60px; }
+  </style>
 </head>
-<body>
-    <!-- GOOGLE TRANSLATE BAR AT VERY TOP -->
-    <div id="google_translate_element" style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 9999;
-        background: #f8f9fa;
-        text-align: center;
-        border-bottom: 1px solid #ddd;
-        padding: 5px 0;
-    "></div>
+<body class="">
 
-    <!-- Bottom-Fixed Topbar -->
-    {% block topbar %}
-        {% include 'partials/topbar.html' %}
-    {% endblock topbar %}
+  <!-- GOOGLE TRANSLATE BAR (IMEWASHWA) -->
+  <div id="google_translate_element" style="
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 9999;
+      background: #f8f9fa;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+      padding: 5px 0;
+  "></div>
 
-    <div class="container main-content">
-        {% block sidebar %}
-            {% include 'partials/sidebar.html' %}
-        {% endblock sidebar %}
-
-        {% block content %}{% endblock content %}
+  <!-- Topbar (imewekewa “guard” wrapper ili isiguswe na theme) -->
+  {% block topbar %}
+    <div class="topbar-guard">
+      {% include 'partials/topbar.html' %}
     </div>
+  {% endblock topbar %}
 
-    {% block bottombar %}
-        {% include 'partials/bottombar.html' %}
-    {% endblock bottombar %}
+  <!-- PERSISTENT SIDEBAR LAYOUT -->
+  <div class="layout">
+    <aside class="sidebar" id="appSidebar">
+      {% block sidebar %}
+        {% include 'partials/sidebar.html' %}
+      {% endblock sidebar %}
+    </aside>
 
-    <button id="installButton" style="
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background-color: #007bff;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        cursor: pointer;
-        font-size: 14px;
-        z-index: 9999;
-        transition: background 0.3s;
-    ">📲 Add to Home Screen</button>
+    <main class="content" id="appContent">
+      <!-- 🔒 THEME inatumika kwenye mfumo wote wa kurasa hapa tu -->
+      <div class="app-main" id="appMain">
+        <div class="page">
+          {% block content %}{% endblock content %}
+        </div>
+      </div>
 
-    <!-- Global Scripts -->
-    {% include 'partials/scripts.html' %}
+      <!-- (Hiari) vitufe vyako vya theme: 
+      <button onclick="setTheme('dark')">Dark</button>
+      <button onclick="setTheme('light')">Light</button>
+      <button data-theme-toggle>Badili Dark/Light</button>
+      -->
+    </main>
+  </div>
 
-    {% block scripts %}
-        <script>
-            /* Service Worker Registration */
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('{% static "service-worker.js" %}')
-                        .then(function(registration) {
-                            console.log('✅ Service Worker registered:', registration.scope);
-                        })
-                        .catch(function(err) {
-                            console.log('❌ Service Worker registration failed:', err);
-                        });
-                });
-            }
+  {% block bottombar %}
+    {% include 'partials/bottombar.html' %}
+  {% endblock bottombar %}
 
-            // Add to Home Screen Logic
-            let deferredPrompt;
-            const installButton = document.getElementById('installButton');
+  <button id="installButton" style="
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #007bff;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+      font-size: 14px;
+      z-index: 9999;
+      transition: background 0.3s;
+  ">📲 Add to Home Screen</button>
 
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                installButton.style.display = 'block'; 
+  <!-- Global Scripts -->
+  {% include 'partials/scripts.html' %}
+
+  {% block scripts %}
+    <script>
+      /* Service Worker Registration */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('{% static "service-worker.js" %}')
+            .then(function(registration) {
+              console.log('✅ Service Worker registered:', registration.scope);
+            })
+            .catch(function(err) {
+              console.log('❌ Service Worker registration failed:', err);
             });
+        });
+      }
 
-            installButton.addEventListener('click', () => {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    deferredPrompt.userChoice.then((choiceResult) => {
-                        if (choiceResult.outcome === 'accepted') {
-                            console.log('✅ App installed successfully.');
-                        } else {
-                            console.log('❌ App installation dismissed.');
-                        }
-                        installButton.style.display = 'none';
-                        deferredPrompt = null;
-                    });
-                }
-            });
+      // Add to Home Screen Logic
+      let deferredPrompt;
+      const installButton = document.getElementById('installButton');
 
-            window.addEventListener('appinstalled', () => {
-                console.log('📲 App is already installed!');
-                installButton.style.display = 'none';
-            });
-        </script>
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installButton.style.display = 'block';
+      });
 
-        <!-- GOOGLE TRANSLATE SCRIPT -->
-        <script>
-            function googleTranslateElementInit() {
-                new google.translate.TranslateElement({
-                    pageLanguage: 'en',
-                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-                }, 'google_translate_element');
-            }
-        </script>
-        <script 
-            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-            type="text/javascript">
-        </script>
-    {% endblock scripts %}
+      installButton.addEventListener('click', () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(() => {
+            installButton.style.display = 'none';
+            deferredPrompt = null;
+          });
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installButton.style.display = 'none';
+      });
+    </script>
+
+    <!-- ✅ GOOGLE TRANSLATE: ENABLED -->
+    <script>
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+          pageLanguage: 'en',
+          layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+        }, 'google_translate_element');
+
+        // onyesha bar (ikiwa CSS nyingine ilificha)
+        const el = document.getElementById('google_translate_element');
+        if (el) el.style.display = 'block';
+      }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" type="text/javascript"></script>
+
+    <!-- Persistent Sidebar Toggle + Persistence -->
+    <script>
+      (function(){
+        const BODY = document.body;
+        const KEY = 'sidebarCollapsed';
+
+        // Rudisha hali ya mwisho
+        if (localStorage.getItem(KEY) === '1') {
+          BODY.classList.add('sidebar-collapsed');
+        }
+
+        // Hakikisha kuna kitufe cha toggle ndani ya sidebar; kiki-kosekana, kiundwe
+        function injectToggleIfMissing(){
+          const sb = document.getElementById('appSidebar');
+          if(!sb) return;
+          if(!sb.querySelector('[data-sidebar-toggle]')){
+            const btn = document.createElement('button');
+            btn.className = 'toggle-btn';
+            btn.setAttribute('data-sidebar-toggle','');
+            btn.innerHTML = '<span>☰</span> <span class="item-label">Funga/Fungua Sidebar</span>';
+            sb.insertBefore(btn, sb.firstChild);
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', injectToggleIfMissing);
+
+        // Event: toggle sidebar
+        document.addEventListener('click', function(e){
+          const btn = e.target.closest('[data-sidebar-toggle]');
+          if(!btn) return;
+          BODY.classList.toggle('sidebar-collapsed');
+          localStorage.setItem(KEY, BODY.classList.contains('sidebar-collapsed') ? '1' : '0');
+        });
+      })();
+    </script>
+
+    <!-- THEME API — inabandika class kwenye .app-main TU (si body) -->
+    <script>
+      (function(){
+        const KEY = 'appTheme';
+        const MAIN = document.getElementById('appMain'); // .app-main container
+
+        function applyTheme(theme){
+          if(!MAIN) return;
+          if(theme === 'dark'){
+            MAIN.classList.add('is-dark');   // ✅ weka theme hapa tu
+          } else {
+            MAIN.classList.remove('is-dark');
+          }
+          localStorage.setItem(KEY, theme);
+        }
+
+        // expose kwa vitufe vya onclick
+        window.setTheme = applyTheme;
+
+        // anzisha kwa thamani iliyohifadhiwa
+        applyTheme(localStorage.getItem(KEY) || 'light');
+
+        // toggle kwenye element yoyote yenye data-theme-toggle
+        document.addEventListener('click', function(e){
+          const t = e.target.closest('[data-theme-toggle]');
+          if(!t || !MAIN) return;
+          const isDark = MAIN.classList.contains('is-dark');
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+      })();
+    </script>
+
+    <!-- 🧹 JS USAFI: usiruhusu classes/attrs za dark kugusa <html>/<body>/topbar -->
+    <script>
+      (function(){
+        const html = document.documentElement;
+        const body = document.body;
+        const topbarGuard = document.querySelector('.topbar-guard') || document.querySelector('.topbar');
+
+        // Darasa/attribute zinazojulikana kubadilisha mwonekano wa juu
+        const badBodyClasses = ['dark', 'theme-dark'];
+        const badHtmlClasses  = ['dark', 'theme-dark'];
+        const badTopbarClasses = ['navbar-dark', 'bg-dark', 'text-white', 'bg-black'];
+        const badAttrs = [
+          {node: html, name: 'data-theme'},
+          {node: html, name: 'data-bs-theme'},
+          {node: body, name: 'data-theme'},
+          {node: body, name: 'data-bs-theme'}
+        ];
+
+        function cleanOnce(){
+          badBodyClasses.forEach(c => body.classList.remove(c));
+          badHtmlClasses.forEach(c => html.classList.remove(c));
+          badAttrs.forEach(({node, name}) => node && node.removeAttribute(name));
+          if (topbarGuard) {
+            badTopbarClasses.forEach(c => topbarGuard.classList.remove(c));
+            // (Hiari) kama unatumia Bootstrap navbar, unaweza force light:
+            // topbarGuard.classList.add('navbar-light','bg-white');
+          }
+        }
+
+        // Safisha sasa
+        cleanOnce();
+
+        // Safisha kila theme toggle (kwa data-theme-toggle au setTheme)
+        document.addEventListener('click', (e) => {
+          if (e.target.closest('[data-theme-toggle]')) {
+            setTimeout(cleanOnce, 0);
+          }
+        });
+        const _setTheme = window.setTheme;
+        window.setTheme = function(theme){
+          _setTheme && _setTheme(theme);
+          cleanOnce();
+        };
+
+        // (Hiari) zima scripts ngumu zinazorudisha classes hizi:
+        // setInterval(cleanOnce, 500);
+      })();
+    </script>
+  {% endblock scripts %}
 </body>
 </html>

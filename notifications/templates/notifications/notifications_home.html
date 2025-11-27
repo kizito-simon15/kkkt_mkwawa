@@ -3,231 +3,193 @@
 
 {% block content %}
 <div class="notifications-container">
-    <!-- Header Row with Back Button, Title, and Menu Button -->
-    <div class="header-row">
-        <!-- Back Button -->
-        <button onclick="window.history.back()" class="back-btn">
-            <span class="emoji">⬅️</span>
-        </button>
+  <!-- Header -->
+  <div class="header-row">
+    <button onclick="window.history.back()" class="back-btn"><span class="emoji">⬅️</span></button>
+    <h2 class="notifications-title">📢 Notifications & SMS</h2>
+    {% include 'accounts/partials/menu_button_partial.html' %}
+  </div>
 
-        <!-- Notifications Title -->
-        <h2 class="notifications-title">📢 Notifications & SMS</h2>
+  <!-- Tiles (muonekano wa kisasa kama kwenye picha) -->
+  <section class="tiles-grid">
+    <!-- Send -->
+    <a href="{% url 'create_notification' %}" class="tile tile--blue">
+      <div class="tile__left">
+        <span class="tile__emoji">📩</span>
+        <div class="tile__text">
+          <h3 class="tile__title">Send SMS & Notifications</h3>
+          <p class="tile__desc">Broadcast messages to members</p>
+        </div>
+      </div>
+      <span class="tile__arrow">➜</span>
+    </a>
 
-        <!-- Menu Button Partial -->
-        {% include 'accounts/partials/menu_button_partial.html' %}
-    </div>
+    <!-- Sent -->
+    <a href="{% url 'notification_list' %}" class="tile tile--green">
+      <div class="tile__left">
+        <span class="tile__emoji">📤</span>
+        <div class="tile__text">
+          <h3 class="tile__title">Sent SMS & Notifications</h3>
+          <p class="tile__desc">View sent messages history</p>
+        </div>
+      </div>
+      <span class="tile__arrow">➜</span>
+    </a>
 
-    <!-- 🔔 Notifications Dashboard Buttons -->
-    <div class="notifications-buttons">
-        <!-- 📩 Send SMS & Notifications Button -->
-        <a href="{% url 'create_notification' %}" class="notifications-button send-button">
-            <div class="button-content">
-                <span class="emoji">📩</span>
-                <div class="text-container">
-                    <span class="button-text">Send SMS & Notifications</span>
-                    <span class="button-desc">Broadcast messages to members</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
-
-        <!-- 📤 Sent SMS & Notifications Button -->
-        <a href="{% url 'notification_list' %}" class="notifications-button sent-button">
-            <div class="button-content">
-                <span class="emoji">📤</span>
-                <div class="text-container">
-                    <span class="button-text">Sent SMS & Notifications</span>
-                    <span class="button-desc">View sent messages history</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
-
-        <!-- 💰 Check Balance Button -->
-        <a href="{% url 'sms_status' %}" class="notifications-button balance-button">
-            <div class="button-content">
-                <span class="emoji">💰</span>
-                <div class="text-container">
-                    <span class="button-text">Check Balance</span>
-                    <span class="button-desc">Monitor SMS credits & buy more</span>
-                </div>
-                <span class="more-info">➡️</span>
-            </div>
-        </a>
-    </div>
+    <!-- Balance -->
+    <a href="{% url 'sms_status' %}" class="tile tile--amber">
+      <div class="tile__left">
+        <span class="tile__emoji">💰</span>
+        <div class="tile__text">
+          <h3 class="tile__title">Check Balance</h3>
+          <p class="tile__desc">Monitor SMS credits & buy more</p>
+        </div>
+      </div>
+      <span class="tile__arrow">➜</span>
+    </a>
+  </section>
 </div>
 
-<!-- 🎨 Notifications Styling -->
 <style>
-    /* Container */
-    .notifications-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        padding: 20px;
-        box-sizing: border-box;
-        width: 100%;
-        overflow-x: hidden; /* Prevent horizontal scroll */
+  /* ===== Container + Header (desktop default) ===== */
+  .notifications-container{
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; padding:20px; box-sizing:border-box; width:100%;
+    overflow-x:hidden;
+  }
+  .header-row{
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; max-width:1200px; gap:10px; padding:0 10px; margin-bottom:18px;
+  }
+  .back-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; color:#007bff;
+    padding:8px 12px; border-radius:20px; border:none; cursor:pointer;
+    background:linear-gradient(130deg,#e3f2fd,#bbdefb);
+    box-shadow:0 2px 4px rgba(0,0,0,.1);
+    transition:background .3s, transform .2s;
+    white-space:nowrap;
+  }
+  .back-btn:hover{ background:#bbdefb; transform:scale(1.05); }
+  .notifications-title{
+    margin:0; font-size:clamp(20px,4vw,28px); font-weight:700; color:#333;
+    text-align:center; flex:1;
+  }
+
+  /* ===== Tiles Grid (desktop) ===== */
+  .tiles-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    gap:18px;
+    width:100%; max-width:1200px;
+    padding:0 10px; box-sizing:border-box;
+  }
+  .tile{
+    position:relative;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; padding:22px 22px; text-decoration:none; color:#fff;
+    border-radius:18px;
+    box-shadow:0 10px 20px rgba(0,0,0,.08), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition:transform .18s ease, box-shadow .18s ease;
+    overflow:hidden;
+  }
+  .tile:hover{ transform:translateY(-2px); box-shadow:0 16px 28px rgba(0,0,0,.12); }
+
+  .tile__left{ display:flex; align-items:center; gap:14px; min-width:0; }
+  .tile__emoji{
+    font-size:22px; line-height:1;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));
+  }
+  .tile__text{ min-width:0; }
+  .tile__title{
+    margin:0 0 6px 0; font-size:18px; font-weight:800; letter-spacing:.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tile__desc{
+    margin:0; font-size:14px; font-weight:600; opacity:.95;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tile__arrow{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:12px;
+    background:rgba(255,255,255,.28); font-weight:800;
+    flex-shrink:0;
+  }
+
+  /* ===== Gradients ===== */
+  .tile--blue  { background:linear-gradient(135deg,#42a5f5,#1976d2); }
+  .tile--green { background:linear-gradient(135deg,#66bb6a,#2e7d32); }
+  .tile--amber { background:linear-gradient(135deg,#ffca28,#fb8c00); }
+
+  /* ===== 📱 Mobile: header safi + tiles zisikatwe + chev aside ===== */
+  @media (max-width:768px){
+    .notifications-container{
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      padding-top:max(12px, env(safe-area-inset-top));
+      overflow-x:hidden;
     }
 
-    /* Header Row Styling */
-    .header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        max-width: 100%;
-        margin-bottom: 25px;
-        padding: 0 10px;
-        box-sizing: border-box;
-        gap: 10px; /* Space between elements */
+    /* Header: back | title | menu; menu isikatwe na isogee kidogo kushoto */
+    .header-row{
+      display:grid;
+      grid-template-columns:44px 1fr minmax(44px, max-content);
+      align-items:center; gap:8px;
+      width:100%; max-width:1200px; padding:0 8px; margin-bottom:16px;
+    }
+    .header-row .back-btn{
+      grid-column:1; justify-self:start; min-width:44px; min-height:44px;
+    }
+    .header-row .notifications-title{
+      grid-column:2; text-align:center;
+      font-size:clamp(18px,5vw,22px);
+      line-height:1.25;
+      min-width:0;
+      white-space:normal;            /* ruhusu mistari 2-3 */
+      text-wrap:balance;
+      overflow-wrap:break-word;
+    }
+    .header-row > *:last-child{
+      grid-column:3; justify-self:end;
+      min-width:max-content; white-space:nowrap;
+      transform:translateX(-4px);
+      padding-right:max(4px, env(safe-area-inset-right));
     }
 
-    /* Back Button Styling */
-    .back-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0; /* Prevent shrinking too much */
-    }
+    /* Tiles: safu 1, text iwrap, chev absolute kulia */
+    .tiles-grid{ grid-template-columns:1fr; gap:16px; padding:0 8px; }
 
-    .back-btn .emoji {
-        font-size: clamp(16px, 3vw, 20px);
+    .tile{
+      padding:16px 14px;
+      border-radius:18px;
+      min-height:106px;
     }
+    .tile__left{ gap:12px; min-width:0; padding-right:58px; }
+    .tile__emoji{ font-size:24px; }
+    .tile__text{ min-width:0; }
+    .tile__title,
+    .tile__desc{
+      white-space:normal;            /* ondoa ellipsis kwenye simu */
+      overflow:visible;
+      text-overflow:clip;
+      line-height:1.25;
+    }
+    .tile__title{ font-size:clamp(16px,4.6vw,18px); }
+    .tile__desc { font-size:clamp(12.5px,3.8vw,13.5px); }
 
-    .back-btn:hover {
-        background: #bbdefb;
-        transform: scale(1.05);
+    .tile__arrow{
+      position:absolute; right:10px; top:50%;
+      transform:translateY(-50%);
+      width:36px; height:36px;
+      background:rgba(255,255,255,.9);
+      color:#1f2937;
+      box-shadow:0 4px 10px rgba(2,8,23,.1);
     }
+  }
 
-    .notifications-title {
-        font-size: clamp(20px, 4vw, 28px); /* Scale with viewport, max matches original */
-        font-weight: 600; /* iPhone-like weight */
-        margin: 0; /* Adjusted for header row */
-        color: #333;
-        flex-grow: 1; /* Take available space */
-        text-align: center;
-        white-space: normal; /* Allow wrapping */
-    }
-
-    .notifications-buttons {
-        width: 100%;
-        max-width: 100%; /* Respect parent container */
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px; /* iPhone-like spacing */
-        overflow-x: hidden;
-    }
-
-    .notifications-button {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%; /* Full width of container */
-        height: 85px; /* Adjusted for description */
-        text-decoration: none;
-        font-size: 18px;
-        font-weight: 600; /* iPhone-like weight */
-        padding: 0 20px;
-        color: white;
-        background-size: 200% 100%;
-        border-radius: 20px; /* Rounded iPhone corners */
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* Subtle shadow */
-        transition: opacity 0.2s ease, background-position 0.3s ease;
-        box-sizing: border-box;
-    }
-
-    .button-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-    }
-
-    .emoji {
-        font-size: 28px;
-        margin-right: 12px;
-    }
-
-    .text-container {
-        flex-grow: 1;
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .button-text {
-        font-size: 18px;
-    }
-
-    .button-desc {
-        font-size: 14px; /* Smaller for description */
-        font-weight: 400; /* Lighter weight */
-        color: rgba(255, 255, 255, 0.85); /* Slightly transparent white */
-        margin-top: 2px; /* Space between title and description */
-    }
-
-    .more-info {
-        font-size: 24px;
-        transition: transform 0.2s ease;
-    }
-
-    /* Button color gradients (softened for iPhone aesthetic) */
-    .send-button {
-        background: linear-gradient(130deg, #42a5f5, #1976d2); /* Softer blue */
-    }
-    .sent-button {
-        background: linear-gradient(130deg, #66bb6a, #4caf50); /* Softer green */
-    }
-    .balance-button {
-        background: linear-gradient(130deg, #ffca28, #ffb300); /* Softer yellow-orange */
-    }
-
-    /* Hover effects */
-    .notifications-button:hover {
-        opacity: 0.9; /* Subtle fade for iPhone-like feedback */
-        background-position: right center; /* Gradient shift */
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Deeper shadow */
-    }
-    .notifications-button:hover .more-info {
-        transform: translateX(5px); /* Gentle arrow movement */
-    }
-
-    @media screen and (max-width: 768px) {
-        .notifications-title {
-            font-size: clamp(18px, 3.5vw, 24px); /* Slightly smaller on small screens */
-        }
-
-        .notifications-button {
-            font-size: 16px;
-            height: 75px; /* Compact for mobile with description */
-            padding: 0 15px;
-        }
-        .emoji {
-            font-size: 24px;
-        }
-        .button-text {
-            font-size: 16px;
-        }
-        .button-desc {
-            font-size: 12px;
-        }
-        .more-info {
-            font-size: 20px;
-        }
-    }
+  @media (max-width:380px){
+    .tile__left{ padding-right:52px; }
+    .tile__arrow{ right:8px; width:34px; height:34px; }
+  }
 </style>
 {% endblock %}

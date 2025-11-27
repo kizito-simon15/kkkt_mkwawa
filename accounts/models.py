@@ -48,17 +48,26 @@ class CustomUser(AbstractUser):
         validators=[phone_validator],
         help_text="Format: +255XXXXXXXXX (9 digits after +255).",
     )
-
+    # -----------------------------------------------
+    # User role types (expanded for all key positions)
+    # -----------------------------------------------
     USER_TYPES = [
         ("ADMIN", "Admin (Superuser)"),
-        ("CHURCH_MEMBER", "Church Member"),
+        ("PASTOR", "Pastor / Church Minister"),
+        ("EVANGELIST", "Evangelist"),
+        ("SECRETARY", "Parish Council Secretary"),
+        ("TREASURER", "Parish Treasurer / Finance Chair"),
+        ("CHAIRPERSON", "Church Chairperson"),
+        ("MEMBER", "Regular Church Member"),
     ]
+
     user_type = models.CharField(
         max_length=30,
         choices=USER_TYPES,
-        default="CHURCH_MEMBER",
+        default="MEMBER",
         help_text="Indicates the role this user will have in the system.",
     )
+
 
     # Use a string reference to avoid circular imports at import-time
     church_member = models.OneToOneField(

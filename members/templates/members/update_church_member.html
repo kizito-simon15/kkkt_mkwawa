@@ -1,220 +1,241 @@
 {% extends 'base.html' %}
-
 {% block content %}
-<div class="form-container">
-    <!-- Header Row with Back Button, Title, and Menu Button -->
-    <div class="header-row">
-        <!-- Back Button -->
-        <button onclick="window.history.back()" class="back-btn">
-            <span class="emoji">⬅️</span>
+<div style="
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-start; min-height:100vh; padding:20px;
+    box-sizing:border-box; width:100%; overflow-x:hidden;
+">
+    <!-- Header -->
+    <div style="
+        display:flex; align-items:center; justify-content:space-between;
+        width:100%; margin-bottom:15px; padding:0 10px; box-sizing:border-box; gap:10px;
+    ">
+        <!-- Back -->
+        <button onclick="window.history.back()" style="
+            display:inline-flex; align-items:center; justify-content:center;
+            font-size:clamp(12px,2.5vw,14px); font-weight:bold; color:#007bff;
+            padding:8px 12px; border-radius:20px;
+            background:linear-gradient(130deg,#e3f2fd,#bbdefb);
+            box-shadow:0 2px 4px rgba(0,0,0,0.1); border:none; cursor:pointer;
+            transition:background 0.3s ease,transform 0.2s ease; white-space:nowrap;
+        " onmouseover="this.style.background='linear-gradient(130deg,#bbdefb,#bbdefb)';this.style.transform='scale(1.05)'"
+        onmouseout="this.style.background='linear-gradient(130deg,#e3f2fd,#bbdefb)';this.style.transform='scale(1)'">
+            ⬅️
         </button>
 
-        <!-- Header Title -->
-        <h2 class="header-title">✏️ Update Church Member: {{ church_member.full_name }}</h2>
+        <h2 style="
+            font-size:clamp(18px,4vw,22px); font-weight:bold; color:#007bff;
+            margin:0; flex-grow:1; text-align:center;
+        ">✏️ Update Church Member: {{ church_member.full_name }}</h2>
 
-        <!-- Menu Button Partial -->
         {% include 'accounts/partials/menu_button_partial.html' %}
     </div>
 
     <!-- Form -->
-    <form method="POST" enctype="multipart/form-data" class="update-form">
+    <form method="POST" enctype="multipart/form-data" style="
+        display:flex; flex-direction:column; gap:15px; align-items:center;
+        width:100%; padding:0 10px; box-sizing:border-box;
+    ">
         {% csrf_token %}
-        {% for field in form %}
-        <div class="form-group">
-            <label for="{{ field.id_for_label }}" class="form-label">
-                {{ field.label }}
-                {% if field.field.required %}
-                <span class="required">*</span>
-                {% endif %}
-            </label>
-            {{ field }}
-            {% if field.errors %}
-            <span class="error-message">{{ field.errors|join:", " }}</span>
-            {% endif %}
-        </div>
-        {% endfor %}
 
-        <!-- Submit Button -->
-        <div class="button-container">
-            <button type="submit" class="submit-button">
-                💾 Update Church Member
-            </button>
+        {% if messages %}
+        <div aria-live="polite" style="width:100%;max-width:100%;">
+            {% for message in messages %}
+            <p style="text-align:center;margin:6px 0;
+                color:{% if 'success' in message.tags %}#0c713a{% elif 'warning' in message.tags %}#9a6b00{% elif 'error' in message.tags %}#b00020{% else %}#333{% endif %};">
+                {{ message|safe }}
+            </p>
+            {% endfor %}
         </div>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+        <div style="color:#b00020;text-align:center;margin-bottom:8px;">
+            {% for e in form.non_field_errors %}
+            <div>{{ e }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div style="width:100%; max-width:600px;">
+            <!-- Basic Info -->
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Full Name *</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<small style="color:red;">{{ form.full_name.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Age</label>
+                {{ form.age }}
+                {% if form.age.errors %}<small style="color:red;">{{ form.age.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Gender *</label>
+                {{ form.gender }}
+                {% if form.gender.errors %}<small style="color:red;">{{ form.gender.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Phone Number *</label>
+                {{ form.phone_number }}
+                {% if form.phone_number.errors %}<small style="color:red;">{{ form.phone_number.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Address *</label>
+                {{ form.address }}
+                {% if form.address.errors %}<small style="color:red;">{{ form.address.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <!-- Member Status -->
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Member Status *</label>
+                {{ form.status }}
+                {% if form.status.errors %}<small style="color:red;">{{ form.status.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <!-- Baptism -->
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Baptized?</label>
+                <div class="yesno">
+                    <label><input type="radio" name="is_baptised_ui" value="True"> Yes</label>
+                    <label><input type="radio" name="is_baptised_ui" value="False"> No</label>
+                </div>
+                <div style="display:none;">{{ form.is_baptised }}</div>
+            </div>
+
+            <div id="baptismExtra" style="display:none;">
+                <div style="margin-bottom:10px;">
+                    <label style="font-weight:bold;">Year of Baptism</label>
+                    <input id="baptismYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" />
+                    <small>Enter year only (e.g. 2018). Will be saved as 01-01 of that year.</small>
+                    <div style="display:none;">{{ form.date_of_baptism }}</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-weight:bold;">Receives Holy Communion?</label>
+                    <div class="yesno">
+                        <label><input type="radio" name="receives_holy_communion" value="True"> Yes</label>
+                        <label><input type="radio" name="receives_holy_communion" value="False"> No</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirmation -->
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Confirmed?</label>
+                <div class="yesno">
+                    <label><input type="radio" name="is_confirmed_ui" value="True"> Yes</label>
+                    <label><input type="radio" name="is_confirmed_ui" value="False"> No</label>
+                </div>
+                <div style="display:none;">{{ form.is_confirmed }}</div>
+            </div>
+
+            <div id="confirmationExtra" style="display:none;">
+                <div style="margin-bottom:10px;">
+                    <label style="font-weight:bold;">Year of Confirmation</label>
+                    <input id="confirmationYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" />
+                    <small>Enter year only (e.g. 2020).</small>
+                    <div style="display:none;">{{ form.date_confirmed }}</div>
+                </div>
+            </div>
+
+            <!-- Marital Status -->
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Marital Status *</label>
+                {{ form.marital_status }}
+                {% if form.marital_status.errors %}<small style="color:red;">{{ form.marital_status.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div style="margin-bottom:10px;">
+                <label style="font-weight:bold;">Year of Marriage</label>
+                <input id="marriageYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" />
+                <small>Enter year only (e.g. 2016).</small>
+                <div style="display:none;">{{ form.date_of_marriage }}</div>
+            </div>
+
+            <div style="margin-bottom:10px; display:flex; align-items:center; gap:10px;">
+                <label style="font-weight:bold; margin:0;">Is a Church Leader?</label>
+                {{ form.is_this_church_member_a_leader }}
+            </div>
+        </div>
+
+        <button type="submit" style="
+            width:100%; max-width:100%; background:#007bff; color:white;
+            padding:12px; border:none; border-radius:8px; font-size:16px;
+            cursor:pointer; font-weight:bold;
+        ">💾 Save Changes</button>
     </form>
 
-    <!-- Back Button (Removed, now in header row) -->
+    <a href="{% url 'church_member_list' %}" style="
+        display:block; margin-top:15px; text-align:center;
+        color:#dc3545; font-weight:bold; text-decoration:none;
+        width:100%;
+    ">❌ Cancel</a>
 </div>
 
-<!-- Styling -->
 <style>
-    /* General Layout */
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    }
-
-    /* Container */
-    .form-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        min-height: 100vh;
-        padding: 20px;
-        box-sizing: border-box;
-        width: 100%;
-        overflow-x: hidden; /* Prevent horizontal scroll */
-    }
-
-    /* Header Row Styling */
-    .header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        max-width: 100%;
-        margin-bottom: 20px;
-        padding: 0 10px;
-        box-sizing: border-box;
-        gap: 10px; /* Space between elements */
-    }
-
-    /* Back Button Styling */
-    .back-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0; /* Prevent shrinking too much */
-    }
-
-    .back-btn .emoji {
-        font-size: clamp(16px, 3vw, 20px);
-    }
-
-    .back-btn:hover {
-        background: #bbdefb;
-        transform: scale(1.05);
-    }
-
-    /* Header Title */
-    .header-title {
-        font-size: clamp(18px, 4vw, 24px); /* Scale with viewport, max matches original */
-        font-weight: bold;
-        color: #007bff;
-        margin: 0; /* Adjusted for header row */
-        flex-grow: 1; /* Take available space */
-        text-align: center;
-        white-space: normal; /* Allow wrapping */
-    }
-
-    /* Form */
-    .update-form {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-        width: 100%;
-        max-width: 600px;
-        margin: 0 auto;
-    }
-
-    /* Form Group */
-    .form-group {
-        display: flex;
-        flex-direction: column;
-        margin-bottom: 10px;
-    }
-
-    .form-label {
-        font-size: 14px;
-        font-weight: bold;
-        margin-bottom: 5px;
-        color: #555;
-    }
-
-    /* iPhone-like Fields */
-    .custom-input, .custom-textarea, .custom-file, .custom-checkbox {
-        border: 1px solid #ccc;
-        padding: 12px 15px;
-        border-radius: 25px; /* Rounded corners */
-        font-size: 14px;
-        width: 100%; /* Ensures all fields are the same size */
-        box-sizing: border-box; /* Prevents padding from affecting size */
-        transition: border-color 0.3s ease;
-    }
-
-    .custom-input:focus, .custom-textarea:focus {
-        border-color: #007bff;
-        outline: none;
-    }
-
-    .custom-textarea {
-        resize: none;
-        height: 80px; /* Ensures textareas are the same size */
-    }
-
-    .custom-checkbox {
-        width: 20px;
-        height: 20px;
-        margin-top: 5px;
-    }
-
-    .error-message {
-        color: red;
-        font-size: 12px;
-        margin-top: 5px;
-    }
-
-    .required {
-        color: red;
-    }
-
-    /* Submit Button */
-    .button-container {
-        display: flex;
-        justify-content: center;
-    }
-
-    .submit-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        font-size: 16px;
-        font-weight: bold;
-        background: linear-gradient(130deg, #4caf50, #388e3c);
-        color: white;
-        padding: 12px 25px;
-        border: none;
-        border-radius: 25px; /* Rounded corners */
-        cursor: pointer;
-        transition: transform 0.2s ease, background 0.3s ease;
-    }
-
-    .submit-button:hover {
-        transform: scale(1.05);
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
-        .header-title {
-            font-size: clamp(16px, 3.5vw, 20px); /* Slightly smaller on small screens */
-        }
-
-        .submit-button {
-            font-size: 14px;
-            padding: 10px 20px;
-        }
-    }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width:100%; padding:12px; font-size:16px;
+    border-radius:8px; border:1px solid #ccc; box-sizing:border-box;
+}
+input:focus, select:focus, textarea:focus {
+    border-color:#007bff;
+    box-shadow:0 0 8px rgba(0,123,255,0.2);
+    outline:none;
+}
+.yesno { display:flex; align-items:center; }
+.yesno label { display:inline-flex; align-items:center; gap:8px; font-weight:500; }
+.yesno label + label { margin-left:16px; }
+input[type="radio"], input[type="checkbox"] { width:auto; height:auto; margin:0; transform:translateY(1px); }
 </style>
+
+<script>
+(function(){
+  function wireYesNo(uiName, modelName, extraId){
+    const uiRadios = document.querySelectorAll(`input[name="${uiName}"]`);
+    const modelInput = document.querySelector(`input[name="${modelName}"]`);
+    const extra = extraId ? document.getElementById(extraId) : null;
+
+    function refreshFromModel(){
+      const v = !!(modelInput && modelInput.checked);
+      uiRadios.forEach(r => r.checked = (r.value === String(v)));
+      if(extra){ extra.style.display = v ? 'block' : 'none'; }
+    }
+
+    function applyToModel(){
+      const picked = Array.from(uiRadios).find(r => r.checked);
+      if(!modelInput) return;
+      if(picked){ modelInput.checked = (picked.value === 'True'); }
+      if(extra){ extra.style.display = picked && picked.value === 'True' ? 'block' : 'none'; }
+    }
+
+    uiRadios.forEach(r => r.addEventListener('change', applyToModel));
+    if(modelInput){ modelInput.addEventListener('change', refreshFromModel); }
+    refreshFromModel();
+  }
+
+  wireYesNo('is_baptised_ui', 'is_baptised', 'baptismExtra');
+  wireYesNo('is_confirmed_ui', 'is_confirmed', 'confirmationExtra');
+
+  function setupYearOnly(yearId, selectorHidden){
+    const y = document.getElementById(yearId);
+    const hidden = document.querySelector(selectorHidden);
+    if(!y || !hidden) return;
+    if(hidden.value && hidden.value.length >= 10){
+      y.value = hidden.value.slice(0,4);
+    }
+    y.addEventListener('input', ()=>{
+      const v = y.value.replace(/[^0-9]/g,'').slice(0,4);
+      y.value = v;
+      hidden.value = v ? `${v}-01-01` : '';
+    });
+  }
+
+  setupYearOnly('baptismYear', 'input[name="date_of_baptism"]');
+  setupYearOnly('confirmationYear', 'input[name="date_confirmed"]');
+  setupYearOnly('marriageYear', 'input[name="date_of_marriage"]');
+})();
+</script>
 {% endblock %}

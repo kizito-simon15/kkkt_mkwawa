@@ -1,25 +1,25 @@
 # sms/views.py
+import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages as dj_messages
 
 from sms.models import SentSMS
-from sms.utils import check_sms_balance, check_sms_status  # ✅ NextSMS-safe imports
+from sms.utils import check_sms_balance, check_sms_status
 
-
-# ✅ Allow only Admins & Superusers (for admin pages)
+# ✅ Allow only Admins & Superusers
 def is_admin_or_superuser(user):
     return user.is_authenticated and (user.is_superuser or getattr(user, "user_type", "") == "ADMIN")
 
 
+# -----------------------------------------
+# Utility helpers
+# -----------------------------------------
 def _normalize_balance(value):
-    """
-    Render-friendly balance. Accepts string/number/dict from utils.
-    """
+    """Make the API balance readable for the UI."""
     if isinstance(value, (int, float, str)):
         return value
     if isinstance(value, dict):
-        # Show something meaningful if we got an error dict
         err = value.get("error")
         if err:
             return f"Error: {err}"
@@ -27,98 +27,85 @@ def _normalize_balance(value):
     return "N/A"
 
 
-def _extract_status(resp) -> str:
+def _extract_status(api_response):
     """
-    Extract a human-friendly delivery status from check_sms_status() response.
-
-    Expected shapes:
-      - {"success": True, "status": "DELIVERED"}
-      - {"success": False, "status_code": 400, "error": "..."}
-      - {"success": True, "api_response": {"messages":[{"status":{"name":"DELIVERED"}}]}}
-    Fallback: "UNKNOWN"
+    Normalize delivery report from NextSMS v2.
+    Handles shapes like:
+      {"results": [{"status": {"groupName": "DELIVERED", ...}}]}
+      or {"messages": [{"status": {"name": "ENROUTE"}}]}
     """
-    # Simple/primary path from our utils
-    if isinstance(resp, dict):
-        status = resp.get("status")
-        if isinstance(status, str) and status:
-            return status
+    try:
+        data = api_response.get("data") or api_response
+        if not isinstance(data, dict):
+            return "UNKNOWN"
 
-        # Try to mine deeper if a raw API response is included
-        data = resp.get("api_response")
-        if isinstance(data, dict):
-            msgs = None
-            for key in ("messages", "results", "reports", "data", "items"):
-                val = data.get(key)
-                if isinstance(val, list) and val:
-                    msgs = val
-                    break
-                if isinstance(val, dict):
-                    msgs = [val]
-                    break
-            if msgs:
-                m0 = msgs[0]
-                if isinstance(m0, dict):
-                    st = m0.get("status")
-                    if isinstance(st, dict):
-                        return st.get("name") or st.get("groupName") or "UNKNOWN"
-                    if st:
-                        return str(st)
-                    # Other possible vendor fields
-                    for f in ("name", "messageStatus", "deliveryStatus"):
-                        if m0.get(f):
-                            return str(m0[f])
-
-        # If util flagged error explicitly
-        if resp.get("success") is False:
-            code = resp.get("status_code")
-            return f"ERROR:{code}" if code else "ERROR"
-
+        # Try common fields
+        for key in ("results", "messages", "reports", "data", "items"):
+            group = data.get(key)
+            if isinstance(group, list) and group:
+                st = group[0].get("status")
+                if isinstance(st, dict):
+                    return st.get("name") or st.get("groupName") or st.get("description") or "UNKNOWN"
+                elif isinstance(st, str):
+                    return st
+        # Fallback: maybe status at top-level
+        if "status" in data:
+            st = data["status"]
+            if isinstance(st, dict):
+                return st.get("name") or st.get("groupName") or "UNKNOWN"
+            return str(st)
+    except Exception as e:
+        logging.warning("Status parse error: %s", e)
     return "UNKNOWN"
 
 
-def _collect_rows_and_update_status():
+def _update_and_collect_sms_records():
     """
-    Read all SentSMS, fetch status via NextSMS (best-effort), persist normalized status.
-    Returns a list of dicts for templates.
+    Fetches all SentSMS records, refreshes their statuses via NextSMS,
+    and returns formatted rows for templates.
     """
     rows = []
     for sms in SentSMS.objects.all().order_by("-sent_at"):
         phone = sms.phone_number or ""
         req_id = sms.request_id or ""
+        status_str = sms.status
 
         if req_id:
-            status_resp = check_sms_status(message_id=req_id, to=phone)
-            status_str = _extract_status(status_resp)
-        else:
-            status_str = "UNKNOWN"
-
-        if status_str and status_str != sms.status:
-            sms.status = status_str
-            sms.save(update_fields=["status"])
+            api_resp = check_sms_status(message_id=req_id, to=phone)
+            if api_resp.get("success"):
+                new_status = _extract_status(api_resp)
+                if new_status and new_status != sms.status:
+                    sms.status = new_status
+                    sms.save(update_fields=["status"])
+                    status_str = new_status
+            else:
+                # Could be API/network error
+                status_str = "ERROR"
 
         rows.append({
             "id": sms.id,
             "sent_at": sms.sent_at.strftime("%Y-%m-%d %H:%M:%S") if sms.sent_at else "",
             "name": getattr(sms.recipient, "full_name", None) or getattr(sms.recipient, "name", None) or "-",
-            "phone": sms.phone_number,
+            "phone": phone,
             "message": sms.message,
             "status": status_str,
         })
     return rows
 
 
-# =========================
-# Admin area
-# =========================
+# -----------------------------------------
+# Admin Views
+# -----------------------------------------
 @login_required
 @user_passes_test(is_admin_or_superuser, login_url="login")
 def sms_status_view(request):
-    balance = _normalize_balance(check_sms_balance())   # "N/A" or number/string/error text
-    rows = _collect_rows_and_update_status()
+    """Shows all sent SMS messages, with updated statuses."""
+    balance = _normalize_balance(check_sms_balance())
+    messages_info = _update_and_collect_sms_records()
     context = {
         "balance": balance,
-        "total_sent_sms": len(rows),
-        "messages_info": rows,
+        "total_sent_sms": len(messages_info),
+        "messages_info": messages_info,
     }
     return render(request, "sms/sms_status.html", context)
 
@@ -144,17 +131,18 @@ def delete_all_sms(request):
     return render(request, "sms/delete_all_confirm.html")
 
 
-# =========================
-# Secretary area
-# =========================
+# -----------------------------------------
+# Secretary Views
+# -----------------------------------------
 @login_required
 def secretary_sms_status_view(request):
+    """Secretary view: shows sent SMS with current delivery status."""
     balance = _normalize_balance(check_sms_balance())
-    rows = _collect_rows_and_update_status()
+    messages_info = _update_and_collect_sms_records()
     context = {
         "balance": balance,
-        "total_sent_sms": len(rows),
-        "messages_info": rows,
+        "total_sent_sms": len(messages_info),
+        "messages_info": messages_info,
     }
     return render(request, "secretary/sms/sms_status.html", context)
 

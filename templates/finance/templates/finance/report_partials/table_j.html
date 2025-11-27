@@ -1,0 +1,112 @@
+{% load static %}
+
+<!-- finance/report_partials/table_j.html -->
+<h4>Table J — Signatures & Stamps</h4>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const imagesToPreload = [
+    "{% static 'images/signature1.png' %}",
+    "{% static 'images/signature2.png' %}",
+    "{% static 'images/signature3.png' %}",
+    "{% static 'images/signature4.png' %}",
+    "{% static 'images/stamp1.png' %}",
+    "{% static 'images/stamp2.png' %}"
+  ];
+  imagesToPreload.forEach((src) => { const img = new Image(); img.src = src; });
+});
+</script>
+
+<div style="margin-top: 20px;">
+  <!-- Parish Accountant -->
+  <p>
+    Parish Accountant
+    <br>
+    Name:
+    <u>{{ muhasibu_name|default:"________________________" }}</u>
+    <br>
+    Signature:
+    <img
+      src="{% static 'images/signature1.png' %}"
+      alt="Signature — Parish Accountant"
+      style="height: 50px; vertical-align: middle; margin-left: 10px;"
+      loading="lazy"
+    >
+    <br>
+    Date:
+    <strong>{{ current_datetime|date:"d M Y, H:i" }}</strong>
+  </p>
+
+  <!-- Parish Finance Chair -->
+  <p>
+    Parish Finance Chair
+    <br>
+    Name:
+    <u>{{ mwenyekiti_fedha_name|default:"________________________" }}</u>
+    <br>
+    Signature:
+    <img
+      src="{% static 'images/signature2.png' %}"
+      alt="Signature — Parish Finance Chair"
+      style="height: 50px; vertical-align: middle; margin-left: 10px;"
+      loading="lazy"
+    >
+    <br>
+    Date:
+    <strong>{{ current_datetime|date:"d M Y, H:i" }}</strong>
+  </p>
+
+  <!-- Parish Secretary -->
+  <p>
+    Parish Secretary
+    <br>
+    Name:
+    <u>{{ katibu_name|default:"________________________" }}</u>
+    <br>
+    Signature:
+    <img
+      src="{% static 'images/signature3.png' %}"
+      alt="Signature — Parish Secretary"
+      style="height: 50px; vertical-align: middle; margin-left: 10px;"
+      loading="lazy"
+    >
+    <br>
+    Date:
+    <strong>{{ current_datetime|date:"d M Y, H:i" }}</strong>
+  </p>
+
+  <!-- Parish Pastor -->
+  <p>
+    Parish Pastor
+    <br>
+    Name:
+    <u>{{ mchungaji_name|default:"________________________" }}</u>
+    <br>
+    Signature:
+    <img
+      src="{% static 'images/signature4.png' %}"
+      alt="Signature — Parish Pastor"
+      style="height: 50px; vertical-align: middle; margin-left: 10px;"
+      loading="lazy"
+    >
+    <br>
+    Date:
+    <strong>{{ current_datetime|date:"d M Y, H:i" }}</strong>
+  </p>
+</div>
+
+<!-- Stamps -->
+<div style="margin-top: 40px;">
+  <img
+    src="{% static 'images/stamp1.png' %}"
+    alt="Official Stamp 1"
+    style="height: 80px; margin-right: 50px;"
+    loading="lazy"
+  >
+  <img
+    src="{% static 'images/stamp2.png' %}"
+    alt="Official Stamp 2"
+    style="height: 80px;"
+    loading="lazy"
+  >
+</div>

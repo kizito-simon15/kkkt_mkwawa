@@ -1,101 +1,160 @@
+{% load static %}
+
+<!-- ==== PRINT button (haiathiri layout) ==== -->
+<div style="text-align:right; margin:10px 0;">
+  <button id="printLeaders"
+          style="padding:8px 12px; border-radius:9999px; border:1px solid #ddd; background:#f8f9fa; cursor:pointer;">
+    🖨️ Print
+  </button>
+</div>
+
 <div class="table-container" style="width: 100%; overflow-x: auto;">
-    <table class="styled-table" id="leaderTable" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-        <thead style="background-color: #007bff; color: white;">
-            <tr>
-                <th>🔢 S/N</th>
-                <th>🔢 Leader ID</th>
-                <th>✅ Status</th>
-                <th>🖼️ Passport</th>
-                <th>📛 Full Name</th>
-                <th>⚥ Gender</th>
-                <th>💼 Occupation</th>
-                <th>🏘️ Cell (Outstation)</th>
-                <th>⏳ Time in Service</th>
-                <th>⚙️ Actions</th>
-            </tr>
-        </thead>
-        <tbody id="leaderTableBody">
-            {% for leader in leaders %}
-                {% include 'leaders/partials/_leader_row.html' with leader=leader counter=forloop.counter %}
-            {% endfor %}
-        </tbody>
-    </table>
+  <table class="styled-table" id="leaderTable" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+    <thead style="background-color: #007bff; color: white;">
+      <tr>
+        <th>🔢 S/N</th>
+        <th>🔢 Leader ID</th>
+        <th>✅ Status</th>
+        <th>🖼️ Passport</th>
+        <th>📛 Full Name</th>
+        <th>⚥ Gender</th>
+        <th>💼 Occupation</th>
+        <th>🏘️ Cell (Outstation)</th>
+        <th>⏳ Time in Service</th>
+        <th>⚙️ Actions</th>
+      </tr>
+    </thead>
+    <tbody id="leaderTableBody">
+      {% for leader in leaders %}
+        {% include 'leaders/partials/_leader_row.html' with leader=leader counter=forloop.counter %}
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <p id="noResultsMessage" class="no-results"
    style="color: red; font-size: 16px; text-align: center; margin-top: 15px; display: none;">
-    ❌ No search results are found in the current filtering.
+  ❌ No search results are found in the current filtering.
 </p>
 
 <style>
-    .styled-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 16px;
-        text-align: left;
-        min-width: 800px;
-        overflow: hidden;
-    }
+  .styled-table{
+    width:100%; border-collapse:collapse; margin-top:10px; font-size:16px; text-align:left; min-width:800px; overflow:hidden;
+  }
+  .styled-table thead{ display:table-header-group; }
+  .styled-table thead tr{ background-color:#007bff; color:white; text-align:left; font-weight:bold; }
+  .styled-table th,.styled-table td{ padding:12px 15px; border-bottom:1px solid #ddd; white-space:nowrap; }
+  .profile-pic{ width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #ccc; }
 
-    .styled-table thead {
-        display: table-header-group;
-    }
+  /* Icons column buttons on-screen: acha mpangilio wako */
+  #leaderTable td:last-child a,
+  #leaderTable td:last-child button{
+    background:transparent !important; border:none !important; box-shadow:none !important; text-decoration:none !important; color:inherit; padding:0 6px;
+  }
 
-    .styled-table thead tr {
-        background-color: #007bff;
-        color: white;
-        text-align: left;
-        font-weight: bold;
-    }
-
-    .styled-table th, .styled-table td {
-        padding: 12px 15px;
-        border-bottom: 1px solid #ddd;
-        white-space: nowrap;
-    }
-
-    .profile-pic {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #ccc;
-    }
-
-    @media (max-width: 768px) {
-        .styled-table { font-size: 14px; min-width: 100%; }
-        .styled-table th, .styled-table td { padding: 8px; }
-    }
-
-    @media (max-width: 480px) {
-        .styled-table { font-size: 13px; }
-        .styled-table th, .styled-table td { padding: 6px; }
-        .profile-pic { width: 40px; height: 40px; }
-    }
+  @media (max-width:768px){ .styled-table{ font-size:14px; min-width:100%; } .styled-table th,.styled-table td{ padding:8px; } }
+  @media (max-width:480px){ .styled-table{ font-size:13px; } .styled-table th,.styled-table td{ padding:6px; } .profile-pic{ width:40px; height:40px; } }
 </style>
 
 <script>
-    function checkNoResults() {
-        let tableBody = document.getElementById("leaderTableBody");
-        let tableHead = document.querySelector(".styled-table thead");
-        let noResultsMessage = document.getElementById("noResultsMessage");
-        let rows = tableBody.querySelectorAll("tr");
-        let visibleRows = Array.from(rows).filter(row => row.style.display !== "none");
+  /* ===== No-results checker ===== */
+  function checkNoResults() {
+    const tableBody = document.getElementById("leaderTableBody");
+    const tableHead = document.querySelector(".styled-table thead");
+    const noResultsMessage = document.getElementById("noResultsMessage");
+    const rows = tableBody.querySelectorAll("tr");
+    const visibleRows = Array.from(rows).filter(r => r.style.display !== "none");
+    if (visibleRows.length === 0) { tableHead.style.display = "none"; noResultsMessage.style.display = "block"; }
+    else { tableHead.style.display = "table-header-group"; noResultsMessage.style.display = "none"; }
+  }
+  document.addEventListener("DOMContentLoaded", checkNoResults);
+  document.getElementById("searchName")?.addEventListener("input", checkNoResults);
+  document.getElementById("genderFilter")?.addEventListener("change", checkNoResults);
+  document.getElementById("occupationFilter")?.addEventListener("change", checkNoResults);
+  document.getElementById("cellFilter")?.addEventListener("change", checkNoResults);
+  document.getElementById("outstationFilter")?.addEventListener("change", checkNoResults);
 
-        if (visibleRows.length === 0) {
-            tableHead.style.display = "none";
-            noResultsMessage.style.display = "block";
-        } else {
-            tableHead.style.display = "table-header-group";
-            noResultsMessage.style.display = "none";
-        }
+  /* ===== PRINT (logo tu juu; safu 6 tu; vichwa bila emoji) ===== */
+  (function(){
+    const btn = document.getElementById('printLeaders');
+    if (!btn) return;
+    const LOGO_URL = "{% static 'images/church.png' %}";
+
+    btn.addEventListener('click', function(){
+      const table = document.getElementById('leaderTable');
+      if (!table) return;
+
+      const html = `
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Leaders</title>
+<style>
+  :root{ --blue:#007bff; }
+  body{ font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial; padding:16px; }
+  .wrap{ max-width: 930px; margin: 0 auto; }
+  .print-header{ text-align:center; margin-bottom:10px; }
+  .print-header img{ display:block; margin:0 auto; max-height:70px; width:auto; }
+
+  .styled-table{ width:100%; border-collapse:collapse; font-size:16px; }
+  .styled-table thead tr{ background:var(--blue); color:#fff; }
+  .styled-table th,.styled-table td{ padding:12px 15px; border-bottom:1px solid #ddd; white-space:nowrap; }
+
+  /* FICHA SAFU zisizohitajika: 3(Status),4(Passport),9(Time),10(Actions) */
+  .styled-table th:nth-child(3), .styled-table td:nth-child(3),
+  .styled-table th:nth-child(4), .styled-table td:nth-child(4),
+  .styled-table th:nth-child(9), .styled-table td:nth-child(9),
+  .styled-table th:nth-child(10), .styled-table td:nth-child(10){ display:none; }
+
+  /* Badili vichwa vya safu zilizobaki bila emoji */
+  .styled-table thead th{ font-size:0; }
+  .styled-table thead th:nth-child(1)::after{ content:"S/N"; font-size:13px; }
+  .styled-table thead th:nth-child(2)::after{ content:"Leader ID"; font-size:13px; }
+  .styled-table thead th:nth-child(5)::after{ content:"Full Name"; font-size:13px; }
+  .styled-table thead th:nth-child(6)::after{ content:"Gender"; font-size:13px; }
+  .styled-table thead th:nth-child(7)::after{ content:"Occupation"; font-size:13px; }
+  .styled-table thead th:nth-child(8)::after{ content:"Cell (Outstation)"; font-size:13px; }
+
+  /* Ondoa “mstari wa katikati” */
+  .styled-table th,.styled-table td{ border-left:none; border-right:none; }
+
+  /* Dumisha rangi ya header wakati wa print */
+  @media print{ .styled-table thead tr{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="print-header">
+      <img src="${LOGO_URL}" alt="Church Logo">
+    </div>
+    ${table.outerHTML}
+  </div>
+</body>
+</html>`;
+
+      const w = window.open('', '_blank');
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      w.addEventListener('load', function(){ w.focus(); w.print(); w.close(); });
+    });
+  })();
+</script>
+
+<script>
+  /* ===== Ondoa maandishi "View/Edit/Delete" – icon tu zibaki (on-screen) ===== */
+  (function () {
+    const SELECTOR = '#leaderTable tbody td:last-child a, #leaderTable tbody td:last-child button';
+    const WORDS = /(View|Edit|Delete|Tazama|Hariri|Futa)/gi;
+    function stripLabelsIn(el){
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(n=>{ const t=n.textContent.replace(WORDS,'').trim(); if(!t) n.remove(); else n.textContent=t; });
+      el.querySelectorAll('span,strong,small,em,b').forEach(tag=>{ if(!tag.querySelector('i,svg,img') && (tag.textContent||'').trim()==='') tag.remove(); });
+      el.normalize();
     }
-
-    document.addEventListener("DOMContentLoaded", checkNoResults);
-    document.getElementById("searchName").addEventListener("input", checkNoResults);
-    document.getElementById("genderFilter").addEventListener("change", checkNoResults);
-    document.getElementById("occupationFilter").addEventListener("change", checkNoResults);
-    document.getElementById("cellFilter").addEventListener("change", checkNoResults);
-    document.getElementById("outstationFilter").addEventListener("change", checkNoResults);
+    function run(){ document.querySelectorAll(SELECTOR).forEach(stripLabelsIn); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  })();
 </script>

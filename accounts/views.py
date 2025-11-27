@@ -21,7 +21,12 @@ from settings.models import Year
 # Helpers
 # -------------------------------------------------
 def is_admin_or_superuser(user):
-    return user.is_authenticated and (user.is_superuser or user.user_type == "ADMIN")
+    """
+    Checks if user is admin, superuser, or holds a finance leadership role.
+    """
+    allowed_roles = ["ADMIN", "TREASURER", "FINANCE_CHAIR"]
+    return user.is_authenticated and (user.is_superuser or user.user_type in allowed_roles)
+
 
 
 def get_ignored_paths():
@@ -59,13 +64,36 @@ def _safe_last_path(request, last_path: str | None) -> str | None:
 
 def handle_user_redirection(user):
     """
-    Redirect user to the appropriate dashboard based on role.
+    Redirect user to the appropriate dashboard based on their assigned role.
+    Supports all key church roles: Admin, Pastor, Evangelist, Secretary,
+    Treasurer/Finance Chair, Chairperson, and Member.
     """
+    # 1️⃣ Admin / Superuser
     if user.is_superuser or user.user_type == "ADMIN":
         return redirect("admin_dashboard")
 
-    if user.user_type == "CHURCH_MEMBER":
-        # If the member is also a leader, route by occupation
+    # 2️⃣ Pastor
+    if user.user_type == "PASTOR":
+        return redirect("pastor_dashboard")
+
+    # 3️⃣ Evangelist
+    if user.user_type == "EVANGELIST":
+        return redirect("evangelist_dashboard")
+
+    # 4️⃣ Secretary
+    if user.user_type == "SECRETARY":
+        return redirect("secretary_dashboard")
+
+    # 5️⃣ Treasurer or Finance Chair
+    if user.user_type in ["TREASURER", "FINANCE_CHAIR"]:
+        return redirect("accountant_dashboard")
+
+    # 6️⃣ Chairperson (unaweza kuunda dashboard yake maalum baadaye)
+    if user.user_type == "CHAIRPERSON":
+        return redirect("member_dashboard")
+
+    # 7️⃣ Church Member (with or without leadership role)
+    if user.user_type in ["MEMBER", "CHURCH_MEMBER"]:
         if hasattr(user, "church_member") and hasattr(user.church_member, "leader"):
             leader = user.church_member.leader
             if leader.occupation == "Senior Pastor":
@@ -74,11 +102,14 @@ def handle_user_redirection(user):
                 return redirect("evangelist_dashboard")
             elif leader.occupation == "Parish Council Secretary":
                 return redirect("secretary_dashboard")
-            elif leader.occupation == "Parish Treasurer":
+            elif leader.occupation in ["Parish Treasurer", "Finance Chairperson"]:
                 return redirect("accountant_dashboard")
+        # Default for normal members
         return redirect("member_dashboard")
 
+    # 8️⃣ Backup – if role not recognized
     return redirect("login")
+
 
 
 def time_since(dt):
@@ -238,19 +269,112 @@ def secretary_dashboard(request):
     return render(request, "accounts/secretary_dashboard.html", context)
 
 
-@login_required(login_url="login")
-def accountant_dashboard(request):
-    current_system_year = now().year
-    current_year_entry = Year.objects.filter(is_current=True).first()
-    if current_year_entry and current_year_entry.year != current_system_year:
-        current_year_entry.is_current = False
-        current_year_entry.save()
-        new_year_entry, _ = Year.objects.get_or_create(year=current_system_year)
-        new_year_entry.is_current = True
-        new_year_entry.save()
-    elif not current_year_entry:
-        Year.objects.create(year=current_system_year, is_current=True)
+from django.contrib.auth.decorators import login_required, user_passes_test
 
+def is_finance_user(user):
+    """
+    Allow access to Finance roles only (Finance Chairperson or Treasurer).
+    """
+    return user.is_authenticated and user.user_type in ["TREASURER", "FINANCE_CHAIR", "ACCOUNTANT", "ADMIN", "SUPERUSER"]
+
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.utils.timezone import now
+from .models import CustomUser
+from settings.models import Year
+
+# =========================================================
+# ✅ HELPER FUNCTION: ruhusu finance roles pekee
+# =========================================================
+# =========================================================
+# ✅ FINAL VERSION — Finance roles access check
+# =========================================================
+def is_finance_user(user):
+    """
+    Ruhusu watumiaji wenye roles za kifedha pekee:
+    Superuser, Admin, Treasurer, Finance Chairperson, Accountant, Finance Secretary.
+    """
+    if not user.is_authenticated:
+        return False
+
+    # List of allowed finance-related roles
+    finance_roles = {
+        "ADMIN",
+        "TREASURER",
+        "FINANCE_CHAIR",
+        "ACCOUNTANT",
+        "FINANCE_SECRETARY",
+        "FINANCE_MANAGER",
+        "PARISH_TREASURER",
+    }
+
+    # Normalize (convert to uppercase to avoid mismatch)
+    role = (user.user_type or "").strip().upper()
+
+    # Debug line: itaonekana kwenye terminal
+    print(f"🔍 Access check → username={user.username}, role={role}")
+
+    # Allow if Superuser or in list
+    allowed = user.is_superuser or role in finance_roles
+
+    print(f"✅ Access allowed: {allowed}")
+    return allowed
+
+
+# ======================
+# ✅ Custom Access Decorator (final version)
+# ======================
+from django.contrib import messages
+from django.shortcuts import redirect
+from functools import wraps
+
+def finance_user_required(view_func):
+    """
+    Ruhusu watumiaji wenye roles za kifedha pekee:
+    Superuser, Admin, Treasurer, Finance Chairperson, Accountant, Finance Secretary, Parish Treasurer.
+    Kama si mmoja wao → mpeleke login na ujumbe mzuri badala ya 403.
+    """
+    @wraps(view_func)
+    def _wrapped_view(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            messages.error(request, "⚠️ Tafadhali login kwanza.")
+            return redirect("login")
+
+        role = (request.user.user_type or "").strip().upper()
+        finance_roles = {
+            "ADMIN",
+            "TREASURER",
+            "FINANCE_CHAIR",
+            "ACCOUNTANT",
+            "FINANCE_SECRETARY",
+            "PARISH_TREASURER",
+        }
+
+        print(f"🔍 Access check → username={request.user.username}, ROLE={role}")
+
+        if request.user.is_superuser or role in finance_roles:
+            print(f"✅ Access granted to {request.user.username}")
+            return view_func(request, *args, **kwargs)
+        else:
+            messages.error(
+                request,
+                "🚫 Huna ruhusa ya kufungua ukurasa wa fedha. Wasiliana na Admin kwa ruhusa."
+            )
+            return redirect("login")
+    return _wrapped_view
+
+
+# ======================
+# 💰 ACCOUNTANT DASHBOARD (Optimized & Safe)
+# ======================
+@login_required(login_url="login")
+@finance_user_required
+def accountant_dashboard(request):
+    """
+    Dashboard for finance-related users (Finance Chairperson, Treasurer, Accountant, Finance Secretary, etc.).
+    Ensures the current system year is correctly synced and loads all finance analytics.
+    """
+    from django.utils.timezone import now
+    from settings.models import Year
     from .utils import (
         get_general_finance_analysis,
         get_general_sacraments_analysis,
@@ -261,6 +385,25 @@ def accountant_dashboard(request):
         get_general_data_analysis,
     )
 
+    # 🕒 Ensure the current year record is active in the database
+    current_year = now().year
+    current_entry = Year.objects.filter(is_current=True).first()
+
+    if not current_entry or current_entry.year != current_year:
+        # Disable old current year
+        if current_entry:
+            current_entry.is_current = False
+            current_entry.save()
+
+        # Create or update new year as current
+        new_entry, _ = Year.objects.get_or_create(year=current_year)
+        new_entry.is_current = True
+        new_entry.save()
+
+    # 🧠 Debug log (useful in development)
+    print(f"🚀 {request.user.username} accessing Accountant Dashboard ({request.user.user_type})")
+
+    # 📊 Collect all analytic data
     context = {
         "general_finance_data": get_general_finance_analysis(),
         "general_sacraments_data": get_general_sacraments_analysis(),
@@ -270,7 +413,12 @@ def accountant_dashboard(request):
         "members_distribution_data": get_members_distribution_analysis(),
         "general_data_analysis": get_general_data_analysis(),
     }
+
+    # ✅ Render the accountant dashboard template
     return render(request, "accounts/accountant_dashboard.html", context)
+
+
+
 
 
 @login_required(login_url="login")
@@ -615,3 +763,35 @@ def forgot_password(request):
     })
 
 
+# -------------------------------------------------
+# ✅ Admin Create & Manage Users
+# -------------------------------------------------
+from .forms import AdminCreateUserForm  # hakikisha hii ipo juu ya file lako
+
+@login_required(login_url="login")
+@user_passes_test(is_admin_or_superuser, login_url="login")
+def create_user_view(request):
+    """
+    Allow admin to create accounts for pastors, secretaries, treasurers, or members.
+    """
+    if request.method == "POST":
+        form = AdminCreateUserForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "✅ New user account created successfully!")
+            return redirect("user_list_view")
+        else:
+            messages.error(request, "⚠️ Please correct the errors below.")
+    else:
+        form = AdminCreateUserForm()
+    return render(request, "accounts/create_user.html", {"form": form})
+
+
+@login_required(login_url="login")
+@user_passes_test(is_admin_or_superuser, login_url="login")
+def user_list_view(request):
+    """
+    Show all registered user accounts for admin management.
+    """
+    users = CustomUser.objects.all().order_by("-date_created")
+    return render(request, "accounts/user_list.html", {"users": users})

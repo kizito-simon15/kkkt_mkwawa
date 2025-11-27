@@ -1,45 +1,139 @@
+{% load static humanize %}
+
 <!-- finance/report_partials/table_d.html -->
-<h4>Table D — Fellowship Contributions for {{ current_month }}/{{ current_year }}</h4>
-<table style="border-collapse: collapse; width: 100%; margin-bottom: 1em;">
-  <thead>
-    <tr style="background-color: #16ec28;">
-      <th style="padding: 8px; border: 1px solid #ccc;">D</th>
-      <th style="padding: 8px; border: 1px solid #ccc;">Fellowship Contribution</th>
-      <th style="padding: 8px; border: 1px solid #ccc;">Amount(TZS)</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for item in fellowship_data %}
+
+<style>
+  .report-card {border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:16px 0;background:#fff}
+  .report-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .report-title {font-weight:700;margin:0}
+  .report-pill {font-size:.9rem;padding:4px 10px;border-radius:999px;background:#ecfeff;border:1px solid #bae6fd}
+  .muted {color:#6b7280;font-size:.9rem}
+  .filter-bar {display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}
+  .filter-bar .field {display:flex;flex-direction:column;gap:4px}
+  .filter-bar input[type="date"], .filter-bar select, .filter-bar input[type="number"] {
+    border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;min-height:36px
+  }
+  .filter-bar button {border:1px solid #0ea5e9;border-radius:8px;padding:8px 12px;cursor:pointer;background:#e0f2fe}
+  .tbl {width:100%;border-collapse:collapse;margin-top:12px}
+  .tbl th, .tbl td {border:1px solid #e5e7eb;padding:8px;text-align:left}
+  .tbl thead th {background:#bbf7d0} /* light green */
+  .right {text-align:right}
+  .empty {padding:8px;color:#6b7280}
+</style>
+
+<div class="report-card" id="table-d">
+  <div class="report-header">
+    <h4 class="report-title">Table D — Fellowship Contributions</h4>
+    <span class="report-pill">
+      Period: {{ period_label|default:"—" }}
+    </span>
+  </div>
+  <div class="muted">Generated on: {{ current_datetime|date:"d M Y, H:i" }}</div>
+
+  <!-- FILTERS (GET) -->
+  <form method="get" class="filter-bar">
+    <!-- Scope -->
+    <div class="field">
+      <label for="tbD-scope">Scope</label>
+      <select id="tbD-scope" name="scope">
+        <option value="day"   {% if report_scope == "day" %}selected{% endif %}>Day</option>
+        <option value="week"  {% if report_scope == "week" %}selected{% endif %}>Week</option>
+        <option value="month" {% if report_scope == "month" %}selected{% endif %}>Month</option>
+        <option value="year"  {% if report_scope == "year" %}selected{% endif %}>Year</option>
+      </select>
+    </div>
+
+    <!-- Day/Week pivot date -->
+    <div class="field" id="tbD-field-date">
+      <label for="tbD-date">Date</label>
+      <input id="tbD-date" type="date" name="date" value="{{ period_start|date:'Y-m-d' }}">
+    </div>
+
+    <!-- Month/Year fields -->
+    <div class="field" id="tbD-field-month">
+      <label for="tbD-month">Month</label>
+      <select id="tbD-month" name="month">
+        {% with sel_month=period_start|date:'n' %}
+          <option value="1"  {% if sel_month|default:"1"  == '1'  %}selected{% endif %}>January</option>
+          <option value="2"  {% if sel_month|default:"1"  == '2'  %}selected{% endif %}>February</option>
+          <option value="3"  {% if sel_month|default:"1"  == '3'  %}selected{% endif %}>March</option>
+          <option value="4"  {% if sel_month|default:"1"  == '4'  %}selected{% endif %}>April</option>
+          <option value="5"  {% if sel_month|default:"1"  == '5'  %}selected{% endif %}>May</option>
+          <option value="6"  {% if sel_month|default:"1"  == '6'  %}selected{% endif %}>June</option>
+          <option value="7"  {% if sel_month|default:"1"  == '7'  %}selected{% endif %}>July</option>
+          <option value="8"  {% if sel_month|default:"1"  == '8'  %}selected{% endif %}>August</option>
+          <option value="9"  {% if sel_month|default:"1"  == '9'  %}selected{% endif %}>September</option>
+          <option value="10" {% if sel_month|default:"1"  == '10' %}selected{% endif %}>October</option>
+          <option value="11" {% if sel_month|default:"1"  == '11' %}selected{% endif %}>November</option>
+          <option value="12" {% if sel_month|default:"1"  == '12' %}selected{% endif %}>December</option>
+        {% endwith %}
+      </select>
+    </div>
+
+    <div class="field" id="tbD-field-year">
+      <label for="tbD-year">Year</label>
+      <input id="tbD-year" type="number" name="year"
+             value="{% if year %}{{ year }}{% else %}{{ period_start|date:'Y' }}{% endif %}" step="1">
+    </div>
+
+    <button type="submit">Apply</button>
+  </form>
+
+  <!-- DATA TABLE (no totals here) -->
+  <table class="tbl">
+    <thead>
       <tr>
-        <!-- D column -->
-        <td style="padding: 8px; border: 1px solid #ccc;">
-          {{ forloop.counter }}
-        </td>
-
-        <!-- The name of the special contribution (Fellowship) -->
-        <td style="padding: 8px; border: 1px solid #ccc;">
-          {{ item.special_contribution.name }}
-        </td>
-
-        <!-- The monthly sum for that fellowship contribution -->
-        <td style="padding: 8px; border: 1px solid #ccc;">
-          {{ item.total_amount|floatformat:2 }}
-        </td>
+        <th style="width:56px;">D</th>
+        <th>Fellowship Contribution</th>
+        <th class="right" style="width:200px;">Amount (TZS)</th>
       </tr>
-    {% endfor %}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {% if fellowship_data and fellowship_data|length > 0 %}
+        {% for item in fellowship_data %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.special_contribution.name }}</td>
+            <td class="right">{{ item.total_amount|floatformat:2|intcomma }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="3" class="empty">No fellowship contributions for this period.</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
 
-{% if fellowship_total > 0 %}
-  <p><strong>Total (Table D): {{ fellowship_total|floatformat:2 }} TZS</strong></p>
+<script>
+  (function(){
+    const scopeEl = document.getElementById('tbD-scope');
+    const fDate   = document.getElementById('tbD-field-date');
+    const fMonth  = document.getElementById('tbD-field-month');
+    const fYear   = document.getElementById('tbD-field-year');
 
-  <!-- NEW: Show the sum of Table A + Table B + Table C + Table D -->
-  <p>
-    <strong>
-      Sum of Table A + Table B + Table C + Table D: 
-      {{ sum_table_a_b_c_d|floatformat:2 }} TZS
-    </strong>
-  </p>
-{% else %}
-  <p><em>No Fellowship Contributions this month.</em></p>
-{% endif %}
+    function syncFields(){
+      const v = scopeEl.value;
+      if (v === 'day' || v === 'week') {
+        fDate.style.display  = '';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      } else if (v === 'month') {
+        fDate.style.display  = 'none';
+        fMonth.style.display = '';
+        fYear.style.display  = '';
+      } else if (v === 'year') {
+        fDate.style.display  = 'none';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      } else {
+        fDate.style.display  = '';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      }
+    }
+    scopeEl.addEventListener('change', syncFields);
+    syncFields();
+  })();
+</script>

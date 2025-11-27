@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h2 style="text-align: center; color: #007bff; margin-bottom: 20px;">
+  Offerings for Category: {{ category.name }}
+</h2>
+
+<style>
+  /* ================== PRINT STYLES (updated) ================== */
+  @media print {
+    /* 1) Panua kingo za ukurasa (A4 defaults ziko tight kwa baadhi ya browsers) */
+    @page { size: A4; margin: 22mm 18mm; } /* juu/chini 22mm, kushoto/kulia 18mm */
+
+    /* 2) Ondoa vizuizi vinavyofanya content ionekane ndani ya “kadi” yenye kona */
+    body, html, main, .container, .wrapper, .content {
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+
+    /* 3) Ficha vitu vya UI wakati wa kuchapisha */
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+
+    /* 4) Jedwali lisikate maneno pembezoni */
+    table { 
+      width: 100% !important; 
+      border-collapse: collapse !important; 
+      table-layout: auto !important;      /* ruhusu safu kupanuka kulingana na maudhui */
+    }
+    th, td { 
+      border: 1px solid #000 !important; 
+      padding: 8px !important; 
+      vertical-align: top !important;
+      word-break: break-word !important;   /* vunja neno likizidi upana */ 
+      white-space: normal !important; 
+    }
+
+    /* 5) Tumia rangi nyepesi kwenye header ya jedwali kwa print */
+    thead tr { background: #eee !important; color: #000 !important;
+               -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    /* 6) Epuka kuvunjika vibaya */
+    tr, td, th { page-break-inside: avoid !important; }
+    h1, h2, h3, h4 { page-break-after: avoid !important; }
+    a { color: #000 !important; text-decoration: none !important; }
+  }
+
+  /* kwa screen: print-only ibaki imefichwa */
+  .print-only { display: none; }
+</style>
+
+<!-- Toolbar (screen only) -->
+<div class="no-print" style="display:flex; gap:10px; justify-content:center; margin-bottom:14px;">
+  <button type="button"
+          onclick="prepareAndPrint()"
+          style="padding:10px 14px; border-radius:12px; background:#17a2b8; color:#fff; border:none; cursor:pointer;">
+    🖨️ Print
+  </button>
+  <a href="{% url 'offering_category_list' %}" style="padding:10px 14px; border-radius:12px; background:#6c757d; color:#fff; text-decoration:none;">
+    ← Back to Categories
+  </a>
+</div>
+
+<!-- Print header (only when printing) -->
+<div class="print-only" style="text-align:center; margin-bottom:10px;">
+  <div style="font-size:20px; font-weight:700;">Offerings — {{ category.name }}</div>
+  <div id="print-meta" style="font-size:12px; color:#333;"></div>
+  <div style="font-size:14px; margin-top:6px;">
+    Total (Filtered): <strong id="print-total">{{ total_offerings|floatformat:2 }}</strong> TZS
+  </div>
+</div>
+
+<!-- FILTERS (Client-Side Only, screen only) -->
+<div class="no-print" style="display:flex; flex-direction:column; gap:14px; max-width:800px; margin:0 auto 20px;">
+  <div style="display:flex; flex-wrap:wrap; gap:14px;">
+    <div style="flex:1; min-width:180px;">
+      <label for="id_year" style="font-weight:bold; margin-bottom:5px; display:block;">Year</label>
+      <select id="id_year" style="padding:14px; border-radius:15px; border:1px solid #ccc; font-size:16px; width:100%; box-sizing:border-box;">
+        <option value="">All Years</option>
+        {% for y in years %}
+          <option value="{{ y.year }}"
+            {% if year_filter %}
+              {% if y.year|stringformat:"s" == year_filter %}selected{% endif %}
+            {% else %}
+              {% if y.is_current %}selected{% endif %}
+            {% endif %}
+          >{{ y.year }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex:1; min-width:180px;">
+      <label for="id_collected_by" style="font-weight:bold; margin-bottom:5px; display:block;">Collected By</label>
+      <select id="id_collected_by" style="padding:14px; border-radius:15px; border:1px solid #ccc; font-size:16px; width:100%; box-sizing:border-box;">
+        <option value="">All</option>
+        {% for member in collected_by_members %}
+          <option value="{{ member.full_name }}">{{ member.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex:1; min-width:180px;">
+      <label for="id_recorded_by" style="font-weight:bold; margin-bottom:5px; display:block;">Recorded By</label>
+      <select id="id_recorded_by" style="padding:14px; border-radius:15px; border:1px solid #ccc; font-size:16px; width:100%; box-sizing:border-box;">
+        <option value="">All</option>
+        {% for member in recorded_by_members %}
+          <option value="{{ member.full_name }}">{{ member.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column;">
+    <label for="id_mass_name" style="font-weight:bold; margin-bottom:5px; display:block;">Mass Name</label>
+    <input type="text" id="id_mass_name" placeholder="Search by Mass Name..."
+           style="padding:14px; border-radius:15px; border:1px solid #ccc; font-size:16px; width:100%; box-sizing:border-box;">
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:14px;">
+    <div style="flex:1; min-width:180px;">
+      <label for="id_from_date" style="font-weight:bold; margin-bottom:5px; display:block;">From Date</label>
+      <input type="date" id="id_from_date" style="padding:14px; border-radius:15px; border:1px solid #ccc; font-size:16px; width:100%; box-sizing:border-box;">
+    </div>
+    <div style="flex:1; min-width:180px;">
+      <label for="id_to_date" style="font-weight:bold; margin-bottom:5px; display:block;">To Date</label>
+      <input type="date" id="id_to_date" style="padding:14px; border-radius:15px; border:1px solid #ccc; font-size:16px; width:100%; box-sizing:border-box;">
+    </div>
+  </div>
+</div>
+
+<!-- TOTAL + TABLE -->
+<div style="max-width:1200px; margin:0 auto;">
+  <h4 class="no-print" style="font-weight:bold; color:#28a745; margin-bottom:15px;">
+    Total Offerings (Filtered):
+    <span id="id_total_offerings" style="color:#dc3545;">{{ total_offerings|floatformat:2 }}</span> TZS
+  </h4>
+
+  {% if offerings %}
+    <div style="overflow-x:auto; border-radius:10px;">
+      <table id="offeringsTable" style="width:100%; border-collapse:collapse; text-align:center;">
+        <thead>
+          <tr style="background:#007bff; color:#fff; font-weight:bold;">
+            <th style="padding:10px;">#</th>
+            <th style="padding:10px;">Date Given</th>
+            <th style="padding:10px;">Service Time</th>
+            <th style="padding:10px;">Amount (TZS)</th>
+            <th style="padding:10px;">Collected By</th>
+            <th style="padding:10px;">Recorded By</th>
+            <th style="padding:10px;">Mass Name</th>
+            <th style="padding:10px;">Notes</th>
+            <th style="padding:10px;">Date Created</th>
+            <th class="no-print" style="padding:10px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for off in offerings %}
+            <tr style="border-bottom:1px solid #ddd;"
+                data-year="{% if off.year %}{{ off.year.year }}{% endif %}"
+                data-collected-by="{% if off.collected_by %}{{ off.collected_by.full_name|lower }}{% endif %}"
+                data-recorded-by="{% if off.recorded_by %}{{ off.recorded_by.full_name|lower }}{% endif %}"
+                data-mass-name="{{ off.mass_name|default_if_none:''|lower }}"
+                data-date-given="{{ off.date_given|date:'Y-m-d' }}"
+                data-amount="{{ off.amount }}">
+              <td style="padding:8px;">{{ forloop.counter }}</td>
+              <td style="padding:8px;">{{ off.date_given|date:"d M Y" }}</td>
+              <td style="padding:8px;">{{ off.service_time }}</td>
+              <td style="padding:8px; font-weight:bold; color:#28a745;">{{ off.amount|floatformat:2 }}</td>
+              <td style="padding:8px;">{% if off.collected_by %}{{ off.collected_by.full_name }}{% else %}-{% endif %}</td>
+              <td style="padding:8px;">{% if off.recorded_by %}{{ off.recorded_by.full_name }}{% else %}-{% endif %}</td>
+              <td style="padding:8px;">{{ off.mass_name|default_if_none:"-" }}</td>
+              <td style="padding:8px;">{{ off.notes|default:"-" }}</td>
+              <td style="padding:8px;">{{ off.date_created|date:"d M Y, H:i" }}</td>
+              <td class="no-print" style="white-space:nowrap; padding:8px;">
+                <a href="{% url 'offerings_update_by_category' cat_pk=category.pk pk=off.pk %}"
+                   style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-right:8px;background-color:#17a2b8;color:#fff;border-radius:50%;text-decoration:none;font-size:18px;"
+                   title="Update">📝</a>
+                <a href="{% url 'offerings_delete' pk=off.pk %}"
+                   style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background-color:#dc3545;color:#fff;border-radius:50%;text-decoration:none;font-size:18px;"
+                   title="Delete">🗑️</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="font-style:italic; color:#999; margin-top:15px;">
+      No offerings found in this category (or none match your filter).
+    </p>
+  {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const yearSelect        = document.getElementById("id_year");
+  const collectedBySelect = document.getElementById("id_collected_by");
+  const recordedBySelect  = document.getElementById("id_recorded_by");
+  const massNameInput     = document.getElementById("id_mass_name");
+  const fromDateInput     = document.getElementById("id_from_date");
+  const toDateInput       = document.getElementById("id_to_date");
+
+  const tableRows = document.querySelectorAll("#offeringsTable tbody tr");
+  const totalOfferingsElement = document.getElementById("id_total_offerings");
+  const printTotal = document.getElementById("print-total");
+
+  function filterRows() {
+    const selectedYear        = yearSelect ? yearSelect.value.trim() : "";
+    const selectedCollectedBy = collectedBySelect ? collectedBySelect.value.trim().toLowerCase() : "";
+    const selectedRecordedBy  = recordedBySelect ? recordedBySelect.value.trim().toLowerCase() : "";
+    const massNameFilter      = massNameInput ? massNameInput.value.trim().toLowerCase() : "";
+    const fromDate            = fromDateInput ? fromDateInput.value : "";
+    const toDate              = toDateInput ? toDateInput.value : "";
+
+    let total = 0;
+
+    tableRows.forEach((row) => {
+      const rowYear        = (row.getAttribute("data-year") || "").trim();
+      const rowCollectedBy = (row.getAttribute("data-collected-by") || "").trim();
+      const rowRecordedBy  = (row.getAttribute("data-recorded-by") || "").trim();
+      const rowMassName    = (row.getAttribute("data-mass-name") || "").trim();
+      const rowDateGiven   = row.getAttribute("data-date-given");
+      const rowAmount      = parseFloat(row.getAttribute("data-amount")) || 0;
+
+      let visible = true;
+
+      if (selectedYear && rowYear !== selectedYear) visible = false;
+      if (selectedCollectedBy && rowCollectedBy !== selectedCollectedBy) visible = false;
+      if (selectedRecordedBy && rowRecordedBy !== selectedRecordedBy) visible = false;
+      if (massNameFilter && !rowMassName.includes(massNameFilter)) visible = false;
+      if (fromDate && rowDateGiven < fromDate) visible = false;
+      if (toDate && rowDateGiven > toDate) visible = false;
+
+      row.style.display = visible ? "" : "none";
+      if (visible) total += rowAmount;
+    });
+
+    if (totalOfferingsElement) totalOfferingsElement.textContent = total.toFixed(2);
+    if (printTotal) printTotal.textContent = (totalOfferingsElement ? totalOfferingsElement.textContent : total.toFixed(2));
+  }
+
+  ["change", "input"].forEach(evt => {
+    if (yearSelect) yearSelect.addEventListener("change", filterRows);
+    if (collectedBySelect) collectedBySelect.addEventListener("change", filterRows);
+    if (recordedBySelect) recordedBySelect.addEventListener("change", filterRows);
+    if (massNameInput) massNameInput.addEventListener("input", filterRows);
+    if (fromDateInput) fromDateInput.addEventListener("change", filterRows);
+    if (toDateInput) toDateInput.addEventListener("change", filterRows);
+  });
+
+  filterRows();
+
+  const meta = document.getElementById("print-meta");
+  if (meta) {
+    const now = new Date();
+    meta.textContent = "Printed: " + now.toLocaleString();
+  }
+});
+
+function prepareAndPrint() {
+  const screenTotal = document.getElementById("id_total_offerings");
+  const printTotal  = document.getElementById("print-total");
+  if (screenTotal && printTotal) {
+    printTotal.textContent = screenTotal.textContent;
+  }
+  window.print();
+}
+</script>
+{% endblock %}

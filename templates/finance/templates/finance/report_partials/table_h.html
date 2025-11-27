@@ -1,0 +1,140 @@
+{% load static %}
+
+<!-- finance/report_partials/table_h.html -->
+
+<style>
+  .report-card {border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:16px 0;background:#fff}
+  .report-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .report-title {font-weight:700;margin:0}
+  .report-pill {font-size:.9rem;padding:4px 10px;border-radius:999px;background:#ecfeff;border:1px solid #bae6fd}
+  .muted {color:#6b7280;font-size:.9rem}
+  .filter-bar {display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}
+  .filter-bar .field {display:flex;flex-direction:column;gap:4px}
+  .filter-bar input[type="date"], .filter-bar select, .filter-bar input[type="number"] {
+    border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;min-height:36px
+  }
+  .filter-bar button {border:1px solid #0ea5e9;border-radius:8px;padding:8px 12px;cursor:pointer;background:#e0f2fe}
+  .tbl {width:100%;border-collapse:collapse;margin-top:12px}
+  .tbl th, .tbl td {border:1px solid #e5e7eb;padding:8px;text-align:left}
+  .tbl thead th {background:#a5f3fc} /* light cyan */
+  .right {text-align:right}
+  .empty {padding:8px;color:#6b7280}
+</style>
+
+<div class="report-card" id="table-h">
+  <div class="report-header">
+    <h4 class="report-title">Table H — Expenditures by Category</h4>
+    <span class="report-pill">
+      Period: {{ period_label|default:"—" }}
+    </span>
+  </div>
+  <div class="muted">Generated on: {{ current_datetime|date:"d M Y, H:i" }}</div>
+
+  <!-- FILTERS (GET) -->
+  <form method="get" class="filter-bar">
+    <!-- Scope -->
+    <div class="field">
+      <label for="tbH-scope">Scope</label>
+      <select id="tbH-scope" name="scope">
+        <option value="day"   {% if report_scope == "day" %}selected{% endif %}>Day</option>
+        <option value="week"  {% if report_scope == "week" %}selected{% endif %}>Week</option>
+        <option value="month" {% if report_scope == "month" %}selected{% endif %}>Month</option>
+        <option value="year"  {% if report_scope == "year" %}selected{% endif %}>Year</option>
+      </select>
+    </div>
+
+    <!-- Day/Week pivot date -->
+    <div class="field" id="tbH-field-date">
+      <label for="tbH-date">Date</label>
+      <input id="tbH-date" type="date" name="date"
+             value="{{ period_start|date:'Y-m-d' }}">
+    </div>
+
+    <!-- Month/Year fields -->
+    <div class="field" id="tbH-field-month">
+      <label for="tbH-month">Month</label>
+      <select id="tbH-month" name="month">
+        {% with sel_month=period_start|date:'n' %}
+          <option value="1"  {% if sel_month|default:"1"  == '1'  %}selected{% endif %}>January</option>
+          <option value="2"  {% if sel_month|default:"1"  == '2'  %}selected{% endif %}>February</option>
+          <option value="3"  {% if sel_month|default:"1"  == '3'  %}selected{% endif %}>March</option>
+          <option value="4"  {% if sel_month|default:"1"  == '4'  %}selected{% endif %}>April</option>
+          <option value="5"  {% if sel_month|default:"1"  == '5'  %}selected{% endif %}>May</option>
+          <option value="6"  {% if sel_month|default:"1"  == '6'  %}selected{% endif %}>June</option>
+          <option value="7"  {% if sel_month|default:"1"  == '7'  %}selected{% endif %}>July</option>
+          <option value="8"  {% if sel_month|default:"1"  == '8'  %}selected{% endif %}>August</option>
+          <option value="9"  {% if sel_month|default:"1"  == '9'  %}selected{% endif %}>September</option>
+          <option value="10" {% if sel_month|default:"1"  == '10' %}selected{% endif %}>October</option>
+          <option value="11" {% if sel_month|default:"1"  == '11' %}selected{% endif %}>November</option>
+          <option value="12" {% if sel_month|default:"1"  == '12' %}selected{% endif %}>December</option>
+        {% endwith %}
+      </select>
+    </div>
+
+    <div class="field" id="tbH-field-year">
+      <label for="tbH-year">Year</label>
+      <input id="tbH-year" type="number" name="year"
+             value="{% if year %}{{ year }}{% else %}{{ period_start|date:'Y' }}{% endif %}" step="1">
+    </div>
+
+    <button type="submit">Apply</button>
+  </form>
+
+  <!-- DATA TABLE (no totals here) -->
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th style="width:56px;">H</th>
+        <th>Expenditure Category</th>
+        <th class="right" style="width:200px;">Amount (TZS)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if category_expenditures_data and category_expenditures_data|length > 0 %}
+        {% for item in category_expenditures_data %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.category.name }}</td>
+            <td class="right">{{ item.total_spent|floatformat:2 }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="3" class="empty">No expenditures in this period.</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  (function(){
+    const scopeEl = document.getElementById('tbH-scope');
+    const fDate   = document.getElementById('tbH-field-date');
+    const fMonth  = document.getElementById('tbH-field-month');
+    const fYear   = document.getElementById('tbH-field-year');
+
+    function syncFields(){
+      const v = scopeEl.value;
+      if (v === 'day' || v === 'week') {
+        fDate.style.display  = '';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      } else if (v === 'month') {
+        fDate.style.display  = 'none';
+        fMonth.style.display = '';
+        fYear.style.display  = '';
+      } else if (v === 'year') {
+        fDate.style.display  = 'none';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      } else {
+        fDate.style.display  = '';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      }
+    }
+    scopeEl.addEventListener('change', syncFields);
+    syncFields();
+  })();
+</script>

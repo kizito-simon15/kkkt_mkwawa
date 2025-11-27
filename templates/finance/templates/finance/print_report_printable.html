@@ -1,0 +1,431 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KKKT Mkwawa — Finance Report (Printable)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+
+  <!-- ===================== DESKTOP STYLES (HAJAGUSWA) ===================== -->
+  <style>
+    :root{ --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#fff; --accent:#0b63f6; --accent-2:#6d28d9; }
+    html,body{margin:0;background:#f8fafc;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+
+    /* Toolbar (screen) */
+    .toolbar{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border-bottom:1px solid rgba(2,6,23,.06)}
+    .btn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;color:#fff;box-shadow:0 6px 14px rgba(2,8,23,.15)}
+    .btn-primary{background:#0b63f6} .btn-success{background:#16a34a}
+    .title{margin:0;font-size:16px;font-weight:800}
+
+    /* Page sheet */
+    .sheet{position:relative;max-width:210mm;margin:14px auto;padding:16mm 14mm 18mm;background:#fff;border:1px solid rgba(2,6,23,.08);border-radius:12px;box-shadow:0 18px 40px rgba(2,8,23,.12)}
+    .sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:7mm;background:linear-gradient(90deg,var(--accent),var(--accent-2) 65%);border-radius:12px 12px 0 0}
+    .sheet > *:first-child{margin-top:6mm}
+
+    /* Letterhead */
+    .letterhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .logo{width:22mm;height:22mm;object-fit:contain;flex:0 0 auto}
+    .lh-meta{display:flex;flex-direction:column}
+    .lh-name{font-size:18px;font-weight:800;letter-spacing:.2px}
+    .lh-sub{color:#475569;font-weight:600}
+    .lh-date{margin-left:auto;color:#64748b;font-size:13px}
+
+    /* Global filter (juu pekee) */
+    #reportFilters{
+      display:grid; grid-template-columns:repeat(12,1fr); gap:.75rem; align-items:end;
+      background:#f8fafc; padding:.75rem; border:1px solid #e5e7eb; border-radius:12px; margin:10px 0 12px;
+    }
+    #reportFilters .fi-row{ display:flex; flex-direction:column; gap:.35rem; grid-column:span 3 / span 3; }
+    #reportFilters label{ font-size:.85rem; color:#334155; }
+    #reportFilters select, #reportFilters input[type="number"], #reportFilters input[type="date"]{
+      padding:.55rem .6rem; border:1px solid #d1d5db; border-radius:8px; background:#fff; font-size:.95rem;
+    }
+    #reportFilters .fi-actions{ grid-column: span 3 / span 3; display:flex; gap:.5rem; }
+    #reportFilters .btn-apply{ padding:.6rem .9rem; border:0; border-radius:8px; background:#0ea5e9; color:#fff; cursor:pointer; }
+    #reportFilters .btn-apply:hover{ background:#0284c7; }
+    #reportFilters .btn-reset{ padding:.55rem .85rem; border:1px solid #cbd5e1; border-radius:8px; text-decoration:none; color:#0f172a; background:#fff; }
+    #reportFilters .btn-reset:hover{ background:#f1f5f9; }
+
+    /* Ficha filters zilizopo ndani ya partials (screen & print) */
+    #printArea section form:not(#reportFilters),
+    #printArea section .filters,
+    #printArea section .filter,
+    #printArea section .control-bar,
+    #printArea section .controls,
+    #printArea section .fi-filter,
+    #printArea section .from-to-row { display:none !important; }
+
+    /* Sections */
+    .section{border:1px solid #E5E7EB;border-radius:12px;padding:10px;margin:0 0 12px 0;background:#fff}
+    .section-title{margin:0 0 8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px dashed #d1d5db;padding-bottom:6px}
+
+    /* Tables */
+    .section table{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;border:1px solid #E5E7EB;border-radius:10px;table-layout:auto;background:#fff}
+    .section thead th{background:#fff;border-bottom:1px dashed #cbd5e1;color:#111827;font-weight:800;padding:6px 8px;text-align:left;min-width:0}
+    .section tbody td{padding:6px 8px;border-bottom:1px dashed #e5e7eb;vertical-align:top;min-width:0}
+    .section tbody tr:last-child td{border-bottom:0}
+    .section tfoot td{padding:6px 8px;border-top:1px solid #cbd5e1;font-weight:800}
+
+    /* Number / money columns */
+    th.money, td.money, th.num-col, td.num-col, td.num, th.num{
+      font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+      font-variant-numeric: tabular-nums lining-nums;
+      text-align:right !important; white-space:nowrap !important; overflow:visible !important; padding-right:18px !important;
+    }
+
+    /* Print */
+    @page{size:A4;margin:16mm}
+    @media print{
+      .toolbar{display:none !important}
+      body{background:#fff}
+      .sheet{box-shadow:none;border:0;border-radius:0;margin:0;padding:0}
+      .letterhead{margin:0 0 8mm}
+      .section{page-break-inside:avoid}
+      table thead{display:table-header-group} table tfoot{display:table-footer-group}
+      h1,h2,h3{page-break-after:avoid}
+      #printArea form, #printArea .filters, #printArea .filter, #printArea .control-bar, #printArea .controls,
+      #printArea .from-to-row, #printArea .btn, #printArea .button, #printArea [role="toolbar"]{display:none !important}
+      #printArea table thead tr th:last-child, #printArea table tbody tr td:last-child{display:none !important}
+    }
+  </style>
+
+  <!-- ===================== MOBILE-ONLY PATCH (soft cards + readable tables) ===================== -->
+  <style id="mobile-only-softcards">
+    @media (max-width:768px){
+      .sheet{
+        max-width:100%;
+        margin:10px;
+        border-radius:14px;
+        padding:12mm 8mm 14mm;
+        box-shadow:0 10px 24px rgba(2,8,23,.10);
+      }
+      .letterhead{gap:8px}
+      .logo{width:18mm;height:18mm}
+      .lh-name{font-size:16px}
+      .lh-date{font-size:12px}
+
+      /* Global filter kama soft card; sticky juu ya karatasi */
+      #reportFilters{
+        position: sticky; top: 6px; z-index: 5;
+        grid-template-columns:repeat(6,1fr);
+        border-radius:14px;
+        border:1px solid #e6ebf2;
+        box-shadow:0 6px 18px rgba(2,8,23,.08);
+        backdrop-filter: blur(2px);
+      }
+      #reportFilters .fi-row, #reportFilters .fi-actions{ grid-column: span 3 / span 3; }
+      #reportFilters select, #reportFilters input{ border-radius:12px; }
+
+      /* Kila section -> soft card */
+      .section{
+        margin: 10px 0 14px;
+        padding: 12px 12px 10px;
+        border: 0;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 10px 26px rgba(2,8,23,.10);
+      }
+      .section-title{
+        font-size: 15px;
+        margin: 0 0 6px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed #e2e8f0;
+        color:#0b1220;
+      }
+
+      /* Meza zisikate maandishi wala kuandika wima */
+      #printArea table{
+        display:block; width:100%; max-width:100%;
+        overflow-x:auto; -webkit-overflow-scrolling:touch;
+        border-radius: 12px;
+        border: 1px solid #e6ebf2;
+        box-shadow: 0 6px 16px rgba(2,8,23,.06);
+        table-layout:auto;
+      }
+      /* KATAZA writing-mode wima kwenye simu */
+      #printArea table *{
+        writing-mode: horizontal-tb !important;
+        text-orientation: mixed !important;
+      }
+
+      #printArea thead th{
+        font-size: 13px;
+        padding: 8px 10px;
+        background: #f8fafc;
+        position: sticky; top: 0; z-index: 1;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: anywhere;
+      }
+      #printArea tbody td{
+        font-size: 13px; line-height: 1.35;
+        padding: 8px 10px;
+        background: #fff;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        hyphens: auto;
+      }
+      #printArea tbody tr:nth-child(odd) td{ background:#fcfdff; }
+      #printArea tfoot td{ font-size:13px; padding:8px 10px; background:#f8fafc; }
+
+      /* Safu za fedha zibaki layin moja + right */
+      #printArea td.money, #printArea th.money,
+      #printArea td.num, #printArea th.num,
+      #printArea td.num-col, #printArea th.num-col{
+        white-space: nowrap !important;
+        text-align: right !important;
+      }
+
+      /* Punguzia kimo cha kichwa cha maelezo ili kisivunjwe herufi-moja-moja */
+      #printArea table th:nth-child(2),
+      #printArea table td:nth-child(2){
+        min-width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <h1 class="title">📄 Printable Finance Report</h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+      <button class="btn btn-success" onclick="downloadPDF()">📄 PDF</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <main id="printArea" class="sheet">
+    <!-- Letterhead -->
+    <div class="letterhead">
+      <img src="{% static 'images/church.png' %}" alt="KKKT Mkwawa" class="logo" />
+      <div class="lh-meta">
+        <div class="lh-name">KKKT Mkwawa Parish</div>
+        <div class="lh-sub">General Finance Report</div>
+      </div>
+      <div class="lh-date">Printed: <span id="now"></span></div>
+    </div>
+
+    <!-- Global Filters (JUU TU) -->
+    <form id="reportFilters" method="get" action="">
+      <div class="fi-row">
+        <label for="scope">Period</label>
+        <select id="scope" name="scope">
+          <option value="day"   {% if ui_scope == 'day' %}selected{% endif %}>Day</option>
+          <option value="week"  {% if ui_scope == 'week' %}selected{% endif %}>Week</option>
+          <option value="month" {% if ui_scope == 'month' %}selected{% endif %}>Month</option>
+          <option value="year"  {% if ui_scope == 'year' %}selected{% endif %}>Year</option>
+        </select>
+      </div>
+
+      <div class="fi-row">
+        <label for="month">Month</label>
+        <select id="month" name="month">
+          <option value="1"  {% if ui_month|stringformat:"s" == "1" %}selected{% endif %}>January</option>
+          <option value="2"  {% if ui_month|stringformat:"s" == "2" %}selected{% endif %}>February</option>
+          <option value="3"  {% if ui_month|stringformat:"s" == "3" %}selected{% endif %}>March</option>
+          <option value="4"  {% if ui_month|stringformat:"s" == "4" %}selected{% endif %}>April</option>
+          <option value="5"  {% if ui_month|stringformat:"s" == "5" %}selected{% endif %}>May</option>
+          <option value="6"  {% if ui_month|stringformat:"s" == "6" %}selected{% endif %}>June</option>
+          <option value="7"  {% if ui_month|stringformat:"s" == "7" %}selected{% endif %}>July</option>
+          <option value="8"  {% if ui_month|stringformat:"s" == "8" %}selected{% endif %}>August</option>
+          <option value="9"  {% if ui_month|stringformat:"s" == "9" %}selected{% endif %}>September</option>
+          <option value="10" {% if ui_month|stringformat:"s" == "10" %}selected{% endif %}>October</option>
+          <option value="11" {% if ui_month|stringformat:"s" == "11" %}selected{% endif %}>November</option>
+          <option value="12" {% if ui_month|stringformat:"s" == "12" %}selected{% endif %}>December</option>
+        </select>
+      </div>
+
+      <div class="fi-row">
+        <label for="year">Year</label>
+        <input type="number" id="year" name="year" min="2018" max="2035" value="{{ ui_year|default:range_start|date:'Y' }}">
+      </div>
+
+      <div class="fi-actions">
+        <button type="submit" class="btn-apply">Apply</button>
+        <a href="?" class="btn-reset">Reset</a>
+      </div>
+    </form>
+
+    <!-- SECTIONS -->
+    <section class="section" id="sec-header">
+      <h3 class="section-title">Header</h3>
+      {% include 'finance/report_partials/header.html' %}
+    </section>
+
+    <section class="section" id="sec-a">
+      <h3 class="section-title">Table A</h3>
+      {% include 'finance/report_partials/table_a.html' %}
+    </section>
+
+    <section class="section" id="sec-b">
+      <h3 class="section-title">Table B</h3>
+      {% include 'finance/report_partials/table_b.html' %}
+    </section>
+
+    <section class="section" id="sec-cde">
+      <h3 class="section-title">Tables C–E</h3>
+      {% include 'finance/report_partials/table_c.html' %}
+      {% include 'finance/report_partials/table_d.html' %}
+      {% include 'finance/report_partials/table_e.html' %}
+    </section>
+
+    <section class="section" id="sec-h">
+      <h3 class="section-title">Table H</h3>
+      {% include 'finance/report_partials/table_h.html' %}
+    </section>
+
+    <section class="section" id="sec-ij">
+      <h3 class="section-title">Tables I–J</h3>
+      {% include 'finance/report_partials/table_i.html' %}
+      {% include 'finance/report_partials/table_j.html' %}
+    </section>
+  </main>
+
+  <!-- PDF libs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+
+  <!-- JS -->
+  <script>
+    // Timestamp
+    (function(){
+      const d=new Date(),p=n=>String(n).padStart(2,'0');
+      const el = document.getElementById('now');
+      if(el) el.textContent = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    })();
+
+    // Money formatting + auto widths (desktop; mobile caps via CSS)
+    const MONEY_HEADERS = /(amount|total|balance|kiasi|jumla|deni|credit|debit|income|expenditure|giving|offering|tithe|mapato|matumizi|tzs)/i;
+    const TOTAL_WORDS  = /(total|overall|balance|net|jumla|remaining)/i;
+    const CURRENCY_CODE = 'TZS';
+    const nfMoney = (function(){
+      try { return new Intl.NumberFormat('sw-TZ',{style:'currency',currency:CURRENCY_CODE,currencyDisplay:'narrowSymbol',minimumFractionDigits:2,maximumFractionDigits:2}); }
+      catch(e){ return new Intl.NumberFormat('en-US',{style:'currency',currency:CURRENCY_CODE,minimumFractionDigits:2,maximumFractionDigits:2}); }
+    })();
+
+    function parseNumberLike(text){
+      const clean = (text||'').toString().replace(/[^0-9.,\-]/g,'').replace(/,/g,'');
+      const num = parseFloat(clean);
+      return isFinite(num) ? num : NaN;
+    }
+
+    function ensureColgroup(table, colsCount){
+      let cg = table.querySelector('colgroup');
+      if(!cg){ cg = document.createElement('colgroup'); table.insertBefore(cg, table.firstChild); }
+      while(cg.children.length < colsCount){ cg.appendChild(document.createElement('col')); }
+      while(cg.children.length > colsCount){ cg.removeChild(cg.lastChild); }
+      return cg;
+    }
+
+    function tagTotals(table){
+      (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb=>{
+        Array.from(tb.rows).forEach(tr=>{
+          const txt = (tr.innerText||'').toLowerCase();
+          if(TOTAL_WORDS.test(txt)) tr.classList.add('is-total');
+        });
+      });
+      (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr=>{
+        const txt = (tr.innerText||'').toLowerCase();
+        if(TOTAL_WORDS.test(txt)) tr.classList.add('is-total');
+      });
+    }
+
+    function formatCurrencyAndWidths(){
+      const root = document.getElementById('printArea');
+      if(!root) return;
+
+      root.querySelectorAll('table').forEach(table=>{
+        const headRow = table.tHead ? table.tHead.rows[0] : null;
+        if(!headRow) return;
+
+        const ths = Array.from(headRow.cells);
+        const moneyIdx = [];
+        ths.forEach((th, idx)=>{
+          const label = (th.innerText || '').trim();
+          if(MONEY_HEADERS.test(label)){ moneyIdx.push(idx); th.classList.add('money'); }
+        });
+        if(moneyIdx.length === 0){ tagTotals(table); return; }
+
+        (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb=>{
+          Array.from(tb.rows).forEach(tr=>{
+            moneyIdx.forEach(i=>{
+              const td = tr.cells[i];
+              if(!td) return;
+              const n = parseNumberLike(td.innerText);
+              if(isFinite(n)){ td.textContent = nfMoney.format(n); }
+              td.classList.add('money');
+            });
+          });
+        });
+        (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr=>{
+          moneyIdx.forEach(i=>{
+            const td = tr.cells[i]; if(!td) return;
+            const n = parseNumberLike(td.innerText);
+            if(isFinite(n)){ td.textContent = nfMoney.format(n); }
+            td.classList.add('money');
+          });
+        });
+
+        // Auto width (desktop normal; mobile tunadhibiti kupitia CSS)
+        const cg = ensureColgroup(table, ths.length);
+        moneyIdx.forEach(i=>{
+          let maxLen = (ths[i]?.innerText || '').trim().length;
+          (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb=>{
+            Array.from(tb.rows).forEach(tr=>{
+              const td = tr.cells[i]; if(!td) return;
+              maxLen = Math.max(maxLen, (td.innerText || '').trim().length);
+            });
+          });
+          (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr=>{
+            const td = tr.cells[i]; if(!td) return;
+            maxLen = Math.max(maxLen, (td.innerText || '').trim().length);
+          });
+          const ch = Math.max(14, Math.min(maxLen + 3, 48));
+          const col = cg.children[i];
+          col.style.width = ch + 'ch';
+          col.style.minWidth = ch + 'ch';
+          col.classList.add('money-col');
+        });
+
+        tagTotals(table);
+      });
+    }
+
+    // PDF
+    async function downloadPDF(){
+      formatCurrencyAndWidths();
+      const { jsPDF } = window.jspdf || {};
+      if(!jsPDF){ alert('jsPDF haijapakiwa'); return; }
+      const node = document.getElementById('printArea');
+      const canvas = await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth  = 210, pageHeight = 297;
+      const imgWidth = pageWidth, imgHeight = canvas.height * imgWidth / canvas.width;
+      let heightLeft = imgHeight, position = 0;
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+      heightLeft -= pageHeight;
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+        heightLeft -= pageHeight;
+      }
+      pdf.save('finance-report.pdf');
+    }
+
+    // Init
+    if (document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', formatCurrencyAndWidths, { once:true });
+    } else {
+      formatCurrencyAndWidths();
+    }
+    window.addEventListener('load', formatCurrencyAndWidths, { once:true });
+  </script>
+</body>
+</html>

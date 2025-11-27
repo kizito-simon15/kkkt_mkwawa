@@ -154,7 +154,7 @@
         <!-- Bottom Row: Add Offering & Eye -->
         <div style="display: flex; gap: 8px;">
           <!-- ADD OFFERING Icon -->
-          <a href="{% url 'offering_create_by_category' cat.pk %}"
+          <a href="{% url 'offering_create_by_category' cat_pk=cat.pk %}"
              style="
                background-color: #28a745;
                color: white;
@@ -172,7 +172,7 @@
           </a>
 
           <!-- VIEW OFFERINGS Icon -->
-          <a href="{% url 'offerings_by_category_list' cat.pk %}"
+          <a href="{% url 'offerings_by_category_list' cat_pk=cat.pk %}"
              style="
                background-color: #17a2b8;
                color: white;
@@ -202,38 +202,23 @@
 <!-- Client-Side Filter Logic -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  // Retrieve the input field
   const filterInput = document.getElementById('categoryFilter');
-  // Retrieve any saved filter from localStorage
   const savedFilter = localStorage.getItem('offeringCategoryFilter') || '';
-
-  // If we have a saved filter, set it and apply filter
   filterInput.value = savedFilter;
   applyFilter(savedFilter);
 
-  // Listen for user input changes
   filterInput.addEventListener('input', function() {
     const currentValue = filterInput.value;
-    // Save to localStorage
     localStorage.setItem('offeringCategoryFilter', currentValue);
-    // Apply filter
     applyFilter(currentValue);
   });
 
   function applyFilter(filterValue) {
-    // Convert filter text to lowercase
     const filterText = filterValue.toLowerCase();
-    // Get all .category-item <li> elements
     const items = document.querySelectorAll('.category-item');
     items.forEach((li) => {
-      // data-name attribute stores the category name in lowercase
       const catName = li.getAttribute('data-name');
-      // Show/hide based on includes
-      if (catName.includes(filterText)) {
-        li.style.display = 'flex';
-      } else {
-        li.style.display = 'none';
-      }
+      li.style.display = catName.includes(filterText) ? 'flex' : 'none';
     });
   }
 });

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Maombi Yangu ya Matumizi</h2>
+<p>Pending: {{ total_pending }} | Approved: {{ total_approved }} | Released: {{ total_released }}</p>
+<table class="table">
+  <thead><tr><th>Kusudi</th><th>Kiasi</th><th>Status</th><th>Kitendo</th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+    <tr>
+      <td>{{ r.purpose }}</td><td>{{ r.amount }}</td><td>{{ r.status }}</td>
+      <td>
+        {% if r.can_release %}
+          <a href="{% url 'treasurer_release_funds' r.id %}" class="btn btn-success btn-sm">Release</a>
+        {% else %}-{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">Hakuna maombi.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

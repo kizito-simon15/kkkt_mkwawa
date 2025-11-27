@@ -1,130 +1,105 @@
-<!-- Church Member List Header -->
+<!-- Church Member List Header (refined) -->
 <div class="header-section">
-    <!-- Header Row with Back Button, Title, and Menu Button -->
-    <div class="header-row">
-        <!-- Back Button -->
-        <button onclick="window.history.back()" class="back-btn">
-            <span class="emoji">⬅️</span>
-        </button>
+  <!-- Top row: Back • Title • Menu -->
+  <div class="header-row">
+    <!-- Back -->
+    <button type="button" class="btn-ghost back-btn no-print" onclick="window.history.back()" title="Go back">
+      ⬅️
+    </button>
 
-        <!-- Title -->
-        <h2>👥 Active Church Member List</h2>
+    <!-- Title -->
+    <h2 class="hdr-title">👥 Active Church Member List</h2>
 
-        <!-- Menu Button Partial -->
-        {% include 'accounts/partials/menu_button_partial.html' %}
+    <!-- Menu (existing partial) -->
+    <div class="no-print">
+      {% include 'accounts/partials/menu_button_partial.html' %}
     </div>
+  </div>
 
-    <!-- Add Member Button (Moved Outside Header Row) -->
-    <a href="{% url 'create_church_member' %}" class="add-button">
-        ➕ Add New Member
+  <!-- Toolbar: Add • Print -->
+  <div class="toolbar no-print">
+    <a href="{% url 'create_church_member' %}" class="btn-solid">
+      ➕ Add New Member
     </a>
+
+    <button type="button" id="cmPrintBtn" class="btn-outline" title="Print this list">
+      🖨️ Print
+    </button>
+  </div>
 </div>
 
-<!-- Styling for Header -->
 <style>
-    .header-section {
-        display: flex;
-        flex-direction: column; /* Changed to column to stack header-row and add-button */
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        max-width: 900px;
-        margin: 0 auto 20px auto; /* Centers content */
-        padding: 10px;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        text-align: center;
-        gap: 15px; /* Space between header-row and add-button */
-    }
+  /* ------ Layout ------ */
+  .header-section{
+    width:100%;
+    max-width:1100px;
+    margin:0 auto 10px;
+    padding:10px 8px 0;
+    display:flex; flex-direction:column; gap:10px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  .header-row{
+    display:grid;
+    grid-template-columns: 40px 1fr auto; /* back | title | menu */
+    align-items:center;
+    gap:8px;
+  }
+  .hdr-title{
+    margin:0; text-align:center;
+    font-weight:800; color:#0d6efd;
+    font-size:clamp(1.1rem, 2.8vw, 1.6rem);
+  }
+  .toolbar{
+    display:flex; gap:10px; justify-content:flex-end; align-items:center;
+  }
 
-    /* Header Row Styling */
-    .header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        max-width: 100%;
-        gap: 10px; /* Space between elements */
-    }
+  /* ------ Buttons ------ */
+  .btn-ghost{
+    background:transparent; border:none; cursor:pointer;
+    width:36px; height:36px; border-radius:8px;
+    font-size:20px; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center;
+    color:#0d6efd;
+    transition:transform .15s ease, background-color .15s ease;
+  }
+  .btn-ghost:hover{ background:#eaf2ff; transform:translateY(-1px); }
 
-    /* Title Styling */
-    .header-section h2 {
-        font-size: clamp(1.2rem, 4vw, 1.6rem); /* Scale with viewport, max matches original */
-        font-weight: bold;
-        color: #007bff;
-        text-align: center;
-        flex-grow: 1; /* Take available space */
-        margin: 0; /* Remove default margin */
-        white-space: normal; /* Allow wrapping */
-    }
+  .btn-solid{
+    background:linear-gradient(130deg,#4caf50,#2e7d32);
+    color:#fff; text-decoration:none; font-weight:700;
+    padding:10px 16px; border-radius:999px; border:none; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn-solid:hover{ transform:translateY(-1px); opacity:.95; }
 
-    /* Back Button Styling */
-    .back-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0; /* Prevent shrinking too much */
-    }
+  .btn-outline{
+    background:#fff; color:#10b981; font-weight:700;
+    padding:10px 14px; border-radius:999px; cursor:pointer;
+    border:1px solid #10b981;
+    display:inline-flex; align-items:center; gap:6px;
+    transition:transform .15s ease, background-color .15s ease, color .15s ease;
+  }
+  .btn-outline:hover{ background:#ecfdf5; transform:translateY(-1px); }
 
-    .back-btn .emoji {
-        font-size: clamp(16px, 3vw, 20px);
-    }
+  /* ------ Print rules ------ */
+  @media print{
+    .no-print{ display:none !important; }
+    .header-section{ padding:0; margin:0 0 6px; }
+    .hdr-title{ color:#000; }
+  }
 
-    .back-btn:hover {
-        background: #bbdefb;
-        transform: scale(1.05);
-    }
-
-    /* Add Member Button */
-    .add-button {
-        font-size: 1rem;
-        font-weight: bold;
-        background: linear-gradient(130deg, #4caf50, #388e3c);
-        color: white;
-        padding: 10px 20px;
-        border-radius: 25px;
-        text-decoration: none;
-        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
-        transition: background 0.3s ease, transform 0.2s ease;
-        text-align: center;
-        white-space: nowrap;
-    }
-
-    .add-button:hover {
-        transform: scale(1.05);
-        background: linear-gradient(130deg, #45a049, #2e7d32);
-    }
-
-    /* Responsive Adjustments */
-    @media (max-width: 768px) {
-        .header-section {
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .header-row {
-            flex-direction: row; /* Keep row layout for back, title, menu */
-            gap: 5px;
-        }
-
-        .header-section h2 {
-            font-size: clamp(1rem, 3.5vw, 1.4rem); /* Slightly smaller on small screens */
-        }
-
-        .add-button {
-            font-size: 1rem;
-            padding: 8px 15px;
-            width: fit-content;
-        }
-    }
+  /* ------ Small screens ------ */
+  @media (max-width:768px){
+    .header-row{ grid-template-columns: 36px 1fr 36px; }
+    .toolbar{ justify-content:space-between; }
+  }
 </style>
+
+<script>
+  // Print handler
+  document.getElementById('cmPrintBtn')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>

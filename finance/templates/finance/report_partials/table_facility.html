@@ -1,0 +1,49 @@
+{# templates/finance/report_partials/table_facility.html #}
+{# Inatarajia: fr_qs AU facility_rentings AU rentings, na facility_renting_total (hiari) #}
+
+{% with rows=fr_qs|default:facility_rentings|default:rentings %}
+{% if rows %}
+<table id="tbl-facility-renting">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Date Rented</th>
+      <th>Property</th>
+      <th>Rentor</th>
+      <th>Purpose</th>
+      <th>Receipt</th>
+      <th>Amount (TZS)</th>
+      <th>Source</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for fr in rows %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ fr.date_rented|date:"Y-m-d" }}</td>
+      <td>{{ fr.property_rented.name|default:"-" }}</td>
+      <td>{{ fr.rentor_name|default:"-" }}</td>
+      <td>{{ fr.purpose|default:"-" }}</td>
+      <td>{{ fr.receipt_id|default:"-" }}</td>
+      {# Acha namba kama raw; JS itai-format kuwa TZS #}
+      <td class="money">{{ fr.amount|default_if_none:"0" }}</td>
+      <td>Facility Renting — {{ fr.property_rented.name|default:"Unknown Asset" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+
+  <tfoot>
+    <tr class="is-total">
+      <td colspan="6">TOTAL Facility Renting</td>
+      <td class="money" id="renting-total-cell">
+        {{ facility_renting_total|default_if_none:"0" }}
+      </td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+{% else %}
+<p style="color:#64748b; margin:6px 0;">No facility rows.</p>
+{% endif %}
+{% endwith %}

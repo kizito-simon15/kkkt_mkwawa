@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 0 auto; padding: 18px;">
+
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+    <button onclick="history.back()" style="border:0;background:#e9f3ff;color:#0d6efd;border-radius:20px;padding:8px 12px;cursor:pointer">⬅️</button>
+    <h2 style="margin:0;font-size:clamp(20px,4vw,26px);color:#0d6efd">{{ title }}</h2>
+    {% include 'accounts/partials/menu_button_partial.html' %}
+  </div>
+
+  <!-- Form -->
+  <form method="post" novalidate style="display:flex;flex-direction:column;gap:14px;">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:10px">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label for="{{ field.id_for_label }}" style="font-weight:700;color:#334155">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small style="color:#6b7280">{{ field.help_text }}</small>{% endif %}
+        {% if field.errors %}<div style="color:#dc2626">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+
+    <!-- Actions -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+      <button type="submit" name="save_add_donor"
+              style="flex:1;min-width:180px;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer">
+        ➕ Save & Add Donor
+      </button>
+
+      <button type="submit" name="save_view_donors"
+              style="flex:1;min-width:180px;padding:12px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:700;cursor:pointer">
+        👁️ Save & View Donors
+      </button>
+
+      <button type="submit" name="save_only"
+              style="flex:1;min-width:160px;padding:12px;border:0;border-radius:12px;background:#0d6efd;color:#fff;font-weight:700;cursor:pointer">
+        ✅ Save Only
+      </button>
+
+      <a href="{% url 'special_contribution_list' %}"
+         style="flex:1;min-width:140px;text-align:center;padding:12px;border-radius:12px;background:#6c757d;color:#fff;font-weight:700;text-decoration:none">
+        ❌ Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

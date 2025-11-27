@@ -1,0 +1,264 @@
+{# templates/finance/partials/_pledge_table.html #}
+{% load static %}
+{% load humanize %}
+
+{% if only_styles %}
+<style>
+  /* ===== Table look & feel ===== */
+  .plg-wrap { overflow-x:auto; margin-top:8px; }
+  .plg-table { width:100%; border-collapse:collapse; text-align:center; font-size:14px; }
+  .plg-table thead th {
+    position: sticky; top: 0; background:#0d6efd; color:#fff; padding:10px; z-index: 2;
+  }
+  .plg-table tbody td { padding:10px; border-bottom:1px solid #eaecef; }
+  .plg-table tbody tr:nth-child(odd) { background:#fafbff; }
+  .plg-table tbody tr:hover { background:#f2f7ff; }
+
+  .plg-td-left  { text-align:left; }
+  .plg-td-num   { text-align:right; font-weight:700; }
+  .plg-td-red   { color:#dc3545; }
+  .plg-td-green { color:#198754; }
+
+  /* ===== Actions (icon-only) ===== */
+  .plg-actions { display:flex; gap:10px; justify-content:center; align-items:center; }
+  .plg-icon {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:50%; text-decoration:none; border:none; cursor:pointer;
+    font-size:18px; color:#fff; transition:transform .15s ease, opacity .15s ease;
+  }
+  .plg-icon:hover { transform: translateY(-1px); opacity:.95; }
+  .plg-edit  { background:#ffc107; color:#000; }  /* ✏️ */
+  .plg-del   { background:#dc3545; }              /* 🗑️ */
+  .plg-view  { background:#0ea5e9; }              /* 👁️ */
+
+  /* ===== Modal (mpangilio bora) ===== */
+  .plg-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+  }
+  .plg-modal {
+    background:#fff; width:min(640px, 95vw); border-radius:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25); padding:18px 18px 14px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .plg-modal h3 { margin:0; color:#0d6efd; font-size:18px; font-weight:800; }
+
+  .plg-kv {
+    background:#f7f9fc; border:1px solid #e6eefc; border-radius:10px;
+    padding:10px 12px; display:grid; gap:8px 12px; grid-template-columns: 1fr 1fr;
+  }
+  .plg-kv div { font-size:13px; color:#444; }
+  .plg-kv b   { color:#111; }
+  @media (max-width:640px){ .plg-kv { grid-template-columns:1fr; } }
+
+  .plg-form-grid { display:grid; gap:12px; grid-template-columns: 1fr 1fr; }
+  .plg-field { display:flex; flex-direction:column; gap:6px; }
+  .plg-field label { font-weight:700; font-size:14px; color:#222; }
+  .plg-field input, .plg-field textarea {
+    width:100%; padding:10px 12px; border:1px solid #cfd4da; border-radius:10px; font-size:14px;
+  }
+  .plg-field textarea { min-height:86px; resize:vertical; }
+  .plg-hint { font-size:12px; color:#475569; }
+  @media (max-width:640px){ .plg-form-grid { grid-template-columns:1fr; } }
+
+  .plg-modal .actions { display:flex; gap:10px; justify-content:flex-end; align-items:center; margin-top:2px; }
+  .plg-btn-chip { display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer;
+                  padding:10px 14px; border-radius:999px; font-weight:700; color:#fff; }
+  .plg-cancel { background:#6c757d; }
+  .plg-save   { background:#198754; }
+
+  /* ===== Print: ficha safu ya actions ===== */
+  @media print {
+    .plg-wrap { overflow: visible !important; }
+    .plg-table thead th:has(a, button, .plg-icon, [role="button"]) { display:none !important; }
+    .plg-table tbody td:has(a, button, .plg-icon, [role="button"]) { display:none !important; }
+  }
+</style>
+{% else %}
+
+<div class="plg-wrap">
+  <table class="plg-table">
+    <thead>
+      <tr>
+        <th>Envelope #</th>
+        <th>Member (Name - Phone - Address)</th>
+        <th>Pledge Amount</th>
+        <th>Pledge for Construction</th>
+        <th>Reduced</th>
+        <th>Remaining</th>
+        <th>Year</th>
+        <th>Month</th>
+        <th>Date Given</th>
+        <th class="no-print">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pledges %}
+      {% with red=p.reduced_amount|default_if_none:"0" rem=p.remaining_display %}
+      <tr>
+        <td>{{ p.envelope_number }}</td>
+
+        <td class="plg-td-left">
+          {{ p.member_display|default:p.member }}
+        </td>
+
+        <td class="plg-td-num">
+          {{ p.pledge_amount|default_if_none:"0"|floatformat:2|intcomma }}
+        </td>
+
+        <td class="plg-td-num">
+          {{ p.pledge_for_construction|default_if_none:"0"|floatformat:2|intcomma }}
+        </td>
+
+        <td class="plg-td-num plg-td-red">
+          {{ red|floatformat:2|intcomma }}
+        </td>
+
+        <td class="plg-td-num plg-td-green">
+          {% if rem is not None %}
+            {{ rem|floatformat:2|intcomma }}
+          {% else %}
+            {{ p.pledge_amount|add:-red|floatformat:2|intcomma }}
+          {% endif %}
+        </td>
+
+        <td>{{ p.year }}</td>
+        <td>{{ p.month }}</td>
+        <td>{{ p.date_given|date:"M j, Y" }}</td>
+
+        <td class="no-print">
+          <div class="plg-actions">
+            <a href="{% url 'pledge_update' p.id %}" class="plg-icon plg-edit" title="Edit"><span class="emoji">✏️</span></a>
+            <a href="{% url 'pledge_delete' p.id %}" class="plg-icon plg-del"  title="Delete"><span class="emoji">🗑️</span></a>
+            <button
+              class="plg-icon plg-view js-open-reduction"
+              type="button"
+              title="View & Reduce"
+              data-action="{% url 'pledge_reduce' p.id %}"
+              data-name="{{ p.member_display|default:p.member }}"
+              data-envelope="{{ p.envelope_number }}"
+              data-pledge="{{ p.pledge_amount|default_if_none:'0'|floatformat:2 }}"
+              data-construct="{{ p.pledge_for_construction|default_if_none:'0'|floatformat:2 }}"
+              data-reduced="{{ p.reduced_amount|default_if_none:'0'|floatformat:2 }}"
+              data-remaining="{% if rem is not None %}{{ rem|floatformat:2 }}{% else %}{{ p.pledge_amount|add:-red|floatformat:2 }}{% endif %}">
+              <span class="emoji">👁️</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% endwith %}
+      {% empty %}
+      <tr><td colspan="10" style="padding:12px; font-style:italic;">No pledges found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ===== Modal (re-usable) ===== -->
+<div id="plgReductionModal" class="plg-modal-backdrop" aria-hidden="true">
+  <div class="plg-modal" role="dialog" aria-modal="true" aria-labelledby="plgModalTitle">
+    <h3 id="plgModalTitle">Reduce Pledge</h3>
+
+    <div class="plg-kv" id="plgReductionInfo"><!-- filled by JS --></div>
+
+    <form id="plgReductionForm" method="POST" action="#" autocomplete="off" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="plg-form-grid">
+        <div class="plg-field">
+          <label for="reduction_amount">Amount to Reduce</label>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            inputmode="decimal"
+            pattern="[0-9]+([.,][0-9]{1,2})?"
+            name="reduction_amount"
+            id="reduction_amount"
+            required>
+          <div class="plg-hint">You cannot reduce more than the remaining balance.</div>
+        </div>
+
+        <div class="plg-field">
+          <label for="reduction_notes">Notes (optional)</label>
+          <textarea name="reduction_notes" id="reduction_notes" placeholder="Reason / remark…"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="plg-btn-chip plg-cancel" id="plgReductionCancel"><span class="emoji">✖️</span> Cancel</button>
+        <button type="submit" class="plg-btn-chip plg-save" id="plgReductionSave"><span class="emoji">💾</span> Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const modal   = document.getElementById('plgReductionModal');
+    const infoBox = document.getElementById('plgReductionInfo');
+    const form    = document.getElementById('plgReductionForm');
+    const cancel  = document.getElementById('plgReductionCancel');
+    const amountI = document.getElementById('reduction_amount');
+    const notesI  = document.getElementById('reduction_notes');
+    const saveBtn = document.getElementById('plgReductionSave');
+
+    function openModal(cfg) {
+      infoBox.innerHTML =
+        `<div><b>Member:</b> ${cfg.name || '-'}</div>
+         <div><b>Envelope #:</b> ${cfg.envelope || '-'}</div>
+         <div><b>Pledge:</b> ${cfg.pledge || '0.00'}</div>
+         <div><b>Construction:</b> ${cfg.construct || '0.00'}</div>
+         <div><b>Reduced:</b> ${cfg.reduced || '0.00'}</div>
+         <div><b>Remaining:</b> <span id="plgRemX">${cfg.remaining || '0.00'}</span></div>`;
+
+      form.action = cfg.action || '#';
+      amountI.value = '';
+      notesI.value = '';
+
+      const rem = parseFloat((cfg.remaining || '0').toString().replace(/[^\d.-]/g,'')) || 0;
+      amountI.max = rem > 0 ? rem : null;
+      amountI.placeholder = rem > 0 ? `Max ${rem.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})}` : '0.00';
+
+      saveBtn.disabled = false;
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+      setTimeout(()=>{ amountI?.focus(); }, 60);
+    }
+
+    function closeModal(){
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.js-open-reduction').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openModal({
+          action:     btn.dataset.action,
+          name:       btn.dataset.name,
+          envelope:   btn.dataset.envelope,
+          pledge:     btn.dataset.pledge,
+          construct:  btn.dataset.construct,
+          reduced:    btn.dataset.reduced,
+          remaining:  btn.dataset.remaining
+        });
+      });
+    });
+
+    form.addEventListener('submit', (e)=>{
+      const max = parseFloat(amountI.max || '0');
+      const val = parseFloat((amountI.value || '0').toString().replace(',', '.'));
+      if (max && val > max) {
+        amountI.value = max.toFixed(2);
+      }
+      saveBtn.disabled = true; // zuia double submit
+    });
+
+    cancel.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+  })();
+</script>
+
+{% endif %}
+

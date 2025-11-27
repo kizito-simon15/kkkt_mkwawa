@@ -3,145 +3,571 @@
 
 {% block content %}
 
-<!-- Print and Download Buttons Row -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-  <h3>📊 General Finance Report</h3>
+<!-- ===== Toolbar (screen only) ===== -->
+<div class="print-hide toolbar">
+  <div class="toolbar-left">
+    <h3 class="toolbar-title">📊 General Finance Report — All-in-One</h3>
+  </div>
 
-  <div class="print-hide">
-    <button onclick="printReport()" class="btn-action" style="background-color: #007bff;">
-      🖨️ Print Report
-    </button>
+  <div class="toolbar-actions">
+    <div id="google_translate_element" aria-label="Translate"></div>
 
-    <button onclick="downloadPDF()" class="btn-action" style="background-color: #28a745;">
-      📄 Download PDF
-    </button>
+    <!-- Sections toggle -->
+    <div class="section-toggle">
+      <button id="sectionsToggle" class="icon-btn" type="button" aria-label="Toggle sections" aria-expanded="false" aria-controls="sectionsPanel" data-toggle-panel>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10m-6 0v10M3 17h18m-6 0V7M11 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
 
-    <button onclick="exportToExcel()" class="btn-action" style="background-color: #ffcc00; color: black;">
-      📊 Export to Excel
-    </button>
+      <div id="sectionsPanel" class="panel" hidden role="menu" aria-labelledby="sectionsToggle">
+        <label><input type="checkbox" checked data-sec="#sec-header"> Header</label>
+        <label><input type="checkbox" checked data-sec="#sec-a"> Table A</label>
+        <label><input type="checkbox" checked data-sec="#sec-b"> Table B</label>
+        <label><input type="checkbox" checked data-sec="#sec-cde"> Tables C–E</label>
+        <label><input type="checkbox" checked data-sec="#sec-h"> Table H</label>
+        <!-- 🔹 NEW -->
+        <label><input type="checkbox" checked data-sec="#sec-fr"> Facility Renting</label>
+        <label><input type="checkbox" checked data-sec="#sec-ij"> Tables I–J</label>
+      </div>
+    </div>
+
+    <!-- Printable Page (hubeba filters) -->
+    <a href="{% url 'finance_report_printable' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
+       class="btn" style="background:#334155" target="_blank" rel="noopener">🧾 Printable Page</a>
+
+    <button onclick="printReport()" class="btn btn-primary">🖨️ Print</button>
+    <button onclick="downloadPDF()" class="btn btn-success">📄 PDF</button>
+    <button onclick="exportToExcel()" class="btn btn-warn">📊 Excel</button>
   </div>
 </div>
 
-<!-- PRINTABLE REPORT CONTAINER -->
-<div id="printArea">
+<!-- ===== Section index (screen only) ===== -->
+<nav class="print-hide section-index">
+  <a href="#sec-header">Header</a>
+  <a href="#sec-a">A</a>
+  <a href="#sec-b">B</a>
+  <a href="#sec-cde">C–E</a>
+  <a href="#sec-h">H</a>
+  <!-- 🔹 NEW -->
+  <a href="#sec-fr">Facility</a>
+  <a href="#sec-ij">I–J</a>
+</nav>
 
-  <!-- PAGE 1: Header & Table A -->
-  <div class="print-page">
-    {% include 'finance/report_partials/header.html' %}
-    {% include 'finance/report_partials/table_a.html' %}
+<!-- ===== Printable root ===== -->
+<div id="report-root" lang="sw">
+  <div id="printArea" class="sheet">
+
+    <!-- ===== Letterhead (PRINT ONLY) ===== -->
+    <header class="print-letterhead print-only" aria-hidden="true">
+      <div class="lh-left">
+        <img src="{% static 'images/church.png' %}" alt="KKKT Mkwawa Logo" class="lh-logo">
+        <div class="lh-meta">
+          <div class="lh-name">KKKT Mkwawa Parish</div>
+          <div class="lh-sub">General Finance Report</div>
+        </div>
+      </div>
+      <div class="lh-right">
+        <div class="lh-date">Printed: <span class="lh-now"></span></div>
+      </div>
+    </header>
+
+    <!-- Footer (PRINT ONLY) -->
+    <div class="print-footer print-only">
+      <span>KKKT Mkwawa — Finance</span>
+      <span class="spacer"></span>
+      <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
+    </div>
+
+    <!-- ===== SECTIONS ===== -->
+    <section id="sec-header" class="print-section">
+      <h2 class="sec-title">Report Header</h2>
+      {% include 'finance/report_partials/header.html' %}
+    </section>
+
+    <section id="sec-a" class="print-section">
+      <h2 class="sec-title">Table A</h2>
+      {% include 'finance/report_partials/table_a.html' %}
+    </section>
+
+    <section id="sec-b" class="print-section">
+      <h2 class="sec-title">Table B</h2>
+      {% include 'finance/report_partials/table_b.html' %}
+    </section>
+
+    <section id="sec-cde" class="print-section">
+      <h2 class="sec-title">Tables C–E</h2>
+      {% include 'finance/report_partials/table_c.html' %}
+      {% include 'finance/report_partials/table_d.html' %}
+      {% include 'finance/report_partials/table_e.html' %}
+    </section>
+
+    <section id="sec-h" class="print-section">
+      <h2 class="sec-title">Table H</h2>
+      {% include 'finance/report_partials/table_h.html' %}
+    </section>
+
+    <!-- 🔹 NEW: Facility Renting section (fixed — no underscores / no endwith) -->
+    <section id="sec-fr" class="print-section">
+      <h2 class="sec-title">Facility Renting</h2>
+
+      {% firstof fr_qs facility_rentings rentings "" as rows %}
+      {% if rows %}
+      <table id="tbl-facility-renting">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date Rented</th>
+            <th>Property</th>
+            <th>Rentor</th>
+            <th>Purpose</th>
+            <th>Receipt</th>
+            <th class="money">Amount (TZS)</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fr in rows %}
+            {% firstof fr.date_rented fr.rented_on fr.date_given fr.created_at fr.date as date_val %}
+            {% firstof fr.property_rented.name fr.property.name fr.asset.name fr.church_asset.name as pname %}
+            {% firstof fr.rentor_name fr.renter_name fr.rentor fr.rented_by as rentor %}
+            {% firstof fr.purpose fr.reason fr.description as purpose %}
+            {% firstof fr.receipt_id fr.receipt fr.receipt_no as receipt %}
+            {% firstof fr.amount 0 as amount_val %}
+
+            {% if amount_val or pname or rentor or purpose or receipt or date_val %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{% if date_val %}{{ date_val|date:"Y-m-d" }}{% else %}-{% endif %}</td>
+              <td>{% if pname %}{{ pname }}{% else %}-{% endif %}</td>
+              <td>{% if rentor %}{{ rentor }}{% else %}-{% endif %}</td>
+              <td>{% if purpose %}{{ purpose }}{% else %}-{% endif %}</td>
+              <td>{% if receipt %}{{ receipt }}{% else %}-{% endif %}</td>
+              <td class="money">{{ amount_val }}</td>
+              <td>Facility Renting — {% if pname %}{{ pname }}{% else %}Unknown Asset{% endif %}</td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="is-total">
+            <td colspan="6">TOTAL Facility Renting</td>
+            <td class="money" id="renting-total-cell">
+              {{ facility_renting_total|default_if_none:"0" }}
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+      {% else %}
+      <p style="color:#64748b; margin:6px 0;">No facility rows.</p>
+      {% endif %}
+    </section>
+    <!-- /NEW -->
+
+    <section id="sec-ij" class="print-section">
+      <h2 class="sec-title">Tables I–J</h2>
+      {% include 'finance/report_partials/table_i.html' %}
+      {% include 'finance/report_partials/table_j.html' %}
+    </section>
+
   </div>
+</div>
 
-  <!-- PAGE 2: Table B -->
-  <div class="print-page">
-    {% include 'finance/report_partials/table_b.html' %}
-  </div>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
 
-  <!-- PAGE 3: Table C -->
-  <div class="print-page">
-    {% include 'finance/report_partials/table_c.html' %}
-    {% include 'finance/report_partials/table_d.html' %}
-    {% include 'finance/report_partials/table_e.html' %}
-  </div>
-
-  <!-- PAGE 5: Table H -->
-  <div class="print-page">
-    {% include 'finance/report_partials/table_h.html' %}
-  </div>
-
-  <!-- PAGE 6: Table I & Table J -->
-  <div class="print-page">
-    {% include 'finance/report_partials/table_i.html' %}
-    {% include 'finance/report_partials/table_j.html' %}
-  </div>
-
-</div> <!-- End of printArea -->
-
-<!-- STYLES & SCRIPTS -->
 <style>
-  /* Button Styling */
-  .btn-action {
-    border: none;
-    padding: 10px 15px;
-    margin-left: 10px;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 20px;
-    color: white;
-    cursor: pointer;
-    transition: 0.3s;
-    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
-  }
-  .btn-action:hover {
-    opacity: 0.8;
+  :root{
+    --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#ffffff;
+    --accent:#0b63f6; --accent-2:#6d28d9; --good:#16a34a; --warn:#f59e0b;
   }
 
-  /* PRINT MODE - Hide everything except report content */
-  @media print {
-    body * {
-      visibility: hidden !important; /* Hide everything by default */
+  #report-root{ color:var(--ink); font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  #report-root *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  .print-only{ display:none !important; }
+
+  /* Fedha: mono + right + zisikatwe */
+  .money{
+    font-family:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace !important;
+    font-variant-numeric: tabular-nums lining-nums;
+    text-align:right !important; white-space:nowrap; overflow:visible; text-overflow:clip;
+  }
+
+  /* ===== Screen styles ===== */
+  .toolbar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px 16px; background:rgba(255,255,255,.7);
+    border-bottom:1px solid rgba(2,6,23,.06); backdrop-filter: blur(8px);
+  }
+  .toolbar-title{ margin:0; font-weight:800; letter-spacing:.2px; }
+  .toolbar-actions{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .btn{ border:0; padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; box-shadow:0 6px 14px rgba(2,8,23,.15); color:#fff; transition:.18s; }
+  .btn:hover{ transform:translateY(-1px); opacity:.95; }
+  .btn-primary{ background:var(--accent); } .btn-success{ background:var(--good); } .btn-warn{ background:var(--warn); color:#111; }
+
+  .icon-btn{ position:relative; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; background:rgba(2,6,23,.06); border:1px solid var(--line); color:#0b1220; box-shadow:0 6px 14px rgba(2,8,23,.08); transition:.15s; }
+  .icon-btn[aria-expanded="true"]{ background:#fff; border-color:rgba(2,6,23,.12); }
+  .icon-btn[data-has-hidden="true"]::after{ content:""; position:absolute; top:6px; right:6px; width:8px; height:8px; border-radius:999px; background:var(--warn); box-shadow:0 0 0 2px #fff; }
+  .section-toggle{ position:relative; }
+  .section-toggle .panel{ position:absolute; right:0; top:calc(100% + 8px); background:#fff; border:1px solid var(--line); border-radius:12px; min-width:220px; padding:10px; box-shadow:0 18px 36px rgba(2,8,23,.18); display:grid; gap:8px; z-index:50; max-height:60vh; overflow:auto; }
+  .section-toggle .panel[hidden]{ display:none !important; }
+  .section-toggle .panel::before{ content:""; position:absolute; right:14px; top:-8px; border:8px solid transparent; border-bottom-color:#fff; filter: drop-shadow(0 -1px 0 rgba(2,6,23,.08)); }
+
+  .section-index{ display:flex; gap:10px; overflow:auto; padding:10px 16px; border-bottom:1px solid rgba(2,6,23,.06); background:#fff; }
+  .section-index a{ text-decoration:none; font-weight:800; color:#0b1220; background:#f1f5f9; padding:8px 12px; border-radius:999px; border:1px solid rgba(2,6,23,.06); }
+
+  .sheet{ position:relative; background:var(--bg); margin:18px auto; padding:18mm 16mm 20mm; max-width:210mm; border:1px solid rgba(2,6,23,.06); border-radius:12px; box-shadow:0 18px 40px rgba(2,8,23,.12); }
+  .sheet::before{ content:""; position:absolute; left:0; right:0; top:0; height:8mm; background:linear-gradient(90deg, var(--accent), var(--accent-2) 65%); border-radius:12px 12px 0 0; }
+  .sheet > *:first-child{ margin-top:6mm; }
+  .print-section{ margin:12px 0 14px; }
+  .sec-title{ margin:0 0 8px 0; font-size:18px; font-weight:800; letter-spacing:.02em; display:inline-flex; align-items:center; gap:8px; }
+  .sec-title::after{ content:""; flex:1; height:1px; margin-left:8px; background:linear-gradient(90deg, var(--line), transparent); }
+
+  #printArea table{ width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 10px; border:1px solid var(--line); border-radius:10px; overflow:visible; }
+  #printArea thead th{ background:#f8fafc; color:#0b1220; font-weight:800; font-size:12.5px; padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
+  #printArea tbody td{ font-size:12.5px; padding:8px 10px; border-bottom:1px solid #eef2f7; vertical-align:top; }
+  #printArea tfoot td, #printArea tfoot th{ background:#f8fafc; border-top:1px solid var(--line); font-weight:800; padding:8px 10px; }
+  #printArea tbody tr:nth-child(odd) td{ background:#fcfdff; }
+
+  /* ===== PRINT ONLY ===== */
+  @page{ size:A4; margin:16mm; }
+  @media print{
+    body * { visibility:hidden !important; }
+    #printArea, #printArea * { visibility:visible !important; }
+    #printArea{ position:absolute; inset:0; background:#fff; }
+
+    .print-only{ display:block !important; }
+    .print-letterhead{
+      position:fixed; top:0; left:0; right:0;
+      display:flex; align-items:flex-start; justify-content:space-between;
+      padding:8mm 0 4mm; border-bottom:1px solid #dbe3ef; background:#fff;
     }
-    #printArea, #printArea * {
-      visibility: visible !important; /* Only show report content */
+    .print-letterhead .lh-left{ display:flex; flex-direction:column; align-items:flex-start; gap:3mm; }
+    .print-letterhead .lh-logo{ width:20mm; height:20mm; object-fit:contain; display:block; }
+    .print-letterhead .lh-name{ font-weight:800; font-size:13pt; letter-spacing:.2px; }
+    .print-letterhead .lh-sub{ font-size:9pt; color:#475569; }
+    .print-letterhead .lh-date{ font-size:9pt; color:#64748b; }
+
+    .print-footer{
+      position:fixed; bottom:0; left:0; right:0;
+      display:flex; align-items:center; gap:8px; font-size:10pt; color:#64748b;
+      border-top:1px solid #dbe3ef; padding:4mm 0 0; background:#fff;
     }
-    #printArea {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      background: white;
+    .print-footer .spacer{ flex:1; }
+    .pageNumber:after{ content:counter(page); } .totalPages:after{ content:counter(pages); }
+
+    #printArea{ padding:46mm 0 14mm !important; }
+    .print-section{
+      border:1px solid #E5E7EB; border-radius:9px;
+      padding:6mm 7mm; margin:0 0 8mm 0;
+      background:#fff;
+      box-shadow:0 0 0 9999px #fff inset;
     }
-    .print-hide {
-      display: none !important; /* Hide buttons */
+    .sec-title{
+      font-size:12pt; text-transform:uppercase; letter-spacing:.06em;
+      margin:0 0 6px; padding-bottom:3mm; border-bottom:1px dashed #D1D5DB;
     }
 
-    /* Ensure each section starts on a new page */
-    .print-page {
-      page-break-before: always;
-      page-break-after: always;
-      width: 100%;
-      padding: 20px;
-    }
+    #printArea table{ border:1px solid #E5E7EB; border-radius:8px; table-layout:auto; margin-top:4mm; }
+    #printArea thead th{ background:#fff; color:#111827; border-bottom:1px dashed #cbd5e1; padding:6px 8px; font-weight:800; }
+    #printArea tbody td{ padding:6px 8px; border-bottom:1px dashed #e5e7eb; }
+    #printArea tbody tr:last-child td{ border-bottom:0; }
+    #printArea tfoot td{ padding:6px 8px; border-top:1px solid #cbd5e1; font-weight:800; }
 
-    /* First page should not have a page break before */
-    .print-page:first-of-type {
-      page-break-before: avoid;
-    }
+    /* Ficha controls */
+    #printArea form, #printArea .filters, #printArea .filter, #printArea .control-bar, #printArea .controls,
+    #printArea .from-to-row, #printArea .btn, #printArea .button,
+    #printArea select, #printArea input, #printArea textarea, [role="toolbar"]{ display:none !important; }
+
+    table thead{ display:table-header-group; } table tfoot{ display:table-footer-group; }
+    tr, img{ page-break-inside:avoid; } h1, h2, h3{ page-break-after:avoid; }
+
+    .print-hide, .section-index, .section-toggle .panel, #google_translate_element, .goog-te-banner-frame, .goog-te-gadget, .goog-te-combo{ display:none !important; }
+    body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px){
+    .toolbar{ display:grid; grid-template-columns: 1fr auto; grid-template-areas:"title icons" "actions actions"; row-gap:8px; padding:8px 10px; top: env(safe-area-inset-top); }
+    .toolbar-left{ grid-area:title; min-width:0; }
+    .toolbar-title{ font-size: clamp(16px, 4.4vw, 18px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .toolbar-actions{ grid-area:actions; display:flex; align-items:center; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+    .toolbar-actions::-webkit-scrollbar{ display:none; }
+    .btn{ padding:8px 10px; font-size:14px; border-radius:10px; white-space:nowrap; }
+    .icon-btn{ width:38px; height:38px; border-radius:10px; }
+    .section-index{ position: sticky; top: calc(env(safe-area-inset-top) + 66px); padding:8px 12px; gap:8px; -webkit-overflow-scrolling:touch; }
+    .section-index::after{ content:""; position:absolute; right:0; top:0; bottom:0; width:24px; background:linear-gradient(90deg, transparent, #fff); pointer-events:none; }
+    .sheet{ margin:12px auto; padding: 12mm 8mm 14mm; max-width: 100%; border-radius:10px; box-shadow:0 10px 24px rgba(2,8,23,.10); }
+    .sheet::before{ height:5mm; }
+    .sec-title{ font-size:16px; }
+    #printArea table{ display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    #printArea thead th, #printArea tbody td, #printArea tfoot td{ white-space:nowrap; }
+    #printArea table::-webkit-scrollbar{ height:8px; }
+    #printArea table::-webkit-scrollbar-thumb{ background:#cbd5e1; border-radius:999px; }
+    .section-toggle .panel{ right:-4px; min-width: 220px; }
   }
 </style>
 
+<!-- ===== Libraries ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- ===== Scripts ===== -->
 <script>
-  // Function to Print ONLY the Report Content
-  function printReport() {
-    window.print();
+  function printReport(){ formatCurrencyAndWidths(); computeFacilityRentingTotal(); window.print(); }
+
+  /* ===== MONEY formatting + auto column width + mark totals ===== */
+  const MONEY_HEADERS = /(amount|total|balance|kiasi|jumla|deni|credit|debit|income|expenditure|giving|offering|tithe|mapato|matumizi|tzs)/i;
+  const TOTAL_WORDS  = /(total|overall|balance|net|jumla|remaining)/i;
+  const CURRENCY_CODE = 'TZS';
+  const nfMoney = (function(){
+    try { return new Intl.NumberFormat('sw-TZ',{style:'currency',currency:CURRENCY_CODE,currencyDisplay:'narrowSymbol',minimumFractionDigits:2,maximumFractionDigits:2}); }
+    catch(e){ return new Intl.NumberFormat('en-US',{style:'currency',currency:CURRENCY_CODE,minimumFractionDigits:2,maximumFractionDigits:2}); }
+  })();
+
+  function parseNumberLike(text){
+    const clean = (text||'').toString().replace(/[^0-9.,\-]/g,'').replace(/,/g,'');
+    const num = parseFloat(clean);
+    return isFinite(num) ? num : NaN;
+  }
+  function ensureColgroup(table, colsCount){
+    let cg = table.querySelector('colgroup');
+    if(!cg){ cg = document.createElement('colgroup'); table.insertBefore(cg, table.firstChild); }
+    while(cg.children.length < colsCount){ cg.appendChild(document.createElement('col')); }
+    while(cg.children.length > colsCount){ cg.removeChild(cg.lastChild); }
+    return cg;
+  }
+  function tagTotals(table){
+    (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb=>{
+      Array.from(tb.rows).forEach(tr=>{
+        const txt = (tr.innerText||'').toLowerCase();
+        if(TOTAL_WORDS.test(txt)) tr.classList.add('is-total');
+      });
+    });
+    (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr=>{
+      const txt = (tr.innerText||'').toLowerCase();
+        if(TOTAL_WORDS.test(txt)) tr.classList.add('is-total');
+    });
+  }
+  function formatCurrencyAndWidths(){
+    const root = document.getElementById('printArea');
+    if(!root) return;
+    root.querySelectorAll('table').forEach(table=>{
+      const headRow = table.tHead ? table.tHead.rows[0] : null;
+      if(!headRow) return;
+
+      const ths = Array.from(headRow.cells);
+      const moneyIdx = [];
+      ths.forEach((th, idx)=>{
+        const label = (th.innerText || '').trim();
+        if(MONEY_HEADERS.test(label)){ moneyIdx.push(idx); th.classList.add('money'); }
+      });
+      if(moneyIdx.length === 0){ tagTotals(table); return; }
+
+      (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb=>{
+        Array.from(tb.rows).forEach(tr=>{
+          moneyIdx.forEach(i=>{
+            const td = tr.cells[i];
+            if(!td) return;
+            const n = parseNumberLike(td.innerText);
+            if(isFinite(n)){ td.textContent = nfMoney.format(n); }
+            td.classList.add('money');
+          });
+        });
+      });
+      (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr=>{
+        moneyIdx.forEach(i=>{
+          const td = tr.cells[i]; if(!td) return;
+          const n = parseNumberLike(td.innerText);
+          if(isFinite(n)){ td.textContent = nfMoney.format(n); }
+          td.classList.add('money');
+        });
+      });
+
+      const cg = ensureColgroup(table, ths.length);
+      moneyIdx.forEach(i=>{
+        let maxLen = (ths[i]?.innerText || '').trim().length;
+        (table.tBodies ? Array.from(table.tBodies) : []).forEach(tb=>{
+          Array.from(tb.rows).forEach(tr=>{
+            const td = tr.cells[i]; if(!td) return;
+            maxLen = Math.max(maxLen, (td.innerText || '').trim().length);
+          });
+        });
+        (table.tFoot ? Array.from(table.tFoot.rows) : []).forEach(tr=>{
+          const td = tr.cells[i]; if(!td) return;
+          maxLen = Math.max(maxLen, (td.innerText || '').trim().length);
+        });
+        const ch = Math.max(14, Math.min(maxLen + 3, 48));
+        const col = cg.children[i];
+        col.style.width = ch + 'ch';
+        col.style.minWidth = ch + 'ch';
+        col.classList.add('money-col');
+      });
+
+      tagTotals(table);
+    });
   }
 
-  // Function to Download the Report as PDF
-  function downloadPDF() {
+  /* 🔢 Facility Renting total (robust, hujumlisha TBODY zote, huruka rows zilizofichwa) */
+  function computeFacilityRentingTotal() {
+    const table = document.getElementById('tbl-facility-renting');
+    if (!table || !table.tBodies || table.tBodies.length === 0) return;
+
+    const head = table.tHead ? table.tHead.rows[0] : null;
+    let amountIdx = -1;
+
+    if (head) {
+      const ths = Array.from(head.cells);
+      for (let i = ths.length - 1; i >= 0; i--) {
+        if (ths[i].classList.contains('money')) { amountIdx = i; break; }
+      }
+      if (amountIdx === -1) {
+        for (let i = 0; i < ths.length; i++) {
+          const label = (ths[i].innerText || ths[i].textContent || '').trim().toLowerCase();
+          if (/(amount|tzs|kiasi|jumla)/i.test(label)) { amountIdx = i; break; }
+        }
+      }
+      if (amountIdx === -1 && table.tBodies.length) {
+        const sampleRows = Array.from(table.tBodies)
+          .flatMap(tb => Array.from(tb.rows))
+          .filter(tr => tr && tr.cells && tr.cells.length)
+          .slice(0, 5);
+        let bestIdx = -1, bestScore = -1, cols = ths.length || (sampleRows[0]?.cells.length || 0);
+        for (let c = 0; c < cols; c++) {
+          let score = 0;
+          for (const r of sampleRows) {
+            const td = r.cells[c];
+            if (!td) continue;
+            const n = parseNumberLike(td.innerText || td.textContent || '');
+            if (Number.isFinite(n)) score++;
+          }
+          if (score > bestScore) { bestScore = score; bestIdx = c; }
+        }
+        if (bestScore > 0) amountIdx = bestIdx;
+      }
+    }
+
+    if (amountIdx === -1) return;
+
+    let sum = 0;
+    Array.from(table.tBodies).forEach(tb => {
+      Array.from(tb.rows).forEach(tr => {
+        if (tr.classList.contains('is-total')) return;
+        const cs = window.getComputedStyle(tr);
+        if (cs && cs.display === 'none') return;
+        const td = tr.cells[amountIdx];
+        if (!td) return;
+        const n = parseNumberLike(td.innerText || td.textContent || '');
+        if (Number.isFinite(n)) sum += n;
+      });
+    });
+
+    const cell = document.getElementById('renting-total-cell');
+    if (cell) { cell.textContent = sum.toFixed(2); }
+  }
+
+  /* ===== PDF ===== */
+  async function downloadPDF() {
+    computeFacilityRentingTotal();
+    formatCurrencyAndWidths();
+
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
+    const pdf = new jsPDF('p','pt','a4');
+    const sections = Array
+      .from(document.querySelectorAll('#printArea .print-section'))
+      .filter(sec => sec.offsetParent !== null);
+    const pageW = pdf.internal.pageSize.getWidth();
 
-    doc.setFontSize(18);
-    doc.text("General Finance Report", 14, 20);
+    for (let i = 0; i < sections.length; i++) {
+      const node = sections[i];
+      const hide = node.querySelectorAll('form, .filters, .filter, .control-bar, .controls, .from-to-row, .btn, .button, select, input, textarea, [role="toolbar"]');
+      hide.forEach(el => { el.dataset._prevDisplay = el.style.display; el.style.display = 'none'; });
 
-    const content = document.getElementById("printArea").innerText;
-    doc.setFontSize(10);
-    doc.text(content, 10, 30, { maxWidth: 180 });
+      const canvas = await html2canvas(node, { scale: 2, useCORS: true, background: '#ffffff' });
+      const imgData = canvas.toDataURL('image/png');
+      const imgW = pageW;
+      const imgH = canvas.height * imgW / canvas.width;
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, 0, imgW, imgH);
 
-    doc.save("Finance_Report.pdf");
+      hide.forEach(el => el.style.display = el.dataset._prevDisplay || '');
+    }
+    pdf.save('Finance_Report_All_in_One.pdf');
   }
 
-  // Function to Export Data to Excel
+  /* ===== Excel ===== */
   function exportToExcel() {
-    let table = document.getElementById("printArea").innerHTML;
-    let file = new Blob([table], { type: "application/vnd.ms-excel" });
-    let url = URL.createObjectURL(file);
-    let a = document.createElement("a");
-    a.href = url;
-    a.download = "Finance_Report.xls";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    computeFacilityRentingTotal();
+    formatCurrencyAndWidths();
+
+    const clone = document.getElementById("printArea").cloneNode(true);
+    clone.querySelectorAll('form, .filters, .filter, .control-bar, .controls, .from-to-row, .btn, .button, select, input, textarea, [role="toolbar"]').forEach(el => el.remove());
+    const blob = new Blob([clone.innerHTML], { type: "application/vnd.ms-excel" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "Finance_Report_All_in_One.xls";
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
   }
+
+  /* ===== Init ===== */
+  (function init() {
+    const btn   = document.querySelector('[data-toggle-panel]');
+    const panel = document.getElementById('sectionsPanel');
+    if (btn && panel) {
+      const checkboxes = panel.querySelectorAll('input[type="checkbox"][data-sec]');
+      function openPanel(){ panel.hidden = false; btn.setAttribute('aria-expanded','true'); (panel.querySelector('input')||{}).focus?.(); }
+      function closePanel(){ panel.hidden = true;  btn.setAttribute('aria-expanded','false'); }
+      function togglePanel(){ panel.hidden ? openPanel() : closePanel(); }
+      function updateBadge(){
+        const anyHidden = Array.from(checkboxes).some(chk => {
+          const sel = chk.getAttribute('data-sec'); const sec = document.querySelector(sel);
+          return sec && sec.style.display === 'none';
+        });
+        btn.setAttribute('data-has-hidden', anyHidden ? 'true' : 'false');
+      }
+      btn.addEventListener('click', togglePanel);
+      document.addEventListener('click', (e)=>{ if(panel.hidden) return; if(!panel.contains(e.target) && !btn.contains(e.target)) closePanel(); });
+      document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && !panel.hidden){ closePanel(); btn.focus(); }});
+      window.addEventListener('scroll', ()=>{ if(!panel.hidden) closePanel(); }, { passive:true });
+      checkboxes.forEach(chk => {
+        chk.addEventListener('change', ()=>{
+          const sel = chk.getAttribute('data-sec'); const sec = document.querySelector(sel);
+          if (sec) sec.style.display = chk.checked ? '' : 'none';
+          updateBadge();
+          computeFacilityRentingTotal();
+          formatCurrencyAndWidths();
+        });
+      });
+      updateBadge();
+    }
+
+    const nowEl = document.querySelector('.lh-now');
+    if (nowEl) {
+      const d = new Date(); const pad = n => `${n}`.padStart(2,'0');
+      nowEl.textContent = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    const ready = () => { computeFacilityRentingTotal(); formatCurrencyAndWidths(); };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ready, { once:true });
+    } else {
+      ready();
+    }
+    window.addEventListener('load', ready, { once:true });
+  })();
+
+  /* ===== Google Translate ===== */
+  function googleTranslateElementInit(){
+    new google.translate.TranslateElement({
+      pageLanguage: 'sw',
+      includedLanguages: 'sw,en,fr,es,de,it,pt,ar,ru',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+  (function(){ try { document.body.setAttribute('lang','sw'); } catch(e){} })();
 </script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
 {% endblock %}

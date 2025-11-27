@@ -103,6 +103,11 @@ Church Pledge Form
     font-size: 0.95rem;
     line-height: 1.4;
   }
+
+  /* Hint style for optional note */
+  .hint {
+    display:block; margin-top:4px; font-size:12px; color:#6c757d;
+  }
 </style>
 {% endblock styles %}
 
@@ -173,8 +178,9 @@ Church Pledge Form
     </div>
 
     <div class="form-group">
-      <label for="{{ form.pledge_for_construction.id_for_label }}">🏗️ Pledge for Construction</label>
+      <label for="{{ form.pledge_for_construction.id_for_label }}">🏗️ Pledge for Construction <span style="font-weight:normal;">(Optional)</span></label>
       {{ form.pledge_for_construction }}
+      <small class="hint">Acha tupu kama hujaahidi ujenzi.</small>
     </div>
 
     <!-- Dynamic Button Text -->
@@ -210,19 +216,12 @@ Church Pledge Form
     const filterBox = document.getElementById("memberFilter");
     const memberSelect = document.getElementById("id_member");
 
-    // If either element doesn't exist, exit gracefully
-    if (!filterBox || !memberSelect) {
-      return;
-    }
+    if (!filterBox || !memberSelect) return;
 
-    // Get the current filter text (lowercased)
     const filterText = filterBox.value.toLowerCase();
 
-    // Loop through each <option> in the <select>
     for (let i = 0; i < memberSelect.options.length; i++) {
       const optionText = memberSelect.options[i].text.toLowerCase();
-
-      // If the option text includes the filter text, show it; else hide
       memberSelect.options[i].style.display =
         optionText.includes(filterText) ? "" : "none";
     }

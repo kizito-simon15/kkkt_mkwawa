@@ -10,9 +10,9 @@
     padding: 20px;
     box-sizing: border-box;
     width: 100%;
-    overflow-x: hidden; /* Prevent horizontal scroll */
+    overflow-x: hidden;
 ">
-    <!-- Header Row with Back Button, Title, and Menu Button -->
+    <!-- Kichwa cha ukurasa -->
     <div style="
         display: flex;
         align-items: center;
@@ -22,9 +22,9 @@
         margin-bottom: 15px;
         padding: 0 10px;
         box-sizing: border-box;
-        gap: 10px; /* Space between elements */
+        gap: 10px;
     ">
-        <!-- Back Button -->
+        <!-- Kurudi -->
         <button onclick="window.history.back()" style="
             display: inline-flex;
             align-items: center;
@@ -41,28 +41,21 @@
             transition: background 0.3s ease, transform 0.2s ease;
             white-space: nowrap;
             flex-shrink: 0;
-        " onmouseover="this.style.background='linear-gradient(130deg, #bbdefb, #bbdefb)'; this.style.transform='scale(1.05)'" onmouseout="this.style.background='linear-gradient(130deg, #e3f2fd, #bbdefb)'; this.style.transform='scale(1)'">
-            <span style="font-size: clamp(16px, 3vw, 20px);">⬅️</span>
-        </button>
+        " onmouseover="this.style.background='linear-gradient(130deg, #bbdefb, #bbdefb)'; this.style.transform='scale(1.05)'" onmouseout="this.style.background='linear-gradient(130deg, #e3f2fd, #bbdefb)'; this.style.transform='scale(1)'"><span style="font-size: clamp(16px, 3vw, 20px);">⬅️</span></button>
 
-        <!-- Page Title -->
         <h2 style="
-            font-size: clamp(18px, 4vw, 22px); /* Scale with viewport, adjusted max */
+            font-size: clamp(18px, 4vw, 22px);
             font-weight: bold;
             color: #007bff;
             margin: 0;
             flex-grow: 1;
             text-align: center;
-            white-space: normal; /* Allow wrapping */
-        ">
-            ➕ Create Church Member
-        </h2>
+        ">➕ Sajili Msharika</h2>
 
-        <!-- Menu Button Partial -->
         {% include 'accounts/partials/menu_button_partial.html' %}
     </div>
 
-    <!-- Responsive Form -->
+    <!-- Fomu -->
     <form method="POST" enctype="multipart/form-data" style="
         display: flex;
         flex-direction: column;
@@ -73,264 +66,294 @@
         box-sizing: border-box;
     ">
         {% csrf_token %}
-        
-        <!-- Display Django messages if any -->
-        {% if messages %}
-            {% for message in messages %}
-                <p style="color: {% if message.tags == 'success' %}green{% else %}red{% endif %}; text-align: center;">
-                    {{ message }}
-                </p>
-            {% endfor %}
-        {% endif %}
 
-        <!-- Single Form Fields -->
+        {% if messages %}
+  <div aria-live="polite" style="width:100%;max-width:100%;">
+    {% for message in messages %}
+      <p style="text-align:center;margin:6px 0;
+        color:{% if 'success' in message.tags %}#0c713a{% elif 'warning' in message.tags %}#9a6b00{% elif 'error' in message.tags %}#b00020{% else %}#333{% endif %};">
+        {{ message|safe }}
+      </p>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if form.non_field_errors %}
+  <div style="color:#b00020;text-align:center;margin-bottom:8px;">
+    {% for e in form.non_field_errors %}
+      <div>{{ e }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
         <div style="width: 100%;">
-            <!-- Basic Information -->
+            <!-- MAELEZO YA MSINGI -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.full_name.id_for_label }}" style="font-weight: bold;">
-                    {{ form.full_name.label }} *
-                </label>
-                {{ form.full_name }}
-                {% if form.full_name.errors %}
+                <label style="font-weight: bold;">Jina Kamili *</label>
+                {{ form.full_name|default_if_none:'' }}
+                {% if form.full_name and form.full_name.errors %}
                     <small style="color: red;">{{ form.full_name.errors|join:", " }}</small>
                 {% endif %}
             </div>
+
+            <!-- Badala ya tarehe ya kuzaliwa => UMRI -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.date_of_birth.id_for_label }}" style="font-weight: bold;">
-                    {{ form.date_of_birth.label }} *
-                </label>
-                {{ form.date_of_birth }}
-                {% if form.date_of_birth.errors %}
-                    <small style="color: red;">{{ form.date_of_birth.errors|join:", " }}</small>
+                <label style="font-weight: bold;">Umri</label>
+                {% if form.age %}
+                    {{ form.age }}
+                    {% if form.age.errors %}<small style="color:red;">{{ form.age.errors|join:", " }}</small>{% endif %}
+                {% else %}
+                    <input type="number" name="age" min="0" placeholder="Weka umri (si lazima)" />
                 {% endif %}
             </div>
+
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.gender.id_for_label }}" style="font-weight: bold;">
-                    {{ form.gender.label }} *
-                </label>
+                <label style="font-weight: bold;">Jinsia *</label>
                 {{ form.gender }}
-                {% if form.gender.errors %}
-                    <small style="color: red;">{{ form.gender.errors|join:", " }}</small>
-                {% endif %}
+                {% if form.gender.errors %}<small style="color: red;">{{ form.gender.errors|join:", " }}</small>{% endif %}
             </div>
+
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.phone_number.id_for_label }}" style="font-weight: bold;">
-                    {{ form.phone_number.label }} *
-                </label>
+                <label style="font-weight: bold;">Namba ya Simu *</label>
                 {{ form.phone_number }}
-                {% if form.phone_number.errors %}
-                    <small style="color: red;">{{ form.phone_number.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.email.id_for_label }}" style="font-weight: bold;">
-                    {{ form.email.label }}
-                </label>
-                {{ form.email }}
-                {% if form.email.errors %}
-                    <small style="color: red;">{{ form.email.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.address.id_for_label }}" style="font-weight: bold;">
-                    {{ form.address.label }} *
-                </label>
-                {{ form.address }}
-                {% if form.address.errors %}
-                    <small style="color: red;">{{ form.address.errors|join:", " }}</small>
-                {% endif %}
+                {% if form.phone_number.errors %}<small style="color: red;">{{ form.phone_number.errors|join:", " }}</small>{% endif %}
             </div>
 
-            <!-- Cell and Status -->
+            <!-- Badala ya ANUANI KAMILI => MTAA (picker ya jedwali) -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.cell.id_for_label }}" style="font-weight: bold;">
-                    {{ form.cell.label }}
-                </label>
-                {{ form.cell }}
-                {% if form.cell.errors %}
-                    <small style="color: red;">{{ form.cell.errors|join:", " }}</small>
-                {% endif %}
+                <label style="font-weight: bold;">Mtaa *</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input id="mtaaInput" type="text" name="address" placeholder="Chagua mtaa" readonly />
+                    <button type="button" id="chaguaMtaaBtn" style="padding: 10px 12px; border:none; background:#007bff; color:#fff; border-radius:8px; cursor:pointer;">Chagua</button>
+                </div>
+                <small>Bonyeza "Chagua" kuona jedwali la mitaa: MKWAWA, IKONONGO, FRELIMO, ITAMBA.</small>
             </div>
+
+            <!-- SELI (badala ya Jumuia). Itaonekana baada ya mtaa kuchaguliwa -->
+            <div id="seliWrapper" style="margin-bottom: 10px; display:none;">
+                <label style="font-weight: bold;">Seli</label>
+                <input id="seliInput" type="text" name="cell_text" placeholder="Andika jina la seli" />
+                <small>Andika jina la seli; hakuna orodha ya kuchagua.</small>
+            </div>
+
+            <!-- Hali/Status ya msharika -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.status.id_for_label }}" style="font-weight: bold;">
-                    {{ form.status.label }} *
-                </label>
+                <label style="font-weight: bold;">Hali ya Msharika *</label>
                 {{ form.status }}
-                {% if form.status.errors %}
-                    <small style="color: red;">{{ form.status.errors|join:", " }}</small>
-                {% endif %}
+                {% if form.status.errors %}<small style="color: red;">{{ form.status.errors|join:", " }}</small>{% endif %}
             </div>
 
-            <!-- Baptism Fields -->
+            <!-- UBATIZO: Ndiyo/Hapana (UI), checkbox halisi ya Django imefichwa -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.is_baptised.id_for_label }}" style="font-weight: bold;">
-                    {{ form.is_baptised.label }}
-                </label>
-                {{ form.is_baptised }}
-                {% if form.is_baptised.errors %}
-                    <small style="color: red;">{{ form.is_baptised.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.date_of_baptism.id_for_label }}" style="font-weight: bold;">
-                    {{ form.date_of_baptism.label }}
-                </label>
-                {{ form.date_of_baptism }}
-                {% if form.date_of_baptism.errors %}
-                    <small style="color: red;">{{ form.date_of_baptism.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.baptism_certificate.id_for_label }}" style="font-weight: bold;">
-                    {{ form.baptism_certificate.label }}
-                </label>
-                {{ form.baptism_certificate }}
-                {% if form.baptism_certificate.errors %}
-                    <small style="color: red;">{{ form.baptism_certificate.errors|join:", " }}</small>
-                {% endif %}
+                <label style="font-weight: bold;">Umebatizwa?</label>
+                <div class="yesno">
+                    <label><input type="radio" name="is_baptised_ui" value="True"> Ndiyo</label>
+                    <label><input type="radio" name="is_baptised_ui" value="False"> Hapana</label>
+                </div>
+                <div style="display:none;">{{ form.is_baptised }}</div>
+                {% if form.is_baptised and form.is_baptised.errors %}<small style="color:red;">{{ form.is_baptised.errors|join:", " }}</small>{% endif %}
             </div>
 
-            <!-- Confirmation Fields -->
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.is_confirmed.id_for_label }}" style="font-weight: bold;">
-                    {{ form.is_confirmed.label }}
-                </label>
-                {{ form.is_confirmed }}
-                {% if form.is_confirmed.errors %}
-                    <small style="color: red;">{{ form.is_confirmed.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.date_confirmed.id_for_label }}" style="font-weight: bold;">
-                    {{ form.date_confirmed.label }}
-                </label>
-                {{ form.date_confirmed }}
-                {% if form.date_confirmed.errors %}
-                    <small style="color: red;">{{ form.date_confirmed.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.confirmation_certificate.id_for_label }}" style="font-weight: bold;">
-                    {{ form.confirmation_certificate.label }}
-                </label>
-                {{ form.confirmation_certificate }}
-                {% if form.confirmation_certificate.errors %}
-                    <small style="color: red;">{{ form.confirmation_certificate.errors|join:", " }}</small>
-                {% endif %}
+            <!-- Ubatizo: mwaka + cheti + meza ya Bwana (huonekana kama umebatizwa=Ndiyo) -->
+            <div id="baptismExtra" style="display:none;">
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight: bold;">Mwaka wa Ubatizo</label>
+                    <input id="baptismYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" />
+                    <small>Weka mwaka tu (mf. 2018). Tutahifadhi kama 01-01 ya mwaka huo.</small>
+                    <div style="display:none;">{{ form.date_of_baptism }}</div>
+                    {% if form.date_of_baptism and form.date_of_baptism.errors %}<small style="color:red;">{{ form.date_of_baptism.errors|join:", " }}</small>{% endif %}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight: bold;">Cheti cha Ubatizo</label>
+                    {{ form.baptism_certificate }}
+                    {% if form.baptism_certificate and form.baptism_certificate.errors %}<small style="color:red;">{{ form.baptism_certificate.errors|join:", " }}</small>{% endif %}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight: bold;">Unashiriki Meza ya BWANA?</label>
+                    <div class="yesno">
+                        <label><input type="radio" name="receives_holy_communion" value="True"> Ndiyo</label>
+                        <label><input type="radio" name="receives_holy_communion" value="False"> Hapana</label>
+                    </div>
+                </div>
             </div>
 
-            <!-- Marital Status -->
+            <!-- KIP AIMARA: Ndiyo/Hapana (UI), checkbox halisi ya Django imefichwa -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.marital_status.id_for_label }}" style="font-weight: bold;">
-                    {{ form.marital_status.label }} *
-                </label>
+                <label style="font-weight: bold;">Umepata Kipaimara?</label>
+                <div class="yesno">
+                    <label><input type="radio" name="is_confirmed_ui" value="True"> Ndiyo</label>
+                    <label><input type="radio" name="is_confirmed_ui" value="False"> Hapana</label>
+                </div>
+                <div style="display:none;">{{ form.is_confirmed }}</div>
+                {% if form.is_confirmed and form.is_confirmed.errors %}<small style="color:red;">{{ form.is_confirmed.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div id="confirmationExtra" style="display:none;">
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight: bold;">Mwaka wa Kipaimara</label>
+                    <input id="confirmationYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" />
+                    <small>Weka mwaka tu (mf. 2020).</small>
+                    <div style="display:none;">{{ form.date_confirmed }}</div>
+                    {% if form.date_confirmed and form.date_confirmed.errors %}<small style="color:red;">{{ form.date_confirmed.errors|join:", " }}</small>{% endif %}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-weight: bold;">Cheti cha Kipaimara</label>
+                    {{ form.confirmation_certificate }}
+                    {% if form.confirmation_certificate and form.confirmation_certificate.errors %}<small style="color:red;">{{ form.confirmation_certificate.errors|join:", " }}</small>{% endif %}
+                </div>
+            </div>
+
+            <!-- Hali ya ndoa (iacha kama select) -->
+            <div style="margin-bottom: 10px;">
+                <label style="font-weight: bold;">Hali ya Ndoa *</label>
                 {{ form.marital_status }}
-                {% if form.marital_status.errors %}
-                    <small style="color: red;">{{ form.marital_status.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.date_of_marriage.id_for_label }}" style="font-weight: bold;">
-                    {{ form.date_of_marriage.label }}
-                </label>
-                {{ form.date_of_marriage }}
-                {% if form.date_of_marriage.errors %}
-                    <small style="color: red;">{{ form.date_of_marriage.errors|join:", " }}</small>
-                {% endif %}
+                {% if form.marital_status and form.marital_status.errors %}<small style="color: red;">{{ form.marital_status.errors|join:", " }}</small>{% endif %}
             </div>
 
-            <!-- Emergency Contact -->
+            <!-- Mwaka wa ndoa (badala ya tarehe kamili) -->
             <div style="margin-bottom: 10px;">
-                <label for="{{ form.emergency_contact_name.id_for_label }}" style="font-weight: bold;">
-                    {{ form.emergency_contact_name.label }} *
-                </label>
-                {{ form.emergency_contact_name }}
-                {% if form.emergency_contact_name.errors %}
-                    <small style="color: red;">{{ form.emergency_contact_name.errors|join:", " }}</small>
-                {% endif %}
-            </div>
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.emergency_contact_phone.id_for_label }}" style="font-weight: bold;">
-                    {{ form.emergency_contact_phone.label }} *
-                </label>
-                {{ form.emergency_contact_phone }}
-                {% if form.emergency_contact_phone.errors %}
-                    <small style="color: red;">{{ form.emergency_contact_phone.errors|join:", " }}</small>
-                {% endif %}
+                <label style="font-weight: bold;">Mwaka wa Ndoa</label>
+                <input id="marriageYear" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" />
+                <small>Weka mwaka tu (mf. 2016).</small>
+                <div style="display:none;">{{ form.date_of_marriage }}</div>
+                {% if form.date_of_marriage and form.date_of_marriage.errors %}<small style="color: red;">{{ form.date_of_marriage.errors|join:", " }}</small>{% endif %}
             </div>
 
-            <!-- Leadership Status (Last Field) -->
-            <div style="margin-bottom: 10px;">
-                <label for="{{ form.is_this_church_member_a_leader.id_for_label }}" style="font-weight: bold;">
-                    {{ form.is_this_church_member_a_leader.label }}
-                </label>
+            <!-- Kiongozi -->
+            <div style="margin-bottom: 10px; display:flex; align-items:center; gap:10px;">
+                <label style="font-weight: bold; margin:0;">Je, ni Kiongozi?</label>
                 {{ form.is_this_church_member_a_leader }}
-                {% if form.is_this_church_member_a_leader.errors %}
-                    <small style="color: red;">{{ form.is_this_church_member_a_leader.errors|join:", " }}</small>
-                {% endif %}
             </div>
         </div>
 
-        <!-- Submit Button -->
-        <button
-            type="submit"
-            style="
-                width: 100%;
-                max-width: 100%;
-                background: #007bff;
-                color: white;
-                padding: 12px;
-                border: none;
-                border-radius: 8px;
-                font-size: 16px;
-                cursor: pointer;
-            "
-        >
-            ✅ Save Church Member
+        <!-- Hifadhi -->
+        <button type="submit" style="
+            width: 100%; max-width: 100%; background: #007bff; color: white;
+            padding: 12px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;">
+            ✅ Hifadhi Msharika
         </button>
     </form>
 
-    <!-- Cancel Link -->
-    <a href="{% url 'church_member_list' %}"
-       style="
-           display: block;
-           margin-top: 15px;
-           text-align: center;
-           color: #dc3545;
-           font-weight: bold;
-           text-decoration: none;
-           width: 100%;
-       "
-    >
-        ❌ Cancel
-    </a>
+    <!-- Ghairi -->
+    <a href="{% url 'church_member_list' %}" style="display:block; margin-top:15px; text-align:center; color:#dc3545; font-weight:bold; text-decoration:none; width:100%;">❌ Ghairi</a>
 </div>
 
-<!-- Inline Styles -->
+<!-- MODAL ya kuchagua MTAA -->
+<div id="mtaaModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:9999;">
+  <div style="background:#fff; border-radius:10px; padding:16px; width:min(520px, 95vw); max-height:80vh; overflow:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 style="margin:0;">Chagua Mtaa</h3>
+      <button type="button" id="fungaMtaaModal" style="border:none; background:transparent; font-size:20px; cursor:pointer;">✖</button>
+    </div>
+    <table style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="text-align:left; border-bottom:1px solid #eee; padding:8px;">Mtaa</th>
+          <th style="text-align:right; border-bottom:1px solid #eee; padding:8px;">Chagua</th>
+        </tr>
+      </thead>
+      <tbody id="mitaaBody"></tbody>
+    </table>
+  </div>
+</div>
+
 <style>
-    input, select, textarea {
-        width: 100%;
-        max-width: 100%;
-        padding: 12px;
-        font-size: 16px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        box-sizing: border-box;
-    }
-    input:focus, select:focus, textarea:focus {
-        border-color: #007bff;
-        box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+    input[type="text"], input[type="number"], input[type="date"], input[type="file"], select, textarea { width: 100%; max-width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
+    input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, input[type="file"]:focus, select:focus, textarea:focus { border-color: #007bff; box-shadow: 0 0 8px rgba(0, 123, 255, 0.2); outline: none; }
+    @media only screen and (max-width: 768px) { form { width: 100%; padding: 0 10px; } }
+.yesno { display:flex; align-items:center; }
+.yesno label { display:inline-flex; align-items:center; gap:8px; font-weight:500; }
+.yesno label + label { margin-left:16px; }
+input[type="radio"], input[type="checkbox"] { width:auto; height:auto; margin:0; transform:translateY(1px); appearance:auto; -webkit-appearance:auto; }
+</style>
+
+<script>
+(function(){
+  // Jedwali la mitaa
+  const MITAA = ["MKWAWA","IKONONGO","FRELIMO","ITAMBA"];
+  const mtaaInput = document.getElementById('mtaaInput');
+  const chaguaBtn = document.getElementById('chaguaMtaaBtn');
+  const modal = document.getElementById('mtaaModal');
+  const funga = document.getElementById('fungaMtaaModal');
+  const body = document.getElementById('mitaaBody');
+  const seliWrapper = document.getElementById('seliWrapper');
+
+  function renderRows(){
+    body.innerHTML = '';
+    MITAA.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="padding:8px; border-bottom:1px solid #f2f2f2;">${m}</td>
+        <td style="padding:8px; border-bottom:1px solid #f2f2f2; text-align:right;">
+          <button type=\"button\" data-mtaa=\"${m}\" style=\"padding:6px 10px; border:none; background:#007bff; color:#fff; border-radius:6px; cursor:pointer;\">Chagua</button>
+        </td>`;
+      body.appendChild(tr);
+    });
+  }
+
+  function openModal(){ renderRows(); modal.style.display = 'flex'; }
+  function closeModal(){ modal.style.display = 'none'; }
+
+  chaguaBtn && chaguaBtn.addEventListener('click', openModal);
+  funga && funga.addEventListener('click', closeModal);
+  modal && modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+  body && body.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button[data-mtaa]');
+    if(!btn) return;
+    const val = btn.getAttribute('data-mtaa');
+    mtaaInput.value = val;
+    seliWrapper.style.display = 'block'; // onyesha seli baada ya kuchagua mtaa
+    closeModal();
+  });
+
+  // ======= UI radios (Ndiyo/Hapana) -> checkbox halisi ya Django =======
+  function wireYesNo(uiName, modelName, extraId){
+    const uiRadios = document.querySelectorAll(`input[name="${uiName}"]`);
+    const modelInput = document.querySelector(`input[name="${modelName}"]`); // checkbox ya Django
+    const extra = extraId ? document.getElementById(extraId) : null;
+
+    function refreshFromModel(){
+      const v = !!(modelInput && modelInput.checked);
+      uiRadios.forEach(r => r.checked = (r.value === String(v)));
+      if(extra){ extra.style.display = v ? 'block' : 'none'; }
     }
 
-    @media only screen and (max-width: 768px) {
-        form {
-            width: 100%;
-            padding: 0 10px;
-        }
-        input, select, textarea {
-            width: 100%;
-            max-width: 100%;
-        }
+    function applyToModel(){
+      const picked = Array.from(uiRadios).find(r => r.checked);
+      if(!modelInput) return;
+      if(picked){ modelInput.checked = (picked.value === 'True'); }
+      if(extra){ extra.style.display = picked && picked.value === 'True' ? 'block' : 'none'; }
     }
-</style>
+
+    uiRadios.forEach(r => r.addEventListener('change', applyToModel));
+    if(modelInput){ modelInput.addEventListener('change', refreshFromModel); }
+    // init
+    refreshFromModel();
+  }
+
+  wireYesNo('is_baptised_ui', 'is_baptised', 'baptismExtra');
+  wireYesNo('is_confirmed_ui', 'is_confirmed', 'confirmationExtra');
+
+  // ======= Year-only helpers -> weka YYYY-01-01 kwenye input ya Django =======
+  function setupYearOnly(yearId, selectorHidden){
+    const y = document.getElementById(yearId);
+    const hidden = document.querySelector(selectorHidden);
+    if(!y || !hidden) return;
+    // Prefill kutoka hidden kama ina thamani
+    if(hidden.value && hidden.value.length >= 10){
+      y.value = hidden.value.slice(0,4);
+    }
+    y.addEventListener('input', ()=>{
+      const v = y.value.replace(/[^0-9]/g,'').slice(0,4);
+      y.value = v;
+      hidden.value = v ? `${v}-01-01` : '';
+    });
+  }
+
+  setupYearOnly('baptismYear', 'input[name="date_of_baptism"]');
+  setupYearOnly('confirmationYear', 'input[name="date_confirmed"]');
+  setupYearOnly('marriageYear', 'input[name="date_of_marriage"]');
+})();
+</script>
 {% endblock %}

@@ -1,101 +1,194 @@
+{% load static %}
+
+<!-- 🔧 Toolbar (screen only) -->
+<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin:8px 0;">
+  <button id="btnPrintAssets"
+          style="padding:10px 14px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;cursor:pointer;font-weight:700;">
+    🖨️ Print
+  </button>
+</div>
+
+<!-- 🧾 Print Letterhead (print only) -->
+<div class="print-only" style="display:none;text-align:center;margin-bottom:10px;">
+  <img src="{% static 'images/church.png' %}" alt="Church Logo"
+       style="height:70px;object-fit:contain;margin-bottom:6px;">
+  <div style="font-size:18px;font-weight:800;">Church Assets</div>
+  <div id="print-meta" style="font-size:12px;color:#334155;"></div>
+</div>
+
 <!-- 📜 Scrollable Table Container -->
 <div class="table-container" style="width: 100%; overflow-x: auto;">
-    <table class="styled-table"
-           style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1rem; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-        <thead style="background: linear-gradient(135deg, #007bff, #0056b3); color: white;">
-            <tr>
-                <th>#️⃣</th>
-                <th>🏠 Name</th>
-                <th>📂 Type</th>
-                <th>🔧 Status</th>
-                <th>📦 Qty Type</th>
-                <th>🔢 Qty</th>
-                <th>💰 Value</th>
-                <th>📅 Acquired</th>
-                <th>⏳ Created</th>
-                <th>⚙️ Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for asset in church_assets %}
-                {% include 'properties/partials/_church_asset_row.html' with asset=asset counter=forloop.counter %}
-            {% endfor %}
-        </tbody>
-    </table>
+  <table id="church-assets-table" class="styled-table"
+         style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1rem; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+    <thead style="background: linear-gradient(135deg, #007bff, #0056b3); color: white;">
+      <tr>
+        <th>
+          <span class="screen">#️⃣</span>
+          <span class="print">#</span>
+        </th>
+        <th>
+          <span class="screen">🏠 Name</span>
+          <span class="print">Name</span>
+        </th>
+        <th>
+          <span class="screen">📂 Type</span>
+          <span class="print">Type</span>
+        </th>
+        <th>
+          <span class="screen">🔧 Status</span>
+          <span class="print">Status</span>
+        </th>
+        <th>
+          <span class="screen">📦 Qty Type</span>
+          <span class="print">Qty Type</span>
+        </th>
+        <th>
+          <span class="screen">🔢 Qty</span>
+          <span class="print">Qty</span>
+        </th>
+        <th>
+          <span class="screen">💰 Value</span>
+          <span class="print">Value (TZS)</span>
+        </th>
+        <th>
+          <span class="screen">📅 Acquired</span>
+          <span class="print">Acquired</span>
+        </th>
+        <th>
+          <span class="screen">⏳ Created</span>
+          <span class="print">Created</span>
+        </th>
+        <th class="col-actions">
+          <span class="screen">⚙️ Actions</span>
+          <span class="print">Actions</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for asset in church_assets %}
+        {% include 'properties/partials/_church_asset_row.html' with asset=asset counter=forloop.counter %}
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 {% if not church_assets %}
-    <p class="no-results" style="color: red; font-size: 1.2rem; text-align: center; margin-top: 20px;">
-        🚨 No church assets found.
-    </p>
+  <p class="no-results" style="color: red; font-size: 1.2rem; text-align: center; margin-top: 20px;">
+    🚨 No church assets found.
+  </p>
 {% endif %}
 
-<!-- ✅ Inline Styling for an iPhone-like Table -->
 <style>
-    /* 📌 Table Styling */
-    .styled-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 16px;
-        text-align: left;
-        min-width: 800px;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  /* 📌 Table Styling (screen) */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 16px;
+    text-align: left;
+    min-width: 800px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  .styled-table thead tr {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    text-align: left;
+    font-weight: bold;
+  }
+  .styled-table th, .styled-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap;
+  }
+  .status-badge { padding: 5px 10px; border-radius: 12px; font-weight: bold; text-transform: capitalize; }
+  .status-active { background: #28a745; color: white; }
+  .status-inactive { background: #dc3545; color: white; }
+
+  /* 📱 Responsive */
+  @media (max-width: 768px) {
+    .styled-table { font-size: 14px; min-width: 100%; }
+    .styled-table th, .styled-table td { padding: 10px; }
+  }
+  @media (max-width: 480px) {
+    .styled-table { font-size: 13px; }
+    .styled-table th, .styled-table td { padding: 8px; }
+  }
+
+  /* 🖨️ PRINT RULES */
+  .print-only{ display:none; }
+  .screen{ display:inline; }
+  .no-print{ display:block; }
+
+  @media print{
+    /* Page & margins — panua kingo ili kusiikatwe maandishi */
+    @page { size: A4; margin: 18mm 16mm; }
+
+    /* Ficha vipengele vingine vya ukurasa (header, filters, summary, buttons, n.k.) */
+    .no-print,
+    .header-section,
+    .filter-form,
+    .summary-section,
+    .section-index,
+    .toolbar,
+    .table-actions,
+    .actions,
+    .btn,
+    #google_translate_element { display:none !important; }
+
+    /* Onyesha letterhead */
+    .print-only{ display:block !important; }
+    .screen{ display:none !important; }  /* ficha emoji kwenye headers */
+
+    /* Jedwali lichapishike vizuri */
+    .table-container{ overflow:visible !important; }
+    .styled-table{ min-width:0; width:100% !important; box-shadow:none !important; table-layout:auto; }
+    .styled-table thead tr{
+      background:#f1f5f9 !important; color:#0f172a !important;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .styled-table th, .styled-table td{
+      white-space:normal !important;
+      word-break:break-word !important;
+      border-bottom:1px solid #e5e7eb !important;
+      padding:8px 10px !important;
     }
 
-    /* 📌 Table Header */
-    .styled-table thead tr {
-        background: linear-gradient(135deg, #007bff, #0056b3);
-        color: white;
-        text-align: left;
-        font-weight: bold;
+    /* ✅ Onyesha kwenye print: Name, Status, Qty, Value, Acquired
+       Ficha: 1(S/N), 3(Type), 5(Qty Type), 9(Created), 10(Actions) */
+    #church-assets-table thead th:nth-child(1),
+    #church-assets-table tbody td:nth-child(1),
+    #church-assets-table thead th:nth-child(3),
+    #church-assets-table tbody td:nth-child(3),
+    #church-assets-table thead th:nth-child(5),
+    #church-assets-table tbody td:nth-child(5),
+    #church-assets-table thead th:nth-child(9),
+    #church-assets-table tbody td:nth-child(9),
+    #church-assets-table thead th:nth-child(10),
+    #church-assets-table tbody td:nth-child(10) {
+      display:none !important;
     }
 
-    .styled-table th, .styled-table td {
-        padding: 14px 16px;
-        border-bottom: 1px solid #ddd;
-        white-space: nowrap;
-    }
-
-    /* 🏷 Status Badges */
-    .status-badge {
-        padding: 5px 10px;
-        border-radius: 12px;
-        font-weight: bold;
-        text-transform: capitalize;
-    }
-
-    .status-active {
-        background: #28a745;
-        color: white;
-    }
-
-    .status-inactive {
-        background: #dc3545;
-        color: white;
-    }
-
-    /* ✅ Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .styled-table {
-            font-size: 14px;
-            min-width: 100%;
-        }
-
-        .styled-table th, .styled-table td {
-            padding: 10px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .styled-table {
-            font-size: 13px;
-        }
-
-        .styled-table th, .styled-table td {
-            padding: 8px;
-        }
-    }
+    /* usiruhusu kuvunjika vibaya */
+    tr, td, th{ page-break-inside: avoid !important; }
+  }
 </style>
+
+<script>
+  // Print button + meta time
+  (function(){
+    const btn = document.getElementById('btnPrintAssets');
+    if (btn){
+      btn.addEventListener('click', function(){
+        const meta = document.getElementById('print-meta');
+        if (meta){
+          const d = new Date();
+          const pad = n => String(n).padStart(2,'0');
+          meta.textContent = `Printed: ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        window.print();
+      });
+    }
+  })();
+</script>

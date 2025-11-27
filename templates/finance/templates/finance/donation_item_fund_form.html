@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 560px; margin: 0 auto; padding: 20px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+    <button onclick="window.history.back()" style="padding:8px 12px;border-radius:20px;background:#e3f2fd;border:none;cursor:pointer;">⬅️</button>
+    <h2 style="margin:0;font-size:20px;font-weight:700;">{{ title }}</h2>
+    <a href="{% url 'donation_item_fund_list' contribution.id %}" style="text-decoration:none;background:#0ea5e9;color:#fff;padding:8px 12px;border-radius:10px;">👁️ View List</a>
+  </div>
+
+  <p style="margin:.25rem 0 1rem 0;color:#64748b;">
+    Contribution: <strong>{{ contribution.name }}</strong>
+    &nbsp;•&nbsp; Type:
+    <strong>
+      {% if contribution.get_contribution_type_display %}
+        {{ contribution.get_contribution_type_display }}
+      {% else %} {{ contribution.contribution_type }} {% endif %}
+    </strong>
+  </p>
+
+  <form method="post" novalidate style="display:flex;flex-direction:column;gap:12px;">
+    {% csrf_token %}
+
+    <div>
+      <label style="font-weight:600;">Member (optional)</label>
+      {{ form.member }}
+      <small style="color:#64748b;">Choose a member OR type donor name below.</small>
+    </div>
+
+    <div>
+      <label style="font-weight:600;">Donor name (if not a member)</label>
+      {{ form.donor_name }}
+    </div>
+
+    <div>
+      <label style="font-weight:600;">Amount (TZS)</label>
+      {{ form.amount }}
+    </div>
+
+    <div>
+      <label style="font-weight:600;">Date given</label>
+      {{ form.date_given }}
+    </div>
+
+    <div>
+      <label style="font-weight:600;">Note</label>
+      {{ form.note }}
+    </div>
+
+    {% if form.non_field_errors %}
+      <div style="color:#dc2626;">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div style="display:flex;gap:10px;">
+      <button type="submit" style="flex:1;background:#0d6efd;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;">
+        {% if is_update %}Update{% else %}Save{% endif %}
+      </button>
+      <a href="{% url 'donation_item_fund_list' contribution.id %}" style="flex:1;text-align:center;background:#6b7280;color:#fff;padding:10px;border-radius:10px;text-decoration:none;">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

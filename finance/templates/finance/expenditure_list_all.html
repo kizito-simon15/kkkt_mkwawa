@@ -3,122 +3,135 @@
 
 {% block content %}
 
+<!-- ===== Actions: Print & PDF (screen only) ===== -->
+<div class="report-actions print-hide">
+  <div class="actions-left">
+    <h2 class="report-title">Expenditures by Category</h2>
+  </div>
+  <div class="actions-right">
+    <button type="button" class="btn-action btn-print" onclick="printReport()">🖨️ Print</button>
+    <button type="button" class="btn-action btn-pdf" onclick="downloadPDF()">📄 Download PDF</button>
+  </div>
+</div>
+
 <style>
-/* Container for the entire form */
+/* ====== Actions Bar (Screen only) ====== */
+.report-actions{
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; background: rgba(255,255,255,.8);
+  border-bottom: 1px solid #e5e7eb; backdrop-filter: blur(8px);
+}
+.report-title{ margin: 0; font-weight: 800; color: #0f172a; font-size: clamp(18px, 3.8vw, 24px); }
+.actions-right{ display:flex; gap:10px; flex-wrap:wrap; }
+
+.btn-action{
+  border: none; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+  font-weight: 800; color: #fff; box-shadow: 0 6px 14px rgba(2,8,23,.12);
+  transition: transform .15s ease, opacity .15s ease;
+}
+.btn-action:hover{ transform: translateY(-1px); opacity: .95; }
+.btn-print{ background: #0b63f6; }
+.btn-pdf{ background: #16a34a; }
+
+/* ====== Filter Form (uliokuwa nao) ====== */
 .filter-form-container {
   max-width: 1200px;
-  margin: 0 auto;
-  margin-bottom: 20px;
+  margin: 12px auto 20px auto;
   border: 1px solid #ccc;
   border-radius: 15px;
   padding: 15px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  background: #fff;
 }
+.filter-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.filter-block { display: flex; flex-direction: column; min-width: 150px; }
+.from-to-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.iphone-input { padding: 14px; border-radius: 15px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; width: 100%; }
+.filter-label { font-weight: bold; margin-bottom: 4px; }
+.filter-button { padding: 14px 20px; border-radius: 15px; border: none; font-size: 16px; cursor: pointer; }
 
-/* The form that holds the filter fields */
-.filter-form {
-  display: flex; 
-  flex-wrap: wrap; 
-  gap: 14px;
-  align-items: flex-end; 
-  /* On large screens we want them all in a single row,
-     we handle that in a media query. On smaller screens,
-     they'll wrap. */
-}
-
-/* Each filter block (Year, Month, Category, Purpose, etc.) */
-.filter-block {
-  display: flex; 
-  flex-direction: column;
-  min-width: 150px;
-  /* On smaller screens we want them to take full width,
-     so we define that below. For large, we keep them auto. */
-}
-
-/* The from-to-row container to keep From & To side by side even on smaller devices,
-   but still let them wrap if extremely narrow. */
-.from-to-row {
-  display: flex; 
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-/* iPhone-like styling for select, input */
-.iphone-input {
-  padding: 14px;
-  border-radius: 15px;
-  border: 1px solid #ccc;
-  font-size: 16px;
-  box-sizing: border-box;
-  outline: none;
-  width: 100%;
-}
-
-/* Label styling */
-.filter-label {
-  font-weight: bold;
-  margin-bottom: 4px;
-}
-
-/* Buttons (Apply & Reset) */
-.filter-button {
-  padding: 14px 20px;
-  border-radius: 15px;
-  border: none;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-/* 
-  For screens ≥992px: 
-  force everything into a single row, no wrapping 
-*/
 @media (min-width: 992px) {
-  .filter-form {
-    flex-wrap: nowrap;  /* all filters in one line */
-  }
-  .filter-block {
-    width: auto;        /* shrink to content */
-    min-width: 140px;   /* optional tweak so they aren't too small */
-  }
-  .from-to-row {
-    flex-wrap: nowrap;
-  }
+  .filter-form { flex-wrap: nowrap; }
+  .filter-block { width: auto; min-width: 140px; }
+  .from-to-row { flex-wrap: nowrap; }
+}
+@media (max-width: 991px) {
+  .filter-form { flex-direction: column; }
+  .filter-block { width: 100%; min-width: auto; }
+  .from-to-row { width: 100%; }
+  .actions-right{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .actions-right::-webkit-scrollbar{ display:none; }
 }
 
-/* 
-  For screens <992px:
-  each filter block in full width, 
-  except from_date & to_date remain side-by-side 
-  but can wrap if extremely narrow 
-*/
-@media (max-width: 991px) {
-  .filter-form {
-    flex-direction: column;
+/* ====== Results area layout ====== */
+.report-wrap{ max-width: 1200px; margin: 0 auto; }
+.category-card{ margin-bottom: 20px; }
+.table-scroll{ width: 100%; overflow-x: auto; margin-bottom: 30px; }
+.table-scroll table{ border-collapse: collapse; text-align: center; min-width: 900px; width: 100%; }
+.table-scroll thead tr{ background-color: #007bff; color: #fff; }
+.table-scroll th, .table-scroll td{ padding: 10px; border-bottom: 1px solid #e5e7eb; }
+.table-scroll td.notes{ text-align: left; }
+
+/* === helpers for print wrapping === */
+.nowrap{ white-space: nowrap; }
+
+/* === print-only logo container === */
+.print-brand{ display:none; text-align:center; margin-bottom: 8px; }
+.print-brand img{ height: 58px; width:auto; object-fit: contain; }
+
+/* ====== PRINT rules: print ONLY the report area ====== */
+/* Panua eneo la chapisho: punguza margins za A4 */
+@page { size: A4; margin: 10mm 8mm; }
+
+@media print{
+  body * { visibility: hidden !important; }
+  #reportArea, #reportArea * { visibility: visible !important; }
+  #reportArea{ position: absolute; left:0; top:0; width: 100%; background:#fff; }
+
+  /* Logo juu ionekane kwenye print */
+  .print-brand{ display:block !important; }
+
+  /* Rudia headers kila ukurasa */
+  #reportArea table thead{ display: table-header-group; }
+  #reportArea table tfoot{ display: table-footer-group; }
+
+  /* Usikate maneno / ongeza nafasi ya data */
+  .table-scroll{ overflow: visible !important; }
+  .table-scroll table{
+    min-width: unset !important;   /* ondoa kikomo cha 900px kwenye print */
+    width: 100% !important;
+    table-layout: auto !important;
   }
-  .filter-block {
-    width: 100%; 
-    min-width: auto; 
+  .table-scroll th, .table-scroll td{
+    padding: 6px 8px !important;   /* padding ndogo kufit vizuri */
+    font-size: 12px !important;    /* font ndogo kidogo kufit A4 */
+    hyphens: none !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
   }
-  .from-to-row {
-    width: 100%;
-  }
+
+  tr, img{ page-break-inside: avoid; }
+  h2, h3{ page-break-after: avoid; }
+
+  /* Ficha UI ya skrini */
+  .print-hide,
+  .filter-form-container{ display: none !important; }
+}
+
+/* Small polish for mobile tables */
+@media (max-width: 768px){
+  .table-scroll table{ min-width: 720px; }
 }
 </style>
 
-<h2 style="text-align: center; color: #007bff; margin-bottom: 20px;">
-  Expenditures by Category
-</h2>
-
-<!-- SEARCH / FILTER FORM -->
-<div class="filter-form-container">
+<!-- ===== SEARCH / FILTER FORM (screen only) ===== -->
+<div class="filter-form-container print-hide">
   <form method="GET" class="filter-form">
     <!-- YEAR -->
     <div class="filter-block">
       <label for="id_year_filter" class="filter-label">Year</label>
       <select name="year" id="id_year_filter" class="iphone-input">
-        <!-- Optionally, if you want an "All" choice:
-        <option value="">-- All --</option> -->
         {% for y in all_years %}
           <option value="{{ y.year }}"
             {% if y.year|stringformat:"s" == year_filter %} selected {% endif %}>
@@ -134,10 +147,7 @@
       <select name="month" id="id_month_filter" class="iphone-input">
         <option value="">-- All --</option>
         {% for m in all_months %}
-          <option value="{{ m }}" 
-            {% if m == month_filter %} selected {% endif %}>
-            {{ m }}
-          </option>
+          <option value="{{ m }}" {% if m == month_filter %} selected {% endif %}>{{ m }}</option>
         {% endfor %}
       </select>
     </div>
@@ -148,8 +158,7 @@
       <select name="category" id="id_category_filter" class="iphone-input">
         <option value="">-- All --</option>
         {% for c in all_categories %}
-          <option value="{{ c.pk }}"
-            {% if c.pk|stringformat:"s" == category_filter %} selected {% endif %}>
+          <option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category_filter %} selected {% endif %}>
             {{ c.name }}
           </option>
         {% endfor %}
@@ -165,179 +174,209 @@
              class="iphone-input">
     </div>
 
-    <!-- FROM & TO DATE side by side in .from-to-row -->
+    <!-- FROM & TO -->
     <div class="from-to-row">
-      <!-- FROM DATE -->
       <div class="filter-block">
         <label for="id_from_date" class="filter-label">From Date</label>
         <input type="date" name="from_date" id="id_from_date"
-               value="{{ from_date }}"
-               class="iphone-input">
+               value="{{ from_date }}" class="iphone-input">
       </div>
-      <!-- TO DATE -->
       <div class="filter-block">
         <label for="id_to_date" class="filter-label">To Date</label>
         <input type="date" name="to_date" id="id_to_date"
-               value="{{ to_date }}"
-               class="iphone-input">
+               value="{{ to_date }}" class="iphone-input">
       </div>
     </div>
 
-    <!-- APPLY & RESET BUTTONS -->
+    <!-- APPLY & RESET -->
     <div style="display: flex; gap: 14px; margin-top: 6px;">
-      <!-- Apply Button -->
-      <button type="submit" class="filter-button"
-              style="background-color: #007bff; color: white;">
-        Apply
-      </button>
-      <!-- Reset Button -->
-      <button type="button" class="filter-button"
-              onclick="window.location.href='?';"
-              style="background-color: #6c757d; color: white;">
-        Reset
-      </button>
+      <button type="submit" class="filter-button" style="background-color:#007bff; color:#fff;">Apply</button>
+      <button type="button" class="filter-button" onclick="window.location.href='?';" style="background-color:#6c757d; color:#fff;">Reset</button>
     </div>
-
   </form>
 </div>
 
-<!-- OVERALL TOTAL -->
-<div style="max-width: 1200px; margin: 0 auto; margin-bottom: 20px;">
-  <h4 style="color: #28a745;">
-    Overall Total: <span style="color: #dc3545;">
-      {{ overall_sum }}
-    </span>
-  </h4>
-</div>
+<!-- ===== REPORT AREA (what we print / export) ===== -->
+<div id="reportArea" class="report-wrap">
 
-<!-- RESULTS BY CATEGORY -->
-<div style="max-width: 1200px; margin: 0 auto;">
-  {% for cat in categories %}
-    <!-- 
-      We only have categories that have expenditures, so no extra check is needed. 
-    -->
-    <div style="margin-bottom: 20px;">
-      <h3 style="color: #333; margin-bottom: 5px;">
-        {{ cat.name }}
-      </h3>
-      <p style="color: #666; margin: 0 0 10px;">
-        {{ cat.description|default:"No description" }}
-      </p>
+  <!-- Logo juu (print-only) -->
+  <div class="print-brand">
+    <img src="{% static 'images/church.png' %}" alt="Logo">
+  </div>
 
-      <p style="font-weight: bold; color: #28a745;">
-        Category Total: 
-        <span style="color: #dc3545;">{{ cat.cat_sum }}</span>
-      </p>
+  <!-- Title for print (screen already has title) -->
+  <h2 class="print-title" style="display:none; text-align:center; margin: 0 0 10px; color:#0f172a;">
+    Expenditures by Category
+  </h2>
 
-      <!-- Scrollable container for the table -->
-      <div style="width: 100%; overflow-x: auto; margin-bottom: 30px;">
-        <table style="border-collapse: collapse; text-align: center; min-width: 900px; width: 100%;">
-          <thead>
-            <tr style="background-color: #007bff; color: white;">
-              <th style="padding: 10px;">S/N</th>
-              <th style="padding: 10px;">Purpose</th>
-              <th style="padding: 10px;">Year - Month - Date</th>
-              <th style="padding: 10px;">Expenditure Amount</th>
-              <th style="padding: 10px;">Receipt</th>
-              <th style="padding: 10px;">Date Created</th>
-              <th style="padding: 10px;">Date Updated</th>
-              <th style="padding: 10px;">Notes</th>
-              <th style="padding: 10px;">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for exp in cat.expenditures.all %}
-              <tr style="border-bottom: 1px solid #ddd;">
-                <td style="padding: 8px;">{{ forloop.counter }}</td>
-                <td style="padding: 8px;">{{ exp.expenditure_purpose|default:"—" }}</td>
-                <td style="padding: 8px;">
-                  {{ exp.year.year }} - {{ exp.month }} - {{ exp.date_taken|date:"Y-m-d" }}
-                </td>
-                <td style="padding: 8px;">{{ exp.expenditure_amount }}</td>
-                <td style="padding: 8px;">
-                  {% if exp.receipt %}
-                    <a href="{{ exp.receipt.url }}"
-                       class="receipt-link"
-                       data-receipt="{{ exp.receipt.url }}"
-                       target="_blank"
-                       style="color: #007bff; text-decoration: underline;">
-                      View
-                    </a>
-                  {% else %}
-                    <span style="color: #999; font-style: italic;">No File</span>
-                  {% endif %}
-                </td>
-                <td style="padding: 8px;">{{ exp.date_created|date:"Y-m-d H:i" }}</td>
-                <td style="padding: 8px;">{{ exp.date_updated|date:"Y-m-d H:i" }}</td>
-                <td style="padding: 8px; text-align: left;">
-                  {{ exp.notes|default:"—" }}
-                </td>
-                <td style="padding: 8px;">
-                  <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <!-- Update Button -->
-                    <a href="{% url 'expenditure_update' exp.pk %}"
-                       style="
-                         background-color: #ffc107;
-                         color: black;
-                         padding: 6px 8px;
-                         border-radius: 8px;
-                         text-decoration: none;
-                         font-size: 14px;
-                         transition: transform 0.2s ease;
-                       "
-                       onmouseover="this.style.transform='scale(1.1)'"
-                       onmouseout="this.style.transform='scale(1)'"
-                       title="Update Expenditure">
-                      ✏️
-                    </a>
-                    <!-- Delete Button -->
-                    <a href="{% url 'expenditure_delete' exp.pk %}"
-                       style="
-                         background-color: #dc3545;
-                         color: white;
-                         padding: 6px 8px;
-                         border-radius: 8px;
-                         text-decoration: none;
-                         font-size: 14px;
-                         transition: transform 0.2s ease;
-                       "
-                       onmouseover="this.style.transform='scale(1.1)'"
-                       onmouseout="this.style.transform='scale(1)'"
-                       title="Delete Expenditure">
-                      🗑️
-                    </a>
-                  </div>
-                </td>
-              </tr>
-            {% empty %}
+  <!-- OVERALL TOTAL -->
+  <div style="margin: 0 auto 20px auto;">
+    <h4 style="color: #16a34a; margin:0;">
+      Overall Total:
+      <span style="color:#dc2626;">{{ overall_sum }}</span>
+    </h4>
+  </div>
+
+  <!-- RESULTS BY CATEGORY -->
+  <div>
+    {% for cat in categories %}
+      <div class="category-card">
+        <h3 style="color:#111827; margin-bottom:4px;">{{ cat.name }}</h3>
+        <p style="color:#6b7280; margin:0 0 8px;">{{ cat.description|default:"No description" }}</p>
+
+        <p style="font-weight:700; color:#16a34a; margin:0 0 10px;">
+          Category Total: <span style="color:#dc2626;">{{ cat.cat_sum }}</span>
+        </p>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
               <tr>
-                <td colspan="9" style="padding: 8px; color: #999; font-style: italic;">
-                  No expenditures in this category.
-                </td>
+                <th>S/N</th>
+                <th>Purpose</th>
+                <th class="nowrap">Year - Month - Date</th>
+                <th class="nowrap">Expenditure Amount</th>
+                <th class="nowrap">Receipt</th>
+                <th class="nowrap">Date Created</th>
+                <th class="nowrap">Date Updated</th>
+                <th>Notes</th>
+                <th>Actions</th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {% for exp in cat.expenditures.all %}
+                <tr>
+                  <td class="nowrap">{{ forloop.counter }}</td>
+                  <td>{{ exp.expenditure_purpose|default:"—" }}</td>
+                  <td class="nowrap">{{ exp.year.year }} - {{ exp.month }} - {{ exp.date_taken|date:"Y-m-d" }}</td>
+                  <td class="nowrap">{{ exp.expenditure_amount }}</td>
+                  <td class="nowrap">
+                    {% if exp.receipt %}
+                      <a href="{{ exp.receipt.url }}"
+                         class="receipt-link"
+                         data-receipt="{{ exp.receipt.url }}"
+                         target="_blank"
+                         style="color:#0b63f6; text-decoration:underline;">View</a>
+                    {% else %}
+                      <span style="color:#9ca3af; font-style:italic;">No File</span>
+                    {% endif %}
+                  </td>
+                  <td class="nowrap">{{ exp.date_created|date:"Y-m-d H:i" }}</td>
+                  <td class="nowrap">{{ exp.date_updated|date:"Y-m-d H:i" }}</td>
+                  <td class="notes">{{ exp.notes|default:"—" }}</td>
+                  <td>
+                    <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                      <a href="{% url 'expenditure_update' exp.pk %}"
+                         style="background:#f59e0b; color:#111; padding:6px 8px; border-radius:8px; text-decoration:none; font-size:14px;">✏️</a>
+                      <a href="{% url 'expenditure_delete' exp.pk %}"
+                         style="background:#dc2626; color:#fff; padding:6px 8px; border-radius:8px; text-decoration:none; font-size:14px;">🗑️</a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="9" style="color:#9ca3af; font-style:italic; padding:8px;">No expenditures in this category.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  {% endfor %}
+    {% endfor %}
+  </div>
 </div>
 
 <!-- Prefetch receipts on mouseover for speed -->
 <script>
 document.addEventListener("DOMContentLoaded", function() {
   const receiptLinks = document.querySelectorAll(".receipt-link");
-  
   receiptLinks.forEach(link => {
     link.addEventListener("mouseover", function() {
       const fileUrl = link.getAttribute("data-receipt");
-      // Warm up the cache
-      fetch(fileUrl, { method: 'GET' })
-        .then(response => {})
-        .catch(err => console.warn("Failed to prefetch receipt:", err));
+      fetch(fileUrl, { method: 'GET' }).catch(()=>{});
     });
   });
+
+  // show a title only on print
+  const pt = document.querySelector('.print-title');
+  if(pt){ pt.style.display = 'block'; }
 });
+</script>
+
+<!-- ===== Libraries for PDF ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- ===== Print & PDF scripts ===== -->
+<script>
+function printReport(){
+  window.print();
+}
+
+// Slice the reportArea to multi-pages PDF (A4)
+async function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const el = document.getElementById('reportArea');
+  if(!el){ return; }
+
+  // Turn off box-shadows to avoid artifacts in capture
+  const prevBoxShadow = el.style.boxShadow;
+  el.style.boxShadow = 'none';
+
+  const canvas = await html2canvas(el, {
+    scale: 2,
+    useCORS: true,
+    background: '#ffffff',
+    windowWidth: document.documentElement.scrollWidth
+  });
+
+  el.style.boxShadow = prevBoxShadow;
+
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  const imgWidth = pageWidth;
+  const imgHeight = canvas.height * imgWidth / canvas.width;
+
+  // Convert page height to canvas pixels
+  const pageHeightPx = canvas.width * (pageHeight / pageWidth);
+
+  let sY = 0; // start Y in canvas px
+  let first = true;
+
+  while (sY < canvas.height) {
+    const pageCanvas = document.createElement('canvas');
+    pageCanvas.width = canvas.width;
+    pageCanvas.height = Math.min(pageHeightPx, canvas.height - sY);
+    const ctx = pageCanvas.getContext('2d');
+
+    // Copy slice
+    ctx.drawImage(
+      canvas,
+      0, sY, pageCanvas.width, pageCanvas.height,
+      0, 0, pageCanvas.width, pageCanvas.height
+    );
+
+    const pageImg = pageCanvas.toDataURL('image/jpeg', 0.95);
+    const pageImgHeightMM = (pageCanvas.height / pageCanvas.width) * imgWidth;
+
+    if (!first) pdf.addPage();
+    pdf.addImage(pageImg, 'JPEG', 0, 0, imgWidth, pageImgHeightMM);
+
+    first = false;
+    sY += pageHeightPx;
+  }
+
+  // Prepare filename based on filters
+  const params = new URLSearchParams(window.location.search);
+  const yr = params.get('year') || 'AllYears';
+  const mon = params.get('month') || 'AllMonths';
+  const cat = params.get('category') || 'AllCategories';
+  const fn = `Expenditures_${yr}_${mon}_${cat}.pdf`;
+
+  pdf.save(fn);
+}
 </script>
 
 {% endblock %}

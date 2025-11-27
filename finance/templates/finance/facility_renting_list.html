@@ -9,16 +9,161 @@
     <!-- ✅ Filter Section (New) -->
     {% include 'finance/facility_renting/_filters.html' with years=years properties=properties %}
 
+    <!-- ===== Print button (screen only) ===== -->
+    <div class="no-print" style="text-align:right; margin:10px 0;">
+      <button id="printRentingsBtn"
+              style="padding:8px 12px; border-radius:9999px; border:1px solid #ddd; background:#f8f9fa; cursor:pointer;">
+        🖨️ Print
+      </button>
+    </div>
+
     <!-- ✅ Display Messages -->
     {% include 'finance/facility_renting/_messages.html' %}
 
-    <!-- 📊 Renting Table -->
+    <!-- 📊 Renting Table (wrapped so we can target safely) -->
     {% if rentings %}
+      <div id="renting-section">
         {% include 'finance/facility_renting/_table.html' with rentings=rentings %}
+      </div>
     {% else %}
-        <p style="text-align: center; font-weight: bold; color: #6c757d; margin-top: 20px;">
-            No facility rentings found.
-        </p>
+      <p style="text-align: center; font-weight: bold; color: #6c757d; margin-top: 20px;">
+        No facility rentings found.
+      </p>
     {% endif %}
+
+    <!-- ===== Styles: remove "bag" on Edit/Delete icons, keep colors; print rules ===== -->
+    <style>
+      /* -------- Action icons (remove background) -------- */
+      #renting-section tbody td:last-child{
+        display:flex; gap:8px; justify-content:center; align-items:center; white-space:nowrap;
+      }
+      #renting-section tbody td:last-child a,
+      #renting-section tbody td:last-child button{
+        width:28px; height:28px;
+        display:inline-flex; align-items:center; justify-content:center;
+        background:transparent !important; border:none !important; box-shadow:none !important;
+        text-decoration:none !important; color:inherit; padding:0 !important; margin:0; border-radius:8px;
+        line-height:1; font-size:18px; cursor:pointer;
+      }
+      #renting-section tbody td:last-child a:hover,
+      #renting-section tbody td:last-child button:hover{ outline:1px solid #e5e7eb; transform:translateY(-1px); }
+
+      /* Rangi maalum kwa Edit/Delete */
+      #renting-section .act-edit{ color:#f59e0b !important; }  /* ✏️ */
+      #renting-section .act-del { color:#dc3545 !important; }  /* 🗑️ */
+
+      /* -------- PRINT: ficha actions column, dumi­sha rangi ya thead -------- */
+      @media print{
+        #renting-section table thead th:last-child,
+        #renting-section table tbody td:last-child{ display:none !important; }
+        #renting-section table thead tr{
+          -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+      }
+    </style>
+
+    <!-- ===== Scripts: tag icons (Edit/Delete), STRIP TEXT, & Print ===== -->
+    <script>
+      (function(){
+        /* Ongeza classes na ondoa maandishi kwa Edit/Delete — ibaki icon tu */
+        function tagAndStripActionIcons(){
+          const cells = document.querySelectorAll('#renting-section tbody td:last-child');
+          cells.forEach(td=>{
+            td.querySelectorAll('a,button').forEach(ctrl=>{
+              const raw = (ctrl.getAttribute('aria-label')||ctrl.getAttribute('title')||ctrl.textContent||'').toLowerCase();
+
+              const isEdit   = raw.includes('edit')   || raw.includes('hariri');
+              const isDelete = raw.includes('delete') || raw.includes('futa') || raw.includes('remove');
+
+              if (isEdit)  { ctrl.classList.add('act-edit');  ensureIconOnly(ctrl, '✏️', 'Edit'); }
+              if (isDelete){ ctrl.classList.add('act-del');   ensureIconOnly(ctrl, '🗑️', 'Delete'); }
+            });
+          });
+        }
+
+        /* Ondoa text nodes, acha <i>/<svg>/<img>/emoji; kama hakuna icon, weka fallbackEmoji */
+        function ensureIconOnly(el, fallbackEmoji, aria){
+          // weka aria-label/title kwa accessibility
+          if (aria){ el.setAttribute('aria-label', aria); el.setAttribute('title', aria); }
+
+          // 1) Ondoa text nodes tu
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+          const toRemove = [];
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            const txt = (node.textContent || '').trim();
+            // Ondoa maandishi yanayobaki (ikiwa si emoji yenyewe)
+            if (txt.length > 0) toRemove.push(node);
+          }
+          toRemove.forEach(n=>n.remove());
+
+          // 2) Ondoa span/small/b tags ambazo zina text tupu tu (bila icon)
+          el.querySelectorAll('span, strong, small, em, b').forEach(tag=>{
+            if (!tag.querySelector('i,svg,img')) {
+              const t = (tag.textContent || '').trim();
+              if (!t) tag.remove();
+            }
+          });
+
+          // 3) Ikiwa hakuna kitu kinachoonekana (hakuna <i>/<svg>/<img> wala herufi),
+          // weka fallback emoji kama content pekee
+          const hasIconEl = !!el.querySelector('i,svg,img');
+          const plainText = (el.textContent || '').trim();
+          if (!hasIconEl && plainText === '') {
+            el.textContent = fallbackEmoji;
+          }
+          el.normalize();
+        }
+
+        /* Print: clone table inside #renting-section, add logo + title, hide last column */
+        function printRentings(){
+          const section = document.getElementById('renting-section');
+          const table = section ? section.querySelector('table') : null;
+          if (!table) return;
+
+          const html = `
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Facility Renting Records</title>
+<style>
+  :root{ --blue:#007bff; }
+  body{ font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial; padding:16px; }
+  .wrap{ max-width: 930px; margin: 0 auto; }
+  .print-header{ text-align:center; margin-bottom:12px; }
+  .print-header img{ display:block; margin:0 auto 8px; max-height:70px; width:auto; }
+  .styled{ width:100%; border-collapse:collapse; font-size:16px; }
+  .styled thead tr{ background:var(--blue); color:#fff; }
+  .styled th, .styled td{ padding:12px 15px; border-bottom:1px solid #ddd; white-space:nowrap; }
+  .styled thead th:last-child, .styled tbody td:last-child{ display:none; }
+  .styled th, .styled td{ border-left:none; border-right:none; }
+  @media print{ .styled thead tr{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="print-header">
+      <img src="{% static 'images/church.png' %}" alt="Church Logo">
+      <div style="font-size:20px; font-weight:800;">Facility Renting Records</div>
+    </div>
+    ${table.outerHTML.replace('<table', '<table class="styled"')}
+  </div>
+</body>
+</html>`;
+          const w = window.open('', '_blank');
+          w.document.open(); w.document.write(html); w.document.close();
+          w.addEventListener('load', function(){ w.focus(); w.print(); w.close(); });
+        }
+
+        if (document.readyState === 'loading'){
+          document.addEventListener('DOMContentLoaded', tagAndStripActionIcons);
+        } else {
+          tagAndStripActionIcons();
+        }
+
+        document.getElementById('printRentingsBtn')?.addEventListener('click', printRentings);
+      })();
+    </script>
 
 {% endblock %}

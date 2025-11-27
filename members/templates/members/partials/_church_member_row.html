@@ -1,10 +1,11 @@
 {% load static %}
 
-<tr class="church-member-row"
+<tr class="church-member-row {% if member.status == "Pending" %}is-pending{% endif %}"
     data-name="{{ member.full_name|lower }}"
     data-gender="{{ member.gender }}"
     data-cell="{% if member.cell %}{{ member.cell.cell_id }}{% else %}N/A{% endif %}"
-    data-outstation="{% if member.cell and member.cell.outstation %}{{ member.cell.outstation.outstation_id }}{% else %}N/A{% endif %}">
+    data-outstation="{% if member.cell and member.cell.outstation %}{{ member.cell.outstation.outstation_id }}{% else %}N/A{% endif %}"
+    data-status="{{ member.status|lower }}">
 
     <td>{{ counter }}</td>
     <td>{{ member.member_id }}</td>
@@ -26,20 +27,15 @@
                  class="profile-pic"
                  style="display: none;"
                  alt="Passport"
-                 data-passport-url="{% if member.passport %}{{ member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
-            >
+                 data-passport-url="{% if member.passport %}{{ member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}">
         </a>
     </td>
 
     <td class="member-name">
         {{ member.full_name }}
-        {% if member.status == "Pending" %}
-            <form method="POST" action="{% url 'approve_church_member' member.pk %}" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit" class="approve-btn">✅ Approve</button>
-            </form>
-        {% endif %}
+        {# KUMBUKA: tunaonyesha Approve kwenye Actions ili iwe wazi, hapa tumeacha bila button #}
     </td>
+
     <td>{{ member.gender }}</td>
     <td>{{ member.phone_number }}</td>
 
@@ -54,45 +50,54 @@
     <td>{{ member.date_created }} ({{ member.time_since_created }})</td>
 
     <td class="action-buttons">
-        <a href="{% url 'church_member_detail' member.pk %}" class="view-btn">👁️ View</a>
-        <a href="{% url 'update_church_member' member.pk %}" class="edit-btn">✏️ Edit</a>
-        <a href="{% url 'delete_church_member' member.pk %}" class="delete-btn">🗑️ Delete</a>
+        <a href="{% url 'church_member_detail' member.pk %}" class="view-btn" title="View" aria-label="View">👁️ View</a>
+        <a href="{% url 'update_church_member' member.pk %}" class="edit-btn" title="Edit" aria-label="Edit">✏️ Edit</a>
+        <a href="{% url 'delete_church_member' member.pk %}" class="delete-btn" title="Delete" aria-label="Delete">🗑️ Delete</a>
+
+        {% if member.status == "Pending" %}
+        <form method="POST" action="{% url 'approve_church_member' member.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="approve-btn" title="Approve" aria-label="Approve">✅ Approve</button>
+        </form>
+        {% endif %}
     </td>
 </tr>
 
 <!-- ✅ Inline Styling for Row -->
 <style>
-    /* 📌 Table Row Actions */
+    /* Msingi wa row */
     .church-member-row {
         border-bottom: 1px solid #ddd;
     }
-
     .church-member-row td {
         vertical-align: middle;
         padding: 10px;
         font-size: 14px;
     }
 
-    .church-member-row .status-icon {
-        font-size: 1.2rem;
+    /* Highlight waliopo Pending */
+    .church-member-row.is-pending {
+        background: #fff8e1; /* njano laini */
     }
 
-    .status-icon.active {
-        color: green;
+    /* Status icons + maandishi ya hali */
+    .church-member-row .status-icon { font-size: 1.2rem; }
+    .status-icon.active   { color: #16a34a; } /* green */
+    .status-icon.pending  { color: #f59e0b; } /* orange */
+    .status-icon.inactive { color: #dc2626; } /* red */
+
+    /* Ongeza neno "Pending" pembeni ya icon ⏳ bila kubadili template logic */
+    .status-icon.pending::after{
+        content: " Pending";
+        font-size: 12px;
+        color: #b45309;
+        margin-left: 4px;
+        font-weight: 600;
     }
 
-    .status-icon.pending {
-        color: orange;
-    }
-
-    .status-icon.inactive {
-        color: red;
-    }
-
+    /* Picha ya passport */
     .profile-pic {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
+        width: 50px; height: 50px; border-radius: 50%;
         object-fit: cover;
     }
 
@@ -101,22 +106,7 @@
         white-space: nowrap;
     }
 
-    .approve-btn {
-        background: #28a745;
-        color: white;
-        border: none;
-        padding: 4px 8px;
-        border-radius: 5px;
-        cursor: pointer;
-        font-size: 12px;
-        margin-left: 10px;
-    }
-
-    .approve-btn:hover {
-        background: #218838;
-    }
-
-    /* 🏹 Action Buttons */
+    /* Buttons za Actions (kama zilivyokuwapo) */
     .action-buttons a {
         display: inline-block;
         text-align: center;
@@ -126,48 +116,30 @@
         border-radius: 5px;
         text-decoration: none;
     }
+    .view-btn   { background: #007bff; color: #fff; }
+    .edit-btn   { background: #ffc107; color: #000; }
+    .delete-btn { background: #dc3545; color: #fff; }
 
-    .view-btn {
-        background: #007bff;
-        color: white;
+    /* Approve (imehamia Actions) – ya kijani, ionekane vizuri */
+    .approve-btn{
+        background: #22c55e; color:#fff; border:none;
+        padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600;
+    }
+    .approve-btn:hover{ background:#16a34a; }
+
+    .action-buttons a:hover,
+    .approve-btn:hover {
+        transform: scale(1.06);
     }
 
-    .edit-btn {
-        background: #ffc107;
-        color: black;
-    }
-
-    .delete-btn {
-        background: #dc3545;
-        color: white;
-    }
-
-    .action-buttons a:hover {
-        transform: scale(1.1);
-    }
-
-    /* 📱 Responsive Design */
+    /* 📱 Responsive */
     @media (max-width: 768px) {
-        .church-member-row td {
-            font-size: 12px;
-            padding: 8px;
-        }
-
-        .action-buttons a, .approve-btn {
-            font-size: 12px;
-            padding: 4px 8px;
-        }
+        .church-member-row td { font-size: 12px; padding: 8px; }
+        .action-buttons a, .approve-btn { font-size: 12px; padding: 4px 8px; }
     }
-
     @media (max-width: 480px) {
-        .church-member-row td {
-            font-size: 11px;
-        }
-
-        .action-buttons a, .approve-btn {
-            font-size: 10px;
-            padding: 3px 6px;
-        }
+        .church-member-row td { font-size: 11px; }
+        .action-buttons a, .approve-btn { font-size: 10px; padding: 3px 6px; }
     }
 </style>
 

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <title>Facility Rentings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{--bg:#0f172a;--panel:#0b1022;--muted:#94a3b8;--line:#1f2937;--text:#e5e7eb}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(135deg,#0b1022,#0b132b 35%,#0a1a2f);font:14.5px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,"Helvetica Neue",Arial}
+    .wrap{padding:22px}
+    .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+    h1{color:var(--text);margin:0;font-size:20px}
+    .muted{color:var(--muted)}
+    .panel{background:rgba(17,24,39,.6);backdrop-filter: blur(6px);border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:14px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .toolbar a.btn{padding:9px 12px;border-radius:10px;text-decoration:none;border:1px solid rgba(148,163,184,.35);color:#e5e7eb}
+    .toolbar a.primary{background:#22c55e;color:#0a0a0a;border-color:transparent}
+    table{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px}
+    th,td{padding:10px 12px;vertical-align:top}
+    th{color:#cbd5e1;text-align:left;border-bottom:1px solid rgba(148,163,184,.2);position:sticky;top:0;background:rgba(2,6,23,.7);backdrop-filter: blur(6px)}
+    td{color:#e5e7eb;border-bottom:1px dashed rgba(148,163,184,.15)}
+    .right{text-align:right}
+    .pill{display:inline-block;font:12px/1.6 inherit;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);color:#cbd5e1}
+    .actions a{margin-right:8px}
+    .empty{padding:22px;color:#94a3b8}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>📑 Facility Rentings</h1>
+      <div class="muted">{{ title|default:"" }}</div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <a class="btn primary" href="{% url 'facility_renting_create' %}">➕ Rekodi Renting Mpya</a>
+        <a class="btn" href="{% url 'finance_home' %}">🏠 Dashboard ya Finance</a>
+      </div>
+
+      {% if messages %}
+        <div class="panel" style="margin-bottom:10px">
+          {% for message in messages %}
+            <div class="muted">• {{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if rentings %}
+        <div style="overflow:auto;max-width:100%;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Receipt</th>
+                <th>Mali (Asset)</th>
+                <th>Mteja</th>
+                <th class="right">Kiasi (TZS)</th>
+                <th>Tarehe Mwanzo</th>
+                <th>Mwisho</th>
+                <th>Muda</th>
+                <th>Sababu / Purpose</th>
+                <th>Mwaka</th>
+                <th class="right">Vitendo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rentings %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><span class="pill">{{ r.receipt_id }}</span></td>
+                <td>{{ r.property_rented.name }}</td>
+                <td>{{ r.rentor_name }}</td>
+                <td class="right">{{ r.amount|floatformat:2 }}</td>
+                <td>{{ r.date_rented|date:"d M Y" }}</td>
+                <td>{% if r.end_date %}{{ r.end_date|date:"d M Y" }}{% else %}—{% endif %}</td>
+                <td>{{ r.rental_duration }}</td>
+                <td>{% if r.purpose %}{{ r.purpose }}{% else %}<span class="muted">—</span>{% endif %}</td>
+                <td>{{ r.year.year }}</td>
+                <td class="right actions">
+                  <a href="{% url 'facility_renting_update' r.id %}">✏️ Hariri</a>
+                  <a href="{% url 'facility_renting_delete' r.id %}">🗑️ Futa</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">Hakuna rekodi za renting kwa sasa.</div>
+      {% endif %}
+    </div>
+
+    {% if years %}
+      <p class="muted" style="margin-top:10px">Miaka iliyopo kwenye mfumo:
+        {% for y in years %}<span class="pill">{{ y.year }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+      </p>
+    {% endif %}
+  </div>
+</body>
+</html>
+

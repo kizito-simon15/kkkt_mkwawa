@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <title>Hakuna Ruhusa — Finance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--accent:#22c55e;}
+    body{margin:0;background:linear-gradient(135deg,#0b1022,#0b132b 35%,#0a1a2f);font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";}
+    .wrap{min-height:100svh;display:grid;place-items:center;padding:24px;}
+    .card{width:100%;max-width:760px;background:rgba(17,24,39,.6);backdrop-filter: blur(6px);border:1px solid rgba(148,163,184,.2);border-radius:16px;padding:28px;color:#e5e7eb;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    h1{margin:.2rem 0 0.6rem;font-weight:700;letter-spacing:.2px}
+    .lead{color:var(--muted);margin:0 0 1rem}
+    .box{background:rgba(2,6,23,.6);border:1px dashed rgba(148,163,184,.35);padding:14px;border-radius:12px;margin:16px 0}
+    .row{display:flex;flex-wrap:wrap;gap:10px;color:#cbd5e1}
+    .row b{color:#e2e8f0;margin-right:6px}
+    .actions{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+    a.btn{display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;border:1px solid rgba(148,163,184,.35)}
+    a.primary{background:var(--accent);color:#0a0a0a;border-color:transparent}
+    small{color:#94a3b8}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🚧 Hakuna ruhusa ya kufungua ukurasa wa fedha</h1>
+      <p class="lead">
+        Unaweza kuendelea kuona sehemu nyingine za mfumo, lakini kurasa za <b>Finance</b>
+        zinaruhusiwa kwa wahusika wa fedha pekee: Accountant, Treasurer, Parish Treasurer,
+        Finance Chair, Secretary, Chairperson, Pastor, au Superuser.
+      </p>
+
+      <div class="box">
+        <div class="row"><b>Unahitaji nini?</b><span>Uwe superuser <i>au</i> uwe kwenye moja ya makundi/aina za akaunti hapo juu.</span></div>
+        <div class="row"><b>Umeingia tayari?</b><span>Kama siyo, ingia kwanza kisha ujaribu tena.</span></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="/finance/whoami/">🔎 Angalia hali ya akaunti yangu</a>
+        <a class="btn primary" href="/accounts/login/">🔐 Nenda kwenye Login</a>
+        <a class="btn" href="/">🏠 Kurasa Kuu</a>
+      </div>
+
+      <p style="margin-top:14px"><small>
+        Kama bado unaona tatizo baada ya kuongezewa ruhusa, tafadhali wasiliana na msimamizi wa mfumo (admin)
+        ili ahakiki <code>user_type</code> au <code>Groups</code> za akaunti yako.
+      </small></p>
+    </div>
+  </div>
+</body>
+</html>
+

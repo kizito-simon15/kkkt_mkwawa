@@ -1,69 +1,63 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 0 auto; padding: 20px;">
+<div style="max-width: 560px; margin: 0 auto; padding: 20px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+    <button onclick="window.history.back()" style="padding:8px 12px;border-radius:20px;background:#e3f2fd;border:none;cursor:pointer;">⬅️</button>
+    <h2 style="margin:0;font-size:20px;font-weight:700;">{{ title }}</h2>
+    <a href="{% url 'donation_item_fund_list' contribution.id %}" style="text-decoration:none;background:#0ea5e9;color:#fff;padding:8px 12px;border-radius:10px;">👁️ View List</a>
+  </div>
 
-    <!-- 🏆 Title with Contribution Name -->
-    <h2 style="text-align: center; font-size: 28px; font-weight: bold; margin-bottom: 10px;">
-        {{ is_update|yesno:"✏️ Update Donation Item Fund,➕ Add Donation Item Fund" }}
-    </h2>
+  <p style="margin:.25rem 0 1rem 0;color:#64748b;">
+    Contribution: <strong>{{ contribution.name }}</strong>
+    &nbsp;•&nbsp; Type:
+    <strong>
+      {% if contribution.get_contribution_type_display %}
+        {{ contribution.get_contribution_type_display }}
+      {% else %} {{ contribution.contribution_type }} {% endif %}
+    </strong>
+  </p>
 
-    <!-- 🎯 Contribution Type Display -->
-    <h3 style="text-align: center; color: #007bff; font-size: 20px; margin-bottom: 20px;">
-        📛 Contribution Type: <strong>{{ contribution.name }}</strong>
-    </h3>
+  <form method="post" novalidate style="display:flex;flex-direction:column;gap:12px;">
+    {% csrf_token %}
 
-    <!-- 📝 Form Starts Here -->
-    <form method="post" novalidate style="display: flex; flex-direction: column; gap: 15px;">
-        {% csrf_token %}
+    <div>
+      <label style="font-weight:600;">Member (optional)</label>
+      {{ form.member }}
+      <small style="color:#64748b;">Choose a member OR type donor name below.</small>
+    </div>
 
-        <!-- Loop through form fields -->
-        {% for field in form %}
-            <div style="display: flex; flex-direction: column;">
-                <label for="{{ field.id_for_label }}" style="font-weight: bold; margin-bottom: 5px;">
-                    {{ field.label }}
-                </label>
-                {{ field }}
-                {% if field.help_text %}
-                    <small style="color: gray;">{{ field.help_text }}</small>
-                {% endif %}
-                {% if field.errors %}
-                    <div style="color: red;">{{ field.errors }}</div>
-                {% endif %}
-            </div>
-        {% endfor %}
+    <div>
+      <label style="font-weight:600;">Donor name (if not a member)</label>
+      {{ form.donor_name }}
+    </div>
 
-        <!-- 🚀 Submit & Cancel Buttons -->
-        <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 20px;">
-            <button type="submit" style="
-                flex: 1;
-                padding: 12px;
-                background: linear-gradient(130deg, #007bff, #0056b3);
-                color: white;
-                font-size: 16px;
-                font-weight: bold;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-                transition: transform 0.2s ease;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                ✅ Save
-            </button>
+    <div>
+      <label style="font-weight:600;">Amount (TZS)</label>
+      {{ form.amount }}
+    </div>
 
-            <a href="{% url 'donation_item_fund_list' contribution.id %}" style="
-                flex: 1;
-                padding: 12px;
-                background: #6c757d;
-                color: white;
-                text-align: center;
-                font-weight: bold;
-                border-radius: 8px;
-                text-decoration: none;
-                transition: transform 0.2s ease;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                ❌ Cancel
-            </a>
-        </div>
-    </form>
+    <div>
+      <label style="font-weight:600;">Date given</label>
+      {{ form.date_given }}
+    </div>
+
+    <div>
+      <label style="font-weight:600;">Note</label>
+      {{ form.note }}
+    </div>
+
+    {% if form.non_field_errors %}
+      <div style="color:#dc2626;">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div style="display:flex;gap:10px;">
+      <button type="submit" style="flex:1;background:#0d6efd;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;">
+        {% if is_update %}Update{% else %}Save{% endif %}
+      </button>
+      <a href="{% url 'donation_item_fund_list' contribution.id %}" style="flex:1;text-align:center;background:#6b7280;color:#fff;padding:10px;border-radius:10px;text-decoration:none;">Cancel</a>
+    </div>
+  </form>
 </div>
 {% endblock %}

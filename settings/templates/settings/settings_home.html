@@ -2,268 +2,186 @@
 {% load static %}
 
 {% block content %}
-<!-- 🔧 Church Settings Header -->
-<h2 class="settings-title">⛪ Church Settings</h2>
 
-<!-- ⚙️ Settings Buttons -->
-<div class="settings-buttons">
-    <!-- ✏️ Create Year Button -->
-    <a href="{% url 'create_year' %}" class="settings-button create-year-button">
-        <div class="button-content">
-            <span class="emoji">✏️</span>
-            <div class="text-container">
-                <span class="button-text">Create Year</span>
-                <span class="button-desc">Add a new church year</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- 🏡 Create OutStation Button -->
-    <a href="{% url 'create_outstation' %}" class="settings-button create-outstation-button">
-        <div class="button-content">
-            <span class="emoji">🏡</span>
-            <div class="text-container">
-                <span class="button-text">Create OutStation</span>
-                <span class="button-desc">Add a new outstation</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- 🤝 Create Cell Button -->
-    <a href="{% url 'create_cell' %}" class="settings-button create-cell-button">
-        <div class="button-content">
-            <span class="emoji">🤝</span>
-            <div class="text-container">
-                <span class="button-text">Create Cell</span>
-                <span class="button-desc">Add a new church cell</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- 📍 Set Church Location Button -->
-    <a href="{% url 'set_church_location' %}" class="settings-button set-location-button">
-        <div class="button-content">
-            <span class="emoji">📍</span>
-            <div class="text-container">
-                <span class="button-text">Set Church Location</span>
-                <span class="button-desc">Define the church’s location</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- ⏳ Church Years Button -->
-    <a href="{% url 'year_list' %}" class="settings-button years-button">
-        <div class="button-content">
-            <span class="emoji">🕰️</span>
-            <div class="text-container">
-                <span class="button-text">Church Years: <span class="count">{{ years_count }}</span></span>
-                <span class="button-desc">Manage years of church activities</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- 🗺️ Church OutStations Button -->
-    <a href="{% url 'outstation_list' %}" class="settings-button outstations-button">
-        <div class="button-content">
-            <span class="emoji">🗺️</span>
-            <div class="text-container">
-                <span class="button-text">Church OutStations: <span class="count">{{ outstations_count }}</span></span>
-                <span class="button-desc">Manage church outstations</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- 🙏 Church Cells Button -->
-    <a href="{% url 'cell_list' %}" class="settings-button cells-button">
-        <div class="button-content">
-            <span class="emoji">🙏</span>
-            <div class="text-container">
-                <span class="button-text">Church Cells: <span class="count">{{ cells_count }}</span></span>
-                <span class="button-desc">Organize church cells and groups</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
-
-    <!-- 📍 Church Location Button -->
-    <a href="{% url 'location_list' %}" class="settings-button location-button">
-        <div class="button-content">
-            <span class="emoji">📍</span>
-            <div class="text-container">
-                <span class="button-text">Church Location</span>
-                <span class="button-desc">View and manage church location</span>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
+<!-- ===== Header: Back + Title + (optional) Menu ===== -->
+<div class="hdr">
+  <button onclick="window.history.back()" class="back"><span>⬅️</span></button>
+  <h2 class="title">⛪ Church Settings</h2>
+  {% include 'accounts/partials/menu_button_partial.html' %}
 </div>
 
-<!-- 📊 Settings Distribution Bar Chart -->
-<div class="settings-distribution-section">
-    {% include 'settings/partials/settings_distribution_analysis.html' %}
+<!-- ===== Settings Tiles (muonekano kama kwenye picha) ===== -->
+<section class="tiles">
+  <!-- Create Year -->
+  <a href="{% url 'create_year' %}" class="tile card--gold">
+    <div class="tile__left">
+      <span class="tile__emoji">✏️</span>
+      <div class="tile__txt">
+        <div class="tile__title">Create Year</div>
+        <div class="tile__sub">Add a new church year</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Create OutStation -->
+  <a href="{% url 'create_outstation' %}" class="tile card--orange">
+    <div class="tile__left">
+      <span class="tile__emoji">🏡</span>
+      <div class="tile__txt">
+        <div class="tile__title">Create OutStation</div>
+        <div class="tile__sub">Add a new outstation</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Create Cell -->
+  <a href="{% url 'create_cell' %}" class="tile card--greenLight">
+    <div class="tile__left">
+      <span class="tile__emoji">🤝</span>
+      <div class="tile__txt">
+        <div class="tile__title">Create Cell</div>
+        <div class="tile__sub">Add a new church cell</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Set Church Location -->
+  <a href="{% url 'set_church_location' %}" class="tile card--purple">
+    <div class="tile__left">
+      <span class="tile__emoji">📍</span>
+      <div class="tile__txt">
+        <div class="tile__title">Set Church Location</div>
+        <div class="tile__sub">Define the church’s location</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Church Years -->
+  <a href="{% url 'year_list' %}" class="tile card--amber">
+    <div class="tile__left">
+      <span class="tile__emoji">🕰️</span>
+      <div class="tile__txt">
+        <div class="tile__title">Church Years: <span class="tile__count">{{ years_count }}</span></div>
+        <div class="tile__sub">Manage years of church activities</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Church OutStations -->
+  <a href="{% url 'outstation_list' %}" class="tile card--blue">
+    <div class="tile__left">
+      <span class="tile__emoji">🗺️</span>
+      <div class="tile__txt">
+        <div class="tile__title">Church OutStations: <span class="tile__count">{{ outstations_count }}</span></div>
+        <div class="tile__sub">Manage church outstations</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Church Cells -->
+  <a href="{% url 'cell_list' %}" class="tile card--green">
+    <div class="tile__left">
+      <span class="tile__emoji">🙏</span>
+      <div class="tile__txt">
+        <div class="tile__title">Church Cells: <span class="tile__count">{{ cells_count }}</span></div>
+        <div class="tile__sub">Organize church cells and groups</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+
+  <!-- Church Location -->
+  <a href="{% url 'location_list' %}" class="tile card--violet">
+    <div class="tile__left">
+      <span class="tile__emoji">📍</span>
+      <div class="tile__txt">
+        <div class="tile__title">Church Location</div>
+        <div class="tile__sub">View and manage church location</div>
+      </div>
+    </div>
+    <span class="tile__chev">➜</span>
+  </a>
+</section>
+
+<!-- ===== Analysis Card ===== -->
+<h3 class="section-caption">📊 Settings Distribution</h3>
+<div class="graph-card">
+  {% include 'settings/partials/settings_distribution_analysis.html' %}
 </div>
 
-<!-- 🚀 iPhone-Like Styling -->
 <style>
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        text-align: center;
-        width: 100%;
-        overflow-x: hidden; /* Prevent horizontal scroll */
-    }
+  /* ===== Header ===== */
+  .hdr{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; width:100%; max-width:1100px; margin:22px auto 10px; padding:0 10px;
+    box-sizing:border-box;
+  }
+  .back{
+    border:none; background:linear-gradient(130deg,#e3f2fd,#bbdefb); border-radius:20px;
+    padding:8px 12px; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,.1);
+  }
+  .back span{ font-size:18px; }
+  .title{
+    margin:0; text-align:center; flex:1; font-size:26px; color:#111; font-weight:600;
+  }
 
-    .settings-title {
-        font-size: 28px;
-        font-weight: 600; /* iPhone-like weight */
-        margin: 25px 0;
-        color: #333;
-    }
+  /* ===== Tiles Grid ===== */
+  .tiles{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));
+    gap:22px; width:100%; max-width:1100px; margin:12px auto; padding:0 10px; box-sizing:border-box;
+  }
+  .tile{
+    display:flex; align-items:center; justify-content:space-between; color:#fff; text-decoration:none;
+    padding:20px 20px; min-height:110px; border-radius:18px; background-size:200% 100%;
+    box-shadow:0 10px 20px rgba(0,0,0,.08), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition:transform .18s ease, box-shadow .18s ease, background-position .3s ease;
+  }
+  .tile:hover{ transform:translateY(-2px); box-shadow:0 16px 28px rgba(0,0,0,.12); background-position:right center; }
 
-    .settings-buttons {
-        width: 100%;
-        max-width: 100%; /* Respect parent container */
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px; /* iPhone-like spacing */
-        overflow-x: hidden;
-    }
+  .tile__left{ display:flex; align-items:center; gap:14px; }
+  .tile__emoji{ font-size:24px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  .tile__txt{ display:flex; flex-direction:column; }
+  .tile__title{ font-weight:800; letter-spacing:.2px; font-size:18px; }
+  .tile__sub{ opacity:.95; font-weight:600; margin-top:4px; font-size:14px; }
+  .tile__count{ font-weight:800; font-size:18px; margin-left:6px; }
+  .tile__chev{
+    background:rgba(255,255,255,.28); min-width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-weight:800;
+  }
 
-    .settings-button {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%; /* Full width of container */
-        height: 85px; /* Adjusted for description */
-        text-decoration: none;
-        font-size: 18px;
-        font-weight: 600; /* iPhone-like weight */
-        padding: 0 20px;
-        color: white;
-        background-size: 200% 100%;
-        border-radius: 20px; /* Rounded iPhone corners */
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* Subtle shadow */
-        transition: opacity 0.2s ease, background-position 0.3s ease;
-        box-sizing: border-box;
-    }
+  /* ===== Gradients (zinabaki na hisia za rangi ulizokuwa nazo) ===== */
+  .card--gold      { background:linear-gradient(135deg,#ffca28,#ffb300); }
+  .card--orange    { background:linear-gradient(135deg,#ff7043,#f4511e); }
+  .card--greenLight{ background:linear-gradient(135deg,#81c784,#66bb6a); }
+  .card--purple    { background:linear-gradient(135deg,#ce93d8,#ab47bc); }
+  .card--amber     { background:linear-gradient(135deg,#ff9800,#f57c00); }
+  .card--blue      { background:linear-gradient(135deg,#42a5f5,#1976d2); }
+  .card--green     { background:linear-gradient(135deg,#66bb6a,#4caf50); }
+  .card--violet    { background:linear-gradient(135deg,#ab47bc,#8e24aa); }
 
-    .button-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-    }
+  /* ===== Analysis Card ===== */
+  .section-caption{ max-width:1100px; margin:8px auto 6px; padding:0 10px; text-align:left; color:#111; }
+  .graph-card{
+    width:100%; max-width:1100px; margin:8px auto 24px; padding:16px 16px 18px;
+    background:#fff; border:1px solid #e5e7eb; border-radius:14px; box-shadow:0 6px 14px rgba(0,0,0,.06);
+    box-sizing:border-box;
+  }
 
-    .emoji {
-        font-size: 28px;
-        margin-right: 12px;
-    }
-
-    .text-container {
-        flex-grow: 1;
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .button-text {
-        font-size: 18px;
-    }
-
-    .button-desc {
-        font-size: 14px; /* Smaller for description */
-        font-weight: 400; /* Lighter weight */
-        color: rgba(255, 255, 255, 0.85); /* Slightly transparent white */
-        margin-top: 2px; /* Space between title and description */
-    }
-
-    .count {
-        font-size: 18px;
-        margin-left: 8px;
-        font-weight: 500; /* Medium weight for contrast */
-    }
-
-    .more-info {
-        font-size: 24px;
-        transition: transform 0.2s ease;
-    }
-
-    /* Button color gradients (softened for iPhone aesthetic) */
-    .create-year-button {
-        background: linear-gradient(130deg, #ffca28, #ffb300); /* Yellow-orange */
-    }
-    .create-outstation-button {
-        background: linear-gradient(130deg, #ff7043, #f4511e); /* Red-orange */
-    }
-    .create-cell-button {
-        background: linear-gradient(130deg, #81c784, #66bb6a); /* Light green */
-    }
-    .set-location-button {
-        background: linear-gradient(130deg, #ce93d8, #ab47bc); /* Light purple */
-    }
-    .years-button {
-        background: linear-gradient(130deg, #ff9800, #f57c00); /* Orange */
-    }
-    .cells-button {
-        background: linear-gradient(130deg, #66bb6a, #4caf50); /* Green */
-    }
-    .outstations-button {
-        background: linear-gradient(130deg, #42a5f5, #1976d2); /* Blue */
-    }
-    .location-button {
-        background: linear-gradient(130deg, #ab47bc, #8e24aa); /* Purple */
-    }
-
-    /* Hover effects */
-    .settings-button:hover {
-        opacity: 0.9; /* Subtle fade for iPhone-like feedback */
-        background-position: right center; /* Gradient shift */
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Deeper shadow */
-    }
-    .settings-button:hover .more-info {
-        transform: translateX(5px); /* Gentle arrow movement */
-    }
-
-    .settings-distribution-section {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 30px;
-        width: 100%;
-        max-width: 900px;
-        margin: 20px auto;
-    }
-
-    @media screen and (max-width: 768px) {
-        .settings-button {
-            font-size: 16px;
-            height: 75px; /* Compact for mobile with description */
-            padding: 0 15px;
-        }
-        .emoji {
-            font-size: 24px;
-        }
-        .button-text {
-            font-size: 16px;
-        }
-        .button-desc {
-            font-size: 12px;
-        }
-        .count {
-            font-size: 16px;
-        }
-        .more-info {
-            font-size: 20px;
-        }
-    }
+  /* ===== Responsive ===== */
+  @media (max-width:768px){
+    .title{ font-size:22px; }
+    .tiles{ grid-template-columns:1fr; }
+    .tile{ min-height:100px; }
+    .tile__emoji{ font-size:22px; }
+    .tile__title{ font-size:16px; }
+    .tile__sub{ font-size:12px; }
+  }
 </style>
 
 {% endblock %}

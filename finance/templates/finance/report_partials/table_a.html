@@ -1,37 +1,167 @@
+{% load humanize %}
+{% now "Y" as thisyear %}
+
 <!-- finance/report_partials/table_a.html -->
+<div class="fi-wrapper">
+  <!-- FILTERS -->
+  <form method="get" action="" class="fi-filter">
+    <div class="fi-row">
+      <label for="scope">Period</label>
+      <select id="scope" name="scope">
+        <option value="day"   {% if report_scope == 'day' %}selected{% endif %}>Day</option>
+        <option value="week"  {% if report_scope == 'week' %}selected{% endif %}>Week</option>
+        <option value="month" {% if report_scope == 'month' %}selected{% endif %}>Month</option>
+        <option value="year"  {% if report_scope == 'year' %}selected{% endif %}>Year</option>
+      </select>
+    </div>
 
-<h4>Table A — Offerings for {{ current_month }}/{{ current_year }}</h4>
-<table style="border-collapse: collapse; width: 100%; margin-bottom: 1em;">
-  <thead>
-    <tr style="background-color: #7af86e;">
-      <th style="padding: 8px; border: 1px solid #eef1f1;">A</th>
-      <th style="padding: 8px; border: 1px solid #ccc;">Main Offering</th>
-      <th style="padding: 8px; border: 1px solid #ccc;">Amount(TZS)</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for item in categories_data %}
-      <tr>
-        <!-- A Column: uses forloop.counter -->
-        <td style="padding: 8px; border: 1px solid #ccc;">{{ forloop.counter }}</td>
+    <!-- Date picker: for day/week -->
+    <div class="fi-row fi-date" data-for="day week">
+      <label for="date">Date (Day/Week)</label>
+      <input
+        type="date"
+        id="date"
+        name="date"
+        value="{% if range_start %}{{ range_start|date:'Y-m-d' }}{% endif %}"
+      />
+    </div>
 
-        <!-- Main Offering Column: category name -->
-        <td style="padding: 8px; border: 1px solid #ccc;">
-          {{ item.category.name }}
-        </td>
+    <!-- Month select: for month -->
+    <div class="fi-row fi-month" data-for="month">
+      <label for="month">Month</label>
+      {% with sel_month=range_start|date:"n" %}
+      <select id="month" name="month">
+        <option value="1"  {% if sel_month == '1'  %}selected{% endif %}>January</option>
+        <option value="2"  {% if sel_month == '2'  %}selected{% endif %}>February</option>
+        <option value="3"  {% if sel_month == '3'  %}selected{% endif %}>March</option>
+        <option value="4"  {% if sel_month == '4'  %}selected{% endif %}>April</option>
+        <option value="5"  {% if sel_month == '5'  %}selected{% endif %}>May</option>
+        <option value="6"  {% if sel_month == '6'  %}selected{% endif %}>June</option>
+        <option value="7"  {% if sel_month == '7'  %}selected{% endif %}>July</option>
+        <option value="8"  {% if sel_month == '8'  %}selected{% endif %}>August</option>
+        <option value="9"  {% if sel_month == '9'  %}selected{% endif %}>September</option>
+        <option value="10" {% if sel_month == '10' %}selected{% endif %}>October</option>
+        <option value="11" {% if sel_month == '11' %}selected{% endif %}>November</option>
+        <option value="12" {% if sel_month == '12' %}selected{% endif %}>December</option>
+      </select>
+      {% endwith %}
+    </div>
 
-        <!-- Amount Column: sum for this month/year -->
-        <td style="padding: 8px; border: 1px solid #ccc;">
-          {{ item.total_amount|floatformat:2 }}
-        </td>
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
+    <!-- Year input: for month/year -->
+    <div class="fi-row fi-year" data-for="month year">
+      <label for="year">Year</label>
+      <input
+        type="number"
+        id="year"
+        name="year"
+        min="2018"
+        max="2035"
+        value="{% if range_start %}{{ range_start|date:'Y' }}{% else %}{{ thisyear }}{% endif %}"
+      />
+    </div>
 
-<!-- Table A Grand Total -->
-{% if table_a_total %}
-  <p><strong>Total (Table A): {{ table_a_total|floatformat:2 }} TZS</strong></p>
-{% else %}
-  <p><em>No offerings found this month.</em></p>
-{% endif %}
+    <div class="fi-actions">
+      <button type="submit" class="btn-apply">Apply</button>
+      <a href="?" class="btn-reset">Reset</a>
+    </div>
+  </form>
+
+  <!-- HEADER -->
+  <div class="fi-header">
+    <h4>Table A — Offerings for Period:
+      <span>
+      {% if report_scope == 'day' and range_start %}
+        {{ range_start|date:"d M Y" }}
+      {% elif report_scope == 'week' and range_start and range_end %}
+        {{ range_start|date:"d M Y" }} – {{ range_end|date:"d M Y" }}
+      {% elif report_scope == 'month' and range_start %}
+        {{ range_start|date:"F Y" }}
+      {% elif report_scope == 'year' and range_start %}
+        {{ range_start|date:"Y" }}
+      {% else %}
+        Selected Period
+      {% endif %}
+      </span>
+    </h4>
+  </div>
+
+  <!-- TABLE -->
+  <div class="fi-card">
+    <table class="fi-table">
+      <thead>
+        <tr>
+          <th style="width:60px">A</th>
+          <th>Offering Type</th>
+          <th class="num">Amount (TZS)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if categories_data %}
+          {% for item in categories_data %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.category.name }}</td>
+            <td class="num">{{ item.total_amount|floatformat:2|intcomma }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="total">
+            <td colspan="2"><strong>Total (Table A)</strong></td>
+            <td class="num"><strong>{{ table_a_total|floatformat:2|intcomma }}</strong></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3"><em>No offerings for this period.</em></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .fi-wrapper { margin-top: 10px; }
+  .fi-filter {
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    gap: .75rem; align-items: end; background: #f8fafc; padding: .75rem;
+    border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 12px;
+  }
+  .fi-row { display:flex; flex-direction:column; gap:.35rem; }
+  .fi-row label { font-size:.85rem; color:#334155; }
+  .fi-row select, .fi-row input[type="date"], .fi-row input[type="number"] {
+    padding:.55rem .6rem; border:1px solid #d1d5db; border-radius:8px; background:#fff; font-size:.95rem;
+  }
+  .fi-actions { grid-column: span 3 / span 3; display:flex; gap:.5rem; }
+  .fi-row:first-child { grid-column: span 3 / span 3; }
+  .fi-date  { grid-column: span 3 / span 3; }
+  .fi-month { grid-column: span 3 / span 3; }
+  .fi-year  { grid-column: span 3 / span 3; }
+  .btn-apply { padding:.6rem .9rem; border:0; border-radius:8px; background:#0ea5e9; color:#fff; cursor:pointer; }
+  .btn-apply:hover { background:#0284c7; }
+  .btn-reset { padding:.55rem .85rem; border:1px solid #cbd5e1; border-radius:8px; text-decoration:none; color:#0f172a; background:#fff; }
+  .btn-reset:hover { background:#f1f5f9; }
+
+  .fi-header { display:flex; align-items:center; justify-content:space-between; margin:6px 0 10px 0; }
+  .fi-header h4 { margin:0; font-size:1.05rem; color:#0f172a; font-weight:700; }
+  .fi-header h4 span { color:#0ea5e9; }
+
+  .fi-card { border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; background:#fff; box-shadow:0 2px 6px rgba(15,23,42,.05); }
+  .fi-table { width:100%; border-collapse:collapse; }
+  .fi-table thead th { background:#f1f5f9; padding:.65rem .7rem; text-align:left; font-weight:700; border-bottom:1px solid #e5e7eb; }
+  .fi-table tbody td { padding:.6rem .7rem; border-bottom:1px solid #f1f5f9; }
+  .fi-table .num { text-align:right; font-variant-numeric: tabular-nums; }
+  .fi-table tbody tr.total td { background:#f8fafc; font-weight:700; }
+  @media (max-width:900px){ .fi-filter{grid-template-columns:repeat(6,1fr)} .fi-actions{grid-column:span 6 / span 6} .fi-row:first-child,.fi-date,.fi-month,.fi-year{grid-column:span 3 / span 3} }
+  @media (max-width:600px){ .fi-filter{grid-template-columns:repeat(2,1fr)} .fi-row,.fi-actions{grid-column:span 2 / span 2} }
+</style>
+
+<script>
+  (function(){
+    const scopeEl = document.getElementById('scope');
+    const toggle = () => {
+      const v = scopeEl.value;
+      document.querySelectorAll('.fi-date').forEach(el => el.style.display = /day|week/.test(v) ? '' : 'none');
+      document.querySelectorAll('.fi-month').forEach(el => el.style.display = v === 'month' ? '' : 'none');
+      document.querySelectorAll('.fi-year').forEach(el => el.style.display = /month|year/.test(v) ? '' : 'none');
+    };
+    scopeEl.addEventListener('change', toggle);
+    toggle();
+  })();
+</script>

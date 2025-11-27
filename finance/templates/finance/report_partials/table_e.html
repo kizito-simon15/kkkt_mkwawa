@@ -1,18 +1,128 @@
+{% load static humanize %}
+
 <!-- finance/report_partials/table_e.html -->
-<h4>Table E — Sum of A + B + C + D</h4>
-<p><strong>Total (E): {{ sum_table_a_b_c_d|floatformat:2 }} TZS</strong></p>
 
-<!-- Next, the heading "Christians statistics" -->
-<h4>Christians statistics</h4>
+<style>
+  .report-card {border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:16px 0;background:#fff}
+  .report-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .report-title {font-weight:700;margin:0}
+  .report-pill {font-size:.9rem;padding:4px 10px;border-radius:999px;background:#f1f5f9;border:1px solid #e5e7eb}
+  .muted {color:#6b7280;font-size:.9rem}
 
-<!-- F: Total Church Members -->
-<p>
-  <strong>F: Total of Church Members:</strong>
-  {{ total_church_members }}
-</p>
+  .filter-bar {display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}
+  .filter-bar .field {display:flex;flex-direction:column;gap:4px}
+  .filter-bar input[type="date"], .filter-bar select, .filter-bar input[type="number"]{
+    border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;min-height:36px
+  }
+  .filter-bar button {border:1px solid #0ea5e9;border-radius:8px;padding:8px 12px;cursor:pointer;background:#e0f2fe}
 
-<!-- G: Average Offerings per Member (E/F) -->
-<p>
-  <strong>G: Average Offerings per Member (E / F):</strong>
-  {{ average_offering_per_member|floatformat:2 }} TZS
-</p>
+  .stat-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .stat {border:1px solid #e5e7eb;border-radius:12px;padding:14px;background:#f8fafc}
+  .stat h5 {margin:0 0 6px 0;font-size:.95rem;color:#374151}
+  .stat .big {font-size:1.25rem;font-weight:700}
+  @media (max-width: 768px){ .stat-grid {grid-template-columns:1fr} }
+</style>
+
+<div class="report-card" id="table-e">
+  <div class="report-header">
+    <h4 class="report-title">Table E — Summary (A + B + C + D)</h4>
+    <span class="report-pill">Period: {{ period_label|default:"—" }}</span>
+  </div>
+  <div class="muted">Generated on: {{ current_datetime|date:"d M Y, H:i" }}</div>
+
+  <!-- FILTERS (GET) — aligned with A/B/C/D/H -->
+  <form method="get" class="filter-bar">
+    <div class="field">
+      <label for="tbE-scope">Scope</label>
+      <select id="tbE-scope" name="scope">
+        <option value="day"   {% if report_scope == "day" %}selected{% endif %}>Day</option>
+        <option value="week"  {% if report_scope == "week" %}selected{% endif %}>Week</option>
+        <option value="month" {% if report_scope == "month" %}selected{% endif %}>Month</option>
+        <option value="year"  {% if report_scope == "year" %}selected{% endif %}>Year</option>
+      </select>
+    </div>
+
+    <!-- Day/Week pivot -->
+    <div class="field" id="tbE-field-date">
+      <label for="tbE-date">Date</label>
+      <input id="tbE-date" type="date" name="date" value="{{ period_start|date:'Y-m-d' }}">
+    </div>
+
+    <!-- Month/Year -->
+    <div class="field" id="tbE-field-month">
+      <label for="tbE-month">Month</label>
+      <select id="tbE-month" name="month">
+        {% with sel_month=period_start|date:'n' %}
+          <option value="1"  {% if sel_month|default:"1" == '1'  %}selected{% endif %}>January</option>
+          <option value="2"  {% if sel_month|default:"1" == '2'  %}selected{% endif %}>February</option>
+          <option value="3"  {% if sel_month|default:"1" == '3'  %}selected{% endif %}>March</option>
+          <option value="4"  {% if sel_month|default:"1" == '4'  %}selected{% endif %}>April</option>
+          <option value="5"  {% if sel_month|default:"1" == '5'  %}selected{% endif %}>May</option>
+          <option value="6"  {% if sel_month|default:"1" == '6'  %}selected{% endif %}>June</option>
+          <option value="7"  {% if sel_month|default:"1" == '7'  %}selected{% endif %}>July</option>
+          <option value="8"  {% if sel_month|default:"1" == '8'  %}selected{% endif %}>August</option>
+          <option value="9"  {% if sel_month|default:"1" == '9'  %}selected{% endif %}>September</option>
+          <option value="10" {% if sel_month|default:"1" == '10' %}selected{% endif %}>October</option>
+          <option value="11" {% if sel_month|default:"1" == '11' %}selected{% endif %}>November</option>
+          <option value="12" {% if sel_month|default:"1" == '12' %}selected{% endif %}>December</option>
+        {% endwith %}
+      </select>
+    </div>
+
+    <div class="field" id="tbE-field-year">
+      <label for="tbE-year">Year</label>
+      <input id="tbE-year" type="number" name="year"
+             value="{% if year %}{{ year }}{% else %}{{ period_start|date:'Y' }}{% endif %}" step="1">
+    </div>
+
+    <button type="submit">Apply</button>
+  </form>
+
+  <!-- Stat cards -->
+  <div class="stat-grid">
+    <div class="stat">
+      <h5>E — Total (A + B + C + D)</h5>
+      <div class="big">{{ sum_table_a_b_c_d|floatformat:2|intcomma }} TZS</div>
+    </div>
+    <div class="stat">
+      <h5>F — Total Church Members</h5>
+      <div class="big">{{ total_church_members|intcomma }}</div>
+    </div>
+    <div class="stat">
+      <h5>G — Average per Member (E ÷ F)</h5>
+      <div class="big">{{ average_offering_per_member|floatformat:2|intcomma }} TZS</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const scopeEl = document.getElementById('tbE-scope');
+    const fDate   = document.getElementById('tbE-field-date');
+    const fMonth  = document.getElementById('tbE-field-month');
+    const fYear   = document.getElementById('tbE-field-year');
+
+    function syncFields(){
+      const v = scopeEl.value;
+      if (v === 'day' || v === 'week') {
+        fDate.style.display  = '';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      } else if (v === 'month') {
+        fDate.style.display  = 'none';
+        fMonth.style.display = '';
+        fYear.style.display  = '';
+      } else if (v === 'year') {
+        fDate.style.display  = 'none';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      } else {
+        fDate.style.display  = '';
+        fMonth.style.display = 'none';
+        fYear.style.display  = '';
+      }
+    }
+    scopeEl.addEventListener('change', syncFields);
+    syncFields();
+  })();
+</script>

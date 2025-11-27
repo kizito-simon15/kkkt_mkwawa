@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Header Row with Back Button, Title, and Menu Button -->
+<div style="
+    display:flex;justify-content:space-between;align-items:center;
+    width:100%;max-width:100vw;padding:0 clamp(5px,1vw,10px);
+    box-sizing:border-box;gap:clamp(5px,1vw,10px);margin:25px 0;flex-wrap:nowrap;">
+  <button onclick="window.history.back()" style="
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:clamp(10px,2vw,14px);font-weight:bold;color:#007bff;
+      padding:clamp(6px,1.5vw,8px) clamp(8px,2vw,12px);border-radius:20px;
+      background:linear-gradient(130deg,#e3f2fd,#bbdefb);box-shadow:0 2px 4px rgba(0,0,0,.1);
+      border:none;cursor:pointer;transition:background .3s ease, transform .2s ease;white-space:nowrap;flex-shrink:0;"
+      onmouseover="this.style.background='linear-gradient(130deg,#bbdefb,#bbdefb)';this.style.transform='scale(1.05)'"
+      onmouseout="this.style.background='linear-gradient(130deg,#e3f2fd,#bbdefb)';this.style.transform='scale(1)'">
+    <span style="font-size:clamp(14px,2.5vw,20px);">⬅️</span>
+  </button>
+
+  <h2 class="finance-title" style="
+      font-size:clamp(16px,4vw,28px);font-weight:600;margin:0;color:#333;
+      text-align:center;flex-grow:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+    💵 Finance Management
+  </h2>
+
+  {% include 'accounts/partials/menu_button_partial.html' %}
+</div>
+
+<!-- 🎯 Finance Tiles (muonekano kama kwenye picha) -->
+<div class="finance-tiles-grid">
+  <!-- 🏦 Create Special Contribution -->
+  <a href="{% url 'special_contribution_create' %}" class="finance-tile create-contribution-button">
+    <div class="tile-left">
+      <span class="tile-emoji">🏦</span>
+      <div class="tile-texts">
+        <h3>Create Special Contribution</h3>
+        <p>Record a special contribution</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 🙏 Create Pledge -->
+  <a href="{% url 'pledge_create' %}" class="finance-tile create-pledge-button">
+    <div class="tile-left">
+      <span class="tile-emoji">🙏</span>
+      <div class="tile-texts">
+        <h3>Create Pledge</h3>
+        <p>Register a new pledge</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 📋 Create Expenditure Category -->
+  <a href="{% url 'category_create' %}" class="finance-tile create-category-button">
+    <div class="tile-left">
+      <span class="tile-emoji">📋</span>
+      <div class="tile-texts">
+        <h3>Create Expenditure Category</h3>
+        <p>Add a new expense category</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 💰 Create Offering Category -->
+  <a href="{% url 'offering_category_create' %}" class="finance-tile create-offering-category-button">
+    <div class="tile-left">
+      <span class="tile-emoji">💰</span>
+      <div class="tile-texts">
+        <h3>Create Offering Category</h3>
+        <p>Add a new offering type</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 💰 Offerings -->
+  <a href="{% url 'offering_category_list' %}" class="finance-tile offerings-button">
+    <div class="tile-left">
+      <span class="tile-emoji">💰</span>
+      <div class="tile-texts">
+        <h3>Offerings</h3>
+        <p>Manage church offerings and donations</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 🏦 Special Contributions -->
+  <a href="{% url 'special_contribution_list' %}" class="finance-tile contributions-button">
+    <div class="tile-left">
+      <span class="tile-emoji">🏦</span>
+      <div class="tile-texts">
+        <h3>Special Contributions</h3>
+        <p>Handle special church contributions</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 🏠 Facilities Renting -->
+  <a href="{% url 'facility_renting_list' %}" class="finance-tile facilities-button">
+    <div class="tile-left">
+      <span class="tile-emoji">🏠</span>
+      <div class="tile-texts">
+        <h3>Facilities Renting</h3>
+        <p>Manage church facilities renting</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 🙏 Pledges -->
+  <a href="{% url 'pledge_list' %}" class="finance-tile pledges-button">
+    <div class="tile-left">
+      <span class="tile-emoji">🙏</span>
+      <div class="tile-texts">
+        <h3>Pledges</h3>
+        <p>View all members' pledges</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 💸 Expenditure -->
+  <a href="{% url 'category_list' %}" class="finance-tile expenditure-button">
+    <div class="tile-left">
+      <span class="tile-emoji">💸</span>
+      <div class="tile-texts">
+        <h3>Expenditure</h3>
+        <p>Manage expenditure categories</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+
+  <!-- 📜 Report -->
+  <a href="{% url 'finance_general_report' %}" class="finance-tile report-button">
+    <div class="tile-left">
+      <span class="tile-emoji">📜</span>
+      <div class="tile-texts">
+        <h3>Report</h3>
+        <p>Generate church finance reports</p>
+      </div>
+    </div>
+    <span class="tile-arrow">➜</span>
+  </a>
+</div>
+
+<!-- 📊 Finance Graphs Grid (2 per row) — unchanged -->
+<div class="finance-graphs-grid">
+  <div class="graph-container">{% include 'finance/partials/offerings_trend.html' %}</div>
+  <div class="graph-container">{% include 'finance/partials/tithes_trend.html' %}</div>
+  <div class="graph-container">{% include 'finance/partials/special_contributions_bar.html' %}</div>
+  <div class="graph-container">{% include 'finance/partials/church_asset_chart.html' %}</div>
+</div>
+
+<style>
+  body{ margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; text-align:center; width:100%; overflow-x:hidden; }
+  .finance-title{ font-size:28px; font-weight:600; margin:25px 0; color:#333; }
+
+  /* 🧩 GRID kama kwenye picha (auto-fit cols) */
+  .finance-tiles-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:18px;
+    width:100%;
+    max-width:1200px;
+    margin:8px auto 18px;
+    padding:0 10px;
+    box-sizing:border-box;
+  }
+
+  /* 🧱 TILE iliyoboreshwa – muonekano wa “cards” */
+  .finance-tile{
+    display:flex; align-items:center; justify-content:space-between;
+    text-decoration:none; color:#fff;
+    border-radius:20px;
+    padding:18px 18px;
+    height:110px;                      /* ili zisibadilike urefu */
+    background-size:200% 100%;
+    box-shadow:0 10px 20px rgba(0,0,0,.08), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition:transform .18s ease, box-shadow .18s ease, background-position .3s ease;
+  }
+  .finance-tile:hover{ transform:translateY(-2px); background-position:right center; box-shadow:0 16px 28px rgba(0,0,0,.12); }
+
+  .tile-left{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .tile-emoji{ font-size:26px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  .tile-texts{ text-align:left; display:flex; flex-direction:column; min-width:0; }
+  .tile-texts h3{ margin:0 0 6px 0; font-size:18px; font-weight:800; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile-texts p{ margin:0; font-size:14px; font-weight:600; color:rgba(255,255,255,.92); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .tile-arrow{
+    display:flex; align-items:center; justify-content:center;
+    width:38px; height:38px;
+    border-radius:12px;
+    background:rgba(255,255,255,.28);
+    font-weight:800;
+  }
+
+  /* 🎨 Tumia rangi ZAKO ulizokuwa nazo (hazijabadilishwa) */
+  .create-contribution-button{ background:linear-gradient(130deg,#42a5f5,#1976d2); }
+  .create-pledge-button{ background:linear-gradient(130deg,#ab47bc,#8e24aa); }
+  .create-category-button{ background:linear-gradient(130deg,#ffca28,#ffb300); }
+  .create-offering-category-button{ background:linear-gradient(130deg,#ffeb3b,#fbc02d); color:#1e293b; }
+  .offerings-button{ background:linear-gradient(130deg,#ffcc80,#ff9800); }
+  .contributions-button{ background:linear-gradient(130deg,#90caf9,#42a5f5); }
+  .facilities-button{ background:linear-gradient(130deg,#ff7043,#f4511e); }
+  .pledges-button{ background:linear-gradient(130deg,#ce93d8,#ab47bc); }
+  .expenditure-button{ background:linear-gradient(130deg,#ff8a65,#ff5722); }
+  .report-button{ background:linear-gradient(130deg,#9575cd,#7e57c2); }
+
+  /* 📊 Graphs (uliokuwa nao) */
+  .finance-graphs-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(400px, 1fr));
+    gap:20px; width:100%; max-width:1200px; margin:auto; margin-top:20px; padding:0 10px; box-sizing:border-box;
+  }
+  .graph-container{ padding:20px 0; border-bottom:2px solid #ddd; background:#fff; border-radius:14px; box-shadow:0 6px 14px rgba(0,0,0,.06); }
+  @media (max-width:1024px){ .finance-graphs-grid{ grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); } }
+  @media (max-width:768px){
+    .finance-tile{ height:100px; padding:16px; }
+    .tile-emoji{ font-size:24px; }
+    .tile-texts h3{ font-size:16px; }
+    .tile-texts p{ font-size:12px; }
+    .tile-arrow{ width:34px; height:34px; }
+    .finance-graphs-grid{ grid-template-columns:1fr; }
+    .graph-container{ border-bottom:1px solid #ddd; }
+  }
+</style>
+{% endblock %}
