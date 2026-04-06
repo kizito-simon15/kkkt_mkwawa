@@ -1,0 +1,621 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Finance Reports - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .rep-wrap{
+    --bg:#f3f6fb;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#dbe4f0;
+    --shadow:0 12px 28px rgba(15,23,42,.08);
+    --radius:24px;
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .rep-hero{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:18px;
+    align-items:center;
+    width:100%;
+    min-height:174px;
+    padding:26px 20px;
+    border-radius:26px;
+    background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+
+  html[data-theme="dark"] .rep-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .rep-hero-main{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .rep-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    width:100%;
+  }
+
+  .rep-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border-radius:999px;
+    background:#eef4ff;
+    color:#3158e7;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.02em;
+    width:fit-content;
+  }
+
+  html[data-theme="dark"] .rep-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.20);
+  }
+
+  .rep-copy{
+    max-width:760px;
+  }
+
+  .rep-hero h1{
+    margin:0;
+    color:var(--ink);
+    font-size:clamp(24px, 3vw, 40px);
+    line-height:1.15;
+    font-weight:950;
+    letter-spacing:-.03em;
+  }
+
+  html[data-theme="dark"] .rep-hero h1{
+    color:#f8fafc;
+  }
+
+  .rep-hero p{
+    margin:0;
+    color:var(--mut);
+    font-size:15px;
+    line-height:1.75;
+    max-width:760px;
+  }
+
+  html[data-theme="dark"] .rep-hero p{
+    color:#cbd5e1;
+  }
+
+  .rep-side{
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-end;
+    gap:10px;
+  }
+
+  .rep-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .rep-icon-btn{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #dbe4f0;
+    color:#475569;
+    transition:.18s ease;
+    box-shadow:0 6px 14px rgba(15,23,42,.05);
+  }
+
+  .rep-icon-btn:hover{
+    transform:translateY(-1px);
+    background:#eef4ff;
+    border-color:#c7d8ee;
+    color:#1d4ed8;
+    text-decoration:none;
+  }
+
+  .rep-icon-btn i{
+    font-size:15px;
+  }
+
+  .rep-icon-btn-primary{
+    background:linear-gradient(135deg,#3158e7,#1d4ed8);
+    border-color:#3158e7;
+    color:#fff;
+    box-shadow:0 10px 18px rgba(49,88,231,.18);
+  }
+
+  .rep-icon-btn-primary:hover{
+    background:linear-gradient(135deg,#2548ca,#1e40af);
+    border-color:#2548ca;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .rep-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .rep-icon-btn:hover{
+    background:#172033;
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .rep-icon-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .rep-side-icon-box{
+    width:108px;
+    height:108px;
+    border-radius:24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid #dbe4f0;
+    background:linear-gradient(180deg,#f8fbff,#eef4ff);
+  }
+
+  .rep-side-icon{
+    font-size:3rem;
+    color:#3158e7;
+    line-height:1;
+  }
+
+  html[data-theme="dark"] .rep-side-icon-box{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="dark"] .rep-side-icon{
+    color:#93c5fd;
+  }
+
+  .rep-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+
+  .rep-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:16px;
+    box-shadow:var(--shadow);
+    transition:.18s ease;
+  }
+
+  .rep-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 30px rgba(15,23,42,.10);
+  }
+
+  html[data-theme="dark"] .rep-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .rep-card-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+  }
+
+  .rep-card-ico{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:17px;
+    flex:0 0 auto;
+  }
+
+  .bg-blue{background:linear-gradient(135deg,#3158e7,#1d4ed8);}
+  .bg-green{background:linear-gradient(135deg,#10b981,#059669);}
+  .bg-orange{background:linear-gradient(135deg,#f97316,#ea580c);}
+
+  .rep-card-label{
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .rep-card-label{
+    color:#cbd5e1;
+  }
+
+  .rep-card h3{
+    margin:0 0 8px;
+    font-size:19px;
+    font-weight:950;
+    color:#0f172a;
+    line-height:1.2;
+  }
+
+  html[data-theme="dark"] .rep-card h3{
+    color:#f8fafc;
+  }
+
+  .rep-card p{
+    margin:0 0 14px;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.65;
+  }
+
+  html[data-theme="dark"] .rep-card p{
+    color:#cbd5e1;
+  }
+
+  .rep-card a{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    font-weight:900;
+    color:#3158e7;
+    font-size:14px;
+  }
+
+  .rep-card a:hover{
+    text-decoration:none;
+    color:#1d4ed8;
+  }
+
+  .rep-summary{
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:16px;
+  }
+
+  .rep-panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:16px;
+    box-shadow:var(--shadow);
+  }
+
+  html[data-theme="dark"] .rep-panel{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .rep-panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+
+  .rep-panel-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:950;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .rep-panel-head h3{
+    color:#f8fafc;
+  }
+
+  .rep-list{
+    display:grid;
+    gap:10px;
+  }
+
+  .rep-list-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #dbe4f0;
+    color:#334155;
+    font-size:14px;
+    font-weight:800;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .rep-list-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .rep-dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    flex:0 0 auto;
+    background:#3b82f6;
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
+  }
+
+  @media (max-width: 1100px){
+    .rep-grid{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  @media (max-width: 900px){
+    .rep-hero{
+      grid-template-columns:1fr;
+      min-height:auto;
+      padding:20px 16px;
+      gap:16px;
+    }
+
+    .rep-side{
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .rep-side-icon-box{
+      width:88px;
+      height:88px;
+      border-radius:20px;
+    }
+
+    .rep-side-icon{
+      font-size:2.3rem;
+    }
+
+    .rep-grid{
+      grid-template-columns:1fr;
+    }
+
+    .rep-summary{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .rep-wrap{
+      gap:14px;
+    }
+
+    .rep-hero{
+      padding:18px 14px;
+      border-radius:20px;
+    }
+
+    .rep-head-row{
+      align-items:flex-start;
+      flex-direction:column;
+    }
+
+    .rep-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .rep-hero h1{
+      font-size:18px;
+    }
+
+    .rep-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .rep-side{
+      width:100%;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .rep-icon-actions{
+      gap:8px;
+    }
+
+    .rep-icon-btn{
+      width:38px;
+      height:38px;
+      border-radius:12px;
+    }
+
+    .rep-side-icon-box{
+      width:74px;
+      height:74px;
+      border-radius:18px;
+    }
+
+    .rep-side-icon{
+      font-size:2rem;
+    }
+
+    .rep-card,
+    .rep-panel{
+      padding:14px;
+      border-radius:18px;
+    }
+
+    .rep-card h3{
+      font-size:17px;
+    }
+
+    .rep-card p,
+    .rep-list-item{
+      font-size:13px;
+    }
+
+    .rep-panel-head h3{
+      font-size:17px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="rep-wrap">
+  <section class="rep-hero">
+    <div class="rep-hero-main">
+      <div class="rep-head-row">
+        <span class="rep-badge">
+          <i class="bi bi-file-earmark-bar-graph"></i> Reports Center
+        </span>
+      </div>
+
+      <div class="rep-copy">
+        <h1>Finance Reports</h1>
+        <p>
+          View and organize your pledge, special contribution, and offering reports
+          in one place. Use this section to monitor daily, monthly, and yearly activity.
+        </p>
+      </div>
+    </div>
+
+    <div class="rep-side">
+      <div class="rep-icon-actions">
+        <a href="{% url 'evangelist_finance_dashboard' %}" class="rep-icon-btn" title="Back to Dashboard" aria-label="Back to Dashboard">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <a href="{% url 'evangelist_finance_list' %}" class="rep-icon-btn rep-icon-btn-primary" title="View All Records" aria-label="View All Records">
+          <i class="bi bi-list-ul"></i>
+        </a>
+      </div>
+
+      <div class="rep-side-icon-box">
+        <i class="bi bi-bar-chart-line-fill rep-side-icon"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="rep-grid">
+    <div class="rep-card">
+      <div class="rep-card-top">
+        <span class="rep-card-ico bg-blue">
+          <i class="bi bi-calendar-day"></i>
+        </span>
+        <span class="rep-card-label">Daily Report</span>
+      </div>
+      <h3>Daily Summary</h3>
+      <p>Review all finance activity recorded for the current day.</p>
+      <a href="{% url 'evangelist_daily_report' %}">
+        Open Daily Report <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="rep-card">
+      <div class="rep-card-top">
+        <span class="rep-card-ico bg-green">
+          <i class="bi bi-calendar-month"></i>
+        </span>
+        <span class="rep-card-label">Monthly Report</span>
+      </div>
+      <h3>Monthly Summary</h3>
+      <p>Track monthly totals for pledges, offerings, and special contributions.</p>
+      <a href="{% url 'evangelist_monthly_report' %}">
+        Open Monthly Report <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="rep-card">
+      <div class="rep-card-top">
+        <span class="rep-card-ico bg-orange">
+          <i class="bi bi-calendar-range"></i>
+        </span>
+        <span class="rep-card-label">Yearly Report</span>
+      </div>
+      <h3>Yearly Summary</h3>
+      <p>View yearly financial performance and overall giving trends.</p>
+      <a href="{% url 'evangelist_yearly_report' %}">
+        Open Yearly Report <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </section>
+
+  <section class="rep-summary">
+    <div class="rep-panel">
+      <div class="rep-panel-head">
+        <h3>Available Reports</h3>
+        <span><i class="bi bi-folder2-open"></i></span>
+      </div>
+
+      <div class="rep-list">
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>Daily pledge report</span>
+        </div>
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>Daily offerings report</span>
+        </div>
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>Monthly special contributions report</span>
+        </div>
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>Yearly finance overview</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rep-panel">
+      <div class="rep-panel-head">
+        <h3>Status</h3>
+        <span><i class="bi bi-activity"></i></span>
+      </div>
+
+      <div class="rep-list">
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>Reports page is connected successfully.</span>
+        </div>
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>Daily, monthly, and yearly report sections are ready.</span>
+        </div>
+        <div class="rep-list-item">
+          <span class="rep-dot"></span>
+          <span>The next step is connecting real report data and filters.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

@@ -1,54 +1,165 @@
-<tr 
-    data-year="{{ renting.year.year }}" 
-    data-property="{{ renting.property_rented.name }}" 
-    data-rentor="{{ renting.rentor_name }}" 
-    data-date="{{ renting.date_rented }}" 
-    data-amount="{{ renting.amount }}" 
-    style="border-bottom: 1px solid #ccc;"
->
-    <td style="padding: 10px;">{{ renting.receipt_id }}</td>
-    <td style="padding: 10px;">{{ renting.property_rented.name }}</td>
-    <td style="padding: 10px;">{{ renting.rentor_name }}</td>
-    <td style="padding: 10px;">{{ renting.amount|floatformat:2 }}</td>
-    
-    <!-- 📅 Rental Period Display -->
-    <td style="padding: 10px;">
-        {{ renting.date_rented|date:"Y-m-d" }} |
-        {{ renting.end_date|date:"Y-m-d" }} 
-        <small style="color: gray;">({{ renting.rental_duration }})</small> <!-- ✅ Duration Display -->
-    </td>
+<tr class="rt-row"
+    data-year="{{ renting.year.year }}"
+    data-property="{{ renting.property_rented.name }}"
+    data-rentor="{{ renting.rentor_name }}"
+    data-date="{{ renting.date_rented }}"
+    data-amount="{{ renting.amount }}">
 
-    <td style="padding: 10px;">{{ renting.purpose|default:"N/A" }}</td>
-    <td style="padding: 10px;">{{ renting.date_created|date:"Y-m-d H:i" }}</td>
-    <td style="padding: 10px;">{{ renting.date_updated|date:"Y-m-d H:i" }}</td>
+  <td class="rt-id">
+    <span class="rt-pill rt-pill-id" title="Receipt ID">
+      <i class="bi bi-receipt"></i>
+      {{ renting.receipt_id }}
+    </span>
+  </td>
 
-    <td style="padding: 10px;">
-        <a href="{% url 'accountant_facility_renting_update' renting.pk %}" style="
-            background-color: #ffc107;
-            color: black;
-            padding: 8px 12px;
-            border-radius: 50px;
-            text-decoration: none;
-            margin: 2px;
-            display: inline-block;
-            transition: transform 0.2s ease;
-        " onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            ✏️ Edit
-        </a>
+  <td class="rt-text" title="{{ renting.property_rented.name }}">
+    <i class="bi bi-house-door rt-muted"></i>
+    <span class="rt-ellipsis">{{ renting.property_rented.name }}</span>
+  </td>
 
-        <a href="{% url 'accountant_facility_renting_delete' renting.pk %}" style="
-            background-color: #dc3545;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 50px;
-            text-decoration: none;
-            margin: 2px;
-            display: inline-block;
-            transition: transform 0.2s ease;
-        " onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            🗑️ Delete
-        </a>
-    </td>
+  <td class="rt-text" title="{{ renting.rentor_name }}">
+    <i class="bi bi-person rt-muted"></i>
+    <span class="rt-ellipsis">{{ renting.rentor_name }}</span>
+  </td>
+
+  <td class="rt-money">
+    <span class="rt-money-wrap" title="Amount (TZS)">
+      <i class="bi bi-cash-coin"></i>
+      {{ renting.amount|floatformat:2 }}
+    </span>
+  </td>
+
+  <!-- 📅 Rental Period Display -->
+  <td class="rt-period">
+    <span class="rt-date">
+      <i class="bi bi-calendar3"></i>
+      {{ renting.date_rented|date:"Y-m-d" }}
+    </span>
+
+    <span class="rt-sep">→</span>
+
+    <span class="rt-date">
+      <i class="bi bi-calendar-check"></i>
+      {{ renting.end_date|date:"Y-m-d" }}
+    </span>
+
+    <small class="rt-note">({{ renting.rental_duration }})</small>
+  </td>
+
+  <td class="rt-text" title="{{ renting.purpose|default:'N/A' }}">
+    <i class="bi bi-bullseye rt-muted"></i>
+    <span class="rt-ellipsis">{{ renting.purpose|default:"N/A" }}</span>
+  </td>
+
+  <td class="rt-datecol">
+    <span class="rt-date">
+      <i class="bi bi-clock-history"></i>
+      {{ renting.date_created|date:"Y-m-d H:i" }}
+    </span>
+  </td>
+
+  <td class="rt-datecol">
+    <span class="rt-date">
+      <i class="bi bi-arrow-repeat"></i>
+      {{ renting.date_updated|date:"Y-m-d H:i" }}
+    </span>
+  </td>
+
+  <td class="rt-actions">
+    <div class="rt-actions-row">
+      <a href="{% url 'accountant_facility_renting_update' renting.pk %}"
+         class="rt-action rt-edit"
+         title="Edit" aria-label="Edit">
+        <i class="bi bi-pencil-square"></i>
+      </a>
+
+      <a href="{% url 'accountant_facility_renting_delete' renting.pk %}"
+         class="rt-action rt-del"
+         title="Delete" aria-label="Delete"
+         onclick="return confirm('Are you sure you want to delete this renting record?');">
+        <i class="bi bi-trash3"></i>
+      </a>
+    </div>
+  </td>
 </tr>
+
+<style>
+  /* ✅ Scoped styles for Renting table row */
+  .rt-row td{ padding: 12px 14px; border-bottom: 1px solid rgba(15,23,42,.08); vertical-align: middle; }
+  .rt-muted{ color:#64748b; }
+
+  /* Receipt pill */
+  .rt-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 1000;
+    font-size: 12.5px;
+    border: 1px solid rgba(15,23,42,.12);
+    background: #fff;
+    white-space: nowrap;
+  }
+  .rt-pill-id{ background: rgba(37,99,235,.10); border-color: rgba(37,99,235,.20); color:#1d4ed8; }
+
+  /* Text with ellipsis so it won't overflow */
+  .rt-text{
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rt-ellipsis{ vertical-align: middle; }
+
+  /* Money column */
+  .rt-money{ width: 150px; text-align: right; white-space: nowrap; }
+  .rt-money-wrap{
+    display:inline-flex; align-items:center; gap:8px;
+    font-weight: 1000;
+    color:#166534;
+  }
+
+  /* Period */
+  .rt-period{ white-space: nowrap; min-width: 260px; }
+  .rt-date{
+    display:inline-flex; align-items:center; gap:6px;
+    font-weight: 900;
+  }
+  .rt-sep{ margin: 0 8px; color:#94a3b8; font-weight: 900; }
+  .rt-note{ margin-left: 8px; color:#64748b; font-weight: 800; }
+
+  /* Date cols */
+  .rt-datecol{ white-space: nowrap; }
+
+  /* Actions: compact icon chips */
+  .rt-actions{ width: 120px; text-align: center; white-space: nowrap; }
+  .rt-actions-row{
+    display:inline-flex;
+    gap: 8px;
+    align-items:center;
+    justify-content:center;
+  }
+  .rt-action{
+    width: 36px; height: 36px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius: 12px;
+    text-decoration:none;
+    border: 1px solid rgba(15,23,42,.12);
+    background: #fff;
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  .rt-action:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(2,6,23,.10);
+    opacity: .98;
+  }
+  .rt-action i{ font-size: 18px; line-height: 1; }
+
+  .rt-edit{ background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.25); color:#92400e; }
+  .rt-del{  background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.22); color:#b91c1c; }
+
+  /* Small screens: reduce max widths so table doesn't "push" too much */
+  @media (max-width: 768px){
+    .rt-text{ max-width: 180px; }
+    .rt-period{ min-width: 240px; }
+  }
+</style>

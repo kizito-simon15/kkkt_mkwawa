@@ -1,158 +1,232 @@
 {% extends 'accountant_base.html' %}
+{% load static %}
 
 {% block content %}
-<!-- 💰 Finance Dashboard Header -->
-<h2 class="finance-title">💵 Finance Management</h2>
 
-<!-- 📊 Finance Sections (Grid Layout) -->
-<div class="finance-grid">
-    <!-- Offerings (Sadaka) Box -->
-    <a href="{% url 'accountant_offerings_list' %}" class="finance-box offerings-box">
-        <div class="box-content">
-            <div>
-                <h3>💰 Offerings</h3>
-                <p>Manage church offerings and donations.</p>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
+<div class="acct-finance-wrapper">
+    <div class="acct-finance-header">
+        <h2 class="acct-finance-title">💵 Finance Management</h2>
+        <p class="acct-finance-subtitle">
+            Quick access to all parish treasurer finance tools.
+        </p>
+    </div>
 
-    <!-- Tithe (Zaka) Box -->
-    <a href="{% url 'accountant_tithe_list' %}" class="finance-box tithe-box">
-        <div class="box-content">
-            <div>
-                <h3>💵 Tithe</h3>
-                <p>Monitor and manage tithe payments.</p>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
+    <div class="acct-finance-grid">
 
-    <!-- Contributions Box -->
-    <a href="{% url 'accountant_special_contribution_list' %}" class="finance-box contributions-box">
-        <div class="box-content">
-            <div>
-                <h3>🏦 Special Contributions</h3>
-                <p>Handle special church contributions.</p>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
+        <a href="{% url 'accountant_special_contribution_list' %}"
+           class="acct-finance-card">
+            <div class="card-icon">🏛️</div>
+            <h3 class="card-title">Special Contributions</h3>
+            <p class="card-text">
+                Handle special church contribution projects and funds.
+            </p>
+            <span class="card-link">
+                Open <span class="arrow">➜</span>
+            </span>
+        </a>
 
-    <!-- Facilities Box -->
-    <a href="{% url 'accountant_facility_renting_list' %}" class="finance-box facilities-box">
-        <div class="box-content">
-            <div>
-                <h3>🏠 Facilities Renting</h3>
-                <p>Manage church facilities and assets renting.</p>
-            </div>
-            <span class="more-info">➡️</span>
-        </div>
-    </a>
+        <a href="{% url 'accountant_tithe_list' %}"
+           class="acct-finance-card">
+            <div class="card-icon">📜</div>
+            <h3 class="card-title">Pledges / Tithes</h3>
+            <p class="card-text">
+                Monitor and manage all member pledges and tithes.
+            </p>
+            <span class="card-link">
+                Open <span class="arrow">➜</span>
+            </span>
+        </a>
+
+        <a href="{% url 'accountant_expenditure_list' %}"
+           class="acct-finance-card">
+            <div class="card-icon">💸</div>
+            <h3 class="card-title">Expenditures</h3>
+            <p class="card-text">
+                Record and review all church expenditures by month &amp; category.
+            </p>
+            <span class="card-link">
+                View &amp; Add <span class="arrow">➜</span>
+            </span>
+        </a>
+
+        <a href="{% url 'accountant_offerings_list' %}"
+           class="acct-finance-card">
+            <div class="card-icon">💰</div>
+            <h3 class="card-title">Offerings</h3>
+            <p class="card-text">
+                Manage Sunday offerings and free-will donations.
+            </p>
+            <span class="card-link">
+                Open <span class="arrow">➜</span>
+            </span>
+        </a>
+
+        <a href="{% url 'accountant_facility_renting_list' %}"
+           class="acct-finance-card">
+            <div class="card-icon">🏠</div>
+            <h3 class="card-title">Facilities Renting</h3>
+            <p class="card-text">
+                Manage church halls, rooms and other facilities renting.
+            </p>
+            <span class="card-link">
+                Open <span class="arrow">➜</span>
+            </span>
+        </a>
+
+        <a href="{% url 'accountant_finance_report' %}"
+           class="acct-finance-card">
+            <div class="card-icon">📊</div>
+            <h3 class="card-title">Finance Reports</h3>
+            <p class="card-text">
+                Yearly income vs expenditure summary and monthly breakdown.
+            </p>
+            <span class="card-link">
+                Open Reports <span class="arrow">➜</span>
+            </span>
+        </a>
+
+    </div>
 </div>
 
-<!-- 📊 Finance Graphs Grid (2 per row) -->
-<div class="finance-graphs-grid">
-    <div class="graph-container">{% include 'finance/partials/offerings_trend.html' %}</div>
-    <div class="graph-container">{% include 'finance/partials/tithes_trend.html' %}</div>
-    <div class="graph-container">{% include 'finance/partials/special_contributions_bar.html' %}</div>
-    <div class="graph-container">{% include 'finance/partials/church_asset_chart.html' %}</div>
-</div>
-
-<!-- 🚀 Finance Page Styling -->
 <style>
-    /* 🌍 General Layout */
-    body {
+    .acct-finance-wrapper {
+        padding: 20px 10px 40px;
+    }
+
+    .acct-finance-header{
+        max-width: 1100px;
+        margin: 0 auto 24px;
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #233f73 0%, #1f3766 100%);
+        border: 1px solid rgba(255,255,255,0.10);
+        box-shadow: 0 12px 26px rgba(15,23,42,0.14);
+        text-align: center;
+    }
+
+    .acct-finance-title {
+        margin: 0 0 6px 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .acct-finance-subtitle {
         margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        text-align: center;
-        width: 100%;
+        font-size: 14px;
+        color: rgba(255,255,255,0.84);
     }
 
-    /* 💵 Finance Dashboard Title */
-    .finance-title {
-        font-size: 26px;
-        font-weight: bold;
-        margin: 20px 0;
-    }
-
-    /* 📊 Finance Grid (Single Row on Large Screens) */
-    .finance-grid {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
-        width: 100%;
-        max-width: 1200px;
-        margin: auto;
-    }
-
-    .finance-box {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 23%;
-        min-width: 250px;
-        height: 120px;
-        text-decoration: none;
-        font-size: 16px;
-        font-weight: bold;
-        padding: 15px;
-        border-radius: 15px;
-        color: white;
-        transition: transform 0.2s ease, box-shadow 0.3s ease;
-        text-align: center;
-    }
-
-    /* 🎨 Unique Box Colors */
-    .offerings-box { background: linear-gradient(130deg, #FFD700, #DAA520); } /* Gold */
-    .tithe-box { background: linear-gradient(130deg, #4CAF50, #388E3C); } /* Green */
-    .contributions-box { background: linear-gradient(130deg, #2196F3, #1976D2); } /* Blue */
-    .facilities-box { background: linear-gradient(130deg, #FF5733, #C70039); } /* Red */
-
-    /* Hover Effects */
-    .finance-box:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    /* 🏹 More Info Arrow */
-    .more-info {
-        font-size: 24px;
-        transition: transform 0.2s ease;
-    }
-
-    .finance-box:hover .more-info {
-        transform: translateX(5px);
-    }
-
-    /* 📊 Finance Graphs Grid (2 per Row on Large Screens) */
-    .finance-graphs-grid {
+    .acct-finance-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); /* 2 graphs per row */
-        gap: 20px;
-        width: 100%;
-        max-width: 1200px;
-        margin: auto;
-        margin-top: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+        max-width: 1100px;
+        margin: 0 auto;
     }
 
-    /* 🖼 Graph Containers with Separation */
-    .graph-container {
-        padding: 20px 0;
-        border-bottom: 2px solid #ddd; /* Separator Line Between Graphs */
+    .acct-finance-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 18px 18px 16px;
+        border-radius: 18px;
+        color: #0f172a;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+        min-height: 150px;
+        border: 1px solid rgba(255,255,255,0.35);
+        background: linear-gradient(135deg, #8fcfd1 0%, #84c7c9 100%);
+        box-shadow: 0 10px 18px rgba(15, 23, 42, 0.10);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
-    /* 📱 Responsive Design */
-    @media screen and (max-width: 1024px) {
-        .finance-box { width: 45%; } /* Two per row on medium screens */
+    .acct-finance-card::after {
+        content: "";
+        position: absolute;
+        right: -30px;
+        bottom: -30px;
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 50%;
     }
 
-    @media screen and (max-width: 768px) {
-        .finance-box { width: 90%; } /* Stack on smaller screens */
-        .finance-graphs-grid { grid-template-columns: 1fr; } /* One graph per row on mobile */
-        .graph-container { border-bottom: 1px solid #ddd; } /* Lighter separators on mobile */
+    .acct-finance-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    .card-icon {
+        font-size: 28px;
+        margin-bottom: 6px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .card-title {
+        font-size: 18px;
+        margin: 0 0 4px;
+        font-weight: 700;
+        color: #0f172a;
+        position: relative;
+        z-index: 2;
+    }
+
+    .card-text {
+        font-size: 13px;
+        margin: 0 0 10px;
+        line-height: 1.35;
+        color: #1f2937;
+        position: relative;
+        z-index: 2;
+    }
+
+    .card-link {
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: auto;
+        position: relative;
+        z-index: 2;
+        color: #0f172a;
+    }
+
+    .card-link .arrow {
+        font-size: 14px;
+        transition: transform 0.18s ease;
+    }
+
+    .acct-finance-card:hover .card-link .arrow {
+        transform: translateX(3px);
+    }
+
+    @media (max-width: 600px) {
+        .acct-finance-header{
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 18px;
+        }
+
+        .acct-finance-title {
+            font-size: 22px;
+        }
+
+        .acct-finance-subtitle{
+            font-size: 13px;
+        }
+
+        .acct-finance-grid {
+            gap: 14px;
+        }
+
+        .acct-finance-card {
+            min-height: 140px;
+            padding: 16px;
+        }
     }
 </style>
 

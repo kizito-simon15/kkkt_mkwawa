@@ -1,165 +1,374 @@
-{% extends 'member_base.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
 {% block content %}
-<div style="
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 100vh;
-    padding: 20px;
-    box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden;
-">
-    <!-- Back Button -->
-    <a href="{% url 'member_dashboard' %}" style="
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        text-decoration: none;
-        font-size: 16px;
-        font-weight: bold;
-        background: #007bff;
-        color: white;
-        padding: 10px 15px;
-        border-radius: 25px;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-    " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-        <span class="material-icons" style="font-size: 20px;">arrow_back</span>
-        Back to Dashboard
-    </a>
+{% now "U" as ts %}
 
-    <!-- Header -->
-    <div style="
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-        margin: 20px 0;
-    ">
-        <h2 style="
-            font-size: 24px;
-            font-weight: bold;
-            color: #007bff;
-            text-align: center;
-            word-wrap: break-word;
-        ">
-            👤 Church Member Details - {{ user.church_member.full_name }}
-        </h2>
+<div class="mp-wrap">
+  <!-- Top bar -->
+  <div class="mp-topbar">
+    <button type="button" class="mp-back" onclick="window.history.back()">
+      <span class="mi">arrow_back</span>
+      <span>Back to Dashboard</span>
+    </button>
+
+    <div class="mp-top-title">
+      <div class="mp-top-main">Church Member Details</div>
+      <div class="mp-top-sub">
+        {% if user.church_member %}{{ user.church_member.full_name }}{% endif %}
+      </div>
     </div>
+  </div>
 
-    <!-- Circular Passport Image or Default Image -->
-    <img src="{% if member_details.Passport %}
-                {{ member_details.Passport }}
-             {% else %}
-                {% static 'images/user.png' %}
-             {% endif %}"
-         alt="Passport"
-         onclick="openFullScreen()"
-         style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #007bff; margin-bottom: 20px; cursor: pointer; transition: transform 0.3s ease;"
-         onmouseover="this.style.transform='scale(1.05)'"
-         onmouseout="this.style.transform='scale(1)'">
+  {% if user.church_member %}
+    {% with cm=user.church_member %}
 
-    <!-- Full Screen Passport View -->
-    <div id="fullScreenContainer" style="
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: rgba(0, 0, 0, 0.9);
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-    ">
-        <span onclick="closeFullScreen()" style="
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            font-size: 40px;
-            color: white;
-            cursor: pointer;
-        ">✖</span>
-        <img id="fullScreenImage" src="" style="
-            max-width: 90vw;
-            max-height: 90vh;
-            object-fit: contain;
-        ">
-    </div>
+    <!-- Hero card -->
+    <section class="mp-hero">
+      <div class="mp-hero-bg"></div>
 
-    <!-- User Information Table -->
-    <div style="width: 100%; max-width: 800px; margin-top: 10px;">
-        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
-            <tbody>
-                {% for label, value in member_details.items %}
-                    {% if label != "Passport" %}
-                    <tr>
-                        <td style="padding: 10px; font-weight: bold; width: 40%; text-align: left; word-wrap: break-word;">
-                            {{ label }}
-                        </td>
-                        <td style="padding: 10px; width: 60%; text-align: right; word-wrap: break-word; overflow-wrap: break-word;">
-                            {{ value }}
-                        </td>
-                    </tr>
-                    <tr><td colspan="2"><hr></td></tr>
-                    {% endif %}
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+      <div class="mp-hero-body">
 
-    <!-- Certificates Section -->
-    <h3 style="color: #007bff; margin-top: 30px;">📜 Certificates & Documents</h3>
-    <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 10px;">
+        <!-- ✅ INLINE UPLOAD AVATAR (click -> choose -> preview -> auto submit) -->
+        <form
+          id="passportForm-{{ cm.pk }}"
+          class="mp-avatar-form"
+          action="{% url 'upload_passport' cm.pk %}"
+          method="post"
+          enctype="multipart/form-data">
+          {% csrf_token %}
 
-        {% for cert_name, cert_url in certificates.items %}
-            <div style="display: flex; align-items: center; gap: 15px;">
+          <!-- ✅ itarudisha user kwenye page hii baada ya kusave (view ikitumia next) -->
+          <input type="hidden" name="next" value="{{ request.path }}">
 
-                <strong>{{ cert_name }}:</strong>
+          <!-- hidden file input -->
+          <input
+            type="file"
+            id="passportInput-{{ cm.pk }}"
+            class="mp-file-input"
+            name="passport"
+            accept="image/*">
 
-                {% if cert_url %}
-                    <a href="{{ cert_url }}" target="_blank" style="
-                        display: inline-flex;
-                        align-items: center;
-                        justify-content: center;
-                        width: 50px;
-                        height: 50px;
-                        background-color: #007bff;
-                        color: white;
-                        border-radius: 50%;
-                        text-decoration: none;
-                        transition: background 0.3s, transform 0.2s;
-                        font-size: 24px;
-                        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-                    " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-                        📄
-                    </a>
-                {% else %}
-                    <span style="color: #dc3545;">❌ Not Available</span>
-                {% endif %}
+          <!-- clickable avatar -->
+          <label class="mp-avatar" for="passportInput-{{ cm.pk }}" title="Tap to upload/update passport">
+            <img
+              id="member-passport-{{ cm.pk }}"
+              src="{% static 'images/user.png' %}"
+              data-src="{% if cm.passport %}{{ cm.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+              alt="Member passport">
 
+            <span class="mp-avatar-ring"></span>
+            <span class="mp-avatar-hint">Tap to update</span>
+            <span class="mp-avatar-camera">📷</span>
+          </label>
+        </form>
+        <!-- ✅ END AVATAR FORM -->
+
+        <div class="mp-meta">
+          <h2 class="mp-name">{{ cm.full_name }}</h2>
+
+          <div class="mp-badges">
+            <span class="mp-badge
+              {% if cm.status == 'Active' %}badge-active
+              {% elif cm.status == 'Pending' %}badge-pending
+              {% else %}badge-inactive{% endif %}">
+              {% if cm.status == "Active" %}
+                ✅ Active Member
+              {% elif cm.status == "Pending" %}
+                ⏳ Pending
+              {% else %}
+                ❌ Inactive
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="mp-mini">
+            <div class="mini-card">
+              <div class="mini-label">Phone</div>
+              <div class="mini-val">{{ cm.phone|default:"—" }}</div>
             </div>
-        {% endfor %}
+            <div class="mini-card">
+              <div class="mini-label">Email</div>
+              <div class="mini-val">{{ cm.email|default:"—" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <!-- Details (NO outer frame) -->
+    <section class="mp-card mp-card--no-frame">
+      <div class="mp-card-head">
+        <h3 class="mp-card-title">👤 My Profile Information</h3>
+        <div class="mp-line"></div>
+      </div>
+
+      {% if details %}
+        <div class="mp-grid">
+          {% for field, value in details.items %}
+            <div class="mp-item">
+              <div class="mp-label">{{ field }}</div>
+              <div class="mp-value">
+                {% if value %}{{ value }}{% else %}<span class="mp-muted">—</span>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="mp-grid">
+          <div class="mp-item"><div class="mp-label">Gender</div><div class="mp-value">{{ cm.gender|default:"—" }}</div></div>
+          <div class="mp-item"><div class="mp-label">Date of Birth</div><div class="mp-value">{{ cm.date_of_birth|default:"—" }}</div></div>
+          <div class="mp-item"><div class="mp-label">Residence</div><div class="mp-value">{{ cm.residence|default:"—" }}</div></div>
+          <div class="mp-item"><div class="mp-label">Occupation</div><div class="mp-value">{{ cm.occupation|default:"—" }}</div></div>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Documents -->
+    {% if documents %}
+      <section class="mp-card">
+        <div class="mp-card-head">
+          <h3 class="mp-card-title">📜 Certificates & Documents</h3>
+          <div class="mp-line"></div>
+        </div>
+
+        <div class="mp-docs">
+          {% for doc_name, doc_url in documents.items %}
+            {% if doc_url %}
+              <a class="mp-doc" href="{{ doc_url }}" target="_blank" rel="noopener">
+                <div class="mp-doc-ico">📄</div>
+                <div class="mp-doc-txt">
+                  <div class="mp-doc-name">{{ doc_name }}</div>
+                  <div class="mp-doc-sub">Open document</div>
+                </div>
+                <div class="mp-doc-open">↗</div>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- ✅ JS: show latest image + preview + auto submit -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const pk = "{{ cm.pk }}";
+        const form = document.getElementById("passportForm-" + pk);
+        const input = document.getElementById("passportInput-" + pk);
+        const img = document.getElementById("member-passport-" + pk);
+
+        if (!img) return;
+
+        // 1) On load: show latest saved image (avoid cache)
+        const baseSrc = img.dataset.src || "{% static 'images/user.png' %}";
+        const bust = "{{ ts }}";
+        const finalSrc = baseSrc.includes("?") ? (baseSrc + "&v=" + bust) : (baseSrc + "?v=" + bust);
+
+        const pre = new Image();
+        pre.src = finalSrc;
+        pre.onload = () => { img.src = finalSrc; };
+        pre.onerror = () => { img.src = "{% static 'images/user.png' %}"; };
+
+        // 2) On choose file: preview then auto submit
+        if (input && form) {
+          input.addEventListener("change", function () {
+            if (!this.files || !this.files[0]) return;
+
+            const file = this.files[0];
+
+            // preview instantly
+            const blobUrl = URL.createObjectURL(file);
+            img.src = blobUrl;
+
+            // auto submit (small delay so preview shows)
+            setTimeout(() => form.submit(), 200);
+          });
+        }
+      });
+    </script>
+
+    {% endwith %}
+  {% else %}
+    <div class="mp-empty">
+      Member profile haijaunganishwa na account hii. Tafadhali wasiliana na Admin.
     </div>
+  {% endif %}
 </div>
 
-<!-- Full Screen Image Script -->
-<script>
-    function openFullScreen() {
-        const fullScreenImage = document.getElementById("fullScreenImage");
-        fullScreenImage.src = document.querySelector("img[onclick='openFullScreen()']").src;
-        document.getElementById("fullScreenContainer").style.display = "flex";
-    }
-    function closeFullScreen() {
-        document.getElementById("fullScreenContainer").style.display = "none";
-    }
-</script>
+<style>
+  :root{
+    --card:#fff;
+    --text:#0f172a;
+    --muted:rgba(15,23,42,.62);
+    --line:rgba(15,23,42,.12);
+    --primary:#1976ff;
+    --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+    --shadow:0 12px 28px rgba(15,23,42,.10);
+    --shadow2:0 8px 18px rgba(15,23,42,.08);
+  }
+  [data-theme="dark"]{
+    --card:rgba(255,255,255,.06);
+    --text:rgba(255,255,255,.92);
+    --muted:rgba(255,255,255,.62);
+    --line:rgba(255,255,255,.12);
+    --shadow:0 18px 44px rgba(0,0,0,.35);
+    --shadow2:0 10px 24px rgba(0,0,0,.28);
+  }
+
+  .mp-wrap{ max-width:1100px; margin:0 auto; padding:16px; color:var(--text); }
+
+  .mp-topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px; border:1px solid var(--line); border-radius:18px;
+    background:var(--card); box-shadow:var(--shadow2);
+  }
+  .mp-back{
+    border:0; cursor:pointer;
+    padding:10px 14px; border-radius:999px;
+    font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#1976ff,#1257d6);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .mi{ font-family:"Material Icons","Material Symbols Outlined",sans-serif; font-size:18px; line-height:1; }
+
+  .mp-top-title{ flex:1; min-width:0; text-align:center; }
+  .mp-top-main{ font-weight:950; color:var(--primary); font-size:14px; }
+  .mp-top-sub{ font-weight:800; color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .mp-hero{
+    margin-top:14px; border:1px solid var(--line); border-radius:22px;
+    overflow:hidden; background:var(--card); box-shadow:var(--shadow);
+  }
+  /* no reya */
+  .mp-hero-bg{
+    height:110px;
+    background:
+      radial-gradient(700px 220px at 20% 30%, rgba(25,118,255,.45), transparent 60%),
+      radial-gradient(700px 220px at 85% 0%, rgba(99,102,241,.30), transparent 55%),
+      linear-gradient(135deg, rgba(25,118,255,.12), rgba(2,132,199,.08));
+    border-bottom:0 !important;
+  }
+
+  .mp-hero-body{
+    padding:14px 16px 16px;
+    display:grid; grid-template-columns:150px 1fr; gap:16px;
+  }
+
+  /* hide file input */
+  .mp-file-input{ display:none; }
+
+  /* keep avatar size */
+  .mp-avatar-form{ width:140px; height:140px; margin-top:-64px; }
+
+  .mp-avatar{
+    width:140px; height:140px;
+    border-radius:999px; position:relative;
+    display:grid; place-items:center;
+    text-decoration:none;
+    cursor:pointer;
+  }
+  .mp-avatar img{
+    width:132px; height:132px; border-radius:999px; object-fit:cover;
+    background:rgba(148,163,184,.10);
+    border:2px solid rgba(255,255,255,.55);
+    box-shadow:0 10px 22px rgba(0,0,0,.18);
+  }
+  [data-theme="dark"] .mp-avatar img{ border-color:rgba(255,255,255,.16); }
+
+  .mp-avatar-ring{ position:absolute; inset:0; border-radius:999px; border:2px solid rgba(25,118,255,.35); pointer-events:none; }
+  .mp-avatar-hint{
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    font-size:11px; font-weight:900; padding:6px 10px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted);
+    pointer-events:none;
+  }
+
+  .mp-avatar-camera{
+    position:absolute;
+    right:8px;
+    bottom:10px;
+    width:34px;
+    height:34px;
+    border-radius:999px;
+    display:grid;
+    place-items:center;
+    background:rgba(25,118,255,.16);
+    border:1px solid rgba(25,118,255,.22);
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+    font-size:16px;
+    pointer-events:none;
+  }
+
+  .mp-name{ margin:0; font-size:clamp(18px,2.8vw,26px); font-weight:950; }
+  .mp-badges{ margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
+  .mp-badge{
+    padding:7px 12px; border-radius:999px; font-size:12px; font-weight:950;
+    border:1px solid var(--line); background:rgba(148,163,184,.10);
+  }
+  .badge-active{ border-color:rgba(22,163,74,.30); background:rgba(22,163,74,.14); }
+  .badge-pending{ border-color:rgba(245,158,11,.30); background:rgba(245,158,11,.14); }
+  .badge-inactive{ border-color:rgba(239,68,68,.30); background:rgba(239,68,68,.14); }
+
+  .mp-mini{ margin-top:12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .mini-card{ border:1px solid var(--line); border-radius:16px; padding:10px 12px; background:rgba(148,163,184,.06); }
+  .mini-label{ font-size:11px; font-weight:950; color:var(--primary); margin-bottom:4px; }
+  .mini-val{ font-size:13px; font-weight:900; color:var(--text); word-break:break-word; }
+
+  .mp-card{
+    margin-top:14px; padding:14px;
+    border:1px solid var(--line); border-radius:22px;
+    background:var(--card); box-shadow:var(--shadow2);
+  }
+  .mp-card-head{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .mp-card-title{ margin:0; font-size:15px; font-weight:950; }
+  .mp-line{ height:1px; flex:1; background:var(--line); }
+
+  /* remove outer frame for profile details */
+  .mp-card--no-frame{
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .mp-card--no-frame .mp-card-head{
+    padding: 0 2px;
+    margin-bottom: 10px;
+  }
+
+  .mp-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .mp-item{ border:1px solid var(--line); border-radius:16px; padding:12px; background:rgba(148,163,184,.06); }
+  .mp-label{ font-size:12px; font-weight:950; color:var(--primary); margin-bottom:6px; }
+  .mp-value{ font-size:13px; font-weight:900; word-break:break-word; line-height:1.35; }
+  .mp-muted{ color:var(--muted); font-weight:900; }
+
+  .mp-docs{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .mp-doc{
+    display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+    padding:12px; border-radius:16px; border:1px solid var(--line);
+    background:rgba(148,163,184,.06); text-decoration:none; color:var(--text);
+  }
+  .mp-doc-ico{
+    width:40px; height:40px; border-radius:12px;
+    display:grid; place-items:center;
+    background:rgba(25,118,255,.14); border:1px solid rgba(25,118,255,.22);
+  }
+  .mp-doc-name{ font-weight:950; font-size:13px; }
+  .mp-doc-sub{ font-weight:900; font-size:12px; color:var(--muted); margin-top:2px; }
+  .mp-doc-open{ font-weight:950; color:var(--muted); }
+
+  .mp-empty{
+    margin-top:14px; padding:14px; border-radius:18px;
+    border:1px dashed var(--line); background:rgba(148,163,184,.06);
+    color:var(--muted); font-weight:800;
+  }
+
+  @media (max-width:820px){
+    .mp-hero-body{ grid-template-columns:1fr; }
+    .mp-grid{ grid-template-columns:1fr; }
+    .mp-docs{ grid-template-columns:1fr; }
+    .mp-mini{ grid-template-columns:1fr; }
+    .mp-top-title{ text-align:left; }
+  }
+</style>
 
 {% endblock %}

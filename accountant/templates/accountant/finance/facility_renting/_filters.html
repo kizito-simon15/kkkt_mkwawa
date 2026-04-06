@@ -1,167 +1,283 @@
-<!-- 🎯 Filter Section -->
-<h4 style="font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #007bff;">🔍 Filter Options</h4>
+<!-- ✅ Renting Filters (Modern + No overflow) -->
+<div class="rf-wrap">
+  <div class="rf-head">
+    <h4 class="rf-title"><i class="bi bi-funnel"></i> Filter Options</h4>
 
-<!-- Common styles for filter containers -->
-<style>
-    .filter-container {
-        margin-bottom: 15px;
-        width: 100%;
-    }
-    .filter-label {
-        display: block;
-        font-weight: bold;
-        color: #333;
-        margin-bottom: 5px;
-    }
-    .filter-input {
-        width: 100%;
-        padding: 12px;
-        border-radius: 16px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        background: #f8f9fa;
-        transition: all 0.3s ease;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-        box-sizing: border-box;
-        -webkit-appearance: none;
-        appearance: none;
-        font-size: 14px;
-    }
-    .filter-input:focus {
-        border-color: #007bff;
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-        background: #ffffff;
-    }
-    select.filter-input {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
-        padding-right: 32px;
-    }
-</style>
+    <div class="rf-total">
+      <i class="bi bi-cash-coin"></i>
+      Total: <span id="total-amount">0 TZS</span>
+    </div>
+  </div>
 
-<!-- 📅 Year Filter -->
-<div class="filter-container">
-    <label class="filter-label" for="year-filter">📅 Filter by Year:</label>
-    <select id="year-filter" class="filter-input">
+  <div class="rf-grid">
+    <!-- 📅 Year -->
+    <div class="rf-field">
+      <label class="rf-label" for="year-filter"><i class="bi bi-calendar3"></i> Year</label>
+      <select id="year-filter" class="rf-input">
         <option value="">All Years</option>
         {% for year in years %}
-            <option value="{{ year.year }}" {% if year.is_current %}selected{% endif %}>{{ year.year }}</option>
+          <option value="{{ year.year }}" {% if year.is_current %}selected{% endif %}>{{ year.year }}</option>
         {% endfor %}
-    </select>
-</div>
+      </select>
+    </div>
 
-<!-- 🏠 Property Filter -->
-<div class="filter-container">
-    <label class="filter-label" for="property-filter">🏠 Filter by Property:</label>
-    <select id="property-filter" class="filter-input">
+    <!-- 🏠 Property -->
+    <div class="rf-field">
+      <label class="rf-label" for="property-filter"><i class="bi bi-house-door"></i> Property</label>
+      <select id="property-filter" class="rf-input">
         <option value="">All Properties</option>
         {% for asset in properties %}
-            <option value="{{ asset.name }}">{{ asset.name }}</option>
+          <option value="{{ asset.name }}">{{ asset.name }}</option>
         {% endfor %}
-    </select>
-</div>
-
-<!-- 👤 Rentor Name Filter -->
-<div class="filter-container">
-    <label class="filter-label" for="rentor-filter">👤 Filter by Rentor Name:</label>
-    <input type="text" id="rentor-filter" class="filter-input" placeholder="Enter Rentor's Name">
-</div>
-
-<!-- 📆 Date Range Filter -->
-<div class="filter-container">
-    <label class="filter-label">📆 Filter by Date Rented:</label>
-    <div style="display: flex; gap: 10px;">
-        <div style="flex: 1;">
-            <label class="filter-label" style="font-size: 13px; margin-bottom: 3px;">From Date:</label>
-            <input type="date" id="from-date" class="filter-input">
-        </div>
-        <div style="flex: 1;">
-            <label class="filter-label" style="font-size: 13px; margin-bottom: 3px;">To Date:</label>
-            <input type="date" id="to-date" class="filter-input">
-        </div>
+      </select>
     </div>
+
+    <!-- 👤 Rentor -->
+    <div class="rf-field rf-span-2">
+      <label class="rf-label" for="rentor-filter"><i class="bi bi-person"></i> Rentor Name</label>
+      <input type="text" id="rentor-filter" class="rf-input" placeholder="Search rentor...">
+    </div>
+
+    <!-- 📆 Date Range -->
+    <div class="rf-field">
+      <label class="rf-label" for="from-date"><i class="bi bi-calendar-range"></i> From</label>
+      <input type="date" id="from-date" class="rf-input">
+    </div>
+
+    <div class="rf-field">
+      <label class="rf-label" for="to-date"><i class="bi bi-calendar-range-fill"></i> To</label>
+      <input type="date" id="to-date" class="rf-input">
+    </div>
+  </div>
+
+  <div class="rf-actions">
+    <button type="button" class="rf-btn rf-clear" id="rf-clear">
+      <i class="bi bi-x-circle"></i> Clear
+    </button>
+  </div>
 </div>
 
-<!-- 💰 Total Amount Display -->
-<h4 style="font-weight: bold; margin-top: 20px; color: #28a745; font-size: 16px;">
-    💰 Total Amount: <span id="total-amount">0 TZS</span>
-</h4>
+<style>
+  /* ✅ Scoped styles (rf-*) */
+  .rf-wrap{
+    width: 100%;
+    background: #fff;
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+    margin: 6px 0 14px;
+  }
+
+  .rf-head{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .rf-title{
+    margin: 0;
+    font-size: 16px;
+    font-weight: 1000;
+    color: #0b5ed7;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .rf-title i{ font-size: 16px; }
+
+  .rf-total{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(34,197,94,.12);
+    border: 1px solid rgba(34,197,94,.22);
+    color: #166534;
+    font-weight: 1000;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .rf-total i{ font-size: 15px; }
+
+  .rf-grid{
+    display:grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .rf-span-2{ grid-column: span 2; }
+
+  .rf-field{ min-width: 0; }
+
+  .rf-label{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 900;
+    color: #334155;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .rf-label i{ color: #0b5ed7; }
+
+  .rf-input{
+    width: 100%;
+    max-width: 100%;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(15,23,42,.12);
+    background: #f8fafc;
+    font-size: 14px;
+    outline: none;
+    transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .rf-input:focus{
+    border-color: rgba(37,99,235,.55);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.14);
+  }
+
+  /* Select arrow */
+  select.rf-input{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='%2364748b' d='M8 11L3 6h10L8 11z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .rf-actions{
+    display:flex;
+    justify-content:flex-end;
+    margin-top: 10px;
+  }
+
+  .rf-btn{
+    border: 1px solid rgba(15,23,42,.12);
+    background: #fff;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .rf-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(2,8,23,.08);
+  }
+  .rf-clear{
+    background: rgba(239,68,68,.10);
+    border-color: rgba(239,68,68,.22);
+    color: #b91c1c;
+  }
+
+  @media (max-width: 768px){
+    .rf-grid{ grid-template-columns: 1fr; }
+    .rf-span-2{ grid-column: span 1; }
+    .rf-actions{ justify-content: stretch; }
+    .rf-btn{ width: 100%; justify-content: center; }
+  }
+</style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const yearFilter = document.getElementById('year-filter');
-        const propertyFilter = document.getElementById('property-filter');
-        const rentorFilter = document.getElementById('rentor-filter');
-        const fromDate = document.getElementById('from-date');
-        const toDate = document.getElementById('to-date');
-        const totalAmountDisplay = document.getElementById('total-amount');
-        const rows = document.querySelectorAll('#renting-table-body tr');
+  document.addEventListener('DOMContentLoaded', () => {
+    const yearFilter = document.getElementById('year-filter');
+    const propertyFilter = document.getElementById('property-filter');
+    const rentorFilter = document.getElementById('rentor-filter');
+    const fromDate = document.getElementById('from-date');
+    const toDate = document.getElementById('to-date');
+    const totalAmountDisplay = document.getElementById('total-amount');
+    const rows = document.querySelectorAll('#renting-table-body tr');
+    const clearBtn = document.getElementById('rf-clear');
 
-        function filterRentings() {
-            const selectedYear = yearFilter.value;
-            const selectedProperty = propertyFilter.value.toLowerCase();
-            const rentorName = rentorFilter.value.toLowerCase();
-            const from = fromDate.value ? new Date(fromDate.value) : null;
-            const to = toDate.value ? new Date(toDate.value) : null;
+    function safeLower(v){ return (v || '').toString().toLowerCase(); }
 
-            let totalAmount = 0;
-            let visibleRows = 0;
+    function filterRentings() {
+      const selectedYear = yearFilter.value;
+      const selectedProperty = safeLower(propertyFilter.value).trim();
+      const rentorName = safeLower(rentorFilter.value).trim();
+      const from = fromDate.value ? new Date(fromDate.value) : null;
+      const to = toDate.value ? new Date(toDate.value) : null;
 
-            rows.forEach(row => {
-                const rowYear = row.dataset.year;
-                const rowProperty = row.dataset.property.toLowerCase();
-                const rowRentor = row.dataset.rentor.toLowerCase();
-                const rowDate = new Date(row.dataset.date);
-                const amount = parseFloat(row.dataset.amount);
+      let totalAmount = 0;
+      let visibleRows = 0;
 
-                let showRow = true;
+      rows.forEach(row => {
+        const rowYear = row.dataset.year || '';
+        const rowProperty = safeLower(row.dataset.property);
+        const rowRentor = safeLower(row.dataset.rentor);
+        const rowDate = row.dataset.date ? new Date(row.dataset.date) : null;
+        const amount = parseFloat(row.dataset.amount || '0') || 0;
 
-                if (selectedYear && rowYear !== selectedYear) showRow = false;
-                if (selectedProperty && !rowProperty.includes(selectedProperty)) showRow = false;
-                if (rentorName && !rowRentor.includes(rentorName)) showRow = false;
-                if (from && rowDate < from) showRow = false;
-                if (to && rowDate > to) showRow = false;
+        let showRow = true;
 
-                row.style.display = showRow ? '' : 'none';
+        if (selectedYear && rowYear !== selectedYear) showRow = false;
+        if (selectedProperty && !rowProperty.includes(selectedProperty)) showRow = false;
+        if (rentorName && !rowRentor.includes(rentorName)) showRow = false;
+        if (from && rowDate && rowDate < from) showRow = false;
+        if (to && rowDate && rowDate > to) showRow = false;
 
-                if (showRow) {
-                    totalAmount += amount;
-                    visibleRows++;
-                }
-            });
+        row.style.display = showRow ? '' : 'none';
 
-            totalAmountDisplay.textContent = `${totalAmount.toLocaleString()} TZS`;
-
-            const noResultsMessage = document.getElementById('no-results-message');
-            const table = document.querySelector('#renting-table-container table');
-
-            if (visibleRows === 0) {
-                if (!noResultsMessage) {
-                    const message = document.createElement('p');
-                    message.id = 'no-results-message';
-                    message.textContent = 'No results found for the current filters.';
-                    message.style.textAlign = 'center';
-                    message.style.padding = '15px';
-                    message.style.fontWeight = 'bold';
-                    message.style.color = '#dc3545';
-                    document.getElementById('renting-table-container').appendChild(message);
-                }
-                table.style.display = 'none';
-            } else {
-                if (noResultsMessage) noResultsMessage.remove();
-                table.style.display = 'table';
-            }
+        if (showRow) {
+          totalAmount += amount;
+          visibleRows++;
         }
+      });
 
-        // Event Listeners for Filters
-        yearFilter.addEventListener('change', filterRentings);
-        propertyFilter.addEventListener('change', filterRentings);
-        rentorFilter.addEventListener('input', filterRentings);
-        fromDate.addEventListener('change', filterRentings);
-        toDate.addEventListener('change', filterRentings);
+      totalAmountDisplay.textContent = `${totalAmount.toLocaleString()} TZS`;
 
-        // Initial Filter Trigger
+      const container = document.getElementById('renting-table-container');
+      const table = document.querySelector('#renting-table-container table');
+      const noResultsMessage = document.getElementById('no-results-message');
+
+      if (visibleRows === 0) {
+        if (table) table.style.display = 'none';
+        if (!noResultsMessage && container) {
+          const message = document.createElement('p');
+          message.id = 'no-results-message';
+          message.textContent = 'No results found for the current filters.';
+          message.style.textAlign = 'center';
+          message.style.padding = '15px';
+          message.style.fontWeight = 'bold';
+          message.style.color = '#dc3545';
+          container.appendChild(message);
+        }
+      } else {
+        if (noResultsMessage) noResultsMessage.remove();
+        if (table) table.style.display = 'table';
+      }
+    }
+
+    // events
+    yearFilter.addEventListener('change', filterRentings);
+    propertyFilter.addEventListener('change', filterRentings);
+    rentorFilter.addEventListener('input', filterRentings);
+    fromDate.addEventListener('change', filterRentings);
+    toDate.addEventListener('change', filterRentings);
+
+    if (clearBtn){
+      clearBtn.addEventListener('click', () => {
+        yearFilter.value = "";
+        propertyFilter.value = "";
+        rentorFilter.value = "";
+        fromDate.value = "";
+        toDate.value = "";
         filterRentings();
-    });
+      });
+    }
+
+    filterRentings();
+  });
 </script>

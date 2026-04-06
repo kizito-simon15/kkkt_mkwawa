@@ -1,146 +1,255 @@
 <!-- _leader_filter.html -->
+{% load static %}
+
 <!-- Filter Section -->
-<div class="filter-form"
-     style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 800px; margin-bottom: 15px;">
+<div class="filter-form">
 
-    <!-- Name Filter -->
-    <input type="text" id="searchName" placeholder="🔍 Search by Name or ID"
-           style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
+  <!-- Name Filter -->
+  <div class="f-field">
+    <label for="searchName">Name / ID</label>
+    <div class="f-input">
+      <i class="bi bi-search"></i>
+      <input type="text" id="searchName" placeholder="Search by Name or ID">
+    </div>
+  </div>
 
-    <!-- Gender Filter -->
-    <select id="genderFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">⚥ Filter by Gender</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
+  <!-- Gender Filter -->
+  <div class="f-field">
+    <label for="genderFilter">Gender</label>
+    <select id="genderFilter">
+      <option value="all">All</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
     </select>
+  </div>
 
-    <!-- Occupation Filter -->
-    <select id="occupationFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">💼 Filter by Occupation</option>
-        {% for occupation in all_occupations %}
-            <option value="{{ occupation }}">{{ occupation }}</option>
-        {% endfor %}
+  <!-- Occupation Filter -->
+  <div class="f-field">
+    <label for="occupationFilter">Occupation</label>
+    <select id="occupationFilter">
+      <option value="all">All</option>
+      {% for occupation in all_occupations %}
+        <option value="{{ occupation }}">{{ occupation }}</option>
+      {% endfor %}
     </select>
+  </div>
 
-    <!-- Cell Filter -->
-    <select id="cellFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">🏘️ Filter by Cell</option>
-        {% for cell in all_cells %}
-            <option value="{{ cell.id }}">{{ cell.name }} ({{ cell.outstation.name }})</option>
-        {% endfor %}
+  <!-- Cell Filter -->
+  <div class="f-field">
+    <label for="cellFilter">Cell</label>
+    <select id="cellFilter">
+      <option value="all">All</option>
+      {% for cell in all_cells %}
+        <option value="{{ cell.id }}">{{ cell.name }} ({{ cell.outstation.name }})</option>
+      {% endfor %}
     </select>
+  </div>
 
-    <!-- OutStation Filter -->
-    <select id="outstationFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">📍 Filter by OutStation</option>
-        {% for outstation in all_outstations %}
-            <option value="{{ outstation.id }}">{{ outstation.name }}</option>
-        {% endfor %}
+  <!-- OutStation Filter -->
+  <div class="f-field">
+    <label for="outstationFilter">OutStation</label>
+    <select id="outstationFilter">
+      <option value="all">All</option>
+      {% for outstation in all_outstations %}
+        <option value="{{ outstation.id }}">{{ outstation.name }}</option>
+      {% endfor %}
     </select>
+  </div>
+
+  <!-- Actions -->
+  <div class="f-actions">
+    <button type="button" class="btn-blue" onclick="filterLeaders()">
+      <i class="bi bi-funnel"></i> Apply
+    </button>
+
+    <button type="button" class="btn-ghost" id="resetLeaderFilters">
+      <i class="bi bi-arrow-counterclockwise"></i> Reset
+    </button>
+  </div>
 </div>
 
 <!-- JavaScript for Real-Time Filtering -->
 <script>
-    function filterLeaders() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let genderFilter = document.getElementById("genderFilter").value;
-        let occupationFilter = document.getElementById("occupationFilter").value;
-        let cellFilter = document.getElementById("cellFilter").value;
-        let outstationFilter = document.getElementById("outstationFilter").value;
+  function filterLeaders() {
+    let nameFilter = document.getElementById("searchName").value.toLowerCase();
+    let genderFilter = document.getElementById("genderFilter").value;
+    let occupationFilter = document.getElementById("occupationFilter").value;
+    let cellFilter = document.getElementById("cellFilter").value;
+    let outstationFilter = document.getElementById("outstationFilter").value;
 
-        let leaders = document.querySelectorAll(".leader-row");
+    let leaders = document.querySelectorAll(".leader-row");
 
-        let totalLeaders = 0;
-        let totalMales = 0;
-        let totalFemales = 0;
+    let totalLeaders = 0;
+    let totalMales = 0;
+    let totalFemales = 0;
 
-        leaders.forEach(leader => {
-            let name = leader.getAttribute("data-name").toLowerCase();
-            let gender = leader.getAttribute("data-gender");
-            let occupation = leader.getAttribute("data-occupation");
-            let cell = leader.getAttribute("data-cell");
-            let outstation = leader.getAttribute("data-outstation");
+    leaders.forEach(leader => {
+      let name = (leader.getAttribute("data-name") || "").toLowerCase();
+      let gender = leader.getAttribute("data-gender");
+      let occupation = leader.getAttribute("data-occupation");
+      let cell = leader.getAttribute("data-cell");
+      let outstation = leader.getAttribute("data-outstation");
 
-            let showByName = name.includes(nameFilter);
-            let showByGender = (genderFilter === "all" || gender === genderFilter);
-            let showByOccupation = (occupationFilter === "all" || occupation === occupationFilter);
-            let showByCell = (cellFilter === "all" || cell === cellFilter);
-            let showByOutstation = (outstationFilter === "all" || outstation === outstationFilter);
+      let showByName = name.includes(nameFilter);
+      let showByGender = (genderFilter === "all" || gender === genderFilter);
+      let showByOccupation = (occupationFilter === "all" || occupation === occupationFilter);
+      let showByCell = (cellFilter === "all" || cell === cellFilter);
+      let showByOutstation = (outstationFilter === "all" || outstation === outstationFilter);
 
-            if (showByName && showByGender && showByOccupation && showByCell && showByOutstation) {
-                leader.style.display = "table-row";
-                totalLeaders++;
+      if (showByName && showByGender && showByOccupation && showByCell && showByOutstation) {
+        leader.style.display = "table-row";
+        totalLeaders++;
 
-                if (gender === "Male") {
-                    totalMales++;
-                } else if (gender === "Female") {
-                    totalFemales++;
-                }
-            } else {
-                leader.style.display = "none";
-            }
-        });
+        if (gender === "Male") totalMales++;
+        else if (gender === "Female") totalFemales++;
+      } else {
+        leader.style.display = "none";
+      }
+    });
 
-        // Update the summary section
-        document.getElementById("totalLeaders").textContent = totalLeaders;
-        document.getElementById("totalMales").textContent = totalMales;
-        document.getElementById("totalFemales").textContent = totalFemales;
-    }
+    document.getElementById("totalLeaders").textContent = totalLeaders;
+    document.getElementById("totalMales").textContent = totalMales;
+    document.getElementById("totalFemales").textContent = totalFemales;
+  }
 
-    document.getElementById("searchName").addEventListener("input", filterLeaders);
-    document.getElementById("genderFilter").addEventListener("change", filterLeaders);
-    document.getElementById("occupationFilter").addEventListener("change", filterLeaders);
-    document.getElementById("cellFilter").addEventListener("change", filterLeaders);
-    document.getElementById("outstationFilter").addEventListener("change", filterLeaders);
+  document.getElementById("searchName").addEventListener("input", filterLeaders);
+  document.getElementById("genderFilter").addEventListener("change", filterLeaders);
+  document.getElementById("occupationFilter").addEventListener("change", filterLeaders);
+  document.getElementById("cellFilter").addEventListener("change", filterLeaders);
+  document.getElementById("outstationFilter").addEventListener("change", filterLeaders);
+
+  // Reset
+  document.getElementById("resetLeaderFilters").addEventListener("click", function () {
+    document.getElementById("searchName").value = "";
+    document.getElementById("genderFilter").value = "all";
+    document.getElementById("occupationFilter").value = "all";
+    document.getElementById("cellFilter").value = "all";
+    document.getElementById("outstationFilter").value = "all";
+    filterLeaders();
+  });
+
+  // Start summary correctly
+  document.addEventListener("DOMContentLoaded", filterLeaders);
 </script>
 
-<!-- ✅ Inline Styling -->
 <style>
-    /* 📌 Centered Filter Section */
-    .filter-form {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        max-width: 600px;
-        margin: 20px auto;
-        padding: 10px;
-    }
+  /* ✅ No layer/card — plain clean layout */
+  .filter-form{
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto 14px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+    padding: 0;              /* no card padding */
+    border: 0;               /* no border */
+    background: transparent; /* no background */
+    box-shadow: none;        /* no shadow */
+  }
 
-    /* 🔍 Input Fields */
-    .filter-form input,
-    .filter-form select {
-        width: 100%;
-        max-width: 400px;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 25px;
-        font-size: 16px;
-        outline: none;
-        text-align: center;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        transition: all 0.2s ease-in-out;
-    }
+  .f-field{
+    grid-column: span 6;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
 
-    /* 🎨 Input Focus Effect */
-    .filter-form input:focus,
-    .filter-form select:focus {
-        border-color: #007bff;
-        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
-    }
+  .f-field label{
+    font-size: 12px;
+    font-weight: 900;
+    color: rgba(100,116,139,.95);
+  }
 
-    /* 📱 Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 14px;
-            padding: 10px;
-        }
-    }
+  .f-input{
+    position: relative;
+    width: 100%;
+  }
+  .f-input i{
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(100,116,139,.95);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .filter-form input,
+  .filter-form select{
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid rgba(15,23,42,.14);
+    background: rgba(255,255,255,.92);
+    padding: 0 12px;
+    font-weight: 850;
+    color: #0f172a;
+    outline: none;
+  }
+
+  .f-input input{ padding-left: 40px; }
+
+  .filter-form input:focus,
+  .filter-form select:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .f-actions{
+    grid-column: span 12;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .btn-blue{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #2563eb;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-weight: 950;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    cursor: pointer;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn-blue:hover{ background: #1d4ed8; transform: translateY(-1px); }
+
+  .btn-ghost{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(15,23,42,.14);
+    background: rgba(255,255,255,.92);
+    color: #0f172a;
+    font-weight: 950;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-ghost:hover{ background: rgba(248,250,252,.96); }
+
+  /* Dark theme support */
+  html[data-theme="dark"] .filter-form input,
+  html[data-theme="dark"] .filter-form select,
+  html[data-theme="dark"] .btn-ghost{
+    background: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.14);
+    color: #e5e7eb;
+  }
+  html[data-theme="dark"] .f-field label{ color: rgba(163,178,199,.95); }
+  html[data-theme="dark"] .f-input i{ color: rgba(163,178,199,.95); }
+
+  /* 📱 Mobile first */
+  @media (max-width: 900px){
+    .f-field{ grid-column: span 12; }
+    .f-actions{ justify-content: stretch; }
+    .btn-blue, .btn-ghost{ flex: 1; justify-content: center; }
+  }
 </style>
-

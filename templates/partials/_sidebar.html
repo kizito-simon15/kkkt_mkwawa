@@ -1,205 +1,473 @@
 {% load static %}
 
-<!-- Floating Sidebar Trigger -->
-<button id="sidebarTrigger" class="floating-trigger">⬆️</button>
+<!-- Trigger -->
+<button id="csmQuickTrigger" class="csm-quick-trigger" type="button" aria-label="Open quick menu">
+    ☰
+</button>
 
-<!-- Floating Sidebar -->
-<div id="floatingSidebar" class="floating-sidebar">
-    
-    <!-- Floating Header (CSM Title & Close Button) -->
-    <div class="floating-header">
-        <span class="sidebar-title">🌊 CSM</span>
-        <button id="closeSidebar" class="close-sidebar">❌</button>
-    </div>
+<!-- Backdrop -->
+<div id="csmQuickBackdrop" class="csm-quick-backdrop"></div>
 
-    <!-- Enlarged & Centered Church Logo -->
-    <div class="church-logo-container">
-        <img src="{% static 'images/church.png' %}" alt="Church Logo" class="floating-church-logo">
-    </div>
+<!-- Quick Menu -->
+<aside id="csmQuickMenu" class="csm-quick-menu" aria-hidden="true">
+    <div class="csm-quick-card">
 
-    <!-- Floating Navigation Buttons -->
-    <div class="floating-links">
-        <a href="{% url 'login' %}" class="floating-button login-btn">🔑 Login</a>
-        <a href="#" class="floating-button posts-btn">📄 Posts & Updates</a>
-        <a href="{% url 'request_account' %}" class="floating-button request-btn">📝 Request Account</a>
-        <a href="{% url 'forgot_password' %}" class="floating-button forgot-btn">🔒 Forgot Password</a>
-        <a href="{% url 'view_church_location' %}" class="floating-button map-btn">🗺️ View in Map</a>
-        <a href="{% url 'public_chatbot' %}" class="floating-button help-btn">❓ Help</a>
+        <div class="csm-quick-header">
+            <div class="csm-brand">
+                <div class="csm-brand-icon">🌊</div>
+                <div>
+                    <h5>CSM Portal</h5>
+                    <small>Quick Access</small>
+                </div>
+            </div>
+
+            <button id="csmQuickClose" class="csm-close-btn" type="button" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="csm-hero">
+            <div class="csm-logo-wrap">
+                <img src="{% static 'images/church.png' %}" alt="Church Logo" class="csm-logo">
+            </div>
+            <div class="csm-hero-text">
+                <h6>Karibu CSM</h6>
+                <p>Huduma muhimu kwa haraka kwenye simu na desktop.</p>
+            </div>
+        </div>
+
+        <div class="csm-links">
+            <a href="{% url 'login' %}" class="csm-link csm-login">
+                <span>🔑</span>
+                <div>
+                    <strong>Login</strong>
+                    <small>Ingia kwenye akaunti yako</small>
+                </div>
+            </a>
+
+            <a href="#" class="csm-link csm-posts">
+                <span>📄</span>
+                <div>
+                    <strong>Posts & Updates</strong>
+                    <small>Habari na taarifa mpya</small>
+                </div>
+            </a>
+
+            <a href="{% url 'request_account' %}" class="csm-link csm-request">
+                <span>📝</span>
+                <div>
+                    <strong>Request Account</strong>
+                    <small>Omba akaunti mpya</small>
+                </div>
+            </a>
+
+            <a href="{% url 'forgot_password' %}" class="csm-link csm-forgot">
+                <span>🔒</span>
+                <div>
+                    <strong>Forgot Password</strong>
+                    <small>Rejesha nenosiri</small>
+                </div>
+            </a>
+
+            <a href="{% url 'view_church_location' %}" class="csm-link csm-map">
+                <span>🗺️</span>
+                <div>
+                    <strong>View in Map</strong>
+                    <small>Angalia location</small>
+                </div>
+            </a>
+
+            <a href="{% url 'public_chatbot' %}" class="csm-link csm-help">
+                <span>❓</span>
+                <div>
+                    <strong>Help Center</strong>
+                    <small>Pata msaada wa haraka</small>
+                </div>
+            </a>
+        </div>
     </div>
-</div>
+</aside>
 
 <style>
-    /* Floating Sidebar:
-       Place ~10px above a 60px bottom bar => bottom: 70px 
-    */
-    .floating-sidebar {
+    .csm-quick-trigger {
         position: fixed;
-        bottom: 70px; /* 10px above a 60px bottom-fixed topbar */
-        right: 15px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        transform: translateY(140%);
-        transition: transform 0.4s ease-in-out;
-        z-index: 1050;
-        padding: 8px;
-    }
-
-    /* Floating Sidebar Trigger Button 
-       Also ~10px above the bottom bar => bottom: 15px remains okay if you want it just above the corner
-       Or if you want it above the topbar, e.g. bottom: 70px
-    */
-    .floating-trigger {
-        position: fixed;
-        bottom: 65px; /* If you want a 5px gap above a 60px topbar */
-        right: 15px;
-        width: 40px;
-        height: 40px;
-        background: linear-gradient(130deg, #007bff, #0056b3);
-        color: white;
-        font-size: 18px;
-        font-weight: bold;
-        border-radius: 50%;
-        border: none;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        right: 16px;
+        bottom: 76px;
+        width: 54px;
+        height: 54px;
+        border: 0;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0d6efd, #00b4ff);
+        color: #fff;
+        font-size: 21px;
+        font-weight: 700;
         cursor: pointer;
-        transition: transform 0.3s ease-in-out;
+        z-index: 9999;
+        box-shadow: 0 12px 26px rgba(13, 110, 253, 0.32);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .floating-trigger:hover {
-        transform: scale(1.08);
+    .csm-quick-trigger:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 16px 30px rgba(13, 110, 253, 0.36);
     }
 
-    /* Floating Header */
-    .floating-header {
+    .csm-quick-trigger:active {
+        transform: scale(0.98);
+    }
+
+    .csm-quick-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: 0.3s ease;
+        z-index: 9997;
+    }
+
+    .csm-quick-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .csm-quick-menu {
+        position: fixed;
+        right: 16px;
+        bottom: 138px;
+        width: 370px;
+        max-width: calc(100vw - 24px);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px) scale(0.96);
+        transition: 0.3s ease;
+        z-index: 9998;
+    }
+
+    .csm-quick-menu.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+
+    .csm-quick-card {
+        padding: 16px;
+        border-radius: 24px;
+        background: rgba(16, 24, 40, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        color: #fff;
+    }
+
+    .csm-quick-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        width: 200px;
-        padding: 6px;
-        border-radius: 15px;
-        background: rgba(255, 255, 255, 0.9);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        margin-bottom: 14px;
+        gap: 12px;
     }
 
-    .sidebar-title {
-        font-size: 16px;
-        font-weight: bold;
-        color: #007bff;
-    }
-
-    /* Close Button */
-    .close-sidebar {
-        border: none;
-        color: white;
-        font-weight: bold;
-        border-radius: 50%;
-        width: 25px;
-        height: 25px;
-        cursor: pointer;
-        font-size: 14px;
-        background: #ff4444; /* or similar */
-    }
-
-    /* Church Logo Container */
-    .church-logo-container {
+    .csm-brand {
         display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .csm-brand-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
         justify-content: center;
-        align-items: center;
-        width: 100%;
-        margin-top: 8px;
-        margin-bottom: 12px;
-    }
-    .floating-church-logo {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        background: linear-gradient(135deg, #0d6efd, #00b4ff);
+        font-size: 20px;
+        flex-shrink: 0;
     }
 
-    /* Floating Navigation Buttons */
-    .floating-links {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
+    .csm-brand h5 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
     }
 
-    .floating-links .floating-button {
-        width: 160px;
-        padding: 10px;
-        text-align: center;
-        border-radius: 20px;
+    .csm-brand small {
+        color: rgba(255,255,255,0.75);
         font-size: 12px;
-        font-weight: bold;
+    }
+
+    .csm-close-btn {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+        cursor: pointer;
+        font-size: 16px;
+        flex-shrink: 0;
+        transition: 0.25s ease;
+    }
+
+    .csm-close-btn:hover {
+        background: rgba(255,255,255,0.18);
+    }
+
+    .csm-hero {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 20px;
+        padding: 14px;
+        margin-bottom: 16px;
+    }
+
+    .csm-logo-wrap {
+        width: 78px;
+        height: 78px;
+        min-width: 78px;
+        border-radius: 50%;
+        padding: 4px;
+        background: linear-gradient(135deg, #fff, rgba(255,255,255,0.35));
+    }
+
+    .csm-logo {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        background: #fff;
+    }
+
+    .csm-hero-text h6 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .csm-hero-text p {
+        margin: 0;
+        font-size: 13px;
+        color: rgba(255,255,255,0.75);
+        line-height: 1.5;
+    }
+
+    .csm-links {
+        display: grid;
+        gap: 10px;
+    }
+
+    .csm-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 14px;
+        border-radius: 18px;
+        color: #fff;
         text-decoration: none;
-        color: white;
-        transition: transform 0.3s ease-in-out;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-        position: relative;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .floating-links .floating-button::before {
-        content: "";
-        position: absolute;
-        width: 2px;
-        height: 7px;
-        background: black;
-        top: -7px;
-        left: 50%;
-        transform: translateX(-50%);
+    .csm-link:hover {
+        transform: translateY(-2px);
+        color: #fff;
+        box-shadow: 0 12px 24px rgba(0,0,0,0.20);
     }
 
-    .floating-links .floating-button:hover {
-        transform: scale(1.03);
+    .csm-link > span {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.14);
+        font-size: 18px;
+        flex-shrink: 0;
     }
 
-    /* Unique Button Colors */
-    .login-btn {
-        background: linear-gradient(130deg, #007bff, #0056b3);
+    .csm-link strong {
+        display: block;
+        font-size: 14px;
+        line-height: 1.2;
     }
-    .posts-btn {
-        background: linear-gradient(130deg, #ff9800, #ff5722);
+
+    .csm-link small {
+        display: block;
+        font-size: 12px;
+        color: rgba(255,255,255,0.82);
+        margin-top: 2px;
+        line-height: 1.35;
     }
-    .request-btn {
-        background: linear-gradient(130deg, #4caf50, #388e3c);
-    }
-    .forgot-btn {
-        background: linear-gradient(130deg, #ff4081, #d81b60);
-    }
-    .map-btn {
-        background: linear-gradient(130deg, #673ab7, #512da8);
-    }
-    .help-btn {
-        background: linear-gradient(130deg, #3f51b5, #1a237e);
+
+    .csm-login   { background: linear-gradient(135deg, #0d6efd, #3d8bfd); }
+    .csm-posts   { background: linear-gradient(135deg, #ff9800, #ff6a00); }
+    .csm-request { background: linear-gradient(135deg, #22c55e, #169c46); }
+    .csm-forgot  { background: linear-gradient(135deg, #ec4899, #c026d3); }
+    .csm-map     { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .csm-help    { background: linear-gradient(135deg, #0f766e, #0ea5a4); }
+
+    @media (max-width: 767.98px) {
+        .csm-quick-trigger {
+            right: 12px;
+            bottom: 72px;
+            width: 46px;
+            height: 46px;
+            font-size: 18px;
+            border-radius: 14px;
+            box-shadow: 0 10px 22px rgba(13, 110, 253, 0.28);
+        }
+
+        .csm-quick-menu {
+            left: 12px;
+            right: 12px;
+            width: auto;
+            bottom: 126px;
+        }
+
+        .csm-quick-card {
+            padding: 14px;
+            border-radius: 22px;
+        }
+
+        .csm-quick-header {
+            margin-bottom: 12px;
+        }
+
+        .csm-brand {
+            gap: 10px;
+        }
+
+        .csm-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 17px;
+        }
+
+        .csm-brand h5 {
+            font-size: 15px;
+        }
+
+        .csm-brand small {
+            font-size: 11px;
+        }
+
+        .csm-close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .csm-hero {
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 18px;
+        }
+
+        .csm-logo-wrap {
+            width: 62px;
+            height: 62px;
+            min-width: 62px;
+        }
+
+        .csm-hero-text h6 {
+            font-size: 15px;
+        }
+
+        .csm-hero-text p {
+            font-size: 12px;
+        }
+
+        .csm-links {
+            gap: 8px;
+        }
+
+        .csm-link {
+            padding: 11px 12px;
+            border-radius: 16px;
+            gap: 10px;
+        }
+
+        .csm-link > span {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .csm-link strong {
+            font-size: 13px;
+        }
+
+        .csm-link small {
+            font-size: 11px;
+        }
     }
 </style>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const sidebar = document.getElementById('floatingSidebar');
-        const sidebarTrigger = document.getElementById('sidebarTrigger');
-        const closeSidebar = document.getElementById('closeSidebar');
-        let sidebarOpen = false;
+        const trigger = document.getElementById("csmQuickTrigger");
+        const menu = document.getElementById("csmQuickMenu");
+        const closeBtn = document.getElementById("csmQuickClose");
+        const backdrop = document.getElementById("csmQuickBackdrop");
 
-        // Toggle Sidebar (Show/Hide)
-        function toggleSidebar() {
-            if (sidebarOpen) {
-                sidebar.style.transform = "translateY(140%)"; // Hide
-                sidebarOpen = false;
+        function openMenu() {
+            menu.classList.add("show");
+            backdrop.classList.add("show");
+            menu.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeMenu() {
+            menu.classList.remove("show");
+            backdrop.classList.remove("show");
+            menu.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+        }
+
+        function toggleMenu() {
+            if (menu.classList.contains("show")) {
+                closeMenu();
             } else {
-                sidebar.style.transform = "translateY(0)"; // Show
-                sidebarOpen = true;
+                openMenu();
             }
         }
 
-        // Close Sidebar When Clicking "X" or Outside
-        sidebarTrigger.addEventListener('click', toggleSidebar);
-        closeSidebar.addEventListener('click', toggleSidebar);
-        document.addEventListener("click", function (event) {
-            if (!sidebar.contains(event.target) && event.target !== sidebarTrigger) {
-                sidebar.style.transform = "translateY(140%)";
-                sidebarOpen = false;
+        trigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        closeBtn.addEventListener("click", closeMenu);
+        backdrop.addEventListener("click", closeMenu);
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!menu.classList.contains("show")) return;
+            if (!menu.contains(e.target) && !trigger.contains(e.target)) {
+                closeMenu();
             }
         });
     });

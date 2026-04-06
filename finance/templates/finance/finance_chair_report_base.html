@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Finance Chair | {% block page_title %}{% endblock %}{% endblock %}
+
+{% block content %}
+<div class="container py-4 finance-chair-bg">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="mb-1">
+                {% block page_heading_icon %}💼{% endblock %}
+                {% block page_heading %}Finance Chair Report{% endblock %}
+            </h2>
+            <p class="text-muted small mb-0">
+                {% block page_subtitle %}
+                    Muonekano maalum kwa Mwenyekiti wa Fedha – taarifa tu, hakuna uhariri.
+                {% endblock %}
+            </p>
+        </div>
+
+        <div class="text-end small text-muted">
+            <div>👤 {{ request.user.get_full_name|default:request.user.username }}</div>
+            <div>🔒 View only &middot; hakuna ku-create / ku-edit kutoka ukurasa huu.</div>
+        </div>
+    </div>
+
+    {# Hapa juu ya meza/statistics za kila report #}
+    {% block stats_row %}{% endblock %}
+
+    {# Hapa ndiyo jedwali kuu / content ya report #}
+    {% block report_content %}{% endblock %}
+</div>
+
+<style>
+    .finance-chair-bg {
+        background: radial-gradient(circle at top left,#eef2ff 0,#f9fafb 40%,#ecfdf5 100%);
+        border-radius: 24px;
+        min-height: calc(100vh - 120px);
+    }
+    .fc-card {
+        border-radius: 18px;
+        border: none;
+        box-shadow: 0 10px 25px rgba(15,23,42,.08);
+    }
+    .fc-card h3 {
+        font-weight: 700;
+    }
+    .fc-pill {
+        border-radius: 999px;
+        padding: .25rem .75rem;
+        font-size: .75rem;
+    }
+    .table-tight td,
+    .table-tight th {
+        padding-top: .40rem;
+        padding-bottom: .40rem;
+    }
+</style>
+{% endblock %}
+

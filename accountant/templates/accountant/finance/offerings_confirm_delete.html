@@ -1,42 +1,225 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
-<!-- 🗑️ Delete Offering Header -->
-<h2 style="color: #dc3545; text-align: center;">🗑️ Delete Offering</h2>
 
-<!-- ❓ Confirmation Text -->
-<p style="font-size: 18px; text-align: center;">Are you sure you want to delete this offering record?</p>
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --wash:#f6f8ff;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.12);
 
-<!-- ℹ️ Offering Details -->
-<p style="font-weight: bold; font-size: 16px; text-align: center;">Mass: {{ object.mass_name }}</p>
-<p style="color: #007bff; text-align: center;">Date: {{ object.date_given|date:"l, d M Y" }} ({{ object.service_time }})</p>
-<p style="text-align: center;">Amount: <strong>{{ object.amount|floatformat:2 }} TZS</strong></p>
+    --red:#dc3545;
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
 
-<!-- ✅ Delete Form -->
-<form method="post" style="display: flex; flex-direction: column; align-items: center;">
-    {% csrf_token %}
-    <button type="submit" style="
-        background: #dc3545;
-        color: white;
-        padding: 10px 15px;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        cursor: pointer;
-    ">
-        ✅ Confirm Delete
-    </button>
-</form>
+    --shadow:0 14px 34px rgba(2,8,23,.10);
+    --shadow2:0 10px 22px rgba(2,8,23,.08);
+    --r:18px;
+  }
 
-<!-- ❌ Cancel Button -->
-<a href="{% url 'accountant_offerings_list' %}" style="
-    display: block;
-    margin-top: 15px;
-    text-align: center;
-    color: #007bff;
-    font-weight: bold;
+  .del-wrap{
+    max-width: 900px;
+    margin: 14px auto 28px;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+
+  /* HERO */
+  .del-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #7f1d1d 35%, #dc3545 100%);
+    border-radius: calc(var(--r) + 4px);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,.14);
+    overflow: hidden;
+  }
+  .del-hero-inner{
+    padding: 16px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .del-hero h2{
+    margin:0 !important;
+    color:#fff !important;
+    font-weight: 900 !important;
+    letter-spacing:.2px;
+    font-size: 20px;
+    text-align:left !important;
+  }
+
+  /* CARD */
+  .del-card{
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow2);
+    overflow: hidden;
+    position: relative;
+  }
+  .del-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--red) 0%, #fb7185 100%);
+  }
+  .del-card .inner{
+    padding: 14px 14px 16px;
+    padding-left: 22px;
+  }
+
+  .del-confirm{
+    font-size: 16px;
+    color: var(--mut);
+    margin: 2px 0 12px;
+    text-align:left;
+    font-weight: 700;
+  }
+
+  .del-details{
+    border: 1px dashed rgba(15,23,42,.18);
+    border-radius: 14px;
+    padding: 12px;
+    background: #fbfdff;
+    display: grid;
+    gap: 8px;
+  }
+  .del-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .del-k{
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+  .del-v{
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ink);
+    text-align:right;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  /* ACTIONS */
+  .del-actions{
+    display:flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .del-btn{
+    flex: 1;
+    min-width: 190px;
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 14px;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
     text-decoration: none;
-">
-    ❌ Cancel
-</a>
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+    white-space: nowrap;
+  }
+  .del-btn:hover{
+    transform: translateY(-1px);
+    opacity: .98;
+  }
+
+  .del-btn-danger{
+    background: linear-gradient(130deg, #ef4444, #b91c1c);
+    color: #fff;
+    box-shadow: 0 12px 26px rgba(185,28,28,.18);
+  }
+  .del-btn-cancel{
+    background: rgba(37,99,235,.10);
+    color: var(--blue2);
+    border: 1px solid rgba(37,99,235,.22);
+  }
+
+  /* Keep your original alignment but improved */
+  .center-old{ text-align:center !important; }
+  .blue-old{ color:#007bff !important; }
+
+  @media (max-width: 768px){
+    .del-wrap{ padding: 0 10px; }
+    .del-btn{ min-width: 0; width: 100%; flex: 1 1 100%; }
+  }
+</style>
+
+<div class="del-wrap">
+
+  <!-- 🗑️ Delete Offering Header (text unchanged) -->
+  <div class="del-hero">
+    <div class="del-hero-inner">
+      <div>
+        <h2 class="center-old">🗑️ Delete Offering</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="del-card">
+    <div class="inner">
+
+      <!-- ❓ Confirmation Text (text unchanged) -->
+      <p class="del-confirm center-old">Are you sure you want to delete this offering record?</p>
+
+      <!-- ℹ️ Offering Details (text unchanged) -->
+      <div class="del-details">
+        <div class="del-row">
+          <div class="del-k">Mass</div>
+          <div class="del-v">
+            <span style="font-weight:bold; font-size:16px;">Mass: {{ object.mass_name }}</span>
+          </div>
+        </div>
+
+        <div class="del-row">
+          <div class="del-k">Date</div>
+          <div class="del-v blue-old">
+            Date: {{ object.date_given|date:"l, d M Y" }} ({{ object.service_time }})
+          </div>
+        </div>
+
+        <div class="del-row">
+          <div class="del-k">Amount</div>
+          <div class="del-v">
+            Amount: <strong>{{ object.amount|floatformat:2 }} TZS</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ Delete Form (text unchanged) + ❌ Cancel (text unchanged) -->
+      <div class="del-actions">
+        <form method="post" style="flex:1; margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="del-btn del-btn-danger">
+            ✅ Confirm Delete
+          </button>
+        </form>
+
+        <a href="{% url 'accountant_offerings_list' %}" class="del-btn del-btn-cancel">
+          ❌ Cancel
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
 {% endblock %}

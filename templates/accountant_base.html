@@ -1,179 +1,761 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="{% static 'manifest.json' %}">
-    <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
-    <meta name="theme-color" content="#007bff">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
+  <meta name="theme-color" content="#0b1730">
 
-    <title>{% block title %}KKKT Mkwawa - Accountant{% endblock title %}</title>
+  <title>{% block title %}KKKT Mkwawa - Accountant{% endblock title %}</title>
 
-    <!-- Include global styles -->
-    {% include 'partials/accountant_styles.html' %}
-    {% block styles %}{% endblock styles %}
+  {% include 'partials/accountant_styles.html' %}
+  {% block styles %}{% endblock styles %}
 
-    <style>
-        body {
-            margin: 0 !important;
-            /* Minimal top padding so content is extremely close to translator bar */
-            padding-top: 5px !important;
-            /* Keep 50px bottom padding for the bottom bar */
-            padding-bottom: 50px !important;
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-        .container,
-        .main-content {
-            display: block !important;
-            margin: 0 auto !important;
-            min-height: auto !important;
-        }
+  <style>
+    :root{
+      --tb-h: 56px;
+      --bb-h: 56px;
+      --sb-w: 268px;
+      --safe-top: env(safe-area-inset-top);
+    }
 
-        /*
-         * Hide all accountant_base.html elements in print mode,
-         * including Google Translate, topbar, bottombar, any sidebars, etc.
-         */
-        @media print {
-            #google_translate_element,
-            /* If you have a class or ID for topbar/bottombar, we hide them */
-            .topbar, 
-            .bottombar, 
-            /* If your sidebar is .accountant-sidebar or .sidebar */
-            .sidebar,
-            #installButton,
-            /* The Google Translate frames & classes */
-            .goog-te-banner-frame,
-            .goog-te-menu-frame,
-            .skiptranslate,
-            .goog-te-menu2,
-            #goog-gt-tt {
-                display: none !important;
-                visibility: hidden !important;
-                height: 0 !important;
-                width: 0 !important;
-                overflow: hidden !important;
-            }
-        }
-    </style>
+    html,body{height:100%}
+    *{box-sizing:border-box}
+
+    body{
+      margin:0 !important;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f5f7fb;
+      color: #0f172a;
+      padding-top: var(--tb-h) !important;
+      padding-bottom: calc(var(--bb-h) + 10px) !important;
+      top:0 !important;
+    }
+
+    .acc-topbar{
+      position: fixed !important;
+      top: 0 !important;
+      left: 0;
+      right: 0;
+      z-index: 10000;
+      min-height: calc(56px + var(--safe-top));
+      padding-top: calc(8px + var(--safe-top));
+      padding-left: 12px;
+      padding-right: 12px;
+      padding-bottom: 8px;
+      background: linear-gradient(90deg,#2b3158 0%,#2a2f55 40%,#2f3f86 70%,#5f7cff 100%);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 14px 28px rgba(0,0,0,.18);
+      display:flex;
+      align-items:center;
+    }
+
+    .acc-topbar::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(900px 220px at 10% 0%, rgba(255,255,255,.10) 0%, transparent 60%),
+        radial-gradient(700px 240px at 90% 0%, rgba(255,255,255,.08) 0%, transparent 65%);
+      pointer-events:none;
+      opacity:.75;
+    }
+
+    .acc-topbar-inner{
+      position: relative;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .acc-topbar-left{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .acc-topbar-right{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .acc-pill{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(7, 12, 26, .45);
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      min-width: 0;
+    }
+
+    .acc-topbar .acc-icon-btn{
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(7, 12, 26, .42);
+      color: #fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition: .15s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      flex: 0 0 auto;
+      text-decoration:none;
+    }
+
+    .acc-topbar .acc-icon-btn:hover{
+      background: rgba(255,255,255,.14);
+      transform: translateY(-1px);
+    }
+
+    .acc-topbar .acc-icon-btn i{ font-size: 18px; }
+
+    .acc-app{
+      text-decoration:none;
+      color:#fff;
+    }
+
+    .acc-app.acc-pill{
+      gap: 10px;
+      flex: 1;
+      overflow:hidden;
+    }
+
+    .acc-app-logo{
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+
+    .acc-app-logo img{
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .acc-app-txt{
+      line-height:1.05;
+      min-width:0;
+      overflow:hidden;
+    }
+
+    .acc-app-name{
+      font-weight: 900;
+      font-size: 12.5px;
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-role-pill{
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.18);
+      letter-spacing: .6px;
+      flex: 0 0 auto;
+    }
+
+    .acc-app-sub{
+      font-size: 11px;
+      color: rgba(255,255,255,.68);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-search{
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .acc-search.acc-pill{
+      gap: 8px;
+      padding: 0 12px;
+    }
+
+    .acc-search i{
+      color: rgba(255,255,255,.70);
+      font-size: 14px;
+    }
+
+    .acc-search input{
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 12.5px;
+      padding: 0 4px;
+      min-width: 0;
+    }
+
+    .acc-search input::placeholder{
+      color: rgba(255,255,255,.55);
+    }
+
+    .acc-meta.acc-pill{
+      height: 38px;
+      padding: 0 12px;
+      font-size: 11px;
+      color: rgba(255,255,255,.82);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      max-width: 320px;
+    }
+
+    #accThemeBtn{
+      background: radial-gradient(18px 18px at 30% 25%, rgba(168,85,247,.45) 0%, transparent 65%),
+                  rgba(7, 12, 26, .42);
+      border-color: rgba(255,255,255,.18);
+    }
+
+    .acc-translate-wrap{
+      position:relative;
+      flex:0 0 auto;
+    }
+
+    .acc-translate-menu{
+      position:absolute;
+      top:calc(100% + 10px);
+      right:0;
+      min-width:170px;
+      padding:8px;
+      border-radius:16px;
+      background:rgba(11, 23, 48, .96);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 18px 36px rgba(0,0,0,.28);
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      display:none;
+      z-index:10020;
+    }
+
+    .acc-translate-menu.show{ display:block; }
+
+    .acc-lang-btn{
+      width:100%;
+      border:none;
+      background:transparent;
+      color:#fff;
+      text-align:left;
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+
+    .acc-lang-btn:hover{
+      background:rgba(255,255,255,.10);
+    }
+
+    .acc-google-translate-holder{
+      position:fixed;
+      left:-9999px;
+      top:-9999px;
+      width:1px;
+      height:1px;
+      opacity:0;
+      overflow:hidden;
+      pointer-events:none;
+    }
+
+    .goog-te-banner-frame,
+    .goog-te-menu-frame,
+    .skiptranslate,
+    .goog-te-menu2,
+    #goog-gt-tt{
+      display:none !important;
+    }
+
+    .acc-shell{
+      display:flex;
+      width:100%;
+      min-height: calc(100vh - (var(--tb-h) + var(--bb-h)));
+    }
+
+    .acc-sidebar{
+      width: var(--sb-w);
+      position: fixed;
+      left: 0;
+      top: var(--tb-h);
+      height: calc(100vh - var(--tb-h));
+      z-index: 9998;
+      background: radial-gradient(1200px 800px at 0% 0%, rgba(76,90,160,.35) 0%, transparent 55%),
+                  linear-gradient(180deg, #0b1730 0%, #0a1326 100%);
+      border-right: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 16px 40px rgba(0,0,0,.18);
+      overflow: hidden;
+      transition: transform .22s ease;
+    }
+
+    @supports (height: 100dvh){
+      .acc-shell{ min-height: calc(100dvh - (var(--tb-h) + var(--bb-h))); }
+      .acc-sidebar{ height: calc(100dvh - var(--tb-h)); }
+    }
+
+    .acc-sidebar-inner{
+      height: 100%;
+      overflow-y: auto;
+      padding: 12px 10px 16px;
+    }
+
+    .acc-main{
+      margin-left: var(--sb-w);
+      width: 100%;
+      padding: 0 14px 24px;
+      transition: margin-left .22s ease;
+    }
+
+    @media (min-width: 992px){
+      body.acc-collapsed .acc-sidebar{ transform: translateX(-102%); }
+      body.acc-collapsed .acc-main{ margin-left: 0; }
+    }
+
+    .acc-overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 9997;
+      display:none;
+    }
+
+    .acc-overlay.show{ display:block; }
+
+    @media (max-width: 991px){
+      .acc-topbar-inner{
+        display:grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "left right"
+          "search meta";
+        gap: 8px;
+        align-items:center;
+      }
+
+      .acc-topbar-left{ grid-area:left; }
+
+      .acc-topbar-right{
+        grid-area:right;
+        justify-self: end;
+        padding-left: 6px;
+        gap: 8px;
+      }
+
+      .acc-search{ grid-area:search; max-width:none; width:100%; }
+      .acc-meta{ grid-area:meta; width:100%; max-width:none; }
+
+      .acc-pill{ height: 34px; padding: 0 10px; gap: 8px; }
+      .acc-topbar .acc-icon-btn{ width: 34px; height: 34px; }
+      .acc-topbar .acc-icon-btn i{ font-size: 17px; }
+
+      .acc-app.acc-pill{
+        padding: 6px 10px;
+        height: auto;
+        overflow: visible;
+      }
+
+      .acc-app-name{
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+      }
+
+      .acc-app-sub{ display:none; }
+
+      .acc-meta.acc-pill{
+        font-size: 12px;
+        justify-content:center;
+        padding: 0 10px;
+      }
+
+      .acc-meta .acc-meta-full{ display:none; }
+      .acc-meta .acc-meta-short{ display:inline; }
+
+      .acc-meta{ max-width: 170px; }
+
+      .acc-sidebar{
+        transform: translateX(-102%);
+        width: 86vw;
+        max-width: 330px;
+        border-right: 0;
+        border-top-right-radius: 18px;
+        border-bottom-right-radius: 18px;
+      }
+
+      .acc-sidebar.open{ transform: translateX(0); }
+      .acc-main{ margin-left: 0; padding-top: 0; }
+      .acc-translate-menu{ right:0; min-width:150px; }
+    }
+
+    @media (max-width: 420px){
+      .acc-role-pill{ display:none; }
+      .acc-app-name{ font-size: 12px; }
+      .acc-pill{ height: 32px; padding: 0 9px; }
+      .acc-search input{ font-size: 11.5px; }
+      .acc-meta.acc-pill{ font-size: 11.5px; }
+      .acc-meta{ max-width: 150px; }
+    }
+
+    @media print{
+      .acc-topbar,
+      .acc-sidebar,
+      .acc-overlay,
+      .bottombar,
+      #installButton,
+      #google_translate_element,
+      .goog-te-banner-frame,
+      .goog-te-menu-frame,
+      .skiptranslate,
+      .goog-te-menu2,
+      #goog-gt-tt{
+        display:none !important;
+      }
+
+      body{
+        padding:0 !important;
+        margin:0 !important;
+        background:#fff !important;
+      }
+
+      .acc-main{
+        margin:0 !important;
+        padding:0 !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
-    <!-- GOOGLE TRANSLATE WIDGET AT THE VERY TOP -->
-    <div id="google_translate_element" style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 9999;
-        background: #f8f9fa;
-        text-align: center;
-        border-bottom: 1px solid #ddd;
-        padding: 5px 0;
-    "></div>
+  <header class="acc-topbar" role="banner">
+    <div class="acc-topbar-inner">
 
-    <!-- Bottom-Fixed Topbar (forced to bottom in accountant_topbar.html) -->
-    {% block topbar %}
-        {% include 'partials/accountant_topbar.html' %}
-    {% endblock topbar %}
+      <div class="acc-topbar-left">
+        <button class="acc-icon-btn" type="button" id="accMenuBtn" aria-label="Toggle sidebar" title="Menu">
+          <i id="accMenuIcon" class="bi bi-list"></i>
+        </button>
 
-    <div class="container">
-        <!-- Sidebar -->
-        {% block sidebar %}
-            {% include 'partials/accountant_sidebar.html' %}
-        {% endblock sidebar %}
+        <a class="acc-app acc-pill" href="{% url 'accountant_dashboard' %}">
+          <span class="acc-app-logo">
+            <img src="{% static 'images/church.png' %}" alt="Logo">
+          </span>
 
-        <!-- Main Content -->
-        {% block content %}{% endblock content %}
+          <span class="acc-app-txt">
+            <div class="acc-app-name">
+              KKKT Mkwawa
+              <span class="acc-role-pill">ACCOUNTANT</span>
+            </div>
+            <div class="acc-app-sub">Centralised finance console</div>
+          </span>
+        </a>
+      </div>
+
+      <form class="acc-search acc-pill" method="get" action="">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" placeholder="Search..." aria-label="Search">
+      </form>
+
+      <div class="acc-topbar-right">
+        <button class="acc-icon-btn" type="button" id="accThemeBtn" title="Theme" aria-label="Theme">
+          <i id="accThemeIcon" class="bi bi-moon-stars"></i>
+        </button>
+
+        <div class="acc-translate-wrap">
+          <button class="acc-icon-btn" type="button" id="accTranslateBtn" title="Translate" aria-label="Translate">
+            <i class="bi bi-translate"></i>
+          </button>
+
+          <div class="acc-translate-menu" id="accTranslateMenu">
+            <button type="button" class="acc-lang-btn" data-lang="en">English</button>
+            <button type="button" class="acc-lang-btn" data-lang="sw">Swahili</button>
+            <button type="button" class="acc-lang-btn" data-lang="fr">French</button>
+          </div>
+        </div>
+
+        <a class="acc-icon-btn" href="#" title="Notifications" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+        </a>
+
+        <a class="acc-icon-btn" href="#" title="Profile" aria-label="Profile">
+          <i class="bi bi-person"></i>
+        </a>
+      </div>
+
+      <div class="acc-meta acc-pill">
+        <span class="acc-meta-short">Today • 2026</span>
+        <span class="acc-meta-full">{% block topbar_meta %}Today • 2026 • first term • monthly test{% endblock topbar_meta %}</span>
+      </div>
     </div>
+  </header>
 
-    <!-- Bottombar -->
-    {% block bottombar %}
-        {% include 'partials/accountant_bottombar.html' %}
-    {% endblock bottombar %}
+  <div id="google_translate_element" class="acc-google-translate-holder"></div>
 
-    <!-- Add to Home Screen Button -->
-    <button id="installButton" style="
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background-color: #007bff;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        cursor: pointer;
-        font-size: 14px;
-        z-index: 9999;
-        transition: background 0.3s;
-    ">📲 Add to Home Screen</button>
+  <div id="accOverlay" class="acc-overlay"></div>
 
-    <!-- Include global scripts -->
-    {% include 'partials/accountant_scripts.html' %}
+  <div class="acc-shell">
+    <aside id="accSidebar" class="acc-sidebar">
+      <div class="acc-sidebar-inner">
+        {% block sidebar %}
+          {% include 'partials/accountant_sidebar.html' %}
+        {% endblock sidebar %}
+      </div>
+    </aside>
 
-    <!-- Additional Scripts -->
-    {% block scripts %}
-        <script>
-            // Register Service Worker
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('{% static "service-worker.js" %}')
-                        .then(function(registration) {
-                            console.log('✅ Service Worker registered:', registration.scope);
-                        })
-                        .catch(function(err) {
-                            console.log('❌ Service Worker registration failed:', err);
-                        });
-                });
-            }
+    <main class="acc-main">
+      {% block content %}{% endblock content %}
+    </main>
+  </div>
 
-            // Add to Home Screen Button Logic
-            let deferredPrompt;
-            const installButton = document.getElementById('installButton');
+  {% block bottombar %}
+    {% include 'partials/accountant_bottombar.html' %}
+  {% endblock bottombar %}
 
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                installButton.style.display = 'block'; // Show button
-            });
+  <button id="installButton" style="
+    display:none; position:fixed; bottom:20px; right:20px;
+    background-color:#007bff; color:white; padding:12px 20px;
+    border:none; border-radius:8px; box-shadow:0 4px 6px rgba(0,0,0,0.2);
+    cursor:pointer; font-size:14px; z-index:9999;
+  ">📲 Add to Home Screen</button>
 
-            installButton.addEventListener('click', () => {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    deferredPrompt.userChoice.then((choiceResult) => {
-                        if (choiceResult.outcome === 'accepted') {
-                            console.log('✅ App installed successfully.');
-                        } else {
-                            console.log('❌ App installation dismissed.');
-                        }
-                        installButton.style.display = 'none';
-                        deferredPrompt = null;
-                    });
-                }
-            });
+  {% include 'partials/accountant_scripts.html' %}
 
-            window.addEventListener('appinstalled', () => {
-                console.log('📲 App is already installed!');
-                installButton.style.display = 'none';
-            });
-        </script>
+  {% block scripts %}
+  <script>
+    (function(){
+      const tb = document.querySelector('.acc-topbar');
 
-        <!-- GOOGLE TRANSLATE SCRIPT -->
-        <script>
-            function googleTranslateElementInit() {
-                new google.translate.TranslateElement({
-                    pageLanguage: 'en',
-                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-                }, 'google_translate_element');
-            }
-        </script>
-        <script 
-            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-            type="text/javascript">
-        </script>
-    {% endblock scripts %}
+      const setHeights = () => {
+        if (tb){
+          const th = Math.ceil(tb.getBoundingClientRect().height || 56);
+          document.documentElement.style.setProperty('--tb-h', th + 'px');
+        }
+      };
+
+      setHeights();
+
+      try{
+        const ro = new ResizeObserver(setHeights);
+        if (tb) ro.observe(tb);
+      }catch(e){
+        window.addEventListener('resize', setHeights);
+        setTimeout(setHeights, 800);
+      }
+    })();
+
+    (function(){
+      const btn = document.getElementById("accMenuBtn");
+      const icon = document.getElementById("accMenuIcon");
+      const sidebar = document.getElementById("accSidebar");
+      const overlay = document.getElementById("accOverlay");
+      const body = document.body;
+
+      function openMobile(){
+        if (!sidebar) return;
+        sidebar.classList.add("open");
+        if (overlay) overlay.classList.add("show");
+        body.style.overflow = "hidden";
+        if (icon) icon.className = "bi bi-x-lg";
+      }
+
+      function closeMobile(){
+        if (!sidebar) return;
+        sidebar.classList.remove("open");
+        if (overlay) overlay.classList.remove("show");
+        body.style.overflow = "";
+        if (icon) icon.className = "bi bi-list";
+      }
+
+      function setDesktopCollapsed(v){
+        body.classList.toggle("acc-collapsed", !!v);
+        try { localStorage.setItem("accSidebarCollapsed", v ? "1" : "0"); } catch(e){}
+        if (icon) icon.className = v ? "bi bi-layout-sidebar-inset" : "bi bi-list";
+      }
+
+      function restoreState(){
+        if (window.innerWidth >= 992){
+          let saved = "0";
+          try { saved = localStorage.getItem("accSidebarCollapsed") || "0"; } catch(e){}
+          setDesktopCollapsed(saved === "1");
+          closeMobile();
+        } else {
+          body.classList.remove("acc-collapsed");
+          closeMobile();
+        }
+      }
+
+      if (btn){
+        btn.addEventListener("click", function(){
+          if (window.innerWidth >= 992){
+            setDesktopCollapsed(!body.classList.contains("acc-collapsed"));
+            return;
+          }
+          if (sidebar && sidebar.classList.contains("open")) closeMobile();
+          else openMobile();
+        });
+      }
+
+      if (overlay){ overlay.addEventListener("click", closeMobile); }
+      window.addEventListener("keydown", (e)=>{ if(e.key==="Escape") closeMobile(); });
+      window.addEventListener("resize", restoreState);
+      restoreState();
+    })();
+
+    (function(){
+      const root = document.documentElement;
+      const btn = document.getElementById("accThemeBtn");
+      const icon = document.getElementById("accThemeIcon");
+
+      function apply(mode){
+        root.setAttribute("data-theme", mode);
+        try{ localStorage.setItem("accTheme", mode); }catch(e){}
+        if(icon){
+          icon.className = (mode === "dark") ? "bi bi-moon-stars" : "bi bi-sun";
+        }
+      }
+
+      let saved = null;
+      try{ saved = localStorage.getItem("accTheme"); }catch(e){}
+      if(!saved){
+        saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light";
+      }
+      apply(saved);
+
+      if(btn){
+        btn.addEventListener("click", ()=>{
+          const cur = root.getAttribute("data-theme") || "dark";
+          apply(cur === "dark" ? "light" : "dark");
+        });
+      }
+    })();
+
+    (function(){
+      const translateBtn = document.getElementById("accTranslateBtn");
+      const translateMenu = document.getElementById("accTranslateMenu");
+
+      function closeTranslateMenu() {
+        if (translateMenu) translateMenu.classList.remove("show");
+      }
+
+      if (translateBtn && translateMenu) {
+        translateBtn.addEventListener("click", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          translateMenu.classList.toggle("show");
+        });
+
+        document.addEventListener("click", function(e){
+          if (!translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
+            closeTranslateMenu();
+          }
+        });
+      }
+
+      function setCookie(name, value, days) {
+        const expires = new Date(Date.now() + days * 86400000).toUTCString();
+        document.cookie = name + "=" + value + "; expires=" + expires + "; path=/";
+      }
+
+      function translateTo(lang) {
+        const value = "/en/" + lang;
+        setCookie("googtrans", value, 365);
+        document.cookie = "googtrans=" + value + "; path=/";
+        document.cookie = "googtrans=" + value + "; domain=" + window.location.hostname + "; path=/";
+        closeTranslateMenu();
+        window.location.reload();
+      }
+
+      document.addEventListener("click", function(e){
+        const btn = e.target.closest(".acc-lang-btn");
+        if (!btn) return;
+        const lang = btn.getAttribute("data-lang");
+        if (!lang) return;
+        translateTo(lang);
+      });
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('{% static "service-worker.js" %}')
+          .then(reg => console.log('✅ Service Worker registered:', reg.scope))
+          .catch(err => console.log('❌ Service Worker registration failed:', err));
+      });
+    }
+
+    let deferredPrompt;
+    const installButton = document.getElementById('installButton');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installButton.style.display = 'block';
+    });
+
+    installButton.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          installButton.style.display = 'none';
+          deferredPrompt = null;
+        });
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installButton.style.display = 'none';
+    });
+  </script>
+
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,sw,fr',
+        autoDisplay: false,
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" type="text/javascript"></script>
+  {% endblock scripts %}
 </body>
 </html>

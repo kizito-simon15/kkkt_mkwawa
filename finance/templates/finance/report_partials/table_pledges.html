@@ -1,0 +1,73 @@
+{% if pledges %}
+<table id="tbl-pledges-report">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Date Given</th>
+      <th>Member</th>
+      <th>Envelope</th>
+      <th class="money">Pledge Amount</th>
+      <th class="money">Construction</th>
+      <th class="money">Reduced</th>
+      <th class="money">Remaining</th>
+      <th>Month</th>
+      <th>Year</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for pledge in pledges %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ pledge.date_given|date:"Y-m-d"|default:"-" }}</td>
+
+      <td>
+        {% if pledge.member %}
+          {{ pledge.member.full_name|default:pledge.member }}
+        {% elif pledge.member_display %}
+          {{ pledge.member_display }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+
+      <td>{{ pledge.envelope_number|default:"-" }}</td>
+      <td class="money">{{ pledge.pledge_amount|default:"0" }}</td>
+      <td class="money">{{ pledge.pledge_for_construction|default:"0" }}</td>
+      <td class="money">{{ pledge.reduced_amount|default:"0" }}</td>
+      <td class="money">{{ pledge.remaining_display|default:"0" }}</td>
+      <td>{{ pledge.month|default:"-" }}</td>
+
+      <td>
+        {% if pledge.year %}
+          {% if pledge.year.year %}
+            {{ pledge.year.year }}
+          {% else %}
+            {{ pledge.year }}
+          {% endif %}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+
+  <tfoot>
+    <tr class="is-total">
+      <td colspan="4">TOTAL Pledges</td>
+      <td class="money">{{ pledges_total|default:"0" }}</td>
+      <td class="money">{{ pledges_construction_total|default:"0" }}</td>
+      <td class="money">{{ pledges_reduced_total|default:"0" }}</td>
+      <td class="money">{{ pledges_remaining_total|default:"0" }}</td>
+      <td colspan="2"></td>
+    </tr>
+  </tfoot>
+</table>
+
+<p style="margin-top:8px; color:#475569; font-size:13px;">
+  {{ pledges_count|default:0 }} row{{ pledges_count|pluralize }}.
+</p>
+{% else %}
+<p style="color:#64748b; margin:6px 0;">No pledge rows for this period.</p>
+{% endif %}

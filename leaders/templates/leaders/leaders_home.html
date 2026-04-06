@@ -87,7 +87,7 @@
     border-radius:20px; padding:8px 12px;
     box-shadow:0 2px 4px rgba(0,0,0,.1);
     touch-action:manipulation;
-    min-width:44px; min-height:44px; /* touch target */
+    min-width:44px; min-height:44px;
   }
   .back span{font-size:18px}
   .title{
@@ -107,53 +107,91 @@
     display:flex; align-items:center; justify-content:space-between;
     min-height:128px;
     padding:22px 22px;
-    color:#fff; text-decoration:none; border-radius:22px;
-    box-shadow:
-      0 10px 22px rgba(0,0,0,.10),
-      inset 0 0 0 1px rgba(255,255,255,.08);
-    transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    color:#111; text-decoration:none; border-radius:22px;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    box-shadow:0 10px 22px rgba(0,0,0,.08);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     overflow:hidden;
-  }
-  /* subtle glossy highlight */
-  .tile:before{
-    content:""; position:absolute; inset:0;
-    background:radial-gradient(120% 120% at 0% 0%, rgba(255,255,255,.18), transparent 45%);
-    pointer-events:none;
   }
   .tile:hover{
     transform:translateY(-3px);
-    box-shadow:0 16px 32px rgba(0,0,0,.16);
-    filter:saturate(1.05);
+    box-shadow:0 16px 32px rgba(0,0,0,.12);
+    border-color:#d7dee7;
   }
 
-  .tile__left{display:flex; align-items:center; gap:16px; z-index:1;}
-  .tile__emoji{font-size:28px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));}
-  .tile__txt{display:flex; flex-direction:column; gap:6px;}
-  .tile__title{font-size:20px; font-weight:800; letter-spacing:.2px;}
-  .tile__sub{font-size:15px; font-weight:600; opacity:.95;}
-  .tile__count{font-size:20px; font-weight:800;}
+  .tile__left{
+    display:flex; align-items:center; gap:16px; z-index:1;
+  }
 
-  /* Arrow pill on the right */
+  .tile__emoji{
+    width:54px;
+    height:54px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    box-shadow:0 8px 18px rgba(0,0,0,.08);
+    flex:0 0 54px;
+  }
+
+  .tile__txt{
+    display:flex; flex-direction:column; gap:6px;
+  }
+
+  .tile__title{
+    font-size:20px; font-weight:800; letter-spacing:.2px; color:#111827;
+  }
+
+  .tile__sub{
+    font-size:15px; font-weight:600; color:#64748b;
+  }
+
+  .tile__count{
+    font-size:26px; font-weight:900; line-height:1.1; letter-spacing:-.02em;
+  }
+
   .tile__chev{
     z-index:1;
-    background:rgba(255,255,255,.9);
+    background:#f8fafc;
     color:#1f2937;
     width:42px; height:42px; border-radius:12px;
     display:flex; align-items:center; justify-content:center;
-    font-weight:900; box-shadow:0 6px 14px rgba(0,0,0,.15);
+    font-weight:900; box-shadow:0 6px 14px rgba(0,0,0,.10);
+    border:1px solid #e2e8f0;
   }
 
-  /* ====== Gradients ====== */
-  .tile--purple{ background:linear-gradient(135deg,#8e24aa,#6a1b9a); }
-  .tile--green { background:linear-gradient(135deg,#43a047,#2e7d32); }
-  .tile--orange{ background:linear-gradient(135deg,#ffb300,#fb8c00); }
+  /* color only on icons and counts */
+  .tile--purple .tile__emoji{
+    background:linear-gradient(135deg,#f3e8ff,#e9d5ff);
+  }
+  .tile--purple .tile__count,
+  .tile--purple .tile__emoji{
+    color:#7e22ce;
+  }
+
+  .tile--green .tile__emoji{
+    background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+  }
+  .tile--green .tile__count,
+  .tile--green .tile__emoji{
+    color:#15803d;
+  }
+
+  .tile--orange .tile__emoji{
+    background:linear-gradient(135deg,#ffedd5,#fed7aa);
+  }
+  .tile--orange .tile__count,
+  .tile--orange .tile__emoji{
+    color:#ea580c;
+  }
 
   .section-caption{margin:14px 0 6px; text-align:center; font-weight:700;}
   .graphs{margin-top:8px}
 
   /* ====== 📱 Mobile-only overrides ====== */
   @media (max-width: 768px){
-    /* safe-area + kuepuka side-scroll */
     .leaders-wrap{
       padding-left: max(12px, env(safe-area-inset-left));
       padding-right: max(12px, env(safe-area-inset-right));
@@ -161,10 +199,9 @@
       overflow-x:hidden;
     }
 
-    /* Header: panua kolamu ya kulia ili "menu" isi-shortike */
     .hdr{
       display:grid;
-      grid-template-columns: 44px 1fr minmax(44px, max-content); /* 🔧 hapa ndiko fix */
+      grid-template-columns: 44px 1fr minmax(44px, max-content);
       align-items:center; gap:8px;
     }
     .hdr .back{ grid-column:1; justify-self:start; }
@@ -183,20 +220,18 @@
       overflow-wrap: break-word;
     }
 
-    /* Kipengele cha mwisho (menu btn/partial): kisikatwe, kisogee kidogo kushoto */
     .hdr > *:last-child{
       grid-column:3;
       justify-self:end;
-      min-width:max-content;      /* toa nafasi ya neno lote "menu" */
-      white-space:nowrap;         /* lisivunjike */
+      min-width:max-content;
+      white-space:nowrap;
       overflow:visible !important;
       box-sizing:border-box;
-      transform: translateX(-4px); /* 📍 kasogeza kushoto kama ulivyoomba */
+      transform: translateX(-4px);
       padding-right: max(4px, env(safe-area-inset-right));
-      font-size: clamp(14px, 3.8vw, 16px); /* (hiari) punguza kidogo kwenye skrini ndogo */
+      font-size: clamp(14px, 3.8vw, 16px);
     }
 
-    /* Tiles: mobile sizing */
     .tiles{
       grid-template-columns: 1fr;
       gap:16px;
@@ -207,28 +242,60 @@
       padding:16px 14px;
       border-radius:18px;
       -webkit-tap-highlight-color: transparent;
+      background:#fff;
+      color:#111 !important;
     }
-    .tile__left{ gap:12px; }
-    .tile__emoji{ font-size:24px; }
-    .tile__title{ font-size: clamp(16px, 4.6vw, 18px); }
-    .tile__sub{ font-size: clamp(12.5px, 3.8vw, 13.5px); }
-    .tile__count{ font-size: clamp(16px, 4.6vw, 18px); }
+    .tile__left{
+      gap:12px;
+      padding-right:52px;
+      flex:1;
+      min-width:0;
+    }
+    .tile__emoji{
+      width:48px;
+      height:48px;
+      flex:0 0 48px;
+      font-size:23px;
+      border-radius:15px;
+    }
+    .tile__title{
+      font-size: clamp(16px, 4.6vw, 18px);
+      line-height:1.25;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+    .tile__sub{
+      font-size: clamp(12.5px, 3.8vw, 13.5px);
+      line-height:1.35;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+    .tile__count{
+      font-size: clamp(22px, 6vw, 26px);
+      line-height:1.1;
+    }
 
     .tile__chev{
       position:absolute; right:10px; top:50%; transform:translateY(-50%);
       width:38px; height:38px; border-radius:10px; font-weight:800;
     }
-    .tile__left{ padding-right:52px; }
 
     .graphs{ overflow-x:auto; -webkit-overflow-scrolling: touch; }
     .graphs canvas, .graphs svg, .graphs img{ max-width:100%; height:auto !important; }
   }
 
-  /* Simu ndogo zaidi */
   @media (max-width: 380px){
     .tile{ min-height:100px; }
     .tile__left{ padding-right:48px; }
     .tile__chev{ right:8px; width:34px; height:34px; }
+    .tile__emoji{
+      width:44px;
+      height:44px;
+      flex-basis:44px;
+      font-size:21px;
+    }
   }
 </style>
 

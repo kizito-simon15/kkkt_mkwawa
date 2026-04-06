@@ -1,91 +1,250 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
-<!-- ✅ Dynamically Change the Title Based on Form Action -->
-<h2 style="color: #007bff; text-align: center; margin-bottom: 15px;">
-    {% if form.instance.pk %}
-        ✏️ Update Offering
-    {% else %}
-        ➕ Create Offering
-    {% endif %}
-</h2>
 
-<!-- ✅ Responsive Form that Fits Entire Viewport Without Shaking -->
-<form method="post" style="
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    align-items: center;
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --wash:#f6f8ff;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.12);
+
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --green:#16a34a;
+    --red:#dc3545;
+
+    --shadow:0 14px 34px rgba(2,8,23,.10);
+    --shadow2:0 10px 22px rgba(2,8,23,.08);
+    --r:18px;
+  }
+
+  .of-form-wrap{
+    max-width: 900px;
+    margin: 14px auto 28px;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+
+  /* HERO */
+  .of-form-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,.12);
+    overflow: hidden;
+  }
+  .of-form-hero-inner{
+    padding: 16px 16px 14px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .of-form-hero h2{
+    margin:0 !important;
+    color:#fff !important;
+    font-weight: 900 !important;
+    letter-spacing:.2px;
+    font-size: 20px;
+    text-align:left !important;
+  }
+  .of-form-hero .hint{
+    color: rgba(255,255,255,.86);
+    font-size: 13px;
+    margin-top: 4px;
+    max-width: 620px;
+  }
+
+  /* CARD */
+  .of-form-card{
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow2);
+    overflow: hidden;
+    position: relative;
+  }
+  .of-form-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+  }
+  .of-form-card .inner{
+    padding: 14px 14px 16px;
+    padding-left: 22px;
+  }
+
+  /* FORM */
+  .of-form{
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+    align-items:stretch;
     width: 100%;
-    padding: 0 10px; /* Ensures no viewport shaking */
     box-sizing: border-box;
-">
-    {% csrf_token %}
+    margin: 0;
+  }
 
-    {% for field in form %}
-        <div style="width: 100%; max-width: 100%;">
-            <label for="{{ field.id_for_label }}" style="font-weight: bold;">{{ field.label }}</label>
+  .of-field{
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+  }
+
+  .of-field label{
+    font-weight: 900;
+    color: var(--mut);
+    font-size: 12px;
+    letter-spacing: .02em;
+  }
+
+  /* Scoped controls only inside this page */
+  .of-form-wrap input,
+  .of-form-wrap select,
+  .of-form-wrap textarea{
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 12px;
+    font-size: 15px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fbfdff;
+    color: var(--ink);
+    box-sizing: border-box;
+    outline: none;
+    box-shadow: none;
+  }
+  .of-form-wrap textarea{ min-height: 110px; resize: vertical; }
+
+  .of-form-wrap input:focus,
+  .of-form-wrap select:focus,
+  .of-form-wrap textarea:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .of-error{
+    color: #b91c1c;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* ACTIONS */
+  .of-actions{
+    display:flex;
+    gap: 10px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .of-btn{
+    flex: 1;
+    min-width: 180px;
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 14px;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    box-shadow: 0 12px 26px rgba(2,8,23,.14);
+    transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+    white-space: nowrap;
+  }
+  .of-btn:hover{
+    transform: translateY(-1px);
+    opacity: .98;
+    box-shadow: 0 16px 30px rgba(2,8,23,.16);
+  }
+
+  .of-btn-primary{
+    background: linear-gradient(130deg, var(--blue), var(--blue2));
+    color:#fff;
+  }
+  .of-btn-success{
+    background: linear-gradient(130deg, #22c55e, var(--green));
+    color:#fff;
+  }
+  .of-btn-cancel{
+    background: rgba(220,53,69,.10);
+    color: var(--red);
+    border: 1px solid rgba(220,53,69,.25);
+    box-shadow: none;
+  }
+  .of-btn-cancel:hover{
+    box-shadow: 0 12px 22px rgba(220,53,69,.12);
+  }
+
+  @media (max-width: 768px){
+    .of-form-wrap{ padding: 0 10px; }
+    .of-btn{ min-width: 0; width: 100%; flex: 1 1 100%; }
+    .of-form-hero-inner{ padding: 14px; }
+  }
+</style>
+
+<div class="of-form-wrap">
+
+  <!-- ✅ HERO TITLE (text unchanged) -->
+  <div class="of-form-hero">
+    <div class="of-form-hero-inner">
+      <div>
+        <h2>
+          {% if form.instance.pk %}
+            ✏️ Update Offering
+          {% else %}
+            ➕ Create Offering
+          {% endif %}
+        </h2>
+        <div class="hint">
+          Jaza taarifa za offering kisha uhifadhi. (Muonekano umeboreshwa tu)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ FORM CARD -->
+  <div class="of-form-card">
+    <div class="inner">
+
+      <form method="post" class="of-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="of-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
             {% if field.errors %}
-                <small style="color: red;">{{ field.errors.0 }}</small>
+              <small class="of-error">{{ field.errors.0 }}</small>
             {% endif %}
+          </div>
+        {% endfor %}
+
+        <!-- ✅ Buttons (text unchanged) -->
+        <div class="of-actions">
+          <button type="submit"
+                  class="of-btn {% if form.instance.pk %}of-btn-success{% else %}of-btn-primary{% endif %}">
+            {% if form.instance.pk %} ✅ Save Changes {% else %} ➕ Create Offering {% endif %}
+          </button>
+
+          <a href="{% url 'accountant_offerings_list' %}" class="of-btn of-btn-cancel">
+            ❌ Cancel
+          </a>
         </div>
-    {% endfor %}
+      </form>
 
-    <!-- ✅ Submit Button -->
-    <button type="submit" style="
-        margin-top: 15px;
-        width: 100%;
-        max-width: 100%;
-        background: {% if form.instance.pk %}#28a745{% else %}#007bff{% endif %};
-        color: white;
-        padding: 12px;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        cursor: pointer;
-    ">
-        {% if form.instance.pk %} ✅ Save Changes {% else %} ➕ Create Offering {% endif %}
-    </button>
-</form>
+    </div>
+  </div>
 
-<!-- ❌ Cancel Button -->
-<a href="{% url 'accountant_offerings_list' %}" style="
-    display: block;
-    margin-top: 15px;
-    text-align: center;
-    color: #dc3545;
-    font-weight: bold;
-    text-decoration: none;
-    width: 100%;
-">
-    ❌ Cancel
-</a>
+</div>
 
-<!-- ✅ Inline Styles for Full Viewport Adaptation -->
-<style>
-    /* 🔹 Ensure Input Fields Take Full Viewport Width */
-    input, select, textarea {
-        width: 100%;
-        max-width: 100%;
-        padding: 12px;
-        font-size: 16px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        box-sizing: border-box;
-    }
-
-    /* 📱 Mobile Optimization */
-    @media only screen and (max-width: 768px) {
-        form {
-            width: 100%;
-            padding: 0 10px; /* Ensures form does not exceed viewport width */
-        }
-
-        input, select, textarea {
-            width: 100%;
-            max-width: 100%;
-        }
-    }
-</style>
 {% endblock %}

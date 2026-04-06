@@ -1,0 +1,705 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}
+
+{% block title %}Offerings Report - Finance Chair{% endblock %}
+
+{% block fc_content %}
+
+<div class="fc-page-wrapper">
+
+  <!-- Header -->
+  <div class="fc-header-card">
+    <div class="fc-header-left">
+      <div class="fc-header-badge-top">
+        <span class="fc-dot"></span>
+        Finance Chair
+      </div>
+      <h2 class="fc-title">Offerings Report</h2>
+      <p class="fc-subtitle">
+        Summary of offerings for the <strong>Finance Chair</strong> — view only, no editing.
+      </p>
+    </div>
+
+    <div class="fc-badge">Chair View</div>
+  </div>
+
+  <!-- FILTER CARD -->
+  <div class="fc-filter-card">
+    <div class="fc-filter-head">
+      <div>
+        <h3>Filter Report</h3>
+        <p>Use year, category, and date range to narrow results.</p>
+      </div>
+    </div>
+
+    <form method="get" class="fc-filter-form">
+      <div class="fc-filter-grid">
+
+        <div class="fc-field">
+          <label for="year_filter">Year</label>
+          <select id="year_filter" name="year_filter">
+            <option value="">All years</option>
+            {% for y in years %}
+              <option value="{{ y.year }}"
+                      {% if year_filter == y.year|stringformat:"s" %}selected{% endif %}>
+                {{ y.year }}{% if y.is_current %} (Current){% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="fc-field">
+          <label for="category_filter">Offering Category</label>
+          <select id="category_filter" name="category_filter">
+            <option value="">All categories</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}"
+                      {% if category_filter == c.id|stringformat:"s" %}selected{% endif %}>
+                {{ c.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="fc-field">
+          <label for="from_date">From date</label>
+          <input
+            type="date"
+            id="from_date"
+            name="from_date"
+            value="{{ from_date }}"
+          >
+        </div>
+
+        <div class="fc-field">
+          <label for="to_date">To date</label>
+          <input
+            type="date"
+            id="to_date"
+            name="to_date"
+            value="{{ to_date }}"
+          >
+        </div>
+
+      </div>
+
+      <div class="fc-filter-actions">
+        <button type="submit" class="fc-btn-primary">
+          Apply Filters
+        </button>
+
+        <a href="{% url 'finance_chair_offerings_report' %}" class="fc-btn-ghost">
+          Reset
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="fc-summary-grid">
+    <div class="fc-summary-card fc-summary-blue">
+      <p class="fc-summary-label">Total Amount (Filtered)</p>
+      <p class="fc-summary-value">
+        {{ stats.total_amount|default_if_none:0|floatformat:0|intcomma }} TZS
+      </p>
+    </div>
+
+    <div class="fc-summary-card fc-summary-green">
+      <p class="fc-summary-label">This Year</p>
+      <p class="fc-summary-value">
+        {{ stats.this_year|default_if_none:0|floatformat:0|intcomma }} TZS
+      </p>
+    </div>
+
+    <div class="fc-summary-card fc-summary-amber">
+      <p class="fc-summary-label">This Month</p>
+      <p class="fc-summary-value">
+        {{ stats.this_month|default_if_none:0|floatformat:0|intcomma }} TZS
+      </p>
+    </div>
+
+    <div class="fc-summary-card fc-summary-slate">
+      <p class="fc-summary-label">Records</p>
+      <p class="fc-summary-value">
+        {{ stats.records_count|default:0|intcomma }}
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN TABLE CARD -->
+  <div class="fc-table-card">
+    <div class="fc-table-header">
+      <div class="fc-table-header-left">
+        <h3>Offerings Report</h3>
+        <p>
+          <span class="fc-filter-pill">Year: {{ year_filter|default:"All" }}</span>
+
+          <span class="fc-filter-pill">
+            Category:
+            {% if category_filter %}
+              {% for c in categories %}
+                {% if category_filter == c.id|stringformat:"s" %}
+                  {{ c.name }}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              All
+            {% endif %}
+          </span>
+
+          <span class="fc-filter-pill">
+            Dates:
+            {% if from_date or to_date %}
+              {{ from_date|default:"----" }} – {{ to_date|default:"----" }}
+            {% else %}
+              All
+            {% endif %}
+          </span>
+        </p>
+      </div>
+
+      <div class="fc-total-chip">
+        Total:
+        <span>{{ stats.total_amount|default_if_none:0|floatformat:0|intcomma }} TZS</span>
+      </div>
+    </div>
+
+    <div class="fc-table-wrap">
+      <div class="table-responsive">
+        <table class="table fc-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th class="text-end">Amount (TZS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for off in offerings %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+
+                <td class="fc-desc-cell">
+                  {{ off.description|default:off }}
+                </td>
+
+                <td>
+                  {{ off.date|date:"d M Y"|default:"----" }}
+                </td>
+
+                <td class="text-end fc-amount-cell">
+                  {{ off.amount|default_if_none:0|floatformat:0|intcomma }}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="fc-empty-state">
+                  No offering records found for the selected filters.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.fc-page-wrapper{
+  max-width:1120px;
+  margin:16px auto 42px;
+  padding:0 10px;
+}
+
+/* HEADER */
+.fc-header-card{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:14px;
+  padding:22px 22px;
+  background:linear-gradient(135deg,#8fcfd1 0%, #84c7c9 100%);
+  border-radius:24px;
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 18px 40px rgba(15,23,42,.12);
+}
+
+.fc-header-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(700px 220px at 10% 0%, rgba(255,255,255,.18), transparent 60%),
+    radial-gradient(500px 220px at 100% 0%, rgba(255,255,255,.14), transparent 60%);
+  pointer-events:none;
+}
+
+.fc-header-left,
+.fc-badge{
+  position:relative;
+  z-index:1;
+}
+
+.fc-header-badge-top{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 8px 18px rgba(15,23,42,.05);
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#0f172a;
+}
+
+.fc-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#22c55e;
+  box-shadow:0 0 0 4px rgba(34,197,94,.16);
+}
+
+.fc-title{
+  margin:12px 0 6px 0;
+  font-size:30px;
+  font-weight:900;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  color:#0f172a;
+}
+
+.fc-subtitle{
+  margin:0;
+  font-size:14px;
+  line-height:1.6;
+  color:#1f2937;
+  font-weight:600;
+  max-width:640px;
+}
+
+.fc-badge{
+  padding:8px 14px;
+  border-radius:999px;
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.7);
+  font-size:12px;
+  font-weight:800;
+  color:#0f172a;
+  white-space:nowrap;
+  box-shadow:0 8px 18px rgba(15,23,42,.05);
+}
+
+/* FILTER CARD */
+.fc-filter-card{
+  margin-top:18px;
+  border-radius:22px;
+  background:#ffffff;
+  padding:18px;
+  box-shadow:0 14px 32px rgba(15,23,42,.07);
+  border:1px solid rgba(148,163,184,.22);
+}
+
+.fc-filter-head{
+  margin-bottom:14px;
+}
+
+.fc-filter-head h3{
+  margin:0 0 4px;
+  font-size:17px;
+  font-weight:800;
+  color:#0f172a;
+}
+
+.fc-filter-head p{
+  margin:0;
+  font-size:13px;
+  color:#64748b;
+}
+
+.fc-filter-form{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.fc-filter-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:14px;
+}
+
+.fc-field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.fc-field label{
+  font-size:12px;
+  font-weight:700;
+  color:#475569;
+}
+
+.fc-field select,
+.fc-field input[type=date]{
+  width:100%;
+  min-height:44px;
+  border-radius:14px;
+  border:1px solid #dbe3ee;
+  padding:0 12px;
+  font-size:13px;
+  font-weight:600;
+  background:#fff;
+  color:#0f172a;
+  outline:none;
+  transition:.16s ease;
+}
+
+.fc-field select:focus,
+.fc-field input[type=date]:focus{
+  border-color:#93c5fd;
+  box-shadow:0 0 0 4px rgba(37,99,235,.08);
+}
+
+.fc-filter-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+
+.fc-btn-primary{
+  border:none;
+  border-radius:14px;
+  min-height:44px;
+  padding:0 18px;
+  font-size:13px;
+  font-weight:800;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(37,99,235,.16);
+  transition:.16s ease;
+}
+
+.fc-btn-primary:hover{
+  background:linear-gradient(135deg,#1d4ed8,#1e40af);
+}
+
+.fc-btn-ghost{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:0 18px;
+  border-radius:14px;
+  font-size:13px;
+  font-weight:800;
+  border:1px solid #dbe3ee;
+  background:#fff;
+  color:#475569;
+  text-decoration:none;
+  transition:.16s ease;
+}
+
+.fc-btn-ghost:hover{
+  background:#f8fafc;
+  color:#334155;
+  text-decoration:none;
+}
+
+/* SUMMARY CARDS */
+.fc-summary-grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:14px;
+}
+
+.fc-summary-card{
+  position:relative;
+  overflow:hidden;
+  border-radius:18px;
+  padding:16px 16px;
+  color:#fff;
+  background:linear-gradient(135deg, #6f8fdd 0%, #5f7fd0 100%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 14px 28px rgba(95,127,208,.24);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+
+.fc-summary-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(220px 80px at 15% 0%, rgba(255,255,255,.14), transparent 60%),
+    radial-gradient(220px 80px at 100% 100%, rgba(255,255,255,.08), transparent 60%);
+  pointer-events:none;
+}
+
+.fc-summary-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 18px 34px rgba(95,127,208,.30);
+}
+
+.fc-summary-label{
+  position:relative;
+  z-index:1;
+  margin:0 0 8px 0;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:rgba(255,255,255,.92);
+}
+
+.fc-summary-value{
+  position:relative;
+  z-index:1;
+  margin:0;
+  font-size:20px;
+  font-weight:900;
+  line-height:1.2;
+  color:#ffffff;
+  word-break:break-word;
+}
+
+/* zote zibaki rangi moja */
+.fc-summary-blue,
+.fc-summary-green,
+.fc-summary-amber,
+.fc-summary-slate{
+  background:linear-gradient(135deg, #6f8fdd 0%, #5f7fd0 100%) !important;
+}
+
+/* TABLE CARD */
+.fc-table-card{
+  margin-top:22px;
+  border-radius:22px;
+  background:#ffffff;
+  box-shadow:0 14px 32px rgba(15,23,42,.08);
+  border:1px solid rgba(148,163,184,.22);
+  overflow:hidden;
+}
+
+.fc-table-header{
+  padding:18px 20px 14px;
+  border-bottom:1px solid #e5e7eb;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  background:linear-gradient(180deg,#ffffff,#fbfdff);
+}
+
+.fc-table-header-left h3{
+  margin:0;
+  font-size:17px;
+  font-weight:800;
+  color:#0f172a;
+}
+
+.fc-table-header-left p{
+  margin:6px 0 0 0;
+  font-size:12px;
+  color:#6b7280;
+  line-height:1.6;
+}
+
+.fc-filter-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#eef2ff;
+  color:#4b5563;
+  margin:3px 4px 0 0;
+  font-weight:600;
+}
+
+.fc-total-chip{
+  padding:8px 12px;
+  border-radius:999px;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  font-size:12px;
+  color:#1d4ed8;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.fc-total-chip span{
+  margin-left:4px;
+}
+
+.fc-table-wrap{
+  width:100%;
+  overflow-x:auto;
+}
+
+.fc-table{
+  margin-bottom:0;
+  width:100%;
+}
+
+.fc-table thead th{
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#64748b;
+  border-bottom:1px solid #e5e7eb;
+  background:#f8fafc;
+  padding:14px 14px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.fc-table tbody td{
+  font-size:13px;
+  vertical-align:middle;
+  padding:14px 14px;
+  border-bottom:1px solid #eef2f7;
+  color:#0f172a;
+  font-weight:600;
+}
+
+.fc-table tbody tr:nth-child(even){
+  background:#fcfcfd;
+}
+
+.fc-table tbody tr:hover{
+  background:#f8fafc;
+}
+
+.fc-desc-cell{
+  min-width:260px;
+}
+
+.fc-amount-cell{
+  font-weight:800;
+  color:#0f172a;
+}
+
+.fc-empty-state{
+  text-align:center;
+  color:#64748b;
+  padding:32px 14px !important;
+  font-size:14px;
+  font-weight:700;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px){
+  .fc-filter-grid{
+    grid-template-columns:repeat(2, minmax(0,1fr));
+  }
+}
+
+@media (max-width: 768px){
+  .fc-header-card{
+    flex-direction:column;
+    align-items:flex-start;
+    padding:18px 16px;
+    border-radius:20px;
+  }
+
+  .fc-title{
+    font-size:24px;
+  }
+
+  .fc-subtitle{
+    font-size:13px;
+  }
+
+  .fc-badge{
+    align-self:flex-start;
+  }
+
+  .fc-filter-card,
+  .fc-table-card{
+    border-radius:18px;
+  }
+
+  .fc-filter-card{
+    padding:16px;
+  }
+
+  .fc-filter-grid{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+
+  .fc-filter-actions{
+    justify-content:stretch;
+  }
+
+  .fc-btn-primary,
+  .fc-btn-ghost{
+    width:100%;
+  }
+
+  .fc-summary-grid{
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+
+  .fc-summary-card{
+    padding:14px;
+  }
+
+  .fc-summary-value{
+    font-size:17px;
+  }
+
+  .fc-table-header{
+    padding:16px 16px 12px;
+  }
+
+  .fc-table thead th,
+  .fc-table tbody td{
+    padding:12px 12px;
+  }
+}
+
+@media (max-width: 480px){
+  .fc-page-wrapper{
+    margin:12px auto 30px;
+    padding:0 8px;
+  }
+
+  .fc-title{
+    font-size:21px;
+  }
+
+  .fc-summary-grid{
+    grid-template-columns:1fr;
+  }
+
+  .fc-summary-value{
+    font-size:18px;
+  }
+
+  .fc-table-header-left h3{
+    font-size:16px;
+  }
+
+  .fc-table-header-left p{
+    font-size:11.5px;
+  }
+}
+</style>
+
+{% endblock fc_content %}

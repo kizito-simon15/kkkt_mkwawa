@@ -1,0 +1,669 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load static %}
+
+{% block title %}Finance Chair Details{% endblock %}
+
+{% block fc_content %}
+<div class="fc-details-page">
+
+  <!-- HERO -->
+  <section class="fc-details-hero">
+    <div class="fc-details-hero-left">
+      <div class="fc-details-badge">
+        <i class="bi bi-person-vcard"></i>
+        Finance Chair Profile
+      </div>
+
+      <div class="fc-details-hero-main">
+        <div class="fc-details-hero-icon">
+          <i class="bi bi-person-badge-fill"></i>
+        </div>
+
+        <div class="fc-details-hero-copy">
+          <h1 class="fc-details-title">Finance Chair Details</h1>
+          <p class="fc-details-sub">
+            View account information, membership details, leadership details,
+            and quick access links for the Finance Chair panel.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-details-hero-right">
+      <a href="{% url 'finance_chair_dashboard' %}" class="fc-back-btn">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Dashboard</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- PROFILE PHOTO CARD -->
+  <section class="fc-profile-photo-card">
+    <div class="fc-profile-photo-wrap">
+      <div class="fc-profile-photo-ring">
+        {% if user_obj.profile_picture %}
+          <img src="{{ user_obj.profile_picture.url }}" alt="Profile Picture" class="fc-profile-photo-img">
+        {% elif passport_url %}
+          <img src="{{ passport_url }}" alt="Profile Picture" class="fc-profile-photo-img">
+        {% else %}
+          <img src="{% static 'images/user.png' %}" alt="Default Profile" class="fc-profile-photo-img">
+        {% endif %}
+      </div>
+
+      <div class="fc-profile-photo-text">
+        <h3>Profile Picture</h3>
+        <p>
+          Upload or change your account profile picture here.
+        </p>
+      </div>
+
+      <div class="fc-profile-photo-actions">
+        <a href="{% url 'finance_chair_upload_profile_picture' %}" class="fc-upload-btn">
+          <i class="bi bi-cloud-arrow-up-fill"></i>
+          <span>Upload Picture</span>
+        </a>
+
+        <a href="{% url 'finance_chair_upload_profile_picture' %}" class="fc-upload-btn fc-upload-btn-light">
+          <i class="bi bi-pencil-square"></i>
+          <span>Change Picture</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fc-details-grid">
+
+    <!-- ACCOUNT -->
+    <div class="fc-info-card">
+      <div class="fc-card-head">
+        <div class="fc-card-head-icon fc-card-blue">
+          <i class="bi bi-person-circle"></i>
+        </div>
+        <div>
+          <h2>Account Information</h2>
+          <p>Basic user account details</p>
+        </div>
+      </div>
+
+      <div class="fc-info-table">
+        {% for label, value in account_details.items %}
+          <div class="fc-info-row">
+            <div class="fc-info-label">{{ label }}</div>
+            <div class="fc-info-value">{{ value|safe }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- MEMBERSHIP -->
+    {% if membership_details %}
+    <div class="fc-info-card">
+      <div class="fc-card-head">
+        <div class="fc-card-head-icon fc-card-green">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <h2>Membership Details</h2>
+          <p>Church membership profile information</p>
+        </div>
+      </div>
+
+      <div class="fc-info-table">
+        {% for label, value in membership_details.items %}
+          <div class="fc-info-row">
+            <div class="fc-info-label">{{ label }}</div>
+            <div class="fc-info-value">{{ value|safe }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- LEADERSHIP -->
+    {% if leadership_details %}
+    <div class="fc-info-card fc-highlight-card">
+      <div class="fc-card-head">
+        <div class="fc-card-head-icon fc-card-amber">
+          <i class="bi bi-award-fill"></i>
+        </div>
+        <div>
+          <h2>Leadership Details</h2>
+          <p>Leadership and role information</p>
+        </div>
+      </div>
+
+      <div class="fc-info-table">
+        {% for label, value in leadership_details.items %}
+          <div class="fc-info-row">
+            <div class="fc-info-label">{{ label }}</div>
+            <div class="fc-info-value">{{ value|safe }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- QUICK LINKS -->
+    <div class="fc-info-card">
+      <div class="fc-card-head">
+        <div class="fc-card-head-icon fc-card-purple">
+          <i class="bi bi-grid-1x2-fill"></i>
+        </div>
+        <div>
+          <h2>Quick Links</h2>
+          <p>Jump to finance reporting pages</p>
+        </div>
+      </div>
+
+      <div class="fc-links-grid">
+        <a class="fc-link-chip" href="{% url 'finance_chair_offerings_report' %}">
+          <i class="bi bi-cash-stack"></i>
+          <span>Offerings</span>
+        </a>
+
+        <a class="fc-link-chip" href="{% url 'finance_chair_pledges_report' %}">
+          <i class="bi bi-journal-check"></i>
+          <span>Pledges</span>
+        </a>
+
+        <a class="fc-link-chip" href="{% url 'finance_chair_special_contributions_report' %}">
+          <i class="bi bi-bullseye"></i>
+          <span>Special Contributions</span>
+        </a>
+
+        <a class="fc-link-chip" href="{% url 'finance_chair_facility_renting_report' %}">
+          <i class="bi bi-building"></i>
+          <span>Facility Renting</span>
+        </a>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<style>
+  .fc-details-page{
+    max-width:1200px;
+    margin:0 auto;
+    padding:18px 16px 28px;
+  }
+
+  .fc-details-hero{
+    display:grid;
+    grid-template-columns:1.4fr auto;
+    gap:18px;
+    align-items:center;
+    padding:24px;
+    border-radius:26px;
+    background:
+      radial-gradient(900px 300px at 15% 0%, rgba(37,99,235,.10), transparent 55%),
+      radial-gradient(700px 260px at 90% 0%, rgba(14,165,233,.10), transparent 55%),
+      linear-gradient(180deg,#ffffff,#fbfdff);
+    border:1px solid rgba(148,163,184,.22);
+    box-shadow:0 14px 30px rgba(15,23,42,.08);
+    margin-bottom:18px;
+  }
+
+  .fc-details-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:16px;
+  }
+
+  .fc-details-hero-main{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+  }
+
+  .fc-details-hero-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    font-size:25px;
+    box-shadow:0 16px 28px rgba(37,99,235,.24);
+    flex:0 0 auto;
+  }
+
+  .fc-details-title{
+    margin:0 0 8px;
+    font-size:clamp(1.5rem,2.6vw,2rem);
+    font-weight:900;
+    line-height:1.15;
+    color:#0f172a;
+  }
+
+  .fc-details-sub{
+    margin:0;
+    color:#64748b;
+    font-size:15px;
+    line-height:1.7;
+    max-width:760px;
+  }
+
+  .fc-details-hero-right{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .fc-back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 16px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    text-decoration:none;
+    font-weight:800;
+    box-shadow:0 14px 24px rgba(37,99,235,.20);
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+
+  .fc-back-btn:hover{
+    transform:translateY(-1px);
+    color:#fff;
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+  }
+
+  .fc-profile-photo-card{
+    margin-bottom:18px;
+    background:#fff;
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:24px;
+    box-shadow:0 14px 30px rgba(15,23,42,.07);
+    padding:22px;
+  }
+
+  .fc-profile-photo-wrap{
+    display:grid;
+    grid-template-columns:150px 1fr auto;
+    gap:18px;
+    align-items:center;
+  }
+
+  .fc-profile-photo-ring{
+    width:150px;
+    height:150px;
+    padding:8px;
+    border-radius:999px;
+    background:linear-gradient(180deg,#ffffff,#f8fbff);
+    border:1px solid rgba(148,163,184,.22);
+    box-shadow:0 14px 30px rgba(15,23,42,.08);
+  }
+
+  .fc-profile-photo-img{
+    width:100%;
+    height:100%;
+    border-radius:999px;
+    object-fit:cover;
+    display:block;
+    border:3px solid #e2e8f0;
+  }
+
+  .fc-profile-photo-text h3{
+    margin:0 0 6px;
+    font-size:1.15rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fc-profile-photo-text p{
+    margin:0;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.7;
+    max-width:520px;
+  }
+
+  .fc-profile-photo-actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    align-items:flex-end;
+  }
+
+  .fc-upload-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 16px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    color:#fff;
+    text-decoration:none;
+    font-weight:800;
+    box-shadow:0 12px 22px rgba(21,128,61,.20);
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+
+  .fc-upload-btn:hover{
+    transform:translateY(-1px);
+    color:#fff;
+    background:linear-gradient(135deg,#15803d,#166534);
+  }
+
+  .fc-upload-btn-light{
+    background:#f8fafc;
+    color:#0f172a;
+    border:1px solid #e2e8f0;
+    box-shadow:none;
+  }
+
+  .fc-upload-btn-light:hover{
+    background:#eef5ff;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .fc-details-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+
+  .fc-info-card{
+    background:#fff;
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:24px;
+    box-shadow:0 14px 30px rgba(15,23,42,.07);
+    padding:20px;
+  }
+
+  .fc-highlight-card{
+    border:2px solid rgba(22,163,74,.42);
+    box-shadow:
+      0 14px 30px rgba(15,23,42,.07),
+      0 0 0 4px rgba(22,163,74,.08);
+  }
+
+  .fc-card-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+
+  .fc-card-head-icon{
+    width:50px;
+    height:50px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    flex:0 0 auto;
+    border:1px solid transparent;
+  }
+
+  .fc-card-blue{
+    background:#eff6ff;
+    color:#2563eb;
+    border-color:#bfdbfe;
+  }
+
+  .fc-card-green{
+    background:#f0fdf4;
+    color:#16a34a;
+    border-color:#bbf7d0;
+  }
+
+  .fc-card-amber{
+    background:#fff7ed;
+    color:#ea580c;
+    border-color:#fdba74;
+  }
+
+  .fc-card-purple{
+    background:#f5f3ff;
+    color:#7c3aed;
+    border-color:#ddd6fe;
+  }
+
+  .fc-card-head h2{
+    margin:0;
+    font-size:1.12rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fc-card-head p{
+    margin:4px 0 0;
+    font-size:13px;
+    color:#64748b;
+  }
+
+  .fc-info-table{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+
+  .fc-info-row{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:14px;
+    padding:12px 0;
+    border-bottom:1px solid #eef2f7;
+    align-items:start;
+  }
+
+  .fc-info-row:last-child{
+    border-bottom:none;
+    padding-bottom:0;
+  }
+
+  .fc-info-label{
+    font-weight:800;
+    color:#334155;
+    font-size:14px;
+  }
+
+  .fc-info-value{
+    color:#0f172a;
+    font-weight:700;
+    text-align:right;
+    word-break:break-word;
+    font-size:14px;
+  }
+
+  .fc-links-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+
+  .fc-link-chip{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 14px;
+    border-radius:18px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:800;
+    transition:.16s ease;
+    box-shadow:0 4px 12px rgba(15,23,42,.04);
+  }
+
+  .fc-link-chip i{
+    color:#2563eb;
+    font-size:18px;
+  }
+
+  .fc-link-chip:hover{
+    transform:translateY(-1px);
+    background:#eef5ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  @media (max-width: 992px){
+    .fc-details-hero{
+      grid-template-columns:1fr;
+      padding:20px;
+    }
+
+    .fc-details-hero-right{
+      justify-content:flex-start;
+    }
+
+    .fc-profile-photo-wrap{
+      grid-template-columns:1fr;
+      justify-items:center;
+      text-align:center;
+    }
+
+    .fc-profile-photo-actions{
+      align-items:center;
+      width:100%;
+    }
+
+    .fc-details-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .fc-details-page{
+      padding:12px 10px 22px;
+    }
+
+    .fc-details-hero{
+      padding:18px 14px;
+      border-radius:20px;
+      gap:14px;
+    }
+
+    .fc-details-badge{
+      font-size:11px;
+      padding:7px 10px;
+      margin-bottom:12px;
+    }
+
+    .fc-details-hero-main{
+      gap:12px;
+    }
+
+    .fc-details-hero-icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:20px;
+    }
+
+    .fc-details-title{
+      font-size:1.3rem;
+    }
+
+    .fc-details-sub{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .fc-back-btn{
+      width:100%;
+      justify-content:center;
+      padding:11px 14px;
+    }
+
+    .fc-profile-photo-card{
+      padding:16px 14px;
+      border-radius:20px;
+    }
+
+    .fc-profile-photo-ring{
+      width:118px;
+      height:118px;
+    }
+
+    .fc-profile-photo-text h3{
+      font-size:1rem;
+    }
+
+    .fc-profile-photo-text p{
+      font-size:13px;
+    }
+
+    .fc-upload-btn{
+      width:100%;
+      justify-content:center;
+      padding:11px 14px;
+    }
+
+    .fc-info-card{
+      border-radius:20px;
+      padding:16px 14px;
+    }
+
+    .fc-card-head{
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .fc-card-head-icon{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      font-size:18px;
+    }
+
+    .fc-card-head h2{
+      font-size:1rem;
+    }
+
+    .fc-card-head p{
+      font-size:12px;
+    }
+
+    .fc-info-row{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:11px 0;
+    }
+
+    .fc-info-label{
+      font-size:13px;
+    }
+
+    .fc-info-value{
+      text-align:left;
+      font-size:13px;
+    }
+
+    .fc-links-grid{
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .fc-link-chip{
+      border-radius:16px;
+      padding:12px 12px;
+      font-size:13px;
+    }
+
+    .fc-link-chip i{
+      font-size:17px;
+    }
+  }
+</style>
+{% endblock %}

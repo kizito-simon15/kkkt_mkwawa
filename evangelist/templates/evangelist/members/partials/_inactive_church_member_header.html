@@ -1,67 +1,128 @@
-<!-- Church Member List Header -->
-<div class="header-section">
-    <h2>👥 Inactive Church Member List</h2>
+<!-- ✅ Modern Header -->
+<div class="cmhead">
+  <div class="cmhead-left">
+    <div class="cmhead-badge cmhead-badge-bad">
+      <span class="dot"></span>
+      INACTIVE
+    </div>
+
+    <h2 class="cmhead-title">👥 Inactive Church Member List</h2>
+    <p class="cmhead-sub">Orodha ya washirika walio Inactive kwa ufuatiliaji na marekebisho.</p>
+  </div>
+
+  {# kama una button ya add kwa roles nyingine, unaweza kuifungua hapa #}
+  {# <a href="#" class="cmhead-btn"><i class="bi bi-plus-lg"></i> Add Member</a> #}
 </div>
 
-<!-- Styling for Header -->
 <style>
-    .header-section {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        max-width: 900px;
-        margin: 0 auto 20px auto; /* Centers content */
-        padding: 10px;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        text-align: center;
-        gap: 15px; /* Space between elements */
+  .cmhead{
+    --ink:#0f172a;
+    --mut:#475569;
+    --line: rgba(15,23,42,.10);
+    --card: #ffffff;
+    --shadow: 0 18px 40px rgba(2,6,23,.12);
+    --r: 18px;
+
+    max-width: 1100px;
+    margin: 0 auto 14px;
+    padding: 14px 14px;
+    border-radius: calc(var(--r) + 6px);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(900px 240px at 0% 0%, rgba(239,68,68,.14) 0%, transparent 55%),
+      radial-gradient(900px 240px at 100% 0%, rgba(59,130,246,.12) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.86));
+    box-shadow: var(--shadow);
+
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+  }
+
+  html[data-theme="dark"] .cmhead{
+    --ink:#e5e7eb;
+    --mut:#a3b2c7;
+    --line: rgba(255,255,255,.12);
+    --card: rgba(255,255,255,.08);
+    --shadow: 0 18px 44px rgba(0,0,0,.45);
+
+    background:
+      radial-gradient(900px 240px at 0% 0%, rgba(239,68,68,.22) 0%, transparent 55%),
+      radial-gradient(900px 240px at 100% 0%, rgba(59,130,246,.18) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+  }
+
+  .cmhead-left{ min-width:0; }
+
+  .cmhead-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 950;
+    font-size: 11px;
+    letter-spacing: .7px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.75);
+    color: var(--ink);
+  }
+  html[data-theme="dark"] .cmhead-badge{ background: rgba(255,255,255,.10); }
+
+  .cmhead-badge .dot{
+    width:10px;height:10px;border-radius:999px;display:inline-block;
+  }
+  .cmhead-badge-bad{
+    border-color: rgba(239,68,68,.25);
+  }
+  .cmhead-badge-bad .dot{
+    background: rgba(239,68,68,.95);
+    box-shadow: 0 0 0 4px rgba(239,68,68,.18);
+  }
+
+  .cmhead-title{
+    margin: 10px 0 4px;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 1000;
+    letter-spacing: -.2px;
+  }
+
+  .cmhead-sub{
+    margin: 0;
+    color: var(--mut);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.35;
+    max-width: 760px;
+  }
+
+  .cmhead-btn{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(34,197,94,.25);
+    background: rgba(34,197,94,.12);
+    color: var(--ink);
+    text-decoration:none;
+    font-weight: 950;
+    white-space: nowrap;
+    transition: transform .14s ease, background .14s ease;
+    height: fit-content;
+  }
+  .cmhead-btn:hover{ transform: translateY(-1px); background: rgba(34,197,94,.16); }
+  .cmhead-btn i{ font-size: 16px; }
+
+  @media (max-width: 768px){
+    .cmhead{
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 12px;
     }
-
-    /* Title Styling */
-    .header-section h2 {
-        font-size: 1.6rem;
-        font-weight: bold;
-        color: #007bff;
-        text-align: center;
-        flex-grow: 1;
-    }
-
-    /* Add Member Button */
-    .add-button {
-        font-size: 1rem;
-        font-weight: bold;
-        background: linear-gradient(130deg, #4caf50, #388e3c);
-        color: white;
-        padding: 10px 20px;
-        border-radius: 25px;
-        text-decoration: none;
-        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
-        transition: background 0.3s ease, transform 0.2s ease;
-        text-align: center;
-        white-space: nowrap;
-    }
-
-    .add-button:hover {
-        transform: scale(1.05);
-        background: linear-gradient(130deg, #45a049, #2e7d32);
-    }
-
-    /* Responsive Adjustments */
-    @media (max-width: 768px) {
-        .header-section {
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .header-section h2 {
-            font-size: 1.4rem;
-        }
-
-        .add-button {
-            font-size: 1rem;
-            padding: 8px 15px;
-            width: fit-content;
-        }
-    }
+    .cmhead-title{ font-size: 18px; }
+    .cmhead-btn{ width: 100%; justify-content: center; }
+  }
 </style>

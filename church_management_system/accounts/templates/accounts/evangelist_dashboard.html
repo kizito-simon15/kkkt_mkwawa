@@ -1,0 +1,674 @@
+{% extends 'evangelist_base.html' %}
+
+{% block title %}Evangelist Dashboard{% endblock %}
+
+{% block content %}
+
+{% url 'evangelist:dashboard' as evangelist_dashboard_url %}
+{% if not evangelist_dashboard_url %}{% url 'evangelist_dashboard' as evangelist_dashboard_url %}{% endif %}
+
+{% url 'evangelist:details' as evangelist_details_url %}
+{% if not evangelist_details_url %}{% url 'evangelist_upload_profile_picture' as evangelist_details_url %}{% endif %}
+
+{% url 'evangelist:leaders' as leaders_home_url %}
+{% if not leaders_home_url %}{% url 'evangelist_leaders_home' as leaders_home_url %}{% endif %}
+{% if not leaders_home_url %}{% url 'leaders_home' as leaders_home_url %}{% endif %}
+
+{% url 'evangelist:members' as members_home_url %}
+{% if not members_home_url %}{% url 'evangelist_members_home' as members_home_url %}{% endif %}
+{% if not members_home_url %}{% url 'members_home' as members_home_url %}{% endif %}
+
+{% url 'evangelist:posts' as posts_home_url %}
+{% if not posts_home_url %}{% url 'evangelist_news_home' as posts_home_url %}{% endif %}
+{% if not posts_home_url %}{% url 'news_home' as posts_home_url %}{% endif %}
+
+{% url 'evangelist:finance_dashboard' as finance_home_url %}
+{% if not finance_home_url %}{% url 'evangelist_finance_dashboard' as finance_home_url %}{% endif %}
+{% if not finance_home_url %}{% url 'finance_dashboard' as finance_home_url %}{% endif %}
+
+{% url 'evangelist:sms_home' as sms_home_url %}
+{% if not sms_home_url %}{% url 'evangelist_sms_home' as sms_home_url %}{% endif %}
+
+{% url 'evangelist:sms_compose' as sms_compose_url %}
+{% if not sms_compose_url %}{% url 'evangelist_sms_compose' as sms_compose_url %}{% endif %}
+
+{% url 'evangelist:sms_sent' as sms_sent_url %}
+{% if not sms_sent_url %}{% url 'evangelist_sms_sent' as sms_sent_url %}{% endif %}
+
+<div class="ev-modern-dashboard">
+  <div class="ev-modern-wrap">
+
+    <!-- HERO -->
+    <section class="ev-hero-card">
+      <div class="ev-hero-left">
+        <div class="ev-hero-badge">
+          <span class="ev-hero-dot"></span>
+          EVANGELIST DASHBOARD
+        </div>
+
+        <h1 class="ev-hero-title">
+          Hello {{ request.user.get_full_name|default:request.user.username }},
+          <span>welcome to your ministry dashboard</span>
+        </h1>
+
+        <p class="ev-hero-sub">
+          Access members, leaders, posts, finance records, and SMS communication tools from one modern workspace.
+        </p>
+
+        <!-- HIZI NDIYO ZENYE RANGI -->
+        <div class="ev-hero-actions">
+          <a href="{{ members_home_url|default:'#' }}" class="ev-mini-btn ev-mini-btn-theme {% if not members_home_url %}is-disabled{% endif %}">
+            <span class="ev-mini-icon"><i class="bi bi-people-fill"></i></span>
+            <span>Members</span>
+          </a>
+
+          <a href="{{ posts_home_url|default:'#' }}" class="ev-mini-btn ev-mini-btn-theme {% if not posts_home_url %}is-disabled{% endif %}">
+            <span class="ev-mini-icon"><i class="bi bi-megaphone-fill"></i></span>
+            <span>Posts</span>
+          </a>
+
+          <a href="{{ finance_home_url|default:'#' }}" class="ev-mini-btn ev-mini-btn-theme {% if not finance_home_url %}is-disabled{% endif %}">
+            <span class="ev-mini-icon"><i class="bi bi-cash-stack"></i></span>
+            <span>Finance</span>
+          </a>
+
+          <a href="{{ sms_home_url|default:'#' }}" class="ev-mini-btn ev-mini-btn-theme {% if not sms_home_url %}is-disabled{% endif %}">
+            <span class="ev-mini-icon"><i class="bi bi-chat-dots-fill"></i></span>
+            <span>SMS Center</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="ev-hero-right">
+        <div class="ev-hero-graphic">
+          <i class="bi bi-bar-chart-line-fill"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK CARDS -->
+    <section class="ev-stats-grid">
+      <a href="{{ evangelist_dashboard_url|default:'#' }}" class="ev-stat-card {% if not evangelist_dashboard_url %}is-disabled{% endif %}">
+        <div class="ev-stat-icon ev-stat-icon-theme"><i class="bi bi-house-door-fill"></i></div>
+        <div class="ev-stat-label">Home</div>
+        <div class="ev-stat-value">Dashboard</div>
+        <div class="ev-stat-desc">Open the main evangelist dashboard.</div>
+      </a>
+
+      <a href="{{ leaders_home_url|default:'#' }}" class="ev-stat-card {% if not leaders_home_url %}is-disabled{% endif %}">
+        <div class="ev-stat-icon ev-stat-icon-theme"><i class="bi bi-people-fill"></i></div>
+        <div class="ev-stat-label">Leaders</div>
+        <div class="ev-stat-value">View Leaders</div>
+        <div class="ev-stat-desc">Manage church leaders in your scope.</div>
+      </a>
+
+      <a href="{{ members_home_url|default:'#' }}" class="ev-stat-card {% if not members_home_url %}is-disabled{% endif %}">
+        <div class="ev-stat-icon ev-stat-icon-theme"><i class="bi bi-person-lines-fill"></i></div>
+        <div class="ev-stat-label">Members</div>
+        <div class="ev-stat-value">Browse Members</div>
+        <div class="ev-stat-desc">Access registered church members.</div>
+      </a>
+
+      <a href="{{ posts_home_url|default:'#' }}" class="ev-stat-card {% if not posts_home_url %}is-disabled{% endif %}">
+        <div class="ev-stat-icon ev-stat-icon-theme"><i class="bi bi-newspaper"></i></div>
+        <div class="ev-stat-label">Posts</div>
+        <div class="ev-stat-value">Manage Posts</div>
+        <div class="ev-stat-desc">Create and manage church updates.</div>
+      </a>
+
+      <a href="{{ finance_home_url|default:'#' }}" class="ev-stat-card {% if not finance_home_url %}is-disabled{% endif %}">
+        <div class="ev-stat-icon ev-stat-icon-theme"><i class="bi bi-cash-coin"></i></div>
+        <div class="ev-stat-label">Finance</div>
+        <div class="ev-stat-value">Open Finance</div>
+        <div class="ev-stat-desc">Manage pledges, offerings and support.</div>
+      </a>
+
+      <a href="{{ sms_home_url|default:'#' }}" class="ev-stat-card {% if not sms_home_url %}is-disabled{% endif %}">
+        <div class="ev-stat-icon ev-stat-icon-theme"><i class="bi bi-chat-dots-fill"></i></div>
+        <div class="ev-stat-label">SMS</div>
+        <div class="ev-stat-value">SMS Center</div>
+        <div class="ev-stat-desc">Send SMS and view replies from your street members.</div>
+      </a>
+    </section>
+
+    <!-- ACTION CARDS -->
+    <section class="ev-action-grid">
+      <a href="{{ evangelist_details_url|default:'#' }}" class="ev-action-card {% if not evangelist_details_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-card-list"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>Details</h3>
+            <p>View and manage your profile details</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="{{ posts_home_url|default:'#' }}" class="ev-action-card {% if not posts_home_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-megaphone-fill"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>Posts</h3>
+            <p>Manage your posts and announcements</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="{{ members_home_url|default:'#' }}" class="ev-action-card {% if not members_home_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-person-vcard-fill"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>Members</h3>
+            <p>Browse members directory</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="{{ finance_home_url|default:'#' }}" class="ev-action-card {% if not finance_home_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>Finance</h3>
+            <p>Manage pledges, offerings & contributions</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="{{ sms_home_url|default:'#' }}" class="ev-action-card {% if not sms_home_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-chat-dots-fill"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>SMS Center</h3>
+            <p>Open SMS dashboard and monitor communication</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="{{ sms_compose_url|default:'#' }}" class="ev-action-card {% if not sms_compose_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>Compose SMS</h3>
+            <p>Write and send a new message to your members</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="{{ sms_sent_url|default:'#' }}" class="ev-action-card {% if not sms_sent_url %}is-disabled{% endif %}">
+        <div class="ev-action-left">
+          <div class="ev-action-icon ev-action-icon-soft">
+            <i class="bi bi-send-check-fill"></i>
+          </div>
+          <div class="ev-action-text">
+            <h3>Sent SMS</h3>
+            <p>View SMS you have already sent</p>
+          </div>
+        </div>
+        <div class="ev-action-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+    </section>
+
+  </div>
+</div>
+
+<style>
+  .ev-modern-dashboard{
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#dbe4ef;
+    --shadow:0 16px 40px rgba(15,23,42,.10);
+    --shadow-soft:0 10px 24px rgba(15,23,42,.07);
+
+    --theme-1:#13a8c7;
+    --theme-2:#22b6d3;
+
+    --heading-blue:#0f2f6b;
+    --heading-blue-soft:#35598f;
+
+    background:linear-gradient(180deg,#f7f9fc 0%, #eef3f8 100%);
+    min-height:100%;
+    padding:18px 0 28px;
+  }
+
+  .ev-modern-wrap{
+    max-width:1220px;
+    margin:0 auto;
+    padding:0 16px;
+  }
+
+  .ev-hero-card{
+    display:grid;
+    grid-template-columns:minmax(0,1.45fr) 220px;
+    gap:20px;
+    align-items:center;
+    background:linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    border:1px solid var(--line);
+    border-radius:30px;
+    box-shadow:0 16px 36px rgba(15,23,42,.08);
+    padding:30px 30px;
+  }
+
+  .ev-hero-left{ min-width:0; }
+
+  .ev-hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 13px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #dbe7f3;
+    color:#334155;
+    font-size:.74rem;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .ev-hero-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#22c55e;
+    box-shadow:0 0 0 4px rgba(34,197,94,.16);
+  }
+
+  /* HAPA NDIYO HEADING PEKE YAKE IMEWEKEWA RANGI */
+  .ev-hero-title{
+    margin:18px 0 10px;
+    font-size:clamp(1.8rem, 3vw, 2.7rem);
+    line-height:1.08;
+    letter-spacing:-.04em;
+    font-weight:900;
+    color:var(--heading-blue);
+  }
+
+  .ev-hero-title span{
+    display:block;
+    margin-top:4px;
+    color:var(--heading-blue-soft);
+    font-weight:800;
+  }
+
+  .ev-hero-sub{
+    margin:0;
+    color:#64748b;
+    font-size:1rem;
+    line-height:1.75;
+    max-width:760px;
+  }
+
+  .ev-hero-actions{
+    margin-top:22px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .ev-mini-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 16px;
+    border-radius:18px;
+    text-decoration:none;
+    color:#fff;
+    font-weight:800;
+    box-shadow:0 12px 24px rgba(2,8,23,.08);
+    transition:.18s ease;
+    border:1px solid rgba(255,255,255,.12);
+  }
+
+  .ev-mini-btn:hover{
+    transform:translateY(-2px);
+    text-decoration:none;
+    color:#fff;
+  }
+
+  .ev-mini-btn-theme{
+    background:linear-gradient(135deg,var(--theme-1),var(--theme-2));
+  }
+
+  .ev-mini-btn-theme:hover{
+    background:linear-gradient(135deg,#1198b5,#1aaecb);
+  }
+
+  .ev-mini-icon{
+    width:36px;
+    height:36px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,.15);
+    color:#fff;
+    font-size:1rem;
+    flex:0 0 auto;
+    border:1px solid rgba(255,255,255,.10);
+  }
+
+  .ev-hero-right{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .ev-hero-graphic{
+    width:124px;
+    height:124px;
+    border-radius:32px;
+    border:1px solid #d7e2f0;
+    background:linear-gradient(180deg, #f8fbff, #eef4ff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+
+  .ev-hero-graphic i{
+    font-size:3rem;
+    color:#2ca8c7;
+  }
+
+  .ev-stats-grid{
+    margin-top:18px;
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:14px;
+  }
+
+  .ev-stat-card{
+    display:block;
+    text-decoration:none;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow-soft);
+    padding:16px;
+    transition:.16s ease;
+    color:var(--ink);
+    min-height:152px;
+  }
+
+  .ev-stat-card:hover{
+    transform:translateY(-3px);
+    text-decoration:none;
+    color:var(--ink);
+    box-shadow:0 16px 30px rgba(15,23,42,.11);
+    background:#fbfdff;
+  }
+
+  .ev-stat-icon{
+    width:44px;
+    height:44px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:1.08rem;
+    margin-bottom:12px;
+  }
+
+  .ev-stat-icon-theme{
+    background:linear-gradient(135deg,var(--theme-1),var(--theme-2));
+  }
+
+  .ev-stat-label{
+    font-size:.9rem;
+    color:#64748b;
+    font-weight:800;
+    margin-bottom:8px;
+  }
+
+  .ev-stat-value{
+    font-size:1.05rem;
+    font-weight:900;
+    color:#0f172a;
+    margin-bottom:8px;
+    line-height:1.25;
+  }
+
+  .ev-stat-desc{
+    font-size:.9rem;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  .ev-action-grid{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+
+  .ev-action-card{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    border-radius:22px;
+    box-shadow:0 14px 30px rgba(15,23,42,.08);
+    padding:18px;
+    text-decoration:none;
+    color:var(--ink);
+    transition:.18s ease;
+    min-height:108px;
+    border:1px solid var(--line);
+    background:#ffffff;
+  }
+
+  .ev-action-card:hover{
+    transform:translateY(-3px);
+    text-decoration:none;
+    color:var(--ink);
+    box-shadow:0 18px 34px rgba(15,23,42,.12);
+    background:#f8fbff;
+  }
+
+  .ev-action-left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+  }
+
+  .ev-action-icon{
+    width:56px;
+    height:56px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.35rem;
+    flex:0 0 auto;
+  }
+
+  .ev-action-icon-soft{
+    background:#eef6f8;
+    color:#0ea5c6;
+    border:1px solid #d7edf2;
+  }
+
+  .ev-action-text{
+    min-width:0;
+  }
+
+  .ev-action-text h3{
+    margin:0 0 4px;
+    font-size:1.08rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .ev-action-text p{
+    margin:0;
+    color:#64748b;
+    font-size:.94rem;
+    line-height:1.5;
+  }
+
+  .ev-action-arrow{
+    width:40px;
+    height:40px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#94a3b8;
+    font-size:1rem;
+    flex:0 0 auto;
+    transition:.18s ease;
+  }
+
+  .ev-action-card:hover .ev-action-arrow{
+    color:#0ea5c6;
+    border-color:#bfe7ee;
+    background:#f0fbfd;
+  }
+
+  .is-disabled{
+    pointer-events:none;
+    opacity:.58;
+    filter:grayscale(.15);
+  }
+
+  @media (max-width: 1199px){
+    .ev-stats-grid{
+      grid-template-columns:repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 991px){
+    .ev-hero-card{
+      grid-template-columns:1fr;
+      padding:24px 20px;
+    }
+
+    .ev-hero-right{
+      justify-content:flex-start;
+    }
+
+    .ev-stats-grid{
+      grid-template-columns:repeat(2, 1fr);
+    }
+
+    .ev-action-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .ev-modern-dashboard{
+      padding:12px 0 20px;
+    }
+
+    .ev-modern-wrap{
+      padding:0 10px;
+    }
+
+    .ev-hero-card{
+      padding:18px 14px;
+      border-radius:24px;
+      gap:14px;
+    }
+
+    .ev-hero-title{
+      margin:12px 0 8px;
+      font-size:1.5rem;
+    }
+
+    .ev-hero-sub{
+      font-size:.93rem;
+    }
+
+    .ev-hero-actions{
+      margin-top:16px;
+      gap:10px;
+    }
+
+    .ev-mini-btn{
+      width:100%;
+      justify-content:flex-start;
+      border-radius:16px;
+      padding:11px 13px;
+    }
+
+    .ev-hero-graphic{
+      width:86px;
+      height:86px;
+      border-radius:22px;
+    }
+
+    .ev-hero-graphic i{
+      font-size:2.2rem;
+    }
+
+    .ev-stats-grid{
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .ev-stat-card{
+      min-height:auto;
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .ev-action-grid{
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .ev-action-card{
+      border-radius:18px;
+      padding:14px;
+      min-height:auto;
+    }
+
+    .ev-action-icon{
+      width:50px;
+      height:50px;
+      border-radius:16px;
+      font-size:1.2rem;
+    }
+
+    .ev-action-text h3{
+      font-size:1rem;
+    }
+
+    .ev-action-text p{
+      font-size:.9rem;
+    }
+
+    .ev-action-arrow{
+      width:36px;
+      height:36px;
+      border-radius:12px;
+    }
+  }
+</style>
+
+{% endblock %}

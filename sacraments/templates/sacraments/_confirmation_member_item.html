@@ -1,73 +1,239 @@
 {% load static %}
 
-<li class="member-item" 
-    data-confirmation-date="{{ member.date_confirmed|date:'Y-m-d' }}" 
-    data-gender="{{ member.gender }}"
-    data-status="{{ member.status }}"
-    style="display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #ddd; transition: background 0.3s ease; justify-content: space-between;">
+<style>
+  /* ===== Clean + Wide Confirmation Member Row (no layer) ===== */
+  .cm-item{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
 
-    <!-- Member Passport -->
-    {% if member.passport %}
-        <img src="{{ member.passport.url }}" 
-             alt="Member Passport" 
-             style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 15px;">
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --ok:#16a34a;
+    --bad:#dc2626;
+
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    padding: 10px 6px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+
+    transition: background .15s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .cm-item:hover{ background: rgba(37,99,235,.04); }
+
+  /* Avatar */
+  .cm-avatar{
+    width:52px; height:52px;
+    border-radius:16px;
+    object-fit:cover;
+    border: 1px solid rgba(2,6,23,.10);
+    background:#f1f5f9;
+    flex:0 0 auto;
+  }
+
+  /* Main */
+  .cm-main{ flex:1 1 auto; min-width:0; }
+  .cm-name{
+    font-weight:950;
+    color:var(--ink);
+    font-size:15.5px;
+    letter-spacing:.2px;
+    min-width:0;
+  }
+  .cm-name .txt{
+    display:block;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  /* Badges under name */
+  .cm-badges{
+    margin-top:6px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  /* Blue badge (NO ICON) */
+  .cm-badge{
+    display:inline-flex;
+    align-items:center;
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:950;
+    font-size:12px;
+    color:#fff;
+    background: linear-gradient(135deg, var(--blue), var(--blue2));
+    white-space:nowrap;
+  }
+
+  /* Status pill (NO ICON) */
+  .cm-status{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:950;
+    font-size:12px;
+    white-space:nowrap;
+    border:1px solid rgba(2,6,23,.08);
+    background:#f8fafc;
+    color:rgba(15,23,42,.88);
+  }
+  .cm-dot{ width:10px; height:10px; border-radius:999px; display:inline-block; }
+  .cm-status.active .cm-dot{ background: var(--ok); box-shadow:0 0 0 4px rgba(22,163,74,.12); }
+  .cm-status.inactive .cm-dot{ background: var(--bad); box-shadow:0 0 0 4px rgba(220,38,38,.12); }
+
+  /* Meta chips */
+  .cm-meta{
+    margin-top:8px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    color:var(--mut);
+    font-weight:850;
+    font-size:12.5px;
+  }
+  .cm-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:12px;
+    background:#f8fafc;
+    border:1px solid rgba(2,6,23,.06);
+    white-space:nowrap;
+  }
+
+  /* Actions */
+  .cm-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    flex:0 0 auto;
+  }
+  .cm-ico{
+    width:40px; height:40px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    border:1px solid rgba(2,6,23,.08);
+    background:#fff;
+    transition:.15s ease;
+    color:#0b1220;
+    font-size:16px;
+  }
+  .cm-ico:hover{ transform: translateY(-1px); }
+
+  .cm-ico.view{ color:var(--blue); background:rgba(37,99,235,.06); border-color:rgba(37,99,235,.18); }
+  .cm-ico.down{ color:var(--ok); background:rgba(22,163,74,.06); border-color:rgba(22,163,74,.18); }
+  .cm-ico.edit{ color:#b45309; background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.25); }
+  .cm-ico.del{ color:#dc2626; background:rgba(220,38,38,.06); border-color:rgba(220,38,38,.18); }
+
+  .cm-no-cert{
+    font-weight:950;
+    font-size:12px;
+    color:#b91c1c;
+    background:rgba(220,38,38,.08);
+    border:1px solid rgba(220,38,38,.18);
+    padding:6px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  /* ✅ Mobile: panua + stack actions chini */
+  @media (max-width: 768px){
+    .cm-item{
+      align-items:flex-start;
+      flex-wrap:wrap;
+      gap:10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .cm-avatar{ width:50px; height:50px; border-radius:14px; }
+    .cm-main{ flex: 1 1 calc(100% - 62px); min-width: 0; }
+
+    .cm-name .txt{ white-space:normal; overflow:visible; text-overflow:clip; }
+
+    .cm-actions{
+      width:100%;
+      justify-content:flex-end;
+      gap:8px;
+      padding-left: 62px;
+      flex-wrap:wrap;
+    }
+  }
+
+  @media (max-width: 420px){
+    .cm-actions{ padding-left: 0; justify-content:flex-start; }
+    .cm-chip{ white-space:normal; }
+  }
+</style>
+
+<li class="cm-item member-item"
+    data-confirmation-date="{{ member.date_confirmed|date:'Y-m-d' }}"
+    data-gender="{{ member.gender }}"
+    data-status="{{ member.status }}">
+
+  <!-- Avatar -->
+  {% if member.passport %}
+    <img src="{{ member.passport.url }}" alt="Member Passport" class="cm-avatar">
+  {% else %}
+    <img src="{% static 'images/user.png' %}" alt="Default Avatar" class="cm-avatar">
+  {% endif %}
+
+  <!-- Main -->
+  <div class="cm-main">
+    <div class="cm-name" title="{{ member.full_name }}">
+      <span class="txt">{{ member.full_name }}</span>
+    </div>
+
+    <!-- Badges (NO ICONS) -->
+    <div class="cm-badges">
+      <span class="cm-badge" title="Confirmed Member">Confirmation</span>
+
+      {% if member.status == "Active" %}
+        <span class="cm-status active" title="Active Member"><span class="cm-dot"></span> Active</span>
+      {% else %}
+        <span class="cm-status inactive" title="Inactive Member"><span class="cm-dot"></span> Inactive</span>
+      {% endif %}
+    </div>
+
+    <div class="cm-meta">
+      <span class="cm-chip">📅 {{ member.date_confirmed|date:"F d, Y" }}</span>
+      <span class="cm-chip">⏳ {{ member.time_since_confirmation }}</span>
+    </div>
+  </div>
+
+  <!-- Certificate + Actions -->
+  <div class="cm-actions">
+    {% if member.confirmation_certificate and member.confirmation_certificate.url %}
+      <a class="cm-ico view" href="{{ member.confirmation_certificate.url }}" target="_blank" rel="noopener"
+         title="View Certificate">📄</a>
+      <a class="cm-ico down" href="{{ member.confirmation_certificate.url }}" download
+         title="Download Certificate">⬇️</a>
     {% else %}
-        <img src="{% static 'images/user.png' %}" 
-             alt="Default Avatar" 
-             style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 15px;">
+      <span class="cm-no-cert" title="No Certificate">No Cert</span>
     {% endif %}
 
-    <!-- Member Info -->
-    <div style="flex-grow: 1;">
-        <div class="member-name" style="font-size: 16px; font-weight: bold; display: flex; align-items: center;">
-            {{ member.full_name }}
-            {% if member.status == "Active" %}
-                <span style="color: #25D366; font-size: 18px; margin-left: 6px;" title="Active Member">✔️</span>
-            {% else %}
-                <span style="color: red; font-size: 18px; margin-left: 6px;" title="Inactive Member">❌</span>
-            {% endif %}
-        </div>
-        <div style="font-size: 14px; color: gray;">📅 {{ member.date_confirmed|date:"F d, Y" }}</div>
-        <div style="font-size: 14px; color: gray;">⏳ {{ member.time_since_confirmation }}</div>
-    </div>
+    <a class="cm-ico edit" href="{% url 'update_confirmation_member' member.id %}" title="Update Member">✏️</a>
 
-    <!-- Icons: View, Update, Delete -->
-    <div style="display: flex; align-items: center; gap: 8px;">
-
-        <!-- View Certificate -->
-        {% if member.confirmation_certificate and member.confirmation_certificate.url %}
-            <a href="{{ member.confirmation_certificate.url }}" target="_blank"
-               title="View Certificate" 
-               style="font-size: 18px; color: #007bff; text-decoration: none;">
-                📄 <!-- Unicode document icon -->
-            </a>
-
-            <!-- Download Certificate -->
-            <a href="{{ member.confirmation_certificate.url }}" 
-               title="Download Certificate" 
-               style="font-size: 18px; color: #28a745; text-decoration: none;" 
-               download>
-                ⬇️ <!-- Unicode download icon -->
-            </a>
-        {% else %}
-            <p style="font-size: 12px; color: red; margin-left: 10px;">⚠️ No Certificate</p>
-        {% endif %}
-
-        <!-- Update Confirmation Member -->
-        <a href="{% url 'update_confirmation_member' member.id %}" 
-           title="Update Member" 
-           style="font-size: 18px; color: #f0ad4e; text-decoration: none;">
-            ✏️ <!-- Unicode edit icon -->
-        </a>
-
-        <!-- Delete Confirmation Member -->
-        <a href="{% url 'delete_confirmation_member' member.id %}" 
-           title="Delete Member" 
-           style="font-size: 18px; color: red; text-decoration: none;"
-           onclick="return confirm('⚠️ Are you sure you want to delete {{ member.full_name }}? This action cannot be undone!');">
-            🗑️ <!-- Trash Bin Icon -->
-        </a>
-
-    </div>
+    <a class="cm-ico del" href="{% url 'delete_confirmation_member' member.id %}" title="Delete Member"
+       onclick="return confirm('⚠️ Are you sure you want to delete {{ member.full_name }}? This action cannot be undone!');">🗑️</a>
+  </div>
 
 </li>

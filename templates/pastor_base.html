@@ -1,178 +1,798 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="{% static 'manifest.json' %}">
-    <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
-    <meta name="theme-color" content="#007bff">
+  <!-- PWA -->
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
+  <meta name="theme-color" content="#0b1730">
 
-    <title>{% block title %}KKKT Mkwawa - Pastor{% endblock title %}</title>
+  <title>{% block title %}KKKT Mkwawa - Pastor{% endblock title %}</title>
 
-    <!-- Include global styles -->
-    {% include 'partials/pastor_styles.html' %}
-    {% block styles %}{% endblock styles %}
+  {% include 'partials/pastor_styles.html' %}
+  {% block styles %}{% endblock styles %}
 
-    <style>
-        body {
-            margin: 0 !important;
-            /* Minimal top padding so content is close to the translator bar */
-            padding-top: 5px !important;
-            /* Keep bottom padding if you have a bottom bar (e.g., 50px) */
-            padding-bottom: 50px !important;
-        }
+  <!-- Font + Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-        .container,
-        .main-content {
-            display: block !important;
-            min-height: auto !important;
-            margin: 0 auto !important;
-        }
+  {% url 'pastor_dashboard' as PASTOR_HOME_URL %}
 
-        /*
-         * Hide everything from this base template in print mode:
-         * Google Translate, topbar, bottombar, sidebar, Add to Home Screen, etc.
-         */
-        @media print {
-            #google_translate_element,
-            .topbar,
-            .bottombar,
-            .sidebar,
-            #installButton,
-            /* Google Translate frames & classes */
-            .goog-te-banner-frame,
-            .goog-te-menu-frame,
-            .skiptranslate,
-            .goog-te-menu2,
-            #goog-gt-tt {
+  <style>
+    :root{
+      --tb-h: 56px;
+      --bb-h: 56px;
+      --sb-w: 268px;
+      --safe-top: env(safe-area-inset-top);
+      --shadow: 0 14px 32px rgba(0,0,0,.35);
+    }
 
-                display: none !important;
-                visibility: hidden !important;
-                height: 0 !important;
-                width: 0 !important;
-                overflow: hidden !important;
-            }
-        }
-    </style>
+    html,body{height:100%}
+    *{box-sizing:border-box}
+
+    body{
+      margin:0 !important;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:#f5f7fb;
+      color:#0f172a;
+      padding-top: var(--tb-h) !important;
+      padding-bottom: calc(var(--bb-h) + 10px) !important;
+    }
+
+    /* ===================== TOPBAR ===================== */
+    .pt-topbar{
+      position: fixed !important;
+      top: 0 !important;
+      left: 0;
+      right: 0;
+      z-index: 10000;
+      min-height: calc(56px + var(--safe-top));
+      padding-top: calc(8px + var(--safe-top));
+      padding-left: 12px;
+      padding-right: 12px;
+      padding-bottom: 8px;
+      background: linear-gradient(90deg, #2b3158 0%, #2a2f55 40%, #2f3f86 70%, #5f7cff 100%);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 14px 28px rgba(0,0,0,.18);
+      display:flex;
+      align-items:center;
+    }
+
+    .pt-topbar::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(900px 220px at 10% 0%, rgba(255,255,255,.10) 0%, transparent 60%),
+        radial-gradient(700px 240px at 90% 0%, rgba(255,255,255,.08) 0%, transparent 65%);
+      pointer-events:none;
+      opacity:.75;
+    }
+
+    .pt-topbar-inner{
+      position: relative;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .pt-topbar-left{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pt-topbar-right{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .pt-pill{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(7, 12, 26, .45);
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      min-width: 0;
+    }
+
+    .pt-icon-btn{
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(7, 12, 26, .42);
+      color: #fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition: .15s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      flex: 0 0 auto;
+      text-decoration:none;
+    }
+
+    .pt-icon-btn:hover{
+      background: rgba(255,255,255,.14);
+      transform: translateY(-1px);
+      color:#fff;
+      text-decoration:none;
+    }
+
+    .pt-icon-btn i{ font-size: 18px; }
+
+    .pt-app{
+      text-decoration:none;
+      color:#fff;
+    }
+
+    .pt-app.pt-pill{
+      gap: 10px;
+      flex: 1;
+      overflow:hidden;
+    }
+
+    .pt-app-logo{
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+
+    .pt-app-logo img{
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .pt-app-txt{
+      line-height:1.05;
+      min-width:0;
+      overflow:hidden;
+    }
+
+    .pt-app-name{
+      font-weight: 900;
+      font-size: 12.5px;
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pt-role-pill{
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.18);
+      letter-spacing: .6px;
+      flex: 0 0 auto;
+    }
+
+    .pt-app-sub{
+      font-size: 11px;
+      color: rgba(255,255,255,.68);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pt-search{
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .pt-search.pt-pill{
+      gap: 8px;
+      padding: 0 12px;
+    }
+
+    .pt-search i{
+      color: rgba(255,255,255,.70);
+      font-size: 14px;
+    }
+
+    .pt-search input{
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 12.5px;
+      padding: 0 4px;
+      min-width: 0;
+    }
+
+    .pt-search input::placeholder{
+      color: rgba(255,255,255,.55);
+    }
+
+    .pt-meta.pt-pill{
+      height: 38px;
+      padding: 0 12px;
+      font-size: 11px;
+      color: rgba(255,255,255,.82);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      max-width: 320px;
+    }
+
+    .pt-meta .pt-meta-short{
+      display:none;
+    }
+
+    /* ===================== TRANSLATE ICON ===================== */
+    .pt-translate-wrap{
+      position:relative;
+      flex:0 0 auto;
+    }
+
+    .pt-translate-menu{
+      position:absolute;
+      top:calc(100% + 10px);
+      right:0;
+      min-width:160px;
+      padding:8px;
+      border-radius:16px;
+      background:rgba(11, 23, 48, .96);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 18px 36px rgba(0,0,0,.28);
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      display:none;
+      z-index:10020;
+    }
+
+    .pt-translate-menu.show{
+      display:block;
+    }
+
+    .pt-lang-btn{
+      width:100%;
+      border:none;
+      background:transparent;
+      color:#fff;
+      text-align:left;
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+
+    .pt-lang-btn:hover{
+      background:rgba(255,255,255,.10);
+    }
+
+    .pt-google-holder{
+      position:fixed;
+      left:-9999px;
+      top:-9999px;
+      width:1px;
+      height:1px;
+      opacity:0;
+      overflow:hidden;
+      pointer-events:none;
+    }
+
+    .goog-te-banner-frame,
+    .goog-te-menu-frame,
+    .skiptranslate,
+    .goog-te-menu2,
+    #goog-gt-tt{
+      display:none !important;
+    }
+
+    /* ===================== SHELL ===================== */
+    .pt-shell{
+      display:flex;
+      width:100%;
+      min-height: calc(100vh - (var(--tb-h) + var(--bb-h)));
+    }
+
+    .pt-sidebar{
+      width: var(--sb-w);
+      position: fixed;
+      left: 0;
+      top: var(--tb-h);
+      height: calc(100vh - var(--tb-h));
+      z-index: 9998;
+      background:
+        radial-gradient(1200px 800px at 0% 0%, rgba(76,90,160,.35) 0%, transparent 55%),
+        linear-gradient(180deg, #0b1730 0%, #0a1326 100%);
+      border-right: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 16px 40px rgba(0,0,0,.18);
+      overflow: hidden;
+      transition: transform .22s ease;
+    }
+
+    @supports (height: 100dvh){
+      .pt-shell{
+        min-height: calc(100dvh - (var(--tb-h) + var(--bb-h)));
+      }
+      .pt-sidebar{
+        height: calc(100dvh - var(--tb-h));
+      }
+    }
+
+    .pt-sidebar-inner{
+      height: 100%;
+      overflow-y: auto;
+      padding: 12px 10px 16px;
+    }
+
+    .pt-main{
+      margin-left: var(--sb-w);
+      width: 100%;
+      padding: 14px 14px 24px;
+      transition: margin-left .22s ease;
+    }
+
+    @media (min-width: 992px){
+      body.pt-collapsed .pt-sidebar{
+        transform: translateX(-102%);
+      }
+      body.pt-collapsed .pt-main{
+        margin-left: 0;
+      }
+    }
+
+    .pt-overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 9997;
+      display:none;
+    }
+
+    .pt-overlay.show{
+      display:block;
+    }
+
+    /* ===================== MOBILE ===================== */
+    @media (max-width: 991px){
+      .pt-topbar-inner{
+        display:grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "left right"
+          "search meta";
+        gap: 8px;
+        align-items:center;
+      }
+
+      .pt-topbar-left{
+        grid-area:left;
+      }
+
+      .pt-topbar-right{
+        grid-area:right;
+        justify-self:end;
+        padding-left:6px;
+        gap:8px;
+      }
+
+      .pt-search{
+        grid-area:search;
+        max-width:none;
+        width:100%;
+      }
+
+      .pt-meta{
+        grid-area:meta;
+        width:100%;
+        max-width:none;
+      }
+
+      .pt-pill{
+        height:34px;
+        padding:0 10px;
+        gap:8px;
+      }
+
+      .pt-icon-btn{
+        width:34px;
+        height:34px;
+      }
+
+      .pt-icon-btn i{
+        font-size:17px;
+      }
+
+      .pt-app.pt-pill{
+        padding:6px 10px;
+        height:auto;
+        overflow:visible;
+      }
+
+      .pt-app-sub{
+        display:none;
+      }
+
+      .pt-meta .pt-meta-full{
+        display:none;
+      }
+
+      .pt-meta .pt-meta-short{
+        display:inline;
+      }
+
+      .pt-meta{
+        max-width:170px;
+        justify-content:center;
+      }
+
+      .pt-sidebar{
+        transform: translateX(-102%);
+        width: 86vw;
+        max-width: 330px;
+        border-right: 0;
+        border-top-right-radius: 18px;
+        border-bottom-right-radius: 18px;
+      }
+
+      .pt-sidebar.open{
+        transform: translateX(0);
+      }
+
+      .pt-main{
+        margin-left:0;
+      }
+    }
+
+    @media (max-width: 420px){
+      .pt-role-pill{
+        display:none;
+      }
+
+      .pt-app-name{
+        font-size:12px;
+      }
+
+      .pt-pill{
+        height:32px;
+        padding:0 9px;
+      }
+
+      .pt-search input{
+        font-size:11.5px;
+      }
+
+      .pt-meta.pt-pill{
+        font-size:11.5px;
+      }
+
+      .pt-meta{
+        max-width:150px;
+      }
+    }
+
+    @media print{
+      .pt-topbar,
+      .pt-sidebar,
+      .pt-overlay,
+      .bottombar,
+      #installButton,
+      #google_translate_element,
+      .goog-te-banner-frame,
+      .goog-te-menu-frame,
+      .skiptranslate,
+      .goog-te-menu2,
+      #goog-gt-tt{
+        display:none !important;
+        visibility:hidden !important;
+      }
+
+      body{
+        padding:0 !important;
+        margin:0 !important;
+        background:#fff !important;
+      }
+
+      .pt-main{
+        margin:0 !important;
+        padding:0 !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
-    <!-- GOOGLE TRANSLATE BAR AT TOP -->
-    <div id="google_translate_element" style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 9999;
-        background: #f8f9fa;
-        text-align: center;
-        border-bottom: 1px solid #ddd;
-        padding: 5px 0;
-    "></div>
+  {% block topbar %}
+  <header class="pt-topbar" role="banner">
+    <div class="pt-topbar-inner">
 
-    <!-- Topbar block -->
-    {% block topbar %}
-        {% include 'partials/pastor_topbar.html' %}
-    {% endblock topbar %}
+      <div class="pt-topbar-left">
+        <button class="pt-icon-btn" type="button" id="ptMenuBtn" aria-label="Toggle sidebar" title="Menu">
+          <i id="ptMenuIcon" class="bi bi-list"></i>
+        </button>
 
-    <div class="container">
-        <!-- Sidebar block -->
-        {% block sidebar %}
-            {% include 'partials/pastor_sidebar.html' %}
-        {% endblock sidebar %}
+        <a class="pt-app pt-pill" href="{{ PASTOR_HOME_URL|default:'#' }}">
+          <span class="pt-app-logo">
+            <img src="{% static 'images/church.png' %}" alt="Logo">
+          </span>
 
-        <!-- Main content block -->
-        {% block content %}{% endblock content %}
+          <span class="pt-app-txt">
+            <div class="pt-app-name">
+              KKKT Mkwawa
+              <span class="pt-role-pill">PASTOR</span>
+            </div>
+            <div class="pt-app-sub">Pastor console</div>
+          </span>
+        </a>
+      </div>
+
+      <form class="pt-search pt-pill" method="get" action="">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" placeholder="Search..." aria-label="Search">
+      </form>
+
+      <div class="pt-topbar-right">
+        <div class="pt-translate-wrap">
+          <button class="pt-icon-btn" type="button" id="ptTranslateBtn" title="Translate" aria-label="Translate">
+            <i class="bi bi-translate"></i>
+          </button>
+
+          <div class="pt-translate-menu" id="ptTranslateMenu">
+            <button type="button" class="pt-lang-btn" data-lang="en">English</button>
+            <button type="button" class="pt-lang-btn" data-lang="sw">Swahili</button>
+            <button type="button" class="pt-lang-btn" data-lang="fr">French</button>
+          </div>
+        </div>
+
+        {% block topbar_actions %}
+        <a class="pt-icon-btn" href="#" title="Notifications" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+        </a>
+        <a class="pt-icon-btn" href="#" title="Profile" aria-label="Profile">
+          <i class="bi bi-person"></i>
+        </a>
+        {% endblock topbar_actions %}
+      </div>
+
+      <div class="pt-meta pt-pill">
+        <span class="pt-meta-short">Today • 2026</span>
+        <span class="pt-meta-full">{% block topbar_meta %}Today • 2026{% endblock topbar_meta %}</span>
+      </div>
+
     </div>
+  </header>
+  {% endblock topbar %}
 
-    <!-- Bottombar block -->
-    {% block bottombar %}
-        {% include 'partials/pastor_bottombar.html' %}
-    {% endblock bottombar %}
+  <!-- hidden google holder -->
+  <div id="google_translate_element" class="pt-google-holder"></div>
 
-    <!-- Add to Home Screen Button -->
-    <button id="installButton" style="
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background-color: #007bff;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        cursor: pointer;
-        font-size: 14px;
-        z-index: 9999;
-        transition: background 0.3s;
-    ">📲 Add to Home Screen</button>
+  <div id="ptOverlay" class="pt-overlay"></div>
 
-    <!-- Include global scripts -->
-    {% include 'partials/pastor_scripts.html' %}
+  <div class="pt-shell">
+    <aside id="ptSidebar" class="pt-sidebar" aria-label="Sidebar">
+      <div class="pt-sidebar-inner">
+        {% block sidebar %}
+          {% include 'partials/pastor_sidebar.html' %}
+        {% endblock sidebar %}
+      </div>
+    </aside>
 
-    <!-- Additional Scripts -->
-    {% block scripts %}
-        <script>
-            // PWA Service Worker Registration
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('{% static "service-worker.js" %}')
-                        .then(function(registration) {
-                            console.log('✅ Service Worker registered:', registration.scope);
-                        })
-                        .catch(function(err) {
-                            console.log('❌ Service Worker registration failed:', err);
-                        });
-                });
-            }
+    <main class="pt-main" role="main">
+      {% block content %}{% endblock content %}
+    </main>
+  </div>
 
-            // Add to Home Screen Button Logic
-            let deferredPrompt;
-            const installButton = document.getElementById('installButton');
+  {% block bottombar %}
+    {% include 'partials/pastor_bottombar.html' %}
+  {% endblock bottombar %}
 
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                installButton.style.display = 'block'; // Show button when app is installable
-            });
+  <button id="installButton" style="
+    display:none; position:fixed; bottom:20px; right:20px;
+    background-color:#007bff; color:white; padding:12px 20px;
+    border:none; border-radius:10px; box-shadow:0 10px 18px rgba(0,0,0,0.2);
+    cursor:pointer; font-size:14px; z-index:9999;
+  ">📲 Add to Home Screen</button>
 
-            installButton.addEventListener('click', () => {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    deferredPrompt.userChoice.then((choiceResult) => {
-                        if (choiceResult.outcome === 'accepted') {
-                            console.log('✅ App installed successfully.');
-                        } else {
-                            console.log('❌ App installation dismissed.');
-                        }
-                        installButton.style.display = 'none';
-                        deferredPrompt = null;
-                    });
-                }
-            });
+  {% include 'partials/pastor_scripts.html' %}
 
-            window.addEventListener('appinstalled', () => {
-                console.log('📲 App is already installed!');
-                installButton.style.display = 'none';
-            });
-        </script>
+  {% block scripts %}
+  <script>
+    (function(){
+      const tb = document.querySelector('.pt-topbar');
 
-        <!-- GOOGLE TRANSLATE SCRIPT -->
-        <script>
-            function googleTranslateElementInit() {
-                new google.translate.TranslateElement({
-                    pageLanguage: 'en',
-                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-                }, 'google_translate_element');
-            }
-        </script>
-        <script 
-            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-            type="text/javascript">
-        </script>
-    {% endblock scripts %}
+      const setHeights = () => {
+        if (tb){
+          const th = Math.ceil(tb.getBoundingClientRect().height || 56);
+          document.documentElement.style.setProperty('--tb-h', th + 'px');
+        }
+      };
+
+      setHeights();
+
+      try{
+        const ro = new ResizeObserver(setHeights);
+        if (tb) ro.observe(tb);
+      }catch(e){
+        window.addEventListener('resize', setHeights);
+        setTimeout(setHeights, 800);
+      }
+    })();
+
+    (function(){
+      const btn = document.getElementById("ptMenuBtn");
+      const icon = document.getElementById("ptMenuIcon");
+      const sidebar = document.getElementById("ptSidebar");
+      const overlay = document.getElementById("ptOverlay");
+      const body = document.body;
+
+      function openMobile(){
+        if (!sidebar) return;
+        sidebar.classList.add("open");
+        if (overlay) overlay.classList.add("show");
+        body.style.overflow = "hidden";
+        if (icon) icon.className = "bi bi-x-lg";
+      }
+
+      function closeMobile(){
+        if (!sidebar) return;
+        sidebar.classList.remove("open");
+        if (overlay) overlay.classList.remove("show");
+        body.style.overflow = "";
+        if (icon) icon.className = "bi bi-list";
+      }
+
+      function setDesktopCollapsed(v){
+        body.classList.toggle("pt-collapsed", !!v);
+        try { localStorage.setItem("ptSidebarCollapsed", v ? "1" : "0"); } catch(e){}
+        if (icon) icon.className = v ? "bi bi-layout-sidebar-inset" : "bi bi-list";
+      }
+
+      function restoreState(){
+        if (window.innerWidth >= 992){
+          let saved = "0";
+          try { saved = localStorage.getItem("ptSidebarCollapsed") || "0"; } catch(e){}
+          setDesktopCollapsed(saved === "1");
+          closeMobile();
+        } else {
+          body.classList.remove("pt-collapsed");
+          closeMobile();
+        }
+      }
+
+      if (btn){
+        btn.addEventListener("click", function(){
+          if (window.innerWidth >= 992){
+            setDesktopCollapsed(!body.classList.contains("pt-collapsed"));
+            return;
+          }
+          if (sidebar && sidebar.classList.contains("open")) closeMobile();
+          else openMobile();
+        });
+      }
+
+      if (overlay){ overlay.addEventListener("click", closeMobile); }
+      window.addEventListener("keydown", (e)=>{ if(e.key==="Escape") closeMobile(); });
+      window.addEventListener("resize", restoreState);
+      restoreState();
+    })();
+
+    (function(){
+      const translateBtn = document.getElementById("ptTranslateBtn");
+      const translateMenu = document.getElementById("ptTranslateMenu");
+
+      function closeTranslateMenu() {
+        if (translateMenu) translateMenu.classList.remove("show");
+      }
+
+      if (translateBtn && translateMenu) {
+        translateBtn.addEventListener("click", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          translateMenu.classList.toggle("show");
+        });
+
+        document.addEventListener("click", function(e){
+          if (!translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
+            closeTranslateMenu();
+          }
+        });
+      }
+
+      function setCookie(name, value, days) {
+        const expires = new Date(Date.now() + days * 86400000).toUTCString();
+        document.cookie = name + "=" + value + "; expires=" + expires + "; path=/";
+      }
+
+      function translateTo(lang) {
+        const value = "/en/" + lang;
+        setCookie("googtrans", value, 365);
+        document.cookie = "googtrans=" + value + "; path=/";
+        document.cookie = "googtrans=" + value + "; domain=" + window.location.hostname + "; path=/";
+        closeTranslateMenu();
+        window.location.reload();
+      }
+
+      document.addEventListener("click", function(e){
+        const btn = e.target.closest(".pt-lang-btn");
+        if (!btn) return;
+        const lang = btn.getAttribute("data-lang");
+        if (!lang) return;
+        translateTo(lang);
+      });
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('{% static "service-worker.js" %}')
+          .then(reg => console.log('✅ Service Worker registered:', reg.scope))
+          .catch(err => console.log('❌ Service Worker registration failed:', err));
+      });
+    }
+
+    let deferredPrompt;
+    const installButton = document.getElementById('installButton');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installButton.style.display = 'block';
+    });
+
+    installButton.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          installButton.style.display = 'none';
+          deferredPrompt = null;
+        });
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installButton.style.display = 'none';
+    });
+  </script>
+
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,sw,fr',
+        autoDisplay: false,
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" type="text/javascript"></script>
+  {% endblock scripts %}
 </body>
 </html>

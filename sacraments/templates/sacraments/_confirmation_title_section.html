@@ -1,155 +1,341 @@
-<!-- Header Row with Back Button, Title, and Menu Button -->
-<div style="
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 100vw;
-    padding: 0 10px;
-    box-sizing: border-box;
+{% load static %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:rgba(2,6,23,.10);
+    --card:#ffffff;
+    --bg:#f6f8fb;
+
+    --blue:#2563eb;
+    --green:#16a34a;
+    --pink:#ec4899;
+
+    --shadow:0 12px 30px rgba(2,8,23,.08);
+    --r:18px;
+  }
+
+  .cm-page{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 12px 28px;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  /* ===== Header row ===== */
+  .cm-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
     gap: 10px;
-    margin-top: 20px;
-    margin-bottom: 20px;
-">
-    <!-- Back Button -->
-    <button onclick="window.history.back()" style="
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0;
-    " onmouseover="this.style.background='linear-gradient(130deg, #bbdefb, #bbdefb)'; this.style.transform='scale(1.05)'" 
-      onmouseout="this.style.background='linear-gradient(130deg, #e3f2fd, #bbdefb)'; this.style.transform='scale(1)'">
-        <span style="font-size: clamp(16px, 3vw, 20px);">⬅️</span>
-    </button>
+    margin: 10px 0 14px;
+  }
 
-    <!-- Page Header -->
-    <h2 style="
-        font-size: clamp(18px, 4vw, 24px);
-        font-weight: bold;
-        color: #333;
-        margin: 0;
-        text-align: center;
-        flex-grow: 1;
-        white-space: normal;
-    ">
-        🕊 Confirmed Members
-    </h2>
+  .cm-back{
+    width:44px; height:44px;
+    border-radius: 14px;
+    border: 1px solid rgba(37,99,235,.22);
+    background: rgba(37,99,235,.08);
+    color: var(--blue);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow: 0 10px 20px rgba(2,8,23,.08);
+    transition: .15s ease;
+    flex: 0 0 auto;
+  }
+  .cm-back:hover{ transform: translateY(-1px); background: rgba(37,99,235,.12); }
 
-    <!-- Menu Button Partial -->
+  .cm-title{
+    margin: 0;
+    font-weight: 950;
+    letter-spacing: .2px;
+    font-size: clamp(18px, 3.6vw, 24px);
+    text-align:center;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* ===== Totals (DOT badge only) ===== */
+  .cm-totals{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin: 6px 0 16px;
+  }
+
+  .cm-total-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+  }
+
+  .cm-dot-badge{
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid rgba(2,6,23,.10);
+    background:#f8fafc;
+    flex:0 0 auto;
+  }
+
+  .cm-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    display:inline-block;
+  }
+
+  .cm-dot-badge.is-total{ background:rgba(37,99,235,.08); border-color:rgba(37,99,235,.18); }
+  .cm-dot-badge.is-total .cm-dot{ background:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.10); }
+
+  .cm-dot-badge.is-male{ background:rgba(22,163,74,.08); border-color:rgba(22,163,74,.18); }
+  .cm-dot-badge.is-male .cm-dot{ background:var(--green); box-shadow:0 0 0 4px rgba(22,163,74,.10); }
+
+  .cm-dot-badge.is-female{ background:rgba(236,72,153,.10); border-color:rgba(236,72,153,.22); }
+  .cm-dot-badge.is-female .cm-dot{ background:var(--pink); box-shadow:0 0 0 4px rgba(236,72,153,.12); }
+
+  .cm-total-text{
+    font-weight: 850;
+    color: var(--ink);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .cm-total-num{
+    font-weight: 950;
+    margin-left: 6px;
+  }
+  .cm-total-num.is-total{ color: var(--blue); }
+  .cm-total-num.is-male{ color: var(--green); }
+  .cm-total-num.is-female{ color: var(--pink); }
+
+  /* =========================================================
+     ✅ FILTERS (HII NDIYO SEHEMU ILIYOBADILISHWA)
+     - columns 4 sawa (equal width)
+     - inputs zote same height + same sizing
+     - date inputs ziwe sawa na select ("All")
+     ========================================================= */
+  .cm-filters{
+    border: 1px solid rgba(2,6,23,.06);
+    background: var(--card);
+    border-radius: calc(var(--r) + 2px);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin: 0 0 16px;
+  }
+
+  /* 4 equal columns */
+  .cm-grid{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items:end;
+  }
+
+  .cm-field{
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    min-width: 0; /* muhimu: isi-force overflow */
+  }
+
+  .cm-label{
+    font-size: 12px;
+    font-weight: 900;
+    color: rgba(15,23,42,.72);
+  }
+
+  .cm-input,
+  .cm-select{
+    box-sizing: border-box;
+    height: 44px;
+    width: 100%;
+    min-width: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(2,6,23,.10);
+    background: #fbfdff;
+    padding: 0 12px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    box-shadow: 0 8px 16px rgba(2,8,23,.06);
+  }
+
+  /* Date inputs: keep same sizing + avoid “kubana” */
+  input[type="date"].cm-input{
+    padding-right: 44px; /* nafasi ya calendar icon */
+  }
+  input[type="date"].cm-input::-webkit-calendar-picker-indicator{
+    opacity: .75;
+    cursor: pointer;
+    margin-right: 8px;
+  }
+
+  .cm-input:focus,
+  .cm-select:focus{
+    border-color: rgba(37,99,235,.45);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12), 0 8px 16px rgba(2,8,23,.06);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px){
+    .cm-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px){
+    .cm-page{ padding: 12px 10px 24px; }
+    .cm-totals{ justify-content: stretch; }
+    .cm-total-chip{ width:100%; justify-content: space-between; }
+    .cm-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="cm-page">
+
+  <!-- ===== Header Row ===== -->
+  <div class="cm-head">
+    <button class="cm-back" type="button" onclick="window.history.back()" aria-label="Back">←</button>
+    <h2 class="cm-title">Confirmed Members</h2>
     {% include 'accounts/partials/menu_button_partial.html' %}
-</div>
+  </div>
 
-<!-- Total Confirmed Members -->
-<div style="text-align: center; margin-bottom: 20px; font-size: 18px; font-weight: bold;">
-    <p>👥 Total Confirmed Members: <span id="totalMembers">{{ confirmed_members|length }}</span></p>
-    <p>👨‍🦰 Male: <span id="totalMale">{{ total_male }}</span> | 👩 Female: <span id="totalFemale">{{ total_female }}</span></p>
-</div>
-
-<!-- Filter Section -->
-<div style="text-align: center; margin: 20px;">
-    
-    <!-- Name Filter -->
-    <div style="margin-bottom: 15px;">
-        <input type="text" id="searchName" placeholder="🔍 Search by Name..." 
-               style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                      border-radius: 25px; font-size: 16px; outline: none; 
-                      box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center;">
+  <!-- ===== Totals ===== -->
+  <div class="cm-totals">
+    <div class="cm-total-chip">
+      <span class="cm-dot-badge is-total" aria-hidden="true"><span class="cm-dot"></span></span>
+      <span class="cm-total-text">
+        Total Confirmed Members:
+        <span id="totalMembers" class="cm-total-num is-total">{{ confirmed_members|length }}</span>
+      </span>
     </div>
 
-    <!-- Status Filter -->
-    <div style="margin-bottom: 15px;">
-        <label for="statusFilter" style="display: block; font-size: 16px; margin-bottom: 5px;">🔄 Filter by Status:</label>
-        <select id="statusFilter" 
-                style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                       border-radius: 25px; font-size: 16px; outline: none; 
-                       box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center;">
-            <option value="">All</option>
-            <option value="Active">✔️ Active</option>
-            <option value="Inactive">❌ Inactive</option>
+    <div class="cm-total-chip">
+      <span class="cm-dot-badge is-male" aria-hidden="true"><span class="cm-dot"></span></span>
+      <span class="cm-total-text">
+        Male:
+        <span id="totalMale" class="cm-total-num is-male">{{ total_male }}</span>
+      </span>
+    </div>
+
+    <div class="cm-total-chip">
+      <span class="cm-dot-badge is-female" aria-hidden="true"><span class="cm-dot"></span></span>
+      <span class="cm-total-text">
+        Female:
+        <span id="totalFemale" class="cm-total-num is-female">{{ total_female }}</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ===== Filters (UPDATED area) ===== -->
+  <div class="cm-filters">
+    <div class="cm-grid">
+
+      <div class="cm-field">
+        <label class="cm-label" for="searchName">Search by Name</label>
+        <input type="text" id="searchName" class="cm-input" placeholder="Type name...">
+      </div>
+
+      <div class="cm-field">
+        <label class="cm-label" for="statusFilter">Filter by Status</label>
+        <select id="statusFilter" class="cm-select">
+          <option value="">All</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
         </select>
-    </div>
+      </div>
 
-    <!-- Date Range Filter -->
-    <div style="margin-bottom: 15px;">
-        <label for="fromDate" style="display: block; font-size: 16px; margin-bottom: 5px;">📅 From Date:</label>
-        <input type="date" id="fromDate" 
-               style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                      border-radius: 25px; font-size: 16px; outline: none; 
-                      box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center;">
-    </div>
+      <div class="cm-field">
+        <label class="cm-label" for="fromDate">From Date</label>
+        <input type="date" id="fromDate" class="cm-input">
+      </div>
 
-    <div style="margin-bottom: 15px;">
-        <label for="toDate" style="display: block; font-size: 16px; margin-bottom: 5px;">📅 To Date:</label>
-        <input type="date" id="toDate" 
-               style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                      border-radius: 25px; font-size: 16px; outline: none; 
-                      box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center;">
+      <div class="cm-field">
+        <label class="cm-label" for="toDate">To Date</label>
+        <input type="date" id="toDate" class="cm-input">
+      </div>
+
     </div>
+  </div>
+
+  <!-- ===== Member List (weka list yako hapa) ===== -->
+  {# {% include 'sacraments/_confirmed_members_list.html' %} #}
+
 </div>
 
 <script>
-    function filterMembers() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let fromDate = document.getElementById("fromDate").value;
-        let toDate = document.getElementById("toDate").value;
-        let statusFilter = document.getElementById("statusFilter").value;
+  function filterMembers() {
+    let nameFilter = document.getElementById("searchName").value.toLowerCase();
+    let fromDate = document.getElementById("fromDate").value;
+    let toDate = document.getElementById("toDate").value;
+    let statusFilter = document.getElementById("statusFilter").value;
 
-        let members = document.querySelectorAll(".member-item");
-        let total = 0;
-        let maleCount = 0;
-        let femaleCount = 0;
+    let members = document.querySelectorAll(".member-item");
+    let total = 0;
+    let maleCount = 0;
+    let femaleCount = 0;
 
-        members.forEach(member => {
-            let name = member.querySelector(".member-name").textContent.toLowerCase();
-            let confirmationDate = member.getAttribute("data-confirmation-date");
-            let gender = member.getAttribute("data-gender");
-            let status = member.getAttribute("data-status");
+    members.forEach(member => {
+      let nameEl = member.querySelector(".member-name");
+      let name = nameEl ? nameEl.textContent.toLowerCase() : "";
 
-            let showByName = name.includes(nameFilter);
-            let showByStatus = !statusFilter || status === statusFilter;
-            let showByDate = true;
+      let confirmationDate = member.getAttribute("data-confirmation-date");
+      let gender = member.getAttribute("data-gender");
+      let status = member.getAttribute("data-status");
 
-            if (fromDate || toDate) {
-                if (confirmationDate) {
-                    let confirmationTimestamp = new Date(confirmationDate).getTime();
-                    let fromTimestamp = fromDate ? new Date(fromDate).getTime() : null;
-                    let toTimestamp = toDate ? new Date(toDate).getTime() : null;
+      let showByName = name.includes(nameFilter);
+      let showByStatus = !statusFilter || status === statusFilter;
+      let showByDate = true;
 
-                    showByDate = (!fromTimestamp || confirmationTimestamp >= fromTimestamp) &&
-                                 (!toTimestamp || confirmationTimestamp <= toTimestamp);
-                } else {
-                    showByDate = false;
-                }
-            }
+      if (fromDate || toDate) {
+        if (confirmationDate) {
+          let confirmationTimestamp = new Date(confirmationDate).getTime();
+          let fromTimestamp = fromDate ? new Date(fromDate).getTime() : null;
+          let toTimestamp = toDate ? new Date(toDate).getTime() : null;
 
-            if (showByName && showByDate && showByStatus) {
-                member.style.display = "flex";
-                total++;
-                if (gender === "Male") maleCount++;
-                else if (gender === "Female") femaleCount++;
-            } else {
-                member.style.display = "none";
-            }
-        });
+          showByDate = (!fromTimestamp || confirmationTimestamp >= fromTimestamp) &&
+                       (!toTimestamp || confirmationTimestamp <= toTimestamp);
+        } else {
+          showByDate = false;
+        }
+      }
 
-        document.getElementById("totalMembers").textContent = total;
-        document.getElementById("totalMale").textContent = maleCount;
-        document.getElementById("totalFemale").textContent = femaleCount;
-    }
+      if (showByName && showByDate && showByStatus) {
+        member.style.display = "flex";
+        total++;
+        if (gender === "Male") maleCount++;
+        else if (gender === "Female") femaleCount++;
+      } else {
+        member.style.display = "none";
+      }
+    });
 
-    document.getElementById("searchName").addEventListener("input", filterMembers);
-    document.getElementById("fromDate").addEventListener("change", filterMembers);
-    document.getElementById("toDate").addEventListener("change", filterMembers);
-    document.getElementById("statusFilter").addEventListener("change", filterMembers);
+    document.getElementById("totalMembers").textContent = total;
+    document.getElementById("totalMale").textContent = maleCount;
+    document.getElementById("totalFemale").textContent = femaleCount;
+  }
+
+  document.getElementById("searchName").addEventListener("input", filterMembers);
+  document.getElementById("fromDate").addEventListener("change", filterMembers);
+  document.getElementById("toDate").addEventListener("change", filterMembers);
+  document.getElementById("statusFilter").addEventListener("change", filterMembers);
 </script>
+
+{% endblock %}

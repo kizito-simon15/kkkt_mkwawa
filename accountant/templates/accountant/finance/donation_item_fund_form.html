@@ -1,69 +1,202 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 0 auto; padding: 20px;">
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-    <!-- 🏆 Title with Contribution Name -->
-    <h2 style="text-align: center; font-size: 28px; font-weight: bold; margin-bottom: 10px;">
-        {{ is_update|yesno:"✏️ Update Donation Item Fund,➕ Add Donation Item Fund" }}
-    </h2>
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
 
-    <!-- 🎯 Contribution Type Display -->
-    <h3 style="text-align: center; color: #007bff; font-size: 20px; margin-bottom: 20px;">
-        📛 Contribution Type: <strong>{{ contribution.name }}</strong>
-    </h3>
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
 
-    <!-- 📝 Form Starts Here -->
-    <form method="post" novalidate style="display: flex; flex-direction: column; gap: 15px;">
+  .dif-wrap{
+    max-width: 980px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .dif-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px;
+    color:#fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .dif-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+  }
+  .dif-hero .sub{
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    opacity: .92;
+    font-weight: 700;
+  }
+
+  .dif-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+  .dif-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+    pointer-events:none;
+  }
+  .dif-inner{ padding: 16px; }
+
+  /* Pretty form fields (works with default Django widgets) */
+  .dif-form{ display:flex; flex-direction:column; gap: 12px; padding-left: 10px; }
+
+  .dif-field{ display:flex; flex-direction:column; gap: 6px; }
+  .dif-field label{
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--mut);
+  }
+
+  .dif-field input,
+  .dif-field select,
+  .dif-field textarea{
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    box-sizing: border-box;
+    outline: none;
+    background: #fbfdff;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .dif-field textarea{ min-height: 110px; resize: vertical; }
+
+  .dif-field input:focus,
+  .dif-field select:focus,
+  .dif-field textarea:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .dif-field small{
+    color:#6b7280;
+    font-weight: 700;
+  }
+
+  .dif-errors{
+    color:#dc2626;
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .dif-errors ul{ margin: 0; padding-left: 18px; }
+
+  .dif-actions{
+    margin-top: 6px;
+    display:flex;
+    justify-content:flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-left: 10px;
+  }
+
+  .btn-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(15,23,42,.12);
+    cursor:pointer;
+    transition: transform .12s ease, opacity .12s ease;
+    box-shadow: 0 10px 22px rgba(2,6,23,.10);
+    min-width: 180px;
+  }
+  .btn-pill:hover{ transform: translateY(-1px); opacity: .98; text-decoration:none; }
+
+  .btn-primary{
+    border:none;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-2) 100%);
+    color:#fff;
+    box-shadow: 0 10px 22px rgba(37,99,235,.22);
+  }
+  .btn-cancel{
+    background:#fff;
+    color: var(--ink);
+  }
+  .btn-cancel:hover{ background:#f8fafc; color: var(--ink); }
+
+  @media (max-width: 860px){
+    .dif-inner{ padding: 14px; }
+    .btn-pill{ width:100%; min-width: unset; }
+    .dif-actions{ justify-content: stretch; }
+  }
+</style>
+
+<div class="dif-wrap">
+
+  <div class="dif-hero">
+    <div>
+      <h2>{{ is_update|yesno:"✏️ Update Donation Item Fund,➕ Add Donation Item Fund" }}</h2>
+      <div class="sub">📛 Contribution Type: <strong>{{ contribution.name }}</strong></div>
+    </div>
+  </div>
+
+  <div class="dif-card">
+    <div class="dif-inner">
+
+      <form method="post" novalidate class="dif-form">
         {% csrf_token %}
 
-        <!-- Loop through form fields -->
         {% for field in form %}
-            <div style="display: flex; flex-direction: column;">
-                <label for="{{ field.id_for_label }}" style="font-weight: bold; margin-bottom: 5px;">
-                    {{ field.label }}
-                </label>
-                {{ field }}
-                {% if field.help_text %}
-                    <small style="color: gray;">{{ field.help_text }}</small>
-                {% endif %}
-                {% if field.errors %}
-                    <div style="color: red;">{{ field.errors }}</div>
-                {% endif %}
-            </div>
+          <div class="dif-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <small>{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+              <div class="dif-errors">{{ field.errors }}</div>
+            {% endif %}
+          </div>
         {% endfor %}
 
-        <!-- 🚀 Submit & Cancel Buttons -->
-        <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 20px;">
-            <button type="submit" style="
-                flex: 1;
-                padding: 12px;
-                background: linear-gradient(130deg, #007bff, #0056b3);
-                color: white;
-                font-size: 16px;
-                font-weight: bold;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-                transition: transform 0.2s ease;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                ✅ Save
-            </button>
-
-            <a href="{% url 'accountant_donation_item_fund_list' contribution.id %}" style="
-                flex: 1;
-                padding: 12px;
-                background: #6c757d;
-                color: white;
-                text-align: center;
-                font-weight: bold;
-                border-radius: 8px;
-                text-decoration: none;
-                transition: transform 0.2s ease;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                ❌ Cancel
-            </a>
+        <div class="dif-actions">
+          <button type="submit" class="btn-pill btn-primary">✅ Save</button>
+          <a href="{% url 'accountant_donation_item_fund_list' contribution.id %}" class="btn-pill btn-cancel">❌ Cancel</a>
         </div>
-    </form>
+      </form>
+
+    </div>
+  </div>
+
 </div>
 {% endblock %}

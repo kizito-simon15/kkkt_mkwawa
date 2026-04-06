@@ -1,332 +1,571 @@
 {% load static %}
 
-<!-- ✅ TOPBAR fixed at top -->
-<div class="topbar"
-     style="
-       position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important;
-       height: 50px !important; padding: 5px 10px !important; box-sizing: border-box; max-width: 100vw; overflow: visible;
-       background: var(--topbar-background, linear-gradient(130deg,#007bff,#0056d2)) !important;
-       color: var(--topbar-text-color, #fff) !important;
-       border-radius: 0; /* squared edges everywhere */
-       display: flex; align-items: center; justify-content: space-between;
-       box-shadow: 0 4px 8px rgba(0,0,0,.1);
-     ">
+<style>
+  .topbar{
+    position: relative;
+    height: 64px;
+    width: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
+    background: var(--topbar-background, linear-gradient(130deg, #007bff, #0056d2));
+    color: var(--topbar-text-color, #ffffff);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    overflow: visible;
+  }
 
-  <!-- 🔄 Sidebar toggle (now shows church.png instead of 🍔) -->
-  <div id="sidebarToggle" title="Menu" style="
-        cursor:pointer; font-size:0; display:flex; align-items:center; justify-content:center;
-        width:35px; height:35px; background-color:transparent; border-radius:50%;
-        transition:background-color .3s ease;">
-    <img src="{% static 'images/church.png' %}"
-         alt="Church"
-         style="width:100%; height:100%; object-fit:cover; border-radius:50%;
-                border:2px solid rgba(255,255,255,.65);">
+  .topbar-left,
+  .topbar-right{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .topbar-center{
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .topbar-icon-btn{
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all .2s ease;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.10);
+    flex-shrink: 0;
+  }
+
+  .topbar-icon-btn:hover{
+    background: rgba(255,255,255,.22);
+    transform: translateY(-1px);
+  }
+
+  .topbar-toggle-img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,.65);
+  }
+
+  .search-field{
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 999px;
+    padding: 4px 10px 4px 14px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.08);
+  }
+
+  .search-field input{
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+  }
+
+  .search-btn{
+    font-size: 18px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #333;
+    padding: 0;
+    margin-left: 8px;
+  }
+
+  #searchResults{
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 10000;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 18px rgba(0,0,0,.12);
+    max-height: 50vh;
+    overflow: auto;
+    display: none;
+  }
+
+  .search-result-link{
+    display: block;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #111;
+  }
+
+  .search-result-link:hover{
+    background: #f3f4f6;
+  }
+
+  .topbar-profile{
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    cursor: pointer;
+    transition: transform .3s ease;
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .topbar-profile:hover{
+    transform: scale(1.05);
+  }
+
+  .theme-menu{
+    position: fixed;
+    top: 72px;
+    right: 56px;
+    z-index: 10000;
+    display: none;
+    background: #fff;
+    color: #111;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    min-width: 180px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.16);
+    overflow: hidden;
+    font: 14px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+
+  .theme-menu button{
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .theme-menu button:hover{
+    background: #f3f4f6;
+  }
+
+  .custom-picker{
+    display: none;
+    position: fixed;
+    top: 72px;
+    right: 10px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.2);
+    z-index: 10001;
+  }
+
+  .custom-picker label{
+    margin-right: 8px;
+    color: #111;
+    font-size: 13px;
+  }
+
+  .custom-picker button{
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: #007bff;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px){
+    .topbar{
+      padding: 0 8px;
+      gap: 8px;
+    }
+
+    .topbar-left,
+    .topbar-right{
+      gap: 8px;
+    }
+
+    .topbar-center{
+      justify-content: flex-start;
+    }
+
+    .search-field{
+      max-width: none;
+    }
+
+    .theme-menu{
+      right: 10px;
+      top: 68px;
+    }
+
+    .custom-picker{
+      right: 10px;
+      top: 68px;
+    }
+  }
+
+  @media (max-width: 560px){
+    .topbar{
+      gap: 6px;
+      padding: 0 6px;
+    }
+
+    .topbar-left,
+    .topbar-right{
+      gap: 6px;
+    }
+
+    .search-field{
+      padding: 3px 10px;
+    }
+
+    .search-field input{
+      font-size: 13px;
+    }
+
+    .topbar-icon-btn{
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+      border-radius: 10px;
+    }
+
+    .topbar-profile{
+      width: 28px;
+      height: 28px;
+    }
+  }
+</style>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <button
+      id="sidebarToggle"
+      type="button"
+      class="topbar-icon-btn"
+      data-sidebar-toggle
+      aria-controls="appSidebar"
+      aria-expanded="false"
+      aria-label="Open or close sidebar"
+      title="Menu"
+    >
+      <img
+        src="{% static 'images/church.png' %}"
+        alt="Church"
+        class="topbar-toggle-img"
+      >
+    </button>
   </div>
 
-  <!-- 🔎 Search -->
-  <div class="search-field" style="
-        position: relative; flex:1; margin:0 8px; display:flex; align-items:center; max-width:420px;
-        background:#fff; border-radius:20px; padding:3px 10px; box-shadow: inset 0 2px 4px rgba(0,0,0,.1);">
-    <input id="sidebarSearch" type="text" placeholder="Search links..." style="
-           width:100%; border:none; background:none; font-size:14px; color:#333; outline:none; box-sizing:border-box;">
-    <button id="searchBtn" style="font-size:18px; background:transparent; border:none; cursor:pointer;">🔍</button>
+  <div class="topbar-center">
+    <div class="search-field">
+      <input id="sidebarSearch" type="text" placeholder="Search links...">
+      <button id="searchBtn" class="search-btn" type="button" aria-label="Search">🔍</button>
 
-    <!-- Results -->
-    <div id="searchResults" style="
-         position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:10000;
-         background:#fff; border-radius:10px; border:1px solid #e5e7eb; box-shadow:0 6px 18px rgba(0,0,0,.12);
-         max-height:50vh; overflow:auto; display:none;">
-      <!-- filled by JS -->
+      <div id="searchResults">
+        <!-- Filled by JS -->
+      </div>
     </div>
   </div>
 
-  <!-- Right: profile, notifications, theme, logout -->
-  <div style="display:flex; align-items:center; gap:10px;">
-
-    <!-- User profile (restored logic, shown after preload) -->
+  <div class="topbar-right">
     <a href="{% url 'upload_profile_picture' %}">
-      <img id="userProfileImg" alt="User" style="
-           width:28px; height:28px; border-radius:50%; object-fit:cover; border:2px solid #fff;
-           cursor:pointer; transition:transform .3s ease; display:none;">
+      <img id="userProfileImg" alt="User" class="topbar-profile">
     </a>
 
-    <!-- 🔔 -->
     <span class="notifications" style="font-size:20px; cursor:pointer;">🔔</span>
 
-    <!-- 🎨 Theme button -->
-    <button id="themeButton" title="Themes" style="
-        width:35px; height:35px; border:none; cursor:pointer; border-radius:50%;
-        display:flex; align-items:center; justify-content:center; font-size:18px;
-        background:rgba(255,255,255,.2); color:#fff;">🎨</button>
+    <!-- GOOGLE TRANSLATE ICON -->
+    <button
+      id="translateToggleBtn"
+      type="button"
+      class="topbar-icon-btn"
+      aria-label="Open Translate"
+      title="Translate"
+    >
+      🌐
+    </button>
 
-    <!-- 🚪 Logout -->
-    <a href="{% url 'logout' %}"><span style="font-size:20px; cursor:pointer;">🚪</span></a>
+    <!-- THEME -->
+    <button
+      id="themeButton"
+      type="button"
+      class="topbar-icon-btn"
+      title="Themes"
+      aria-label="Themes"
+    >
+      🎨
+    </button>
+
+    <a href="{% url 'logout' %}" style="color:inherit; text-decoration:none;">
+      <span style="font-size:20px; cursor:pointer;">🚪</span>
+    </a>
   </div>
 </div>
 
-<!-- Spacer because the bar is fixed -->
-<style> body{ padding-top:50px !important; } </style>
-
-<!-- 🎨 Theme menu (popover) -->
-<div id="modeMenu" style="
-     position:fixed; top:60px; right:56px; z-index:10000; display:none;
-     background:#fff; color:#111; border:1px solid #e5e7eb; border-radius:10px; min-width:180px;
-     box-shadow:0 10px 24px rgba(0,0,0,.16); overflow:hidden; font: 14px/1.2 system-ui, -apple-system, Segoe UI, Roboto;">
-  <button data-mode="light"    style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">🌤️ Light</button>
-  <button data-mode="dark"     style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">🌙 Dark</button>
-  <button data-mode="blue"     style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">💠 Blue</button>
-  <button data-mode="sepia"    style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">📜 Sepia</button>
-  <button data-mode="green"    style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">🌿 Green</button>
-  <button data-mode="contrast" style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">⚫ High Contrast</button>
-  <button data-mode="orange"   style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">🧡 Orange</button>
-  <button data-mode="purple"   style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">🟣 Purple</button>
-  <button data-mode="yellow"   style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">💛 Yellow</button>
-  <button data-mode="aqua"     style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;">🌊 Aqua</button>
-  <button data-mode="custom"   style="display:block;width:100%;padding:10px 12px;border:none;background:#fff;cursor:pointer;text-align:left;border-top:1px solid #eee;">🎨 Custom…</button>
+<div id="modeMenu" class="theme-menu">
+  <button data-mode="light">🌤️ Light</button>
+  <button data-mode="dark">🌙 Dark</button>
+  <button data-mode="blue">💠 Blue</button>
+  <button data-mode="sepia">📜 Sepia</button>
+  <button data-mode="green">🌿 Green</button>
+  <button data-mode="contrast">⚫ High Contrast</button>
+  <button data-mode="orange">🧡 Orange</button>
+  <button data-mode="purple">🟣 Purple</button>
+  <button data-mode="yellow">💛 Yellow</button>
+  <button data-mode="aqua">🌊 Aqua</button>
+  <button data-mode="custom" style="border-top:1px solid #eee;">🎨 Custom…</button>
 </div>
 
-<!-- 🎨 Custom pickers (only for Custom) -->
-<div id="customPicker" style="
-     display:none; position:fixed; top:60px; right:10px; background:#fff; padding:10px;
-     border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,.2);">
-  <label style="margin-right:8px;">BG <input type="color" id="customBgInput" style="vertical-align:middle;"></label>
-  <label style="margin-right:8px;">Text <input type="color" id="customTextInput" style="vertical-align:middle;"></label>
-  <button id="customApplyBtn" style="padding:5px 10px; border-radius:4px; background:#007bff; color:#fff; border:none; cursor:pointer;">Apply</button>
+<div id="customPicker" class="custom-picker">
+  <label>BG <input type="color" id="customBgInput"></label>
+  <label>Text <input type="color" id="customTextInput"></label>
+  <button id="customApplyBtn" type="button">Apply</button>
 </div>
 
 <script>
-/* ========= 1) Restore profile picture preload ========= */
-const userProfileUrl = "{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}{% static 'images/user.png' %}{% endif %}";
-const _pre = new Image(); _pre.src = userProfileUrl;
-_pre.onload = () => { const el = document.getElementById('userProfileImg'); el.src = _pre.src; el.style.display = 'block'; };
-
-/* ========= 2) THEMES (apply + menu) ========= */
-const savedMode = localStorage.getItem('uiMode') || 'light';
-const savedCustomBg = localStorage.getItem('customBg') || '#ffffff';
-const savedCustomText = localStorage.getItem('customText') || '#000000';
-
-function applyMode(mode){
-  switch(mode){
-    case 'dark':
-      document.documentElement.style.setProperty('--background-color','#121212');
-      document.documentElement.style.setProperty('--text-color','#fff');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#333,#222)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'blue':
-      document.documentElement.style.setProperty('--background-color','#E7F3FF');
-      document.documentElement.style.setProperty('--text-color','#000');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#0066CC,#003366)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'sepia':
-      document.documentElement.style.setProperty('--background-color','#F5E9DA');
-      document.documentElement.style.setProperty('--text-color','#5B4636');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#C2A782,#9D8B6E)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'green':
-      document.documentElement.style.setProperty('--background-color','#E7FFE7');
-      document.documentElement.style.setProperty('--text-color','#004400');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#00AA00,#008800)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'contrast':
-      document.documentElement.style.setProperty('--background-color','#000');
-      document.documentElement.style.setProperty('--text-color','#fff');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#000,#000)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'orange':
-      document.documentElement.style.setProperty('--background-color','#FFF5E6');
-      document.documentElement.style.setProperty('--text-color','#CC6600');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#FF9900,#CC6600)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'purple':
-      document.documentElement.style.setProperty('--background-color','#F7F0FF');
-      document.documentElement.style.setProperty('--text-color','#4B0082');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#8A2BE2,#4B0082)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'yellow':
-      document.documentElement.style.setProperty('--background-color','#FFFFE0');
-      document.documentElement.style.setProperty('--text-color','#666600');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#FFFF00,#CCCC00)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'aqua':
-      document.documentElement.style.setProperty('--background-color','#E0FFFF');
-      document.documentElement.style.setProperty('--text-color','#006666');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#00FFFF,#00CCCC)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-    case 'custom':
-      document.documentElement.style.setProperty('--background-color', savedCustomBg);
-      document.documentElement.style.setProperty('--text-color', savedCustomText);
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,'+savedCustomBg+','+savedCustomBg+')');
-      document.documentElement.style.setProperty('--topbar-text-color', savedCustomText); break;
-    case 'light':
-    default:
-      document.documentElement.style.setProperty('--background-color','#fff');
-      document.documentElement.style.setProperty('--text-color','#000');
-      document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#007bff,#0056d2)');
-      document.documentElement.style.setProperty('--topbar-text-color','#fff'); break;
-  }
-}
-applyMode(savedMode);
-
-const themeBtn   = document.getElementById('themeButton');
-const modeMenu   = document.getElementById('modeMenu');
-const customUI   = document.getElementById('customPicker');
-const customBg   = document.getElementById('customBgInput');
-const customText = document.getElementById('customTextInput');
-const customApply= document.getElementById('customApplyBtn');
-
-customBg.value = savedCustomBg; customText.value = savedCustomText;
-customUI.style.display = (savedMode === 'custom') ? 'block' : 'none';
-
-themeBtn.addEventListener('click', (e)=>{
-  e.stopPropagation();
-  modeMenu.style.display = (modeMenu.style.display === 'block') ? 'none' : 'block';
-});
-document.addEventListener('click', (e)=>{
-  if (!modeMenu.contains(e.target) && e.target !== themeBtn) modeMenu.style.display = 'none';
-});
-
-modeMenu.querySelectorAll('button[data-mode]').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    const m = btn.getAttribute('data-mode');
-    localStorage.setItem('uiMode', m);
-    modeMenu.style.display = 'none';
-    customUI.style.display = (m === 'custom') ? 'block' : 'none';
-    applyMode(m);
-  });
-});
-
-customApply.addEventListener('click', ()=>{
-  localStorage.setItem('customBg', customBg.value);
-  localStorage.setItem('customText', customText.value);
-  if ((localStorage.getItem('uiMode')||'light') === 'custom') applyMode('custom');
-});
-
-/* ========= 3) SEARCH (links) ========= */
-function buildLinkIndex(){
-  const list = [];
-  const add = (a)=>{
-    if(!a) return;
-    const href = a.getAttribute('href') || '';
-    const text = (a.innerText || a.textContent || '').trim().replace(/\s+/g,' ');
-    if(!href || !text) return;
-    if (href.startsWith('#')) return;
-    list.push({text, href, el:a});
+  /* ========= 1) Restore profile picture preload ========= */
+  const userProfileUrl = "{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}{% static 'images/user.png' %}{% endif %}";
+  const _pre = new Image();
+  _pre.src = userProfileUrl;
+  _pre.onload = () => {
+    const el = document.getElementById('userProfileImg');
+    el.src = _pre.src;
+    el.style.display = 'block';
   };
-  document.querySelectorAll('#sidebar a.sidebar-button').forEach(add);
-  document.querySelectorAll('.admin-cards-grid a.admin-card').forEach(add);
-  document.querySelectorAll('a[href]').forEach(add);
-  const map = new Map();
-  list.forEach(item=>{
-    const key = item.href+'|'+item.text.toLowerCase();
-    if(!map.has(key)) map.set(key,item);
-  });
-  return Array.from(map.values());
-}
-let LINK_INDEX = [];
-function ensureIndex(){ if(!LINK_INDEX.length){ LINK_INDEX = buildLinkIndex(); } }
 
-const qInput  = document.getElementById('sidebarSearch');
-const qBtn    = document.getElementById('searchBtn');
-const results = document.getElementById('searchResults');
+  /* ========= 2) THEMES ========= */
+  const savedMode = localStorage.getItem('uiMode') || 'light';
+  const savedCustomBg = localStorage.getItem('customBg') || '#ffffff';
+  const savedCustomText = localStorage.getItem('customText') || '#000000';
 
-function renderResults(items){
-  results.innerHTML = '';
-  if(!items.length){ results.style.display='none'; return; }
-  items.slice(0,20).forEach(item=>{
-    const a = document.createElement('a');
-    a.href = item.href;
-    a.textContent = item.text;
-    a.style.display='block';
-    a.style.padding='10px 12px';
-    a.style.textDecoration='none';
-    a.style.color='#111';
-    a.addEventListener('mouseover',()=>{ a.style.background='#f3f4f6'; });
-    a.addEventListener('mouseout', ()=>{ a.style.background='transparent'; });
-    results.appendChild(a);
-  });
-  results.style.display='block';
-}
-
-function doSearch(){
-  ensureIndex();
-  const q = (qInput.value || '').trim().toLowerCase();
-  if(!q){ results.style.display='none'; return; }
-  const out = LINK_INDEX.filter(x => x.text.toLowerCase().includes(q));
-  renderResults(out);
-}
-
-qInput.addEventListener('input', doSearch);
-qBtn.addEventListener('click', doSearch);
-qInput.addEventListener('keydown', (e)=>{
-  if(e.key === 'Enter'){
-    ensureIndex();
-    const q = (qInput.value||'').trim().toLowerCase();
-    const out = LINK_INDEX.filter(x => x.text.toLowerCase().includes(q));
-    if(out.length){ window.location.href = out[0].href; }
-  } else if(e.key === 'Escape'){
-    results.style.display='none';
-  }
-});
-document.addEventListener('click', (e)=>{
-  if(!results.contains(e.target) && e.target !== qInput && e.target !== qBtn){
-    results.style.display='none';
-  }
-});
-</script>
-
-<!-- ========= 4) SIDEBAR TOGGLE (desktop open by default; mobile hidden by default) ========= -->
-<script>
-(function(){
-  var body = document.body;
-  var mq = window.matchMedia('(max-width:1023px)');
-  var toggleBtn = document.getElementById('sidebarToggle');
-  var sidebar   = document.getElementById('appSidebar') || document.querySelector('aside[role="navigation"]');
-  var backdrop  = document.querySelector('.sidebar-backdrop');
-
-  // Hali ya mwanzo: Desktop wazi; Simu imefichwa
-  function applyInitial(){
-    if (mq.matches) {
-      body.classList.add('sidebar-collapsed');   // mobile: start hidden
-    } else {
-      body.classList.remove('sidebar-collapsed'); // desktop: start open
+  function applyMode(mode){
+    switch(mode){
+      case 'dark':
+        document.documentElement.style.setProperty('--background-color','#121212');
+        document.documentElement.style.setProperty('--text-color','#fff');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#333,#222)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'blue':
+        document.documentElement.style.setProperty('--background-color','#E7F3FF');
+        document.documentElement.style.setProperty('--text-color','#000');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#0066CC,#003366)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'sepia':
+        document.documentElement.style.setProperty('--background-color','#F5E9DA');
+        document.documentElement.style.setProperty('--text-color','#5B4636');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#C2A782,#9D8B6E)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'green':
+        document.documentElement.style.setProperty('--background-color','#E7FFE7');
+        document.documentElement.style.setProperty('--text-color','#004400');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#00AA00,#008800)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'contrast':
+        document.documentElement.style.setProperty('--background-color','#000');
+        document.documentElement.style.setProperty('--text-color','#fff');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#000,#000)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'orange':
+        document.documentElement.style.setProperty('--background-color','#FFF5E6');
+        document.documentElement.style.setProperty('--text-color','#CC6600');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#FF9900,#CC6600)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'purple':
+        document.documentElement.style.setProperty('--background-color','#F7F0FF');
+        document.documentElement.style.setProperty('--text-color','#4B0082');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#8A2BE2,#4B0082)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'yellow':
+        document.documentElement.style.setProperty('--background-color','#FFFFE0');
+        document.documentElement.style.setProperty('--text-color','#666600');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#FFFF00,#CCCC00)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'aqua':
+        document.documentElement.style.setProperty('--background-color','#E0FFFF');
+        document.documentElement.style.setProperty('--text-color','#006666');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#00FFFF,#00CCCC)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
+      case 'custom':
+        document.documentElement.style.setProperty('--background-color', savedCustomBg);
+        document.documentElement.style.setProperty('--text-color', savedCustomText);
+        document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg,' + savedCustomBg + ',' + savedCustomBg + ')');
+        document.documentElement.style.setProperty('--topbar-text-color', savedCustomText);
+        break;
+      case 'light':
+      default:
+        document.documentElement.style.setProperty('--background-color','#fff');
+        document.documentElement.style.setProperty('--text-color','#000');
+        document.documentElement.style.setProperty('--topbar-background','linear-gradient(130deg,#007bff,#0056d2)');
+        document.documentElement.style.setProperty('--topbar-text-color','#fff');
+        break;
     }
-    // weka aria-extended kwenye icon (ingawa ni div, ni ok kwa AT)
-    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-collapsed')));
   }
 
-  // Toggle handler
-  function toggleSidebar(e){
-    if (e) e.preventDefault();
-    body.classList.toggle('sidebar-collapsed');
-    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-collapsed')));
-  }
+  applyMode(savedMode);
 
-  // Click kwenye church.png (top-left) kufungua/kuficha
-  if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+  const themeBtn = document.getElementById('themeButton');
+  const modeMenu = document.getElementById('modeMenu');
+  const customUI = document.getElementById('customPicker');
+  const customBg = document.getElementById('customBgInput');
+  const customText = document.getElementById('customTextInput');
+  const customApply = document.getElementById('customApplyBtn');
 
-  // Backdrop (kama upo) ifunge kwenye simu tu
-  if (backdrop){
-    backdrop.addEventListener('click', function(){
-      if (mq.matches) { body.classList.add('sidebar-collapsed'); if(toggleBtn) toggleBtn.setAttribute('aria-expanded','false'); }
+  customBg.value = savedCustomBg;
+  customText.value = savedCustomText;
+  customUI.style.display = savedMode === 'custom' ? 'block' : 'none';
+
+  themeBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    modeMenu.style.display = modeMenu.style.display === 'block' ? 'none' : 'block';
+  });
+
+  document.addEventListener('click', function(e){
+    if (!modeMenu.contains(e.target) && e.target !== themeBtn) {
+      modeMenu.style.display = 'none';
+    }
+  });
+
+  modeMenu.querySelectorAll('button[data-mode]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const m = btn.getAttribute('data-mode');
+      localStorage.setItem('uiMode', m);
+      modeMenu.style.display = 'none';
+      customUI.style.display = m === 'custom' ? 'block' : 'none';
+      applyMode(m);
     });
-  }
+  });
 
-  // Auto-close kwenye simu ukichagua link/“file”
-  if (sidebar){
-    sidebar.addEventListener('click', function(e){
-      var a = e.target.closest('a');
+  customApply.addEventListener('click', function(){
+    localStorage.setItem('customBg', customBg.value);
+    localStorage.setItem('customText', customText.value);
+    if ((localStorage.getItem('uiMode') || 'light') === 'custom') {
+      applyMode('custom');
+    }
+  });
+
+  /* ========= 3) SEARCH ========= */
+  function buildLinkIndex(){
+    const list = [];
+
+    function add(a){
       if (!a) return;
-      if (mq.matches) { body.classList.add('sidebar-collapsed'); if(toggleBtn) toggleBtn.setAttribute('aria-expanded','false'); }
+      const href = a.getAttribute('href') || '';
+      const text = (a.innerText || a.textContent || '').trim().replace(/\s+/g, ' ');
+      if (!href || !text) return;
+      if (href.startsWith('#')) return;
+      list.push({ text, href, el: a });
+    }
+
+    document.querySelectorAll('#sidebar a.sidebar-button').forEach(add);
+    document.querySelectorAll('.admin-cards-grid a.admin-card').forEach(add);
+    document.querySelectorAll('a[href]').forEach(add);
+
+    const map = new Map();
+    list.forEach(function(item){
+      const key = item.href + '|' + item.text.toLowerCase();
+      if (!map.has(key)) map.set(key, item);
     });
+
+    return Array.from(map.values());
   }
 
-  // Rekebisha hali ukibadilisha ukubwa wa screen
-  if (mq.addEventListener) mq.addEventListener('change', applyInitial);
-  else if (mq.addListener) mq.addListener(applyInitial);
+  let LINK_INDEX = [];
 
-  // Start
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyInitial, { once:true });
-  } else { applyInitial(); }
-})();
+  function ensureIndex(){
+    if (!LINK_INDEX.length) {
+      LINK_INDEX = buildLinkIndex();
+    }
+  }
+
+  const qInput = document.getElementById('sidebarSearch');
+  const qBtn = document.getElementById('searchBtn');
+  const results = document.getElementById('searchResults');
+
+  function renderResults(items){
+    results.innerHTML = '';
+
+    if (!items.length) {
+      results.style.display = 'none';
+      return;
+    }
+
+    items.slice(0, 20).forEach(function(item){
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = item.text;
+      a.className = 'search-result-link';
+      results.appendChild(a);
+    });
+
+    results.style.display = 'block';
+  }
+
+  function doSearch(){
+    ensureIndex();
+    const q = (qInput.value || '').trim().toLowerCase();
+
+    if (!q) {
+      results.style.display = 'none';
+      return;
+    }
+
+    const out = LINK_INDEX.filter(function(x){
+      return x.text.toLowerCase().includes(q);
+    });
+
+    renderResults(out);
+  }
+
+  qInput.addEventListener('input', doSearch);
+  qBtn.addEventListener('click', doSearch);
+
+  qInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') {
+      ensureIndex();
+      const q = (qInput.value || '').trim().toLowerCase();
+      const out = LINK_INDEX.filter(function(x){
+        return x.text.toLowerCase().includes(q);
+      });
+
+      if (out.length) {
+        window.location.href = out[0].href;
+      }
+    } else if (e.key === 'Escape') {
+      results.style.display = 'none';
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    if (!results.contains(e.target) && e.target !== qInput && e.target !== qBtn) {
+      results.style.display = 'none';
+    }
+  });
 </script>

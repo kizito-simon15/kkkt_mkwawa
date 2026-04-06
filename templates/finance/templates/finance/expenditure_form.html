@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'accountant/base.html' %}
 {% load static %}
 
 {% block content %}
@@ -16,9 +16,9 @@
     </h2>
 
     <!-- IMPORTANT: enctype="multipart/form-data" for file uploads -->
-    <form method="POST" 
+    <form method="POST"
           enctype="multipart/form-data"
-          novalidate 
+          novalidate
           style="display: flex; flex-direction: column; gap: 14px;">
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -65,26 +65,55 @@
             {{ form.receipt }}
         </div>
 
-        <!-- 7) Notes (Last) -->
+        <!-- 7) Notes -->
         <div style="text-align: left;">
             {{ form.notes.errors }}
             <label>{{ form.notes.label_tag }}</label>
             {{ form.notes }}
         </div>
 
-        <!-- Submit Button -->
-        <button type="submit" style="
-            padding: 14px 20px;
-            border-radius: 15px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 10px;
+        <!-- ==== ACTION BUTTONS ==== -->
+        <div style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
         ">
-            {{ btn_label }}
-        </button>
+            <!-- Normal save (inatengeneza expenditure kama zamani) -->
+            <button type="submit"
+                    name="submit_action"
+                    value="save"
+                    style="
+                        flex: 1 1 200px;
+                        padding: 14px 20px;
+                        border-radius: 15px;
+                        background-color: #007bff;
+                        color: white;
+                        border: none;
+                        font-size: 16px;
+                        cursor: pointer;
+                    ">
+                {{ submit_text|default:btn_label|default:"Save Expenditure" }}
+            </button>
+
+            <!-- Hii ndiyo option ya kumtumia Finance Chair -->
+            <button type="submit"
+                    name="submit_action"
+                    value="send_to_chair"
+                    style="
+                        flex: 1 1 200px;
+                        padding: 14px 20px;
+                        border-radius: 15px;
+                        background-color: #28a745;
+                        color: white;
+                        border: none;
+                        font-size: 16px;
+                        cursor: pointer;
+                    ">
+                Send to Finance Chair for Approval
+            </button>
+        </div>
     </form>
 </div>
 {% endblock %}
+

@@ -1,7 +1,7 @@
 {% load static %}
 
 <!-- ===== CONTENT WRAPPER (for sidebar push) ===== -->
-<div data-content>
+<div data-content class="member-list-page">
   <!-- ===== PRINT-ONLY HEADER ===== -->
   <div id="member-print-scope">
     <div id="member-print-header" class="print-only" style="display:none; text-align:center; margin-bottom:12px;">
@@ -19,26 +19,107 @@
     </div>
 
     <!-- ===== TABLE ===== -->
-    <div class="table-container" style="width: 100%; overflow-x: auto;">
-      <table class="styled-table" id="member-table"
-             style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1rem; border: 1px solid #ddd;">
+    <div class="table-container">
+      <table class="styled-table" id="member-table">
         <thead>
           <tr>
             <th>🔢 S/N</th>
-            <th>🔢 Member ID</th>
-            <th>✅ Status</th>
-            <th>🖼️ Passport</th>
             <th>📛 Full Name</th>
+            <th>🎂 Age</th>
             <th>⚥ Gender</th>
-            <th>📞 Phone</th>
-            <th>🏡 Cell (OutStation)</th>
-            <th>⏳ Created</th>
-            <th class="no-print">⚙️ Actions</th>
+            <th>📞 Phone Number</th>
+            <th>🛣️ Street</th>
+            <th>✅ Member Status</th>
+            <th>💧 Baptized?</th>
+            <th>🕊️ Confirmed?</th>
+            <th>💍 Marital Status</th>
+            <th>📅 Marriage Year</th>
+            <th>⭐ Leader?</th>
+            <th class="no-print actions-col">⚙️ Actions</th>
           </tr>
         </thead>
         <tbody>
           {% for member in church_members %}
-            {% include 'members/partials/_church_member_row.html' with member=member counter=forloop.counter %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+
+            <td title="{{ member.full_name|default:'-' }}">
+              {{ member.full_name|default:"-" }}
+            </td>
+
+            <td>
+              {% if member.age %}
+                {{ member.age }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+
+            <td>
+              {{ member.gender|default:"-" }}
+            </td>
+
+            <td title="{{ member.phone_number|default:'-' }}">
+              {{ member.phone_number|default:"-" }}
+            </td>
+
+            <td title="{{ member.address|default:'-' }}">
+              {{ member.address|default:"-" }}
+            </td>
+
+            <td>
+              {% if member.status == "Active" %}
+                <span class="status-badge status-active">Active</span>
+              {% elif member.status == "Pending" %}
+                <span class="status-badge status-pending">Pending</span>
+              {% else %}
+                <span class="status-badge status-inactive">{{ member.status|default:"Inactive" }}</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if member.is_baptised %}
+                <span class="yes-badge">Yes</span>
+              {% else %}
+                <span class="no-badge">No</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if member.is_confirmed %}
+                <span class="yes-badge">Yes</span>
+              {% else %}
+                <span class="no-badge">No</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {{ member.marital_status|default:"-" }}
+            </td>
+
+            <td>
+              {% if member.date_of_marriage %}
+                {{ member.date_of_marriage|date:"Y" }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+
+            <td>
+              {% if member.is_this_church_member_a_leader %}
+                <span class="yes-badge">Yes</span>
+              {% else %}
+                <span class="no-badge">No</span>
+              {% endif %}
+            </td>
+
+            <td class="no-print actions-cell">
+              <a href="{% url 'church_member_detail' member.pk %}" class="act-view" title="View" aria-label="View">👁️</a>
+              <a href="{% url 'update_church_member' member.pk %}" class="act-edit" title="Edit" aria-label="Edit">✏️</a>
+              <a href="{% url 'delete_church_member' member.pk %}" class="act-del" title="Delete" aria-label="Delete"
+                 onclick="return confirm('Are you sure you want to delete this member?');">🗑️</a>
+            </td>
+          </tr>
           {% endfor %}
         </tbody>
       </table>
@@ -60,267 +141,382 @@
 
 <!-- ================== STYLES ================== -->
 <style>
-  /* -------- Keep container within viewport -------- */
-  .table-container{ width:100%; max-width:100vw; overflow-x:hidden !important; }
+  .member-list-page{
+    width:100%;
+    box-sizing:border-box;
+  }
 
-  /* -------- Table: FIXED layout + ellipsis -------- */
+  #member-print-scope{
+    width:100%;
+    max-width:1320px;
+    margin:0 auto;
+  }
+
+  .table-container{
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    background:#ffffff;
+    box-shadow:0 10px 30px rgba(15,23,42,.06);
+  }
+
+  .table-container::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .table-container::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:999px;
+  }
+
+  .table-container::-webkit-scrollbar-track{
+    background:#f1f5f9;
+    border-radius:999px;
+  }
+
   .styled-table{
     width:100%;
     border-collapse:collapse;
-    margin-top:10px;
-    font-size:16px;
+    margin-top:0;
+    font-size:14px;
     text-align:left;
-    table-layout:fixed !important;
-    min-width:0 !important;
-    overflow:hidden;
+    table-layout:fixed;
+    min-width:0;
+    background:#fff;
   }
-  .styled-table thead { display: table-header-group; }
+
+  .styled-table thead{
+    display:table-header-group;
+  }
+
   .styled-table thead tr{
-    background-color:#007bff;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
     color:#fff;
     text-align:left;
-    font-weight:bold;
+    font-weight:700;
   }
-  .styled-table th, .styled-table td{
-    padding:12px 15px;
-    border-bottom:1px solid #ddd;
+
+  .styled-table th,
+  .styled-table td{
+    padding:12px 12px;
+    border-bottom:1px solid #e5e7eb;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
     vertical-align:middle;
   }
 
-  /* -------- Column widths (sum ≈ 100%) -------- */
-  #member-table th:nth-child(1),  #member-table td:nth-child(1){  width:5%;  text-align:center; }
-  #member-table th:nth-child(2),  #member-table td:nth-child(2){  width:12%; }
-  #member-table th:nth-child(3),  #member-table td:nth-child(3){  width:6%;  text-align:center; }
-  #member-table th:nth-child(4),  #member-table td:nth-child(4){  width:7%; }
-  #member-table th:nth-child(5),  #member-table td:nth-child(5){  width:18%; }
-  #member-table th:nth-child(6),  #member-table td:nth-child(6){  width:8%;  }
-  #member-table th:nth-child(7),  #member-table td:nth-child(7){  width:12%; }
-  #member-table th:nth-child(8),  #member-table td:nth-child(8){  width:15%; }
-  #member-table th:nth-child(9),  #member-table td:nth-child(9){  width:12%; }
-
-  /* Default (overridden below for actions) */
-  #member-table th:nth-child(10), #member-table td:nth-child(10){ width:5%; text-align:center; }
-
-  /* -------- Passport pic -------- */
-  .profile-pic{
-    width:50px; height:50px; border-radius:50%;
-    object-fit:cover; border:2px solid #ccc; flex:0 0 auto;
+  .styled-table th{
+    font-size:13px;
+    letter-spacing:.02em;
   }
 
-  /* -------- Actions: horizontal, icon-only -------- */
-  .styled-table tbody td:last-child{
-    display:flex; gap:10px; justify-content:center; align-items:center; white-space:nowrap;
+  .styled-table tbody tr:nth-child(even){
+    background:#fbfdff;
   }
-  .styled-table tbody td:last-child a,
-  .styled-table tbody td:last-child button{
-    width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center;
-    border:none !important; box-shadow:none !important; background:transparent !important; color:inherit;
-    padding:0; margin:0; border-radius:8px; cursor:pointer; text-decoration:none !important; line-height:1; font-size:18px;
-  }
-  .styled-table tbody td:last-child a:hover,
-  .styled-table tbody td:last-child button:hover{ outline:1px solid #e5e7eb; transform:translateY(-1px); }
-  .act-view{ color:#0ea5e9 !important; } /* 👁️ */
-  .act-edit{ color:#f59e0b !important; } /* ✏️ */
-  .act-del { color:#ef4444 !important; } /* 🗑️ */
 
-  /* -------- PRINT RULES (as-is) -------- */
-  .print-only{ display:none; }
+  .styled-table tbody tr:hover{
+    background:#f3f8ff;
+  }
+
+  .status-badge,
+  .yes-badge,
+  .no-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    line-height:1;
+  }
+
+  .status-active{
+    background:#dcfce7;
+    color:#166534;
+  }
+
+  .status-pending{
+    background:#fef3c7;
+    color:#92400e;
+  }
+
+  .status-inactive{
+    background:#fee2e2;
+    color:#991b1b;
+  }
+
+  .yes-badge{
+    background:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .no-badge{
+    background:#f3f4f6;
+    color:#374151;
+  }
+
+  .actions-col,
+  .actions-cell{
+    overflow:visible !important;
+    text-overflow:clip !important;
+    white-space:nowrap !important;
+    text-align:center !important;
+  }
+
+  .actions-cell{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    align-items:center;
+    min-width:110px;
+  }
+
+  .actions-cell a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    padding:0 2px;
+    margin:0;
+    border-radius:0;
+    transition:.18s ease;
+    font-size:18px;
+    line-height:1;
+  }
+
+  .actions-cell a:hover{
+    transform:translateY(-1px) scale(1.06);
+  }
+
+  .act-view{ color:#0ea5e9; }
+  .act-edit{ color:#f59e0b; }
+  .act-del{ color:#ef4444; }
+
+  /* Column widths: total 100% */
+  #member-table th:nth-child(1),  #member-table td:nth-child(1){ width:4%;  text-align:center; }
+  #member-table th:nth-child(2),  #member-table td:nth-child(2){ width:14%; }
+  #member-table th:nth-child(3),  #member-table td:nth-child(3){ width:5%;  text-align:center; }
+  #member-table th:nth-child(4),  #member-table td:nth-child(4){ width:6%;  text-align:center; }
+  #member-table th:nth-child(5),  #member-table td:nth-child(5){ width:10%; }
+  #member-table th:nth-child(6),  #member-table td:nth-child(6){ width:10%; }
+  #member-table th:nth-child(7),  #member-table td:nth-child(7){ width:9%;  text-align:center; }
+  #member-table th:nth-child(8),  #member-table td:nth-child(8){ width:7%;  text-align:center; }
+  #member-table th:nth-child(9),  #member-table td:nth-child(9){ width:7%;  text-align:center; }
+  #member-table th:nth-child(10), #member-table td:nth-child(10){ width:9%;  text-align:center; }
+  #member-table th:nth-child(11), #member-table td:nth-child(11){ width:7%;  text-align:center; }
+  #member-table th:nth-child(12), #member-table td:nth-child(12){ width:6%;  text-align:center; }
+  #member-table th:nth-child(13), #member-table td:nth-child(13){ width:6%;  text-align:center; }
+
+  .print-only{
+    display:none;
+  }
+
   @media print{
-    body *{ visibility:hidden !important; }
-    #member-print-scope, #member-print-scope *{ visibility:visible !important; }
-    #member-print-scope{ position:absolute; left:0; top:0; width:100%; padding:0 8px; }
+    body *{
+      visibility:hidden !important;
+    }
 
-    #member-print-header.print-only{ display:block !important; }
+    #member-print-scope,
+    #member-print-scope *{
+      visibility:visible !important;
+    }
+
+    #member-print-scope{
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      padding:0 8px;
+      max-width:none;
+    }
+
+    #member-print-header.print-only{
+      display:block !important;
+    }
+
     .styled-table thead tr{
-      -webkit-print-color-adjust:exact; print-color-adjust:exact;
-      background-color:#007bff !important; color:#fff !important;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+      background-color:#007bff !important;
+      color:#fff !important;
     }
 
-    .styled-table thead th{ font-size:0 !important; }
-    .styled-table thead th:nth-child(1)::after{ content:"S/N"; font-size:13px; }
-    .styled-table thead th:nth-child(2)::after{ content:"Member ID"; font-size:13px; }
-    .styled-table thead th:nth-child(3)::after{ content:"Status"; font-size:13px; }
-    .styled-table thead th:nth-child(4)::after{ content:"Passport"; font-size:13px; }
-    .styled-table thead th:nth-child(5)::after{ content:"Full Name"; font-size:13px; }
-    .styled-table thead th:nth-child(6)::after{ content:"Gender"; font-size:13px; }
-    .styled-table thead th:nth-child(7)::after{ content:"Phone"; font-size:13px; }
-    .styled-table thead th:nth-child(8)::after{ content:"Cell (OutStation)"; font-size:13px; }
-    .styled-table thead th:nth-child(9)::after{ content:"Created"; font-size:13px; }
-    .styled-table thead th:nth-child(10)::after{ content:""; font-size:13px; }
+    .styled-table th:nth-child(13),
+    .styled-table td:nth-child(13){
+      display:none !important;
+    }
 
-    .styled-table th:nth-child(3), .styled-table td:nth-child(3),
-    .styled-table th:nth-child(4), .styled-table td:nth-child(4),
-    .styled-table th:nth-child(7), .styled-table td:nth-child(7),
-    .styled-table th:nth-child(10), .styled-table td:nth-child(10){ display:none !important; }
+    .styled-table th,
+    .styled-table td{
+      white-space:normal !important;
+      text-overflow:clip !important;
+      font-size:12px;
+    }
 
-    .styled-table th, .styled-table td{ white-space:normal !important; text-overflow:clip !important; }
-
-    /* ===== FIX: ondoa mstari wa katikati kwenye print ===== */
     .table-container{
-      overflow: visible !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      -webkit-box-shadow: none !important;
-    }
-    #member-print-scope, #member-table{
-      column-count: initial !important;
-      column-gap: normal !important;
-      column-rule: none !important;
-      background: transparent !important;
-    }
-    #member-table th, #member-table td{
-      border-left: none !important;
-      border-right: none !important;
+      overflow:visible !important;
+      background:transparent !important;
+      box-shadow:none !important;
+      border:none !important;
+      border-radius:0 !important;
     }
   }
 
-  /* ================== NEW: SIDEBAR (as originally) ================== */
   :root{
-    --bk-side-w: 260px;        /* fallback width */
-    --bk-side-z: 9999;
-    --bk-side-overlay-z: 9998;
+    --bk-side-w:260px;
+    --bk-side-z:9999;
+    --bk-side-overlay-z:9998;
   }
-  html.bk-side-open  :is(#sidebar,.sidebar,[data-sidebar]),
-  html.bk-side-closed:is(#sidebar,.sidebar,[data-sidebar]){
-    position: fixed !important;
-    top:0 !important; bottom:0 !important; left:0 !important;
-    width: var(--bk-side-w) !important;
-    max-width: none !important;
-    min-width: var(--bk-side-w) !important;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    z-index: var(--bk-side-z) !important;
-    background: inherit;
-    will-change: transform;
-    transition: transform .25s ease;
-    overflow-y: auto;
-  }
-  html.bk-side-open  :is(#sidebar,.sidebar,[data-sidebar]){ transform: translateX(0) !important; }
-  html.bk-side-closed:is(#sidebar,.sidebar,[data-sidebar]){ transform: translateX(-100%) !important; }
-  html.bk-side-open  :is(.content-wrapper,.main-content,[data-content]){ padding-left: var(--bk-side-w) !important; }
-  html.bk-side-closed:is(.content-wrapper,.main-content,[data-content]){ padding-left: 0 !important; }
-  @media (max-width: 992px){
-    html.bk-side-open :is(.content-wrapper,.main-content,[data-content]){ padding-left: 0 !important; }
-  }
-  .sidebar-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.25); z-index:var(--bk-side-overlay-z); display:none; }
-  html.bk-side-open .sidebar-overlay{ display:block; }
 
-  /* ===== FIX: icons za Actions zionekane zote ===== */
-  #member-table th:nth-child(10),
-  #member-table td:nth-child(10){
-    width: 132px !important;
-    min-width: 132px !important;
-    text-align: center;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    white-space: nowrap !important;
+  html.bk-side-open :is(#sidebar,.sidebar,[data-sidebar]),
+  html.bk-side-closed :is(#sidebar,.sidebar,[data-sidebar]){
+    position:fixed !important;
+    top:0 !important;
+    bottom:0 !important;
+    left:0 !important;
+    width:var(--bk-side-w) !important;
+    max-width:none !important;
+    min-width:var(--bk-side-w) !important;
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    z-index:var(--bk-side-z) !important;
+    background:inherit;
+    will-change:transform;
+    transition:transform .25s ease;
+    overflow-y:auto;
   }
-  .styled-table tbody td:last-child{ gap: 8px !important; }
-  .styled-table tbody td:last-child a,
-  .styled-table tbody td:last-child button{
-    width: 28px !important;
-    height: 28px !important;
-    font-size: 16px !important;
+
+  html.bk-side-open :is(#sidebar,.sidebar,[data-sidebar]){
+    transform:translateX(0) !important;
   }
-  @media (max-width: 768px){
-    #member-table th:nth-child(10),
-    #member-table td:nth-child(10){
-      width: 110px !important;
-      min-width: 110px !important;
+
+  html.bk-side-closed :is(#sidebar,.sidebar,[data-sidebar]){
+    transform:translateX(-100%) !important;
+  }
+
+  html.bk-side-open :is(.content-wrapper,.main-content,[data-content]){
+    padding-left:var(--bk-side-w) !important;
+    padding-right:16px !important;
+    box-sizing:border-box;
+  }
+
+  html.bk-side-closed :is(.content-wrapper,.main-content,[data-content]){
+    padding-left:16px !important;
+    padding-right:16px !important;
+    box-sizing:border-box;
+  }
+
+  @media (max-width:992px){
+    html.bk-side-open :is(.content-wrapper,.main-content,[data-content]){
+      padding-left:0 !important;
+      padding-right:0 !important;
+    }
+
+    html.bk-side-closed :is(.content-wrapper,.main-content,[data-content]){
+      padding-left:0 !important;
+      padding-right:0 !important;
+    }
+  }
+
+  .sidebar-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.25);
+    z-index:var(--bk-side-overlay-z);
+    display:none;
+  }
+
+  html.bk-side-open .sidebar-overlay{
+    display:block;
+  }
+
+  /* ===== MOBILE: full-width horizontal slide, no clipping layer ===== */
+  @media (max-width:768px){
+    #member-print-scope{
+      max-width:100%;
+      margin:0;
+    }
+
+    .table-container{
+      width:100vw;
+      max-width:100vw;
+      margin-left:calc(50% - 50vw);
+      margin-right:calc(50% - 50vw);
+      border-radius:0;
+      border-left:none;
+      border-right:none;
+      box-shadow:none;
+      background:transparent;
+      padding:0;
+      overflow-x:auto !important;
+      overflow-y:hidden !important;
+    }
+
+    .styled-table{
+      width:auto;
+      min-width:1380px;
+      font-size:14px;
+      background:#fff;
+    }
+
+    .styled-table th,
+    .styled-table td{
+      padding:10px 12px;
+    }
+
+    .actions-cell{
+      min-width:120px;
+      gap:10px;
+    }
+
+    .actions-cell a{
+      font-size:18px;
     }
   }
 </style>
 
 <!-- ================== SCRIPTS ================== -->
 <script>
-  /* ===== Actions: Ficha maneno View/Edit/Delete; hakikisha icon ipo; usiharibu layout ===== */
-  (function () {
-    const SELECTOR = '#member-table tbody td:last-child a, #member-table tbody td:last-child button';
-    const WORDS = /\b(View|Edit|Delete|Tazama|Hariri|Futa)\b/gi;
-
-    function detectAction(el){
-      const t = (
-        (el.getAttribute('aria-label')||'') + ' ' +
-        (el.getAttribute('title')||'') + ' ' +
-        (el.textContent||'') + ' ' +
-        (el.className||'') + ' ' +
-        (el.getAttribute('href')||'')
-      ).toLowerCase();
-      if (t.includes('delete') || t.includes('futa') || t.includes('remove') || t.includes('trash') || t.includes('del')) return 'delete';
-      if (t.includes('edit') || t.includes('hariri') || t.includes('update')) return 'edit';
-      if (t.includes('view') || t.includes('tazama') || t.includes('angalia') || t.includes('show') || t.includes('detail')) return 'view';
-      return '';
-    }
-
-    function hasIcon(el){
-      if (el.querySelector('i,svg,img')) return true;
-      const txt = (el.textContent || '').trim();
-      try { return /\p{Extended_Pictographic}/u.test(txt); } catch { return false; } // emoji present
-    }
-
-    function stripWords(el){
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-      const nodes = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode);
-      nodes.forEach(n => {
-        const newText = n.textContent.replace(WORDS, '').replace(/\s{2,}/g,' ').trim();
-        if (newText === '') n.remove();
-        else n.textContent = newText;
-      });
-      el.querySelectorAll('span, b, strong, em, small').forEach(tag => {
-        if (!tag.querySelector('i,svg,img') && (tag.textContent||'').trim()==='') tag.remove();
-      });
-    }
-
-    function stylize(el){
-      el.style.background = 'transparent';
-      el.style.border = 'none';
-      el.style.boxShadow = 'none';
-    }
-
-    function run(root){
-      root.querySelectorAll(SELECTOR).forEach(el=>{
-        const kind = detectAction(el);
-        stripWords(el);
-        if (!hasIcon(el)) {
-          const emoji = kind==='delete' ? '🗑️' : kind==='edit' ? '✏️' : kind==='view' ? '👁️' : '•';
-          el.textContent = emoji;
-        }
-        if (kind && !el.getAttribute('aria-label')) el.setAttribute('aria-label', kind[0].toUpperCase()+kind.slice(1));
-        if (kind && !el.getAttribute('title')) el.setAttribute('title', el.getAttribute('aria-label'));
-        stylize(el);
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => run(document));
-    } else {
-      run(document);
-    }
-  })();
-</script>
-
-<script>
-  /* ===== PRINT COUNTS (optional, ikiwa unataka kujaza header) ===== */
   function computeGenderCounts() {
     const table = document.getElementById('member-table');
     if (!table) return { male: 0, female: 0, total: 0 };
-    const headers = Array.from(table.querySelectorAll('thead th')).map(th => (th.textContent || '').trim().toLowerCase());
-    const genderIdx = headers.findIndex(t => t.includes('gender'));
+
+    const rows = table.querySelectorAll('tbody tr');
     let male = 0, female = 0, total = 0;
-    table.querySelectorAll('tbody tr').forEach(tr => {
-      const td = tr.querySelectorAll('td')[genderIdx];
-      if (!td) return;
-      const g = (td.textContent || '').trim().toLowerCase();
-      if (!g) return;
+
+    rows.forEach(tr => {
+      const genderCell = tr.querySelectorAll('td')[3];
+      if (!genderCell) return;
+
+      const g = (genderCell.textContent || '').trim().toLowerCase();
       total += 1;
+
       if (g.startsWith('m')) male += 1;
       else if (g.startsWith('f')) female += 1;
     });
+
     return { male, female, total };
   }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const stats = computeGenderCounts();
+    const males = document.getElementById('print-males');
+    const females = document.getElementById('print-females');
+    const total = document.getElementById('print-total');
+
+    if (males) males.textContent = stats.male;
+    if (females) females.textContent = stats.female;
+    if (total) total.textContent = stats.total;
+  });
 </script>

@@ -1,0 +1,454 @@
+{% load static %}
+
+<style>
+  :root{
+    --acc-tb-h: 56px;                 /* JS itapima urefu halisi */
+    --safe-top: env(safe-area-inset-top);
+  }
+
+  /* ✅ FORCE TOP 100% + kill old bottom rules */
+  .topbar.acc-topbar{
+    position: fixed !important;
+    top: 0 !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 999999 !important;
+
+    /* muhimu sana: kuzuia kukatwa */
+    height: auto !important;
+    min-height: calc(56px + var(--safe-top)) !important;
+    overflow: visible !important;
+    max-width: none !important;
+
+    padding-top: calc(8px + var(--safe-top)) !important;
+    padding-bottom: 10px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+
+    box-sizing: border-box !important;
+
+    background: var(--topbar-background,
+      linear-gradient(90deg, #1f2a52 0%, #1b2141 52%, #4d75ff 100%)
+    ) !important;
+    color: var(--topbar-text-color, #fff) !important;
+
+    border-bottom: 1px solid rgba(255,255,255,.14) !important;
+    box-shadow: 0 18px 36px rgba(0,0,0,.22) !important;
+  }
+
+  .acc-topbar-inner{
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Row 1: menu + brand | meta + icons */
+  .acc-row1{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+  .acc-left{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .acc-right{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+
+  /* Row 2: search + mode */
+  .acc-row2{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .acc-icon-btn{
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.10);
+    color:#fff;
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition: .15s ease;
+    backdrop-filter: blur(10px);
+    flex: 0 0 auto;
+    user-select:none;
+    text-decoration:none;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .acc-icon-btn:hover{ background: rgba(255,255,255,.16); transform: translateY(-1px); }
+
+  .acc-app{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    text-decoration:none;
+    color:#fff;
+    background: rgba(10,17,36,.55);
+    border: 1px solid rgba(255,255,255,.16);
+    backdrop-filter: blur(10px);
+    flex: 1;
+    min-width: 0;
+    overflow:hidden;
+  }
+  .acc-logo{
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    flex: 0 0 auto;
+  }
+  .acc-logo img{ width:24px;height:24px;object-fit:contain; }
+
+  .acc-app-txt{ line-height:1.05; min-width:0; overflow:hidden; }
+  .acc-app-name{
+    font-weight: 900;
+    font-size: 12.5px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+  .acc-role-pill{
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.18);
+    letter-spacing:.6px;
+    flex: 0 0 auto;
+  }
+  .acc-sub{
+    font-size: 11px;
+    color: rgba(255,255,255,.70);
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Meta (tarehe) */
+  .acc-meta{
+    background: rgba(10,17,36,.55);
+    border: 1px solid rgba(255,255,255,.16);
+    color: rgba(255,255,255,.86);
+    font-size: 11px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Search */
+  .acc-search{
+    flex: 1;
+    height: 38px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    background: rgba(10,17,36,.55);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px;
+    padding: 0 12px;
+    backdrop-filter: blur(10px);
+    min-width: 0;
+  }
+  .acc-search input{
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 12.5px;
+    padding: 0 6px;
+    min-width: 0;
+  }
+  .acc-search input::placeholder{ color: rgba(255,255,255,.55); }
+  .acc-search .mag{ opacity:.85; }
+
+  /* Mode selector */
+  #modeSelector{
+    height: 38px;
+    border-radius: 999px;
+    padding: 0 10px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.10);
+    color: #fff;
+    outline: none;
+    font-size: 12px;
+    backdrop-filter: blur(10px);
+    min-width: 150px;
+    max-width: 210px;
+  }
+  #modeSelector option{ color:#111; }
+
+  /* Spacer: content isifunikwe */
+  .acc-topbar-spacer{
+    height: calc(var(--acc-tb-h) + var(--safe-top));
+    display:block;
+  }
+
+  /* ✅ MOBILE: stack row2 ili vitu vyote vionekane */
+  @media (max-width: 520px){
+    .acc-row2{
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #modeSelector{ width: 100%; max-width: 100%; }
+    .acc-search{ width: 100%; }
+    .acc-meta{ display:none; } /* meta tutaihamisha chini kwenye row3 (chini) */
+  }
+
+  /* Row 3: meta on small phones */
+  .acc-row3{
+    display:none;
+  }
+  @media (max-width: 520px){
+    .acc-row3{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .acc-row3 .acc-meta{ display:inline-flex; }
+  }
+</style>
+
+<header class="topbar acc-topbar" id="accTopbar" role="banner">
+  <div class="acc-topbar-inner">
+
+    <!-- ROW 1 -->
+    <div class="acc-row1">
+      <div class="acc-left">
+        <button class="acc-icon-btn" type="button" id="sidebarToggle" title="Menu" aria-label="Toggle sidebar">☰</button>
+
+        <a class="acc-app" href="{% url 'accountant_dashboard' %}">
+          <span class="acc-logo">
+            <img src="{% static 'images/church.png' %}" alt="Logo">
+          </span>
+          <span class="acc-app-txt">
+            <div class="acc-app-name">
+              KKKT Mkwawa
+              <span class="acc-role-pill">ACCOUNTANT</span>
+            </div>
+            <div class="acc-sub">Accountant dashboard</div>
+          </span>
+        </a>
+      </div>
+
+      <div class="acc-right">
+        <!-- tarehe/meta -->
+        <div class="acc-meta">
+          {{ topbar_meta|default:"" }}{% if not topbar_meta %}{% now "D, d M Y" %}{% endif %}
+        </div>
+
+        <!-- theme icon (button) -->
+        <button class="acc-icon-btn" type="button" id="accThemeBtn" title="Theme" aria-label="Theme">🌙</button>
+
+        <!-- notifications -->
+        <a class="acc-icon-btn" href="#" title="Notifications" aria-label="Notifications">🔔</a>
+
+        <!-- profile -->
+        <a class="acc-icon-btn" href="{% url 'accountant_upload_profile_picture' %}" title="Profile" aria-label="Profile">👤</a>
+
+        <!-- logout -->
+        <a class="acc-icon-btn" href="{% url 'logout' %}" title="Logout" aria-label="Logout">🚪</a>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="acc-row2">
+      <div class="acc-search">
+        <input type="text" placeholder="Search links..." id="sidebarSearch">
+        <span class="mag">🔍</span>
+      </div>
+
+      <select id="modeSelector" aria-label="Mode Selector" title="Mode">
+        <option value="light">Light Mode</option>
+        <option value="dark">Dark Mode</option>
+        <option value="blue">Blue Mode</option>
+        <option value="sepia">Sepia Mode</option>
+        <option value="green">Green Mode</option>
+        <option value="contrast">High Contrast</option>
+        <option value="orange">Orange Mode</option>
+        <option value="purple">Purple Mode</option>
+        <option value="yellow">Yellow Mode</option>
+        <option value="aqua">Aqua Mode</option>
+        <option value="custom">Custom Mode</option>
+      </select>
+    </div>
+
+    <!-- ROW 3 (small phones only): tarehe/meta yaonekane bado -->
+    <div class="acc-row3">
+      <div class="acc-meta">
+        {{ topbar_meta|default:"" }}{% if not topbar_meta %}{% now "D, d M Y" %}{% endif %}
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<div class="acc-topbar-spacer" id="accTopbarSpacer"></div>
+
+<!-- Custom picker (optional) -->
+<div id="customPicker"
+     style="
+       display:none;
+       position: fixed;
+       top: calc(var(--acc-tb-h) + 12px);
+       right: 10px;
+       background-color: #fff;
+       padding: 10px;
+       border-radius: 8px;
+       box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+       font-family: sans-serif;
+       z-index: 999999;
+     ">
+  <label style="margin-right: 8px;">
+    BG Color <input type="color" id="customBgInput" style="vertical-align: middle;">
+  </label>
+  <label style="margin-right: 8px;">
+    Text Color <input type="color" id="customTextInput" style="vertical-align: middle;">
+  </label>
+  <button id="customApplyBtn"
+          style="padding:5px 10px;border-radius:4px;background:#007bff;color:#fff;border:none;cursor:pointer;">
+    Apply
+  </button>
+</div>
+
+<script>
+  /* 0) Pima urefu halisi wa topbar -> spacer */
+  (function(){
+    const tb = document.getElementById('accTopbar');
+    const sp = document.getElementById('accTopbarSpacer');
+    if(!tb || !sp) return;
+
+    const setH = () => {
+      const h = Math.ceil(tb.getBoundingClientRect().height || 56);
+      document.documentElement.style.setProperty('--acc-tb-h', h + 'px');
+      sp.style.height = 'calc(' + h + 'px + env(safe-area-inset-top))';
+    };
+
+    setH();
+    try{
+      const ro = new ResizeObserver(setH);
+      ro.observe(tb);
+    }catch(e){
+      window.addEventListener('resize', setH);
+      setTimeout(setH, 600);
+    }
+  })();
+
+  /*******************************************/
+  /* 1) Theme modes (your existing logic)    */
+  /*******************************************/
+  const savedMode = localStorage.getItem('accountantUiMode') || 'light';
+  const savedCustomBg = localStorage.getItem('accountantCustomBg') || '#ffffff';
+  const savedCustomText = localStorage.getItem('accountantCustomText') || '#000000';
+
+  function applyMode(mode) {
+    switch(mode) {
+      case 'dark':
+        document.documentElement.style.setProperty('--background-color', '#121212');
+        document.documentElement.style.setProperty('--text-color', '#fff');
+        document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(90deg, #222, #111 60%, #333)');
+        document.documentElement.style.setProperty('--topbar-text-color', '#fff');
+        break;
+      case 'blue':
+        document.documentElement.style.setProperty('--background-color', '#E7F3FF');
+        document.documentElement.style.setProperty('--text-color', '#000');
+        document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(90deg, #1f2a52, #1b2141 60%, #4d75ff)');
+        document.documentElement.style.setProperty('--topbar-text-color', '#fff');
+        break;
+      case 'custom':
+        document.documentElement.style.setProperty('--background-color', savedCustomBg);
+        document.documentElement.style.setProperty('--text-color', savedCustomText);
+        document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(90deg,'+savedCustomBg+','+savedCustomBg+')');
+        document.documentElement.style.setProperty('--topbar-text-color', savedCustomText);
+        break;
+      case 'light':
+      default:
+        document.documentElement.style.setProperty('--background-color', '#fff');
+        document.documentElement.style.setProperty('--text-color', '#000');
+        document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(90deg, #1f2a52 0%, #1b2141 52%, #4d75ff 100%)');
+        document.documentElement.style.setProperty('--topbar-text-color', '#fff');
+        break;
+    }
+  }
+
+  applyMode(savedMode);
+
+  const modeSelector = document.getElementById('modeSelector');
+  const customPicker = document.getElementById('customPicker');
+  const customBgInput = document.getElementById('customBgInput');
+  const customTextInput = document.getElementById('customTextInput');
+  const customApplyBtn = document.getElementById('customApplyBtn');
+
+  if(customBgInput) customBgInput.value = savedCustomBg;
+  if(customTextInput) customTextInput.value = savedCustomText;
+
+  if (modeSelector) {
+    modeSelector.value = savedMode;
+    if(customPicker) customPicker.style.display = (savedMode === 'custom') ? 'block' : 'none';
+
+    modeSelector.addEventListener('change', () => {
+      const newMode = modeSelector.value;
+      localStorage.setItem('accountantUiMode', newMode);
+      if(customPicker) customPicker.style.display = (newMode === 'custom') ? 'block' : 'none';
+      applyMode(newMode);
+    });
+  }
+
+  if(customApplyBtn){
+    customApplyBtn.addEventListener('click', () => {
+      const chosenBg = customBgInput.value;
+      const chosenText = customTextInput.value;
+      localStorage.setItem('accountantCustomBg', chosenBg);
+      localStorage.setItem('accountantCustomText', chosenText);
+      if (modeSelector && modeSelector.value === 'custom') applyMode('custom');
+    });
+  }
+
+  /* Theme icon button: toggle light <-> dark (inaonekana na inafanya kazi) */
+  const themeBtn = document.getElementById('accThemeBtn');
+  if(themeBtn){
+    themeBtn.addEventListener('click', () => {
+      const current = localStorage.getItem('accountantUiMode') || 'light';
+      const next = (current === 'dark') ? 'light' : 'dark';
+      localStorage.setItem('accountantUiMode', next);
+      if(modeSelector) modeSelector.value = next;
+      if(customPicker) customPicker.style.display = (next === 'custom') ? 'block' : 'none';
+      applyMode(next);
+    });
+  }
+</script>

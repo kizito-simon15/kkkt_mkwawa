@@ -1,170 +1,256 @@
-<!-- 📌 Offerings Filters (iPhone-Like Rows) -->
-<div style="
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 20px;
-    max-width: 100%;
-    margin: 0 auto;
-">
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:rgba(15,23,42,.12);
+    --card:#ffffff;
+    --red:#ef4444;
+    --shadow:0 10px 22px rgba(2,8,23,.06);
+    --r:18px;
+  }
 
-    <!-- Row 1: Year + Mass Name -->
-    <div style="
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 10px;
-        background: linear-gradient(130deg, #fce3ff, #ffd3e3);
-        border-radius: 15px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    ">
-        <label style="color: green; font-weight: bold; margin-bottom: 5px;">📅 Year</label>
-        <select id="filterYear" style="
-            padding: 10px;
-            border-radius: 25px;
-            border: 1px solid #ccc;
-            outline: none;
-        ">
+  /* Wrap */
+  .oflt-wrap{
+    width:100%;
+    max-width:100%;
+    margin:0 auto 18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  /* Card */
+  .oflt-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    padding:14px;
+  }
+
+  .oflt-inner{
+    padding:0;
+  }
+
+  /* Labels + controls */
+  .oflt-label{
+    display:block;
+    font-weight:800;
+    font-size:12px;
+    color:var(--mut);
+    margin:0 0 6px;
+    letter-spacing:.02em;
+  }
+
+  .oflt-control{
+    width:100%;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#ffffff;
+    padding:11px 12px;
+    font-weight:700;
+    color:var(--ink);
+    outline:none;
+    transition:box-shadow .12s ease, border-color .12s ease, background .12s ease;
+    box-sizing:border-box;
+  }
+
+  .oflt-control:focus{
+    border-color:rgba(15,23,42,.18);
+    box-shadow:0 0 0 4px rgba(15,23,42,.06);
+    background:#fff;
+  }
+
+  /* Grid helpers */
+  .oflt-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+
+  .oflt-stack{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  /* Date row */
+  .oflt-dates{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  /* Total */
+  #filteredTotal{
+    margin:0 !important;
+    text-align:center;
+    font-weight:900;
+    font-size:15px;
+    color:var(--ink);
+    background:#ffffff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:12px 14px;
+  }
+
+  /* No results */
+  #noResultsMessage{
+    margin-top:10px !important;
+    text-align:center;
+    font-size:14px;
+    font-weight:800;
+    color:var(--red);
+    background:#fff7f7;
+    border:1px solid rgba(239,68,68,.18);
+    border-radius:14px;
+    padding:10px 12px;
+  }
+
+  @media (max-width: 768px){
+    .oflt-card{
+      padding:12px;
+      border-radius:16px;
+    }
+
+    .oflt-grid{
+      grid-template-columns:1fr;
+    }
+
+    .oflt-dates{
+      grid-template-columns:1fr;
+    }
+
+    .oflt-control{
+      min-height:44px;
+      font-size:14px;
+    }
+
+    #filteredTotal{
+      font-size:14px;
+      padding:11px 12px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .oflt-wrap{
+      gap:12px;
+    }
+
+    .oflt-card{
+      padding:10px;
+      border-radius:14px;
+    }
+
+    .oflt-control{
+      padding:10px 11px;
+      font-size:13px;
+    }
+
+    .oflt-label{
+      font-size:11.5px;
+    }
+  }
+</style>
+
+<!-- 📌 Offerings Filters (Plain Modern Cards) -->
+<div class="oflt-wrap">
+
+  <!-- Card 1: Year + Mass Name -->
+  <div class="oflt-card">
+    <div class="oflt-inner">
+      <div class="oflt-grid">
+        <div class="oflt-stack">
+          <label class="oflt-label">📅 Year</label>
+          <select id="filterYear" class="oflt-control">
             <option value="">📅 All Years</option>
             {% for year in years %}
-                <!-- If this year is current, select it by default -->
-                <option value="{{ year.year }}"
-                    {% if year.is_current %}selected{% endif %}
-                >{{ year.year }}</option>
+              <option value="{{ year.year }}" {% if year.is_current %}selected{% endif %}>
+                {{ year.year }}
+              </option>
             {% endfor %}
-        </select>
+          </select>
+        </div>
 
-        <label style="color: green; font-weight: bold; margin-top: 10px;">📖 Mass Name</label>
-        <input
+        <div class="oflt-stack">
+          <label class="oflt-label">📖 Mass Name</label>
+          <input
             type="text"
             id="filterMassName"
             placeholder="Search by Mass Name..."
-            style="
-                padding: 10px;
-                border-radius: 25px;
-                border: 1px solid #ccc;
-                outline: none;
-            "
-        >
+            class="oflt-control"
+          >
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Row 2: Collected By + Recorded By -->
-    <div style="
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 10px;
-        background: linear-gradient(130deg, #d3ffc8, #c8fff4);
-        border-radius: 15px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    ">
-        <label style="color: green; font-weight: bold; margin-bottom: 5px;">👤 Collected By</label>
-        <select id="filterCollectedBy" style="
-            padding: 10px;
-            border-radius: 25px;
-            border: 1px solid #ccc;
-            outline: none;
-        ">
+  <!-- Card 2: Collected By + Recorded By -->
+  <div class="oflt-card">
+    <div class="oflt-inner">
+      <div class="oflt-grid">
+        <div class="oflt-stack">
+          <label class="oflt-label">👤 Collected By</label>
+          <select id="filterCollectedBy" class="oflt-control">
             <option value="">All Collectors</option>
             {% for member in collected_by_members %}
-                <option value="{{ member.full_name }}">{{ member.full_name }}</option>
+              <option value="{{ member.full_name }}">{{ member.full_name }}</option>
             {% endfor %}
-        </select>
+          </select>
+        </div>
 
-        <label style="color: green; font-weight: bold; margin-top: 10px;">📝 Recorded By</label>
-        <select id="filterRecordedBy" style="
-            padding: 10px;
-            border-radius: 25px;
-            border: 1px solid #ccc;
-            outline: none;
-        ">
+        <div class="oflt-stack">
+          <label class="oflt-label">📝 Recorded By</label>
+          <select id="filterRecordedBy" class="oflt-control">
             <option value="">All Recorders</option>
             {% for leader in recorded_by_leaders %}
-                <option value="{{ leader.full_name }}">{{ leader.full_name }}</option>
+              <option value="{{ leader.full_name }}">{{ leader.full_name }}</option>
             {% endfor %}
-        </select>
-    </div>
-
-    <!-- Row 3: Start Date + End Date -->
-    <div style="
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 10px;
-        background: linear-gradient(130deg, #e3f7ff, #e3ffd7);
-        border-radius: 15px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    ">
-        <label style="color: green; font-weight: bold; margin-bottom: 5px;">📅 Date Range</label>
-        <div style="display: flex; gap: 10px;">
-            <input
-                type="date"
-                id="filterStartDate"
-                style="
-                    padding: 10px;
-                    border-radius: 25px;
-                    border: 1px solid #ccc;
-                    outline: none;
-                    flex: 1;
-                "
-            >
-            <input
-                type="date"
-                id="filterEndDate"
-                style="
-                    padding: 10px;
-                    border-radius: 25px;
-                    border: 1px solid #ccc;
-                    outline: none;
-                    flex: 1;
-                "
-            >
+          </select>
         </div>
+      </div>
     </div>
+  </div>
+
+  <!-- Card 3: Start Date + End Date -->
+  <div class="oflt-card">
+    <div class="oflt-inner">
+      <label class="oflt-label">📅 Date Range</label>
+      <div class="oflt-dates">
+        <input type="date" id="filterStartDate" class="oflt-control">
+        <input type="date" id="filterEndDate" class="oflt-control">
+      </div>
+    </div>
+  </div>
+
+  <!-- 💰 Total After Filtering -->
+  <p id="filteredTotal">💰 Total Amount: 0 TZS</p>
+
+  <!-- 🚨 No Results Message -->
+  <p id="noResultsMessage" style="display:none;">
+    ❌ No results matching the current filtering.
+  </p>
 </div>
 
-<!-- 💰 Total After Filtering -->
-<p id="filteredTotal" style="
-    text-align: center;
-    font-weight: bold;
-    font-size: 18px;
-    color: green;
-    margin: 0;
-">
-    💰 Total Amount: 0 TZS
-</p>
-
-<!-- 🚨 No Results Message -->
-<p id="noResultsMessage" style="
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    color: red;
-    margin-top: 10px;
-    display: none;
-">
-    ❌ No results matching the current filtering.
-</p>
-
-<!-- 📜 JavaScript for Dynamic Filtering & Date Parsing -->
+<!-- 📜 JavaScript for Dynamic Filtering -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let filters = [
-            "filterYear",
-            "filterMassName",
-            "filterCollectedBy",
-            "filterRecordedBy",
-            "filterStartDate",
-            "filterEndDate"
-        ];
+  document.addEventListener("DOMContentLoaded", function () {
+    let filters = [
+      "filterYear",
+      "filterMassName",
+      "filterCollectedBy",
+      "filterRecordedBy",
+      "filterStartDate",
+      "filterEndDate"
+    ];
 
-        filters.forEach(id => {
-            let el = document.getElementById(id);
-            el.addEventListener("input", filterOfferings);
-            el.addEventListener("change", filterOfferings);
-        });
-
-        // parseDateFromCell + filterOfferings remain the same...
-        // (No changes needed in this partial for them; they're presumably in _offerings_table.html or a script.)
+    filters.forEach(id => {
+      let el = document.getElementById(id);
+      el.addEventListener("input", filterOfferings);
+      el.addEventListener("change", filterOfferings);
     });
+
+    // parseDateFromCell + filterOfferings remain the same...
+  });
 </script>

@@ -1,138 +1,405 @@
-<div class="filter-container">
-    <div class="filter-group">
-        <label for="search-recipients">🔍 Search by Name:</label>
-        <input type="text" id="search-recipients" placeholder="Type name..." onkeyup="filterRecipients()">
+<div class="notifications-page-content" id="notifications-page-content">
+    <!-- ================= FILTER CARD ================= -->
+    <div class="recipient-filter-card">
+        <div class="recipient-filter-head">
+            <div>
+                <h3>Recipient Filters</h3>
+                <p>Search and filter recipients by name, member type, and street.</p>
+            </div>
+        </div>
+
+        <div class="recipient-filter-grid">
+            <div class="filter-field filter-field-lg">
+                <label for="search-recipients">Search by Name</label>
+                <div class="filter-input-wrap">
+                    <span class="filter-icon">🔍</span>
+                    <input
+                        type="text"
+                        id="search-recipients"
+                        placeholder="Type recipient name..."
+                    >
+                </div>
+            </div>
+
+            <div class="filter-field">
+                <label for="filter-recipients">Filter by Type</label>
+                <select id="filter-recipients">
+                    <option value="all" selected>All Members</option>
+                    <option value="leaders">Leaders Only</option>
+                    <option value="married">Married Members</option>
+                    <option value="unmarried">Unmarried Members</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="street-filter">Filter by Street</label>
+                <select id="street-filter">
+                    <option value="all" selected>All Streets</option>
+                    <option value="MKWAWA">MKWAWA</option>
+                    <option value="IKONONGO">IKONONGO</option>
+                    <option value="FRELIMO">FRELIMO</option>
+                    <option value="ITAMBA">ITAMBA</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="recipient-filter-actions">
+            <button type="button" class="apply-filter-btn" onclick="filterRecipients()">
+                ✅ Apply Filters
+            </button>
+
+            <button type="button" class="reset-filter-btn" onclick="resetRecipientFilters()">
+                ♻️ Reset Filters
+            </button>
+        </div>
+
+        <div class="recipient-extra-tools">
+            <label class="check-all-wrap">
+                <input type="checkbox" id="check-all" onclick="toggleCheckAll()">
+                <span>Select All Visible Recipients</span>
+            </label>
+        </div>
+
+        <div id="recipient-empty-state" class="recipient-empty-state" style="display:none;">
+            No recipients matched your filters.
+        </div>
     </div>
 
-    <div class="filter-group">
-        <label for="filter-recipients">📋 Filter by Type:</label>
-        <select id="filter-recipients" onchange="filterRecipients()">
-            <option value="all" selected>All Members (Includes Leaders)</option>
-            <option value="leaders">Only Leaders</option>
-        </select>
-    </div>
-
-    <!-- ✅ Check All Checkbox (Resets After Filtering) -->
-    <div class="filter-group">
-        <label>
-            <input type="checkbox" id="check-all" onclick="toggleCheckAll()">
-            Select All Visible Recipients
-        </label>
+    <!-- Recipients List Container -->
+    <div id="recipients-list-container">
+        {% include 'notifications/_recipients_list.html' %}
     </div>
 </div>
 
-<!-- Recipients List Container -->
-<div id="recipients-list-container">
-    {% include 'notifications/_recipients_list.html' %}
-</div>
-
-<!-- ✅ Inline CSS for iPhone-like Fields & Orange Text -->
 <style>
-    /* 🌍 Prevent horizontal shaking */
     * {
-        margin: 0;
-        padding: 0;
         box-sizing: border-box;
-        max-width: 100%;
-        overflow-x: hidden;
     }
 
-    /* 📜 Filter Container (Ensures Full Width) */
-    .filter-container {
+    :root {
+        --sidebar-width: 260px;
+    }
+
+    .notifications-page-content {
         width: 100%;
-        max-width: 100%;
-        padding: 15px;
+        padding: 20px;
+        margin-left: 0;
+        transition: margin-left 0.3s ease, width 0.3s ease, padding 0.3s ease;
+    }
+
+    .recipient-filter-card {
+        width: 100%;
+        padding: 18px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        margin-bottom: 18px;
+    }
+
+    .recipient-filter-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .recipient-filter-head h3 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .recipient-filter-head p {
+        margin: 0;
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .recipient-filter-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .filter-field {
         display: flex;
         flex-direction: column;
-        gap: 15px;
+        gap: 6px;
+        min-width: 0;
     }
 
-    /* 📌 Individual Filter Row */
-    .filter-group {
+    .filter-field-lg {
+        min-width: 0;
+    }
+
+    .filter-field label {
+        font-size: 13px;
+        font-weight: 800;
+        color: #334155;
+    }
+
+    .filter-input-wrap {
+        position: relative;
         display: flex;
-        flex-direction: column;
-        gap: 5px;
-        width: 100%;
+        align-items: center;
     }
 
-    /* ✅ Label Styling (Orange Color) */
-    .filter-group label {
-        font-weight: bold;
-        font-size: 16px;
-        color: orange;
+    .filter-icon {
+        position: absolute;
+        left: 14px;
+        font-size: 14px;
+        pointer-events: none;
+        opacity: 0.75;
     }
 
-    /* 📌 iPhone-like Input Fields */
-    .filter-group input,
-    .filter-group select {
+    .recipient-filter-card input,
+    .recipient-filter-card select {
         width: 100%;
-        padding: 12px;
-        font-size: 16px;
-        border-radius: 25px;
-        border: 1px solid #ccc;
+        min-height: 48px;
+        border-radius: 16px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        padding: 12px 14px;
+        font-size: 15px;
+        color: #0f172a;
         outline: none;
-        background: #f9f9f9;
-        transition: 0.3s;
+        transition: .2s ease;
     }
 
-    /* 📌 Highlight Input on Focus */
-    .filter-group input:focus,
-    .filter-group select:focus {
-        border: 1px solid #007bff;
-        background: white;
-        box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+    .recipient-filter-card input {
+        padding-left: 40px;
     }
 
-    /* ✅ Styling for "Check All" */
-    #check-all {
+    .recipient-filter-card input:focus,
+    .recipient-filter-card select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .recipient-filter-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .apply-filter-btn,
+    .reset-filter-btn {
+        border: none;
+        border-radius: 16px;
+        min-height: 46px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .18s ease;
+    }
+
+    .apply-filter-btn {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+    }
+
+    .apply-filter-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 24px rgba(37, 99, 235, 0.22);
+    }
+
+    .reset-filter-btn {
+        background: #f8fafc;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+    }
+
+    .reset-filter-btn:hover {
+        background: #eef2ff;
+    }
+
+    .recipient-extra-tools {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .check-all-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #334155;
+        cursor: pointer;
+    }
+
+    .check-all-wrap input[type="checkbox"] {
         width: 18px;
         height: 18px;
-        margin-right: 8px;
+        min-height: auto;
+        padding: 0;
+        margin: 0;
+        accent-color: #2563eb;
         cursor: pointer;
+    }
+
+    .recipient-empty-state {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #fff7ed;
+        border: 1px solid #fdba74;
+        color: #c2410c;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+        .notifications-page-content {
+            padding: 16px;
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+
+        .recipient-filter-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .filter-field-lg {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .recipient-filter-card {
+            padding: 16px;
+            border-radius: 18px;
+        }
+
+        .recipient-filter-head h3 {
+            font-size: 20px;
+        }
+
+        .recipient-filter-head p {
+            font-size: 13px;
+        }
+
+        .recipient-filter-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .recipient-filter-actions {
+            flex-direction: column;
+        }
+
+        .apply-filter-btn,
+        .reset-filter-btn {
+            width: 100%;
+        }
     }
 </style>
 
-<!-- ✅ JavaScript for Dynamic Filtering & Check All -->
 <script>
-    let checkedRecipients = new Set(); // Store checked members
+    let checkedRecipients = new Set();
+
+    function normalizeText(value) {
+        return (value || "").toString().trim().toLowerCase();
+    }
+
+    function normalizeStreet(value) {
+        return (value || "").toString().trim().toUpperCase();
+    }
+
+    function getOriginalDisplay(item) {
+        if (!item.dataset.originalDisplay || item.dataset.originalDisplay === "none") {
+            const computed = window.getComputedStyle(item).display;
+            item.dataset.originalDisplay = computed === "none" ? "flex" : computed;
+        }
+        return item.dataset.originalDisplay || "flex";
+    }
 
     function filterRecipients() {
-        const searchValue = document.getElementById("search-recipients").value.toLowerCase();
-        const filterType = document.getElementById("filter-recipients").value;
-        const recipients = document.querySelectorAll(".recipient-item");
+        const searchValue = normalizeText(document.getElementById("search-recipients").value);
+        const filterType = normalizeText(document.getElementById("filter-recipients").value);
+        const streetFilter = normalizeStreet(document.getElementById("street-filter").value);
 
-        // ✅ Uncheck "Check All" after filtering
-        document.getElementById("check-all").checked = false;
+        const recipients = document.querySelectorAll(".recipient-item");
+        const emptyState = document.getElementById("recipient-empty-state");
+        const checkAll = document.getElementById("check-all");
+
+        let visibleCount = 0;
+        if (checkAll) checkAll.checked = false;
 
         recipients.forEach(item => {
-            const name = item.querySelector(".recipient-name").textContent.toLowerCase();
-            const isLeader = item.getAttribute("data-is-leader") === "true";
-            const matchesSearch = name.includes(searchValue);
-            const matchesFilter = filterType === "all" || (filterType === "leaders" && isLeader);
+            const originalDisplay = getOriginalDisplay(item);
 
-            // Show or hide based on filtering
-            if (matchesSearch && matchesFilter) {
-                item.style.display = "flex"; // Show matching recipient
+            const name = normalizeText(
+                item.dataset.name ||
+                item.querySelector(".recipient-name")?.textContent ||
+                ""
+            );
+
+            const isLeader = normalizeText(item.dataset.isLeader) === "true";
+            const maritalStatus = normalizeText(item.dataset.maritalStatus);
+            const street = normalizeStreet(item.dataset.street);
+
+            const matchesSearch = !searchValue || name.includes(searchValue);
+
+            let matchesType = true;
+            if (filterType === "leaders") {
+                matchesType = isLeader;
+            } else if (filterType === "married") {
+                matchesType = maritalStatus === "married";
+            } else if (filterType === "unmarried") {
+                matchesType = ["single", "unmarried", "not married"].includes(maritalStatus);
+            }
+
+            const matchesStreet = streetFilter === "ALL" || !streetFilter || street.includes(streetFilter);
+
+            if (matchesSearch && matchesType && matchesStreet) {
+                item.style.display = originalDisplay;
+                visibleCount++;
             } else {
-                item.style.display = "none"; // Hide non-matching recipient
+                item.style.display = "none";
             }
         });
 
-        // ✅ Restore previously checked members
         document.querySelectorAll("input[name='recipients']").forEach(input => {
-            if (checkedRecipients.has(input.value)) {
-                input.checked = true;
-            }
+            input.checked = checkedRecipients.has(input.value);
         });
+
+        if (emptyState) {
+            emptyState.style.display = visibleCount === 0 ? "block" : "none";
+        }
+    }
+
+    function resetRecipientFilters() {
+        document.getElementById("search-recipients").value = "";
+        document.getElementById("filter-recipients").value = "all";
+        document.getElementById("street-filter").value = "all";
+
+        const checkAll = document.getElementById("check-all");
+        if (checkAll) checkAll.checked = false;
+
+        filterRecipients();
     }
 
     function toggleCheckAll() {
         const checkAll = document.getElementById("check-all").checked;
 
         document.querySelectorAll(".recipient-item").forEach(item => {
-            if (item.style.display !== "none") { // ✅ Only check visible recipients
+            if (item.style.display !== "none") {
                 const checkbox = item.querySelector("input[name='recipients']");
+                if (!checkbox) return;
+
                 checkbox.checked = checkAll;
+
                 if (checkAll) {
                     checkedRecipients.add(checkbox.value);
                 } else {
@@ -142,7 +409,6 @@
         });
     }
 
-    // ✅ Save individual selections
     document.addEventListener("change", function(event) {
         if (event.target.name === "recipients") {
             if (event.target.checked) {
@@ -151,5 +417,88 @@
                 checkedRecipients.delete(event.target.value);
             }
         }
+    });
+
+    function syncSidebarSpacing() {
+        const wrapper = document.getElementById("notifications-page-content");
+        if (!wrapper) return;
+
+        if (window.innerWidth <= 900) {
+            wrapper.style.marginLeft = "0px";
+            wrapper.style.width = "100%";
+            return;
+        }
+
+        const sidebar =
+            document.querySelector(".sidebar") ||
+            document.querySelector(".sidebar-wrapper") ||
+            document.querySelector(".main-sidebar") ||
+            document.querySelector("#sidebar") ||
+            document.querySelector(".admin-sidebar") ||
+            document.querySelector(".left-sidebar");
+
+        if (!sidebar) {
+            wrapper.style.marginLeft = "0px";
+            wrapper.style.width = "100%";
+            return;
+        }
+
+        const sidebarRect = sidebar.getBoundingClientRect();
+        const sidebarStyle = window.getComputedStyle(sidebar);
+
+        const sidebarVisible =
+            sidebarRect.width > 0 &&
+            sidebarStyle.display !== "none" &&
+            sidebarStyle.visibility !== "hidden" &&
+            (
+                sidebar.classList.contains("open") ||
+                sidebar.classList.contains("active") ||
+                document.body.classList.contains("sidebar-open") ||
+                document.documentElement.classList.contains("sidebar-open") ||
+                sidebarRect.left === 0
+            );
+
+        if (sidebarVisible) {
+            const sidebarRightEdge = sidebarRect.right;
+            wrapper.style.marginLeft = sidebarRightEdge + "px";
+            wrapper.style.width = "calc(100% - " + sidebarRightEdge + "px)";
+        } else {
+            wrapper.style.marginLeft = "0px";
+            wrapper.style.width = "100%";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".recipient-item").forEach(item => {
+            getOriginalDisplay(item);
+        });
+
+        document.getElementById("search-recipients").addEventListener("input", filterRecipients);
+        document.getElementById("filter-recipients").addEventListener("change", filterRecipients);
+        document.getElementById("street-filter").addEventListener("change", filterRecipients);
+
+        filterRecipients();
+        syncSidebarSpacing();
+
+        window.addEventListener("resize", syncSidebarSpacing);
+
+        const sidebar =
+            document.querySelector(".sidebar") ||
+            document.querySelector(".sidebar-wrapper") ||
+            document.querySelector(".main-sidebar") ||
+            document.querySelector("#sidebar") ||
+            document.querySelector(".admin-sidebar") ||
+            document.querySelector(".left-sidebar");
+
+        if (sidebar) {
+            const observer = new MutationObserver(syncSidebarSpacing);
+            observer.observe(sidebar, { attributes: true, attributeFilter: ["class", "style"] });
+        }
+
+        const bodyObserver = new MutationObserver(syncSidebarSpacing);
+        bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
+
+        setTimeout(syncSidebarSpacing, 200);
+        setTimeout(syncSidebarSpacing, 500);
     });
 </script>

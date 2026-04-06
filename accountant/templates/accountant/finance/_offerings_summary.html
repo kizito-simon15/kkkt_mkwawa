@@ -1,25 +1,123 @@
-<div id="totalOfferingsSummary" style="text-align: center; font-size: 18px; font-weight: bold; margin-top: 10px;">
-    🏦 **Total Offerings Amount**: <span id="filteredTotal" style="color: #28a745;">💰 {{ total_offerings|floatformat:2 }} TZS</span>
+<!-- ✅ Total Offerings Summary (Modern, clean, responsive) -->
+<div id="totalOfferingsSummary" style="
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(15,23,42,.10);
+  background: linear-gradient(135deg, rgba(34,197,94,.12), rgba(37,99,235,.10));
+  box-shadow: 0 12px 26px rgba(2,8,23,.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+">
+  <div style="
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight: 900;
+    color:#0f172a;
+    font-size: 16px;
+  ">
+    <span style="
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(34,197,94,.16);
+      border: 1px solid rgba(34,197,94,.22);
+      box-shadow: 0 10px 18px rgba(2,8,23,.06);
+      flex: 0 0 auto;
+    ">🏦</span>
+
+    <div style="display:flex; flex-direction:column; line-height:1.1;">
+      <span style="font-size:12px; font-weight:900; color: rgba(15,23,42,.65); letter-spacing:.04em; text-transform: uppercase;">
+        Total Offerings Amount
+      </span>
+      <span style="font-size:14px; font-weight:800; color: rgba(15,23,42,.80);">
+        (Filtered rows)
+      </span>
+    </div>
+  </div>
+
+  <div style="
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-left:auto;
+  ">
+    <span id="filteredTotal" style="
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 950;
+      font-size: 16px;
+      color:#0f172a;
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(15,23,42,.10);
+      box-shadow: 0 12px 22px rgba(2,8,23,.06);
+      white-space: nowrap;
+    ">
+      💰 {{ total_offerings|floatformat:2 }} TZS
+    </span>
+  </div>
 </div>
 
-<!-- 📜 JavaScript for Updating the Filtered Total -->
+<!-- 📜 JavaScript for Updating the Filtered Total (robust + handles commas/TZS/spacing) -->
 <script>
-    function updateFilteredTotal() {
-        let total = 0;
-        let visibleRows = document.querySelectorAll(".offering-row");
+  function parseAmount(text) {
+    const clean = (text || "")
+      .toString()
+      .replace(/[^0-9.,\-]/g, "")   // keep numbers, dot, comma, minus
+      .replace(/,/g, "");          // remove thousand separators
+    const n = parseFloat(clean);
+    return Number.isFinite(n) ? n : 0;
+  }
 
-        visibleRows.forEach(row => {
-            if (row.style.display !== "none") {
-                let amountText = row.children[2].textContent.trim();  // Get amount column
-                let amount = parseFloat(amountText.replace(/,/g, "")) || 0; // Remove commas and convert to number
-                total += amount;
-            }
-        });
-
-        let filteredTotal = document.getElementById("filteredTotal");
-        filteredTotal.textContent = `💰 ${total.toFixed(2)} TZS`;
+  function formatTZS(n) {
+    try {
+      return new Intl.NumberFormat("sw-TZ", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(n) + " TZS";
+    } catch (e) {
+      return n.toFixed(2) + " TZS";
     }
+  }
 
-    // Run function initially and whenever filtering happens
-    updateFilteredTotal();
+  function updateFilteredTotal() {
+    let total = 0;
+
+    document.querySelectorAll(".offering-row").forEach(row => {
+      // row hidden by filtering
+      const isHidden = row.style.display === "none" || window.getComputedStyle(row).display === "none";
+      if (isHidden) return;
+
+      // Your amount is in column index 2 (3rd column)
+      const amountCell = row.children[2];
+      const amountText = amountCell ? amountCell.textContent.trim() : "0";
+      total += parseAmount(amountText);
+    });
+
+    const filteredTotal = document.getElementById("filteredTotal");
+    if (filteredTotal) {
+      filteredTotal.textContent = `💰 ${formatTZS(total)}`;
+    }
+  }
+
+  // Run initially
+  document.addEventListener("DOMContentLoaded", updateFilteredTotal);
+
+  // If you filter using inputs/selects, this listens to changes automatically
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.closest && e.target.closest("form")) updateFilteredTotal();
+  });
+  document.addEventListener("change", updateFilteredTotal);
+
+  // You can also call updateFilteredTotal() manually right after your filter function runs.
 </script>

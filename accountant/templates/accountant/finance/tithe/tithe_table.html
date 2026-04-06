@@ -1,27 +1,165 @@
-<div id="tithe-table-container" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
-    {% if tithes %}
-        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 800px;">
-            <thead>
-                <tr style="background-color: #007bff; color: white;">
-                    <th style="padding: 14px; text-align: left; width: 5%;">S/N</th>
-                    <th style="padding: 14px; text-align: left; width: 15%;">Member</th>
-                    <th style="padding: 14px; text-align: left; width: 12%;">Amount (TZS)</th>
-                    <th style="padding: 14px; text-align: left; width: 15%;">Payment Method</th>
-                    <th style="padding: 14px; text-align: left; width: 15%;">Date Given</th>
-                    <th style="padding: 14px; text-align: left; width: 18%;">Purpose</th>
-                    <th style="padding: 14px; text-align: left; width: 15%;">Receipt Number</th>
-                    <th style="padding: 14px; text-align: left; width: 15%;">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="tithe-table-body">
-                {% for tithe in tithes %}
-                    {% include 'accountant/finance/tithe/tithe_table_row.html' with tithe=tithe counter=forloop.counter %}
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p id="no-results-message" style="text-align: center; padding: 20px; font-weight: bold;">
-            No results present in the current filtering.
-        </p>
-    {% endif %}
+<div id="tithe-table-container" class="tt-wrap">
+  <style>
+    :root{
+      --ink:#0f172a;
+      --mut:#64748b;
+      --line:rgba(15,23,42,.12);
+      --card:#ffffff;
+      --shadow:0 10px 22px rgba(2,8,23,.08);
+      --r:18px;
+      --blue:#2563eb;
+      --blue2:#1d4ed8;
+      --green:#16a34a;
+    }
+
+    /* Outer card */
+    #tithe-table-container.tt-wrap{
+      overflow-x:auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    #tithe-table-container.tt-wrap::before{
+      content:"";
+      position:absolute;
+      left:0; top:0; right:0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--blue), #60a5fa);
+    }
+
+    /* Table */
+    #tithe-table-container.tt-wrap table{
+      width:100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      min-width: 900px; /* scroll on small screens */
+    }
+
+    /* Head */
+    #tithe-table-container.tt-wrap thead tr{
+      background: linear-gradient(90deg, var(--blue2), var(--blue));
+      color:#fff;
+    }
+    #tithe-table-container.tt-wrap th{
+      padding: 14px;
+      text-align:left;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: .02em;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+
+    /* Body cells */
+    #tithe-table-container.tt-wrap td{
+      padding: 12px 14px;
+      text-align:left;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(15,23,42,.08);
+      white-space: nowrap;
+      color: var(--ink);
+      background:#fff;
+      vertical-align: middle;
+    }
+
+    /* Zebra + hover */
+    #tithe-table-container.tt-wrap tbody tr:nth-child(even) td{
+      background:#f8fafc;
+    }
+    #tithe-table-container.tt-wrap tbody tr:hover td{
+      background: rgba(37,99,235,.06);
+    }
+
+    /* Amount column: make pop (3rd column) */
+    #tithe-table-container.tt-wrap td:nth-child(3){
+      font-weight: 1000;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Purpose column allow a little wrap (6th column) */
+    #tithe-table-container.tt-wrap td:nth-child(6){
+      white-space: normal;
+      max-width: 360px;
+    }
+
+    /* Actions column keep inside */
+    #tithe-table-container.tt-wrap th:last-child,
+    #tithe-table-container.tt-wrap td:last-child{
+      white-space: nowrap;
+    }
+    #tithe-table-container.tt-wrap td:last-child{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:flex-start;
+      flex-wrap: nowrap;
+    }
+    #tithe-table-container.tt-wrap td:last-child a,
+    #tithe-table-container.tt-wrap td:last-child button{
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-weight: 900;
+      font-size: 12px;
+      text-decoration:none;
+      border: 1px solid var(--line);
+      background:#fff;
+      color: var(--ink);
+      line-height: 1;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    #tithe-table-container.tt-wrap td:last-child a:hover,
+    #tithe-table-container.tt-wrap td:last-child button:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(2,8,23,.10);
+      opacity:.98;
+    }
+
+    /* No results message */
+    #no-results-message{
+      margin: 0;
+      padding: 22px 14px;
+      text-align:center;
+      font-weight: 900;
+      color: var(--mut);
+    }
+
+    @media (max-width: 768px){
+      #tithe-table-container.tt-wrap table{ min-width: 980px; }
+    }
+  </style>
+
+  {% if tithes %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width:5%;">S/N</th>
+          <th style="width:15%;">Member</th>
+          <th style="width:12%;">Amount (TZS)</th>
+          <th style="width:15%;">Payment Method</th>
+          <th style="width:15%;">Date Given</th>
+          <th style="width:18%;">Purpose</th>
+          <th style="width:15%;">Receipt Number</th>
+          <th style="width:15%;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="tithe-table-body">
+        {% for tithe in tithes %}
+          {% include 'accountant/finance/tithe/tithe_table_row.html' with tithe=tithe counter=forloop.counter %}
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p id="no-results-message">
+      No results present in the current filtering.
+    </p>
+  {% endif %}
 </div>

@@ -1,0 +1,793 @@
+{# finance/templates/finance/finance_chair_special_contributions_report.html #}
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}
+
+{% block title %}Special Contributions Report{% endblock %}
+
+{% block fc_content %}
+<div class="fcsp-page">
+
+  <!-- Top actions -->
+  <div class="fcsp-topbar">
+    <a href="{% url 'finance_chair_dashboard' %}" class="fcsp-back-btn">
+      <span class="fcsp-back-icon">←</span>
+      <span>Back to Dashboard</span>
+    </a>
+  </div>
+
+  <!-- Header -->
+  <section class="fcsp-hero">
+    <div class="fcsp-hero__content">
+      <div class="fcsp-hero__icon">🏛️</div>
+
+      <div class="fcsp-hero__text">
+        <div class="fcsp-kicker">Finance Chair Report Panel</div>
+        <h1 class="fcsp-title">Special Contributions Report</h1>
+        <p class="fcsp-subtitle">
+          Summary of all special contributions across diocesan, vicariate/district,
+          and fellowship/other categories.
+        </p>
+      </div>
+    </div>
+
+    <div class="fcsp-hero__badge">
+      <span class="fcsp-badge-dot"></span>
+      <span>Chair View Only</span>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="fcsp-card fcsp-filter-card">
+    <div class="fcsp-card__head">
+      <div>
+        <h3>Filters</h3>
+        <p>Refine the report by contribution type or search text.</p>
+      </div>
+    </div>
+
+    <div class="fcsp-card__body">
+      <form method="get" class="fcsp-filter-form">
+        <div class="fcsp-filter-grid">
+
+          <div class="fcsp-field">
+            <label for="id_type">Contribution type</label>
+            <select id="id_type" name="type">
+              <option value="">All types</option>
+              {% for value,label in type_choices %}
+                <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fcsp-field fcsp-field--wide">
+            <label for="id_search">Search</label>
+            <input
+              id="id_search"
+              type="text"
+              name="q"
+              value="{{ search_query|default_if_none:'' }}"
+              placeholder="Search by contribution name or description">
+          </div>
+
+        </div>
+
+        <div class="fcsp-filter-actions">
+          <button type="submit" class="fcsp-btn fcsp-btn-primary">Apply Filter</button>
+          <a href="." class="fcsp-btn fcsp-btn-ghost">Reset</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Summary Cards -->
+  <section class="fcsp-stats-grid">
+
+    <article class="fcsp-stat">
+      <div class="fcsp-stat__icon">💰</div>
+      <div class="fcsp-stat__body">
+        <div class="fcsp-stat__label">Total Special Contributions</div>
+        <div class="fcsp-stat__value">
+          TZS {{ stats.total_special|default_if_none:"0"|floatformat:0|intcomma }}
+        </div>
+        <div class="fcsp-stat__note">
+          Combined total from every special contribution category.
+        </div>
+      </div>
+    </article>
+
+    <article class="fcsp-stat">
+      <div class="fcsp-stat__icon">⛪</div>
+      <div class="fcsp-stat__body">
+        <div class="fcsp-stat__label">Diocesan</div>
+        <div class="fcsp-stat__value">
+          TZS {{ stats.diocesan_total|default_if_none:"0"|floatformat:0|intcomma }}
+        </div>
+        <div class="fcsp-stat__note">
+          Total raised for diocesan-level commitments.
+        </div>
+      </div>
+    </article>
+
+    <article class="fcsp-stat">
+      <div class="fcsp-stat__icon">📍</div>
+      <div class="fcsp-stat__body">
+        <div class="fcsp-stat__label">Vicariate / District</div>
+        <div class="fcsp-stat__value">
+          TZS {{ stats.vicariate_total|default_if_none:"0"|floatformat:0|intcomma }}
+        </div>
+        <div class="fcsp-stat__note">
+          Total collected for vicariate or district purposes.
+        </div>
+      </div>
+    </article>
+
+    <article class="fcsp-stat">
+      <div class="fcsp-stat__icon">🤝</div>
+      <div class="fcsp-stat__body">
+        <div class="fcsp-stat__label">Fellowship / Other</div>
+        <div class="fcsp-stat__value">
+          TZS {{ stats.fellowship_total|default_if_none:"0"|floatformat:0|intcomma }}
+        </div>
+        <div class="fcsp-stat__note">
+          Amount from fellowships and other special causes.
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Table Section -->
+  <section class="fcsp-card">
+    <div class="fcsp-card__head fcsp-card__head--row">
+      <div>
+        <h3>Special Contributions Summary</h3>
+        <p>Each row shows one special contribution and its accumulated amount.</p>
+      </div>
+
+      <div class="fcsp-total-pill">
+        Grand Total:
+        <strong>TZS {{ stats.total_special|default_if_none:"0"|floatformat:0|intcomma }}</strong>
+      </div>
+    </div>
+
+    <div class="fcsp-card__body">
+      {% if sections %}
+        {% for section in sections %}
+          <div class="fcsp-section-block">
+            <div class="fcsp-section-head">
+              <div class="fcsp-section-title">
+                {{ section.type_label }}
+              </div>
+              <div class="fcsp-section-meta">
+                {{ section.items|length }} item{{ section.items|length|pluralize }}
+              </div>
+            </div>
+
+            <div class="fcsp-table-wrap">
+              <table class="fcsp-table">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">S/N</th>
+                    <th>Contribution Name</th>
+                    <th style="width:190px;">Type</th>
+                    <th>Description</th>
+                    <th class="text-end" style="width:200px;">Total Amount (TZS)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in section.items %}
+                    <tr>
+                      <td>{{ forloop.counter }}</td>
+                      <td class="fcsp-cell-strong">{{ c.name }}</td>
+                      <td>{{ c.get_contribution_type_display|default:c.contribution_type }}</td>
+                      <td class="fcsp-cell-muted">{{ c.description|default:"—" }}</td>
+                      <td class="text-end fcsp-cell-amount">
+                        {{ c.total_amount|default_if_none:"0"|floatformat:0|intcomma }}
+                      </td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="5" class="fcsp-empty-row">
+                        No items in this category.
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="fcsp-empty-state">
+          <div class="fcsp-empty-state__icon">📭</div>
+          <div class="fcsp-empty-state__title">No special contributions found</div>
+          <div class="fcsp-empty-state__text">
+            There are no records matching the selected filters.
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
+
+<style>
+  .fcsp-page{
+    max-width:1200px;
+    margin:0 auto 34px;
+    padding:12px 12px 24px;
+    --fcsp-card:#ffffff;
+    --fcsp-text:#0f172a;
+    --fcsp-muted:#64748b;
+    --fcsp-line:#e2e8f0;
+    --fcsp-shadow:0 16px 34px rgba(15,23,42,.08);
+    --fcsp-radius:22px;
+  }
+
+  .fcsp-topbar{
+    display:flex;
+    justify-content:flex-start;
+    margin-bottom:12px;
+  }
+
+  .fcsp-back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    color:#1d4ed8;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    padding:8px 14px;
+    border-radius:999px;
+    transition:.18s ease;
+  }
+
+  .fcsp-back-btn:hover{
+    background:#dbeafe;
+    color:#1e40af;
+    text-decoration:none;
+    transform:translateY(-1px);
+  }
+
+  .fcsp-back-icon{
+    font-size:15px;
+    line-height:1;
+  }
+
+  .fcsp-hero{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    padding:22px;
+    border-radius:28px;
+    background:linear-gradient(135deg,#8fcfd1 0%, #84c7c9 100%);
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:0 20px 42px rgba(15,23,42,.10);
+    margin-bottom:18px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .fcsp-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(700px 240px at 10% 0%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(500px 220px at 100% 0%, rgba(255,255,255,.10), transparent 60%);
+    pointer-events:none;
+  }
+
+  .fcsp-hero__content,
+  .fcsp-hero__badge{
+    position:relative;
+    z-index:1;
+  }
+
+  .fcsp-hero__content{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    min-width:0;
+    flex:1;
+  }
+
+  .fcsp-hero__icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    background:rgba(255,255,255,.45);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 10px 20px rgba(15,23,42,.06);
+    flex:0 0 58px;
+  }
+
+  .fcsp-kicker{
+    display:inline-flex;
+    align-items:center;
+    padding:7px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.56);
+    border:1px solid rgba(255,255,255,.72);
+    color:#0f172a;
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    margin-bottom:10px;
+  }
+
+  .fcsp-title{
+    margin:0;
+    color:#0f172a;
+    font-size:clamp(1.45rem,3vw,2.2rem);
+    font-weight:900;
+    line-height:1.08;
+    letter-spacing:-.02em;
+  }
+
+  .fcsp-subtitle{
+    margin:8px 0 0;
+    color:#1f2937;
+    font-size:14px;
+    font-weight:600;
+    line-height:1.6;
+    max-width:780px;
+  }
+
+  .fcsp-hero__badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 16px;
+    border-radius:999px;
+    background:#ffffffd4;
+    border:1px solid rgba(255,255,255,.7);
+    color:#0f172a;
+    font-size:13px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .fcsp-badge-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#16a34a;
+    box-shadow:0 0 0 5px rgba(22,163,74,.15);
+    flex:0 0 10px;
+  }
+
+  .fcsp-card{
+    background:var(--fcsp-card);
+    border:1px solid var(--fcsp-line);
+    border-radius:var(--fcsp-radius);
+    box-shadow:var(--fcsp-shadow);
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+
+  .fcsp-card__head{
+    padding:18px 20px 14px;
+    border-bottom:1px solid #eef2f7;
+    background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+  }
+
+  .fcsp-card__head--row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .fcsp-card__head h3{
+    margin:0;
+    font-size:17px;
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .fcsp-card__head p{
+    margin:5px 0 0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  .fcsp-card__body{
+    padding:18px 20px 20px;
+  }
+
+  .fcsp-filter-form{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .fcsp-filter-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+  }
+
+  .fcsp-field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+  }
+
+  .fcsp-field--wide{
+    grid-column:span 2;
+  }
+
+  .fcsp-field label{
+    font-size:12px;
+    font-weight:700;
+    color:#475569;
+  }
+
+  .fcsp-field input,
+  .fcsp-field select{
+    width:100%;
+    min-height:46px;
+    border-radius:16px;
+    border:1px solid #dbe3ee;
+    background:#fff;
+    padding:11px 14px;
+    font-size:14px;
+    color:#0f172a;
+    outline:none;
+    transition:.18s ease;
+    box-sizing:border-box;
+  }
+
+  .fcsp-field input:focus,
+  .fcsp-field select:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.08);
+  }
+
+  .fcsp-filter-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fcsp-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+    padding:0 16px;
+    border-radius:14px;
+    font-size:13px;
+    font-weight:800;
+    text-decoration:none;
+    transition:.18s ease;
+    cursor:pointer;
+  }
+
+  .fcsp-btn-primary{
+    border:none;
+    background:linear-gradient(135deg,#0ea5e9,#0284c7);
+    color:#fff;
+    box-shadow:0 12px 22px rgba(2,132,199,.18);
+  }
+
+  .fcsp-btn-primary:hover{
+    transform:translateY(-1px);
+  }
+
+  .fcsp-btn-ghost{
+    border:1px solid #d1d5db;
+    background:#fff;
+    color:#374151;
+  }
+
+  .fcsp-btn-ghost:hover{
+    background:#f3f4f6;
+    color:#111827;
+    text-decoration:none;
+  }
+
+  .fcsp-stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+    margin-bottom:18px;
+  }
+
+  .fcsp-stat{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:18px;
+    border-radius:22px;
+    background:#ffffff;
+    color:#0f172a;
+    border:1px solid #e2e8f0;
+    box-shadow:0 14px 26px rgba(15,23,42,.06);
+    min-width:0;
+    transition:.18s ease;
+  }
+
+  .fcsp-stat:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 30px rgba(15,23,42,.10);
+  }
+
+  .fcsp-stat__icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    line-height:1;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  .fcsp-stat__label{
+    font-size:12px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:#64748b;
+  }
+
+  .fcsp-stat__value{
+    font-size:20px;
+    font-weight:900;
+    line-height:1.2;
+    word-break:break-word;
+    color:#0f172a;
+  }
+
+  .fcsp-stat__note{
+    font-size:12px;
+    line-height:1.55;
+    color:#64748b;
+  }
+
+  .fcsp-total-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    font-size:12px;
+    font-weight:700;
+    color:#334155;
+    white-space:nowrap;
+  }
+
+  .fcsp-total-pill strong{
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fcsp-section-block + .fcsp-section-block{
+    margin-top:20px;
+  }
+
+  .fcsp-section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+
+  .fcsp-section-title{
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .fcsp-section-meta{
+    font-size:12px;
+    font-weight:700;
+    color:#64748b;
+  }
+
+  .fcsp-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    background:#fff;
+  }
+
+  .fcsp-table{
+    width:100%;
+    min-width:900px;
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:13px;
+  }
+
+  .fcsp-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    font-size:12px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    padding:14px 14px;
+    border-bottom:1px solid #e5e7eb;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  .fcsp-table tbody td{
+    padding:14px 14px;
+    border-bottom:1px solid #eef2f7;
+    vertical-align:middle;
+    color:#0f172a;
+  }
+
+  .fcsp-table tbody tr:nth-child(even) td{
+    background:#fcfcfd;
+  }
+
+  .fcsp-table tbody tr:hover td{
+    background:#f8fafc;
+  }
+
+  .fcsp-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .fcsp-cell-strong{
+    font-weight:800;
+  }
+
+  .fcsp-cell-muted{
+    color:#64748b;
+  }
+
+  .fcsp-cell-amount{
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fcsp-empty-row{
+    text-align:center;
+    color:#64748b;
+    padding:18px 14px !important;
+  }
+
+  .fcsp-empty-state{
+    text-align:center;
+    padding:24px 10px 8px;
+  }
+
+  .fcsp-empty-state__icon{
+    font-size:28px;
+    margin-bottom:8px;
+  }
+
+  .fcsp-empty-state__title{
+    font-size:15px;
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .fcsp-empty-state__text{
+    margin-top:4px;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.6;
+  }
+
+  @media (max-width: 1100px){
+    .fcsp-stats-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width: 768px){
+    .fcsp-page{
+      padding:8px 8px 20px;
+    }
+
+    .fcsp-hero{
+      padding:18px 16px;
+      border-radius:22px;
+    }
+
+    .fcsp-hero__icon{
+      width:50px;
+      height:50px;
+      flex-basis:50px;
+      border-radius:16px;
+      font-size:24px;
+    }
+
+    .fcsp-title{
+      font-size:1.6rem;
+    }
+
+    .fcsp-subtitle{
+      font-size:13px;
+    }
+
+    .fcsp-hero__badge{
+      width:100%;
+      justify-content:center;
+    }
+
+    .fcsp-card__head,
+    .fcsp-card__body{
+      padding-left:16px;
+      padding-right:16px;
+    }
+
+    .fcsp-filter-grid{
+      grid-template-columns:1fr;
+    }
+
+    .fcsp-field--wide{
+      grid-column:span 1;
+    }
+
+    .fcsp-filter-actions{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .fcsp-btn{
+      width:100%;
+    }
+
+    .fcsp-stats-grid{
+      grid-template-columns:1fr;
+    }
+
+    .fcsp-card__head--row{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+
+    .fcsp-total-pill{
+      width:100%;
+      justify-content:center;
+    }
+  }
+
+  @media (max-width: 480px){
+    .fcsp-back-btn{
+      width:100%;
+      justify-content:center;
+    }
+
+    .fcsp-title{
+      font-size:1.38rem;
+    }
+
+    .fcsp-kicker{
+      font-size:10px;
+    }
+  }
+</style>
+{% endblock %}

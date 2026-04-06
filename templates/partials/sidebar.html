@@ -1,245 +1,589 @@
 {% load static %}
+{% with current=request.resolver_match.url_name %}
 
-<!-- ====== SIDEBAR + LAYOUT (Dark Blue Theme) ====== -->
 <style>
   :root{
-    /* Mandhari */
-    --sidebar-background: linear-gradient(160deg, #0b2a6b 0%, #081a3b 100%);
-    --sidebar-fg: #eaf1ff;
-    --sidebar-fg-dim: #d8e6ff;
-    --sidebar-hover: rgba(255,255,255,0.18);
-    --sidebar-icon-border: rgba(255,255,255,0.25);
-
-    /* Vipimo */
-    --sidebar-desktop-width: 280px; /* desktop default width */
-    --sidebar-mobile-width: 75vw;   /* ~robo tatu ya screen kwenye simu */
+    --sb-bg-1:#0a1838;
+    --sb-bg-2:#0e2557;
+    --sb-bg-3:#15357d;
+    --sb-border:rgba(255,255,255,0.12);
+    --sb-text:#eef4ff;
+    --sb-soft:#b9c9ea;
+    --sb-accent:#60a5fa;
+    --sb-accent-2:#7dd3fc;
+    --sb-success:#22c55e;
   }
 
-  /* App layout shell: sidebar + main */
-  .app-shell{ display: flex; align-items: stretch; min-height: 100dvh; }
-  #appMain{ flex: 1; min-width: 0; }
-
-  /* ====== Sidebar ====== */
   #appSidebar{
-    background: var(--sidebar-background);
-    color: var(--sidebar-fg);
-    border-right: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 0 20px 40px rgba(2,8,23,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-
-    width: var(--sidebar-desktop-width);
-    height: 100dvh;
-    position: sticky;
-    top: 0;
-    flex-shrink: 0;
-    transition: transform .25s ease, width .25s ease, box-shadow .25s ease, border-color .25s ease;
+    color:var(--sb-text);
+    background:
+      radial-gradient(circle at top right, rgba(125,211,252,.16), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(96,165,250,.14), transparent 28%),
+      linear-gradient(180deg, var(--sb-bg-3) 0%, var(--sb-bg-2) 38%, var(--sb-bg-1) 100%);
+    overflow:hidden;
   }
 
-  /* Ukificha: usiache gap (desktop) */
-  body.sidebar-collapsed #appSidebar{
-    width: 0;
-    transform: translateX(-100%);
-    border-right: 0;
-    box-shadow: none;
+  #appSidebar,
+  #appSidebar *{
+    color:var(--sb-text);
   }
 
-  /* Rangi za ndani zifate theme */
-  #appSidebar, #appSidebar *{ color: var(--sidebar-fg); }
-
-  /* Links */
-  #appSidebar a{ color: var(--sidebar-fg) !important; text-decoration: none; }
-  #appSidebar a:visited{ color: var(--sidebar-fg-dim) !important; }
-
-  .sidebar-inner{ display: flex; flex-direction: column; align-items: center; }
-
-  /* Toggle button */
-  .toggle-btn{
-    display:flex; align-items:center; gap:8px; width:100%;
-    border:0; background:transparent; padding:10px 12px; cursor:pointer;
-    font-weight:600; border-bottom:1px solid rgba(255,255,255,0.12);
-    color: var(--sidebar-fg);
+  #appSidebar a{
+    color:inherit !important;
+    text-decoration:none;
   }
-  .toggle-btn:hover{ background: rgba(255,255,255,0.06); }
 
-  /* Profile image */
+  .sidebar-panel{
+    height:100%;
+    min-height:0;
+    display:grid;
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:12px;
+    padding:12px 10px 12px 8px;
+  }
+
+  /* ===== Header ===== */
+  .sidebar-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding-left:2px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+    flex:1;
+  }
+
+  .brand-logo{
+    width:44px;
+    height:44px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg, rgba(125,211,252,.30), rgba(255,255,255,.10));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 10px 24px rgba(0,0,0,.18);
+    font-size:19px;
+    font-weight:800;
+    backdrop-filter:blur(6px);
+    flex-shrink:0;
+  }
+
+  .brand-text{
+    min-width:0;
+  }
+
+  .brand-title{
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:.2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .brand-subtitle{
+    margin-top:3px;
+    font-size:11px;
+    color:var(--sb-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* mobile close button inside sidebar */
+  .sidebar-close-btn{
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    font-size:18px;
+    flex-shrink:0;
+  }
+
+  .sidebar-close-btn:hover{
+    background:rgba(255,255,255,.14);
+  }
+
+  /* ===== Profile ===== */
+  .profile-card{
+    position:relative;
+    border-radius:24px;
+    padding:14px 13px;
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+    border:1px solid var(--sb-border);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    overflow:hidden;
+  }
+
+  .profile-card::before{
+    content:"";
+    position:absolute;
+    top:-30px;
+    right:-30px;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(125,211,252,.20), transparent 65%);
+    pointer-events:none;
+  }
+
+  .profile-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    z-index:1;
+  }
+
   .profile-img{
-    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-    border: 2px solid var(--sidebar-icon-border);
-    box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-    margin: 14px 0;
+    width:56px;
+    height:56px;
+    border-radius:18px;
+    object-fit:cover;
+    border:2px solid rgba(255,255,255,.18);
+    box-shadow:0 8px 18px rgba(0,0,0,.24);
+    background:#fff;
+    flex-shrink:0;
   }
 
-  /* Menu */
-  .menu{ display:flex; flex-direction:column; align-items:center; width:100%; padding: 8px 0 16px; }
-  .menu-item{
-    display:flex; align-items:center; gap:10px; width: 85%;
-    padding:10px 12px; margin-bottom: 8px;
-    background-color: rgba(255,255,255,0.08);
-    border-radius: 12px;
-    box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-    transition: transform .2s ease, background-color .2s ease;
-    color: var(--sidebar-fg) !important;
-  }
-  .menu-item:hover{ transform: scale(1.03); background-color: var(--sidebar-hover); }
-
-  /* Labels zikae readable; (ukitaka) zifichwe ukicollapse */
-  .item-label{ display:inline; color: var(--sidebar-fg); }
-  /* body.sidebar-collapsed #appSidebar .item-label{ display:none; }  <-- si lazima kwa kuwa tunahide sidebar yote */
-
-  /* Focus outlines */
-  #appSidebar a:focus, #appSidebar button:focus{
-    outline: 2px solid var(--sidebar-fg-dim);
-    outline-offset: 2px;
+  .profile-meta{
+    min-width:0;
+    flex:1;
   }
 
-  /* ====== MOBILE: fanya sidebar iwe drawer overlay ====== */
-  @media (max-width: 1023px){
-    .app-shell{ display:block; }
+  .profile-name{
+    font-size:15px;
+    font-weight:800;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
 
-    #appSidebar{
-      position: fixed;
-      left: 0; top: 0; bottom: 0;
-      width: var(--sidebar-mobile-width);
-      transform: translateX(-100%);  /* default: imefichwa */
-      z-index: 50;
-      border-right: 1px solid rgba(255,255,255,0.08);
+  .profile-role{
+    margin-top:4px;
+    font-size:12px;
+    color:var(--sb-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .profile-badge{
+    margin-top:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 11px;
+    border-radius:12px;
+    background:rgba(34,197,94,.14);
+    border:1px solid rgba(34,197,94,.22);
+    font-size:12px;
+    font-weight:700;
+  }
+
+  /* ===== Scrollable menu area ===== */
+  .sidebar-menu-wrap{
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding-right:2px;
+  }
+
+  .sidebar-menu-wrap::-webkit-scrollbar{
+    width:8px;
+  }
+
+  .sidebar-menu-wrap::-webkit-scrollbar-track{
+    background:rgba(255,255,255,.05);
+    border-radius:999px;
+  }
+
+  .sidebar-menu-wrap::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.18);
+    border-radius:999px;
+  }
+
+  .sidebar-menu-wrap::-webkit-scrollbar-thumb:hover{
+    background:rgba(255,255,255,.28);
+  }
+
+  .menu-section{
+    margin-bottom:18px;
+  }
+
+  .menu-section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 2px;
+    margin:0 0 10px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--sb-soft);
+  }
+
+  .menu-section-title::before{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--sb-accent-2), var(--sb-accent));
+    box-shadow:0 0 0 4px rgba(125,211,252,.10);
+    flex-shrink:0;
+  }
+
+  .menu{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .menu-link{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:10px 10px 10px 8px;
+    border-radius:16px;
+    border:1px solid transparent;
+    transition:all .22s ease;
+    overflow:hidden;
+    min-width:0;
+  }
+
+  .menu-link::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg, rgba(125,211,252,.10), transparent 70%);
+    opacity:0;
+    transition:opacity .2s ease;
+    pointer-events:none;
+  }
+
+  .menu-link:hover{
+    background:rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.08);
+    transform:translateX(4px);
+  }
+
+  .menu-link:hover::before{
+    opacity:1;
+  }
+
+  .menu-link.active{
+    background:linear-gradient(90deg, rgba(125,211,252,.24), rgba(255,255,255,.08));
+    border-color:rgba(125,211,252,.22);
+    box-shadow:0 10px 22px rgba(2,8,23,.18), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  .menu-link.active::after{
+    content:"";
+    position:absolute;
+    left:0;
+    top:8px;
+    bottom:8px;
+    width:4px;
+    border-radius:999px;
+    background:linear-gradient(180deg, var(--sb-accent-2), var(--sb-accent));
+  }
+
+  .menu-icon{
+    width:36px;
+    height:36px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.10);
+    font-size:16px;
+    flex-shrink:0;
+  }
+
+  .menu-link.active .menu-icon{
+    background:rgba(125,211,252,.18);
+    border-color:rgba(125,211,252,.22);
+  }
+
+  .menu-text{
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    text-align:left;
+  }
+
+  .menu-label{
+    font-size:14px;
+    font-weight:700;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .menu-desc{
+    margin-top:2px;
+    font-size:11px;
+    color:var(--sb-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* ===== Footer ===== */
+  .sidebar-footer{
+    border-radius:20px;
+    padding:14px 13px;
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+
+  .footer-title{
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .footer-text{
+    margin-top:6px;
+    font-size:12px;
+    color:var(--sb-soft);
+    line-height:1.5;
+  }
+
+  .footer-actions{
+    margin-top:12px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .footer-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 12px;
+    border-radius:12px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.10);
+    font-size:12px;
+    font-weight:700;
+    transition:all .2s ease;
+  }
+
+  .footer-btn:hover{
+    background:rgba(255,255,255,.14);
+  }
+
+  #appSidebar a:focus,
+  #appSidebar button:focus{
+    outline:2px solid rgba(125,211,252,.95);
+    outline-offset:2px;
+  }
+
+  @media (max-width:1023px){
+    .sidebar-panel{
+      padding:12px 9px 12px 8px;
     }
-    /* Ikifunguka (mwili hauna .sidebar-collapsed) ionekane */
-    body:not(.sidebar-collapsed) #appSidebar{ transform: translateX(0); }
 
-    /* Backdrop ya nje kufunga kwa bonyeza */
-    .sidebar-backdrop{ display:none; }
-    body:not(.sidebar-collapsed) .sidebar-backdrop{
-      display:block;
-      position: fixed;
-      inset: 0;
-      background: rgba(2,8,23,0.45);
-      backdrop-filter: blur(1px);
-      z-index: 40;
+    .menu-link{
+      padding:10px 9px 10px 8px;
+      gap:8px;
     }
 
-    /* Zuia scroll ya body wakati drawer iko juu */
-    body:not(.sidebar-collapsed){ overflow: hidden; }
+    .menu-icon{
+      width:35px;
+      height:35px;
+      font-size:15px;
+    }
+
+    .sidebar-close-btn{
+      display:inline-flex;
+    }
   }
 </style>
 
-<div class="app-shell">
-  <!-- ====== SIDEBAR ====== -->
-  <aside id="appSidebar" role="navigation" aria-label="Sidebar">
-    <div class="sidebar-inner">
-      <!-- Toggle (hutumiwa pia kufunga kwa backdrop) -->
-      <button class="toggle-btn" type="button" data-sidebar-toggle aria-controls="appSidebar" aria-expanded="false">
-        <span aria-hidden="true">☰</span> <span class="item-label">Funga/Fungua Sidebar</span>
-      </button>
+<div class="sidebar-panel">
 
-      <!-- Profile -->
-      <a href="{% url 'upload_profile_picture' %}" style="text-decoration: none;">
-        {% if user.profile_picture %}
-          <img src="{{ user.profile_picture.url }}" alt="User Profile Picture" class="profile-img"/>
-        {% else %}
-          <img src="{% static 'images/user.png' %}" alt="Default User Icon" class="profile-img"/>
-        {% endif %}
-      </a>
+  <div class="sidebar-header">
+    <div class="brand">
+      <div class="brand-logo">⛪</div>
+      <div class="brand-text">
+        <div class="brand-title">Church Admin</div>
+        <div class="brand-subtitle">Modern Management Dashboard</div>
+      </div>
+    </div>
 
-      <!-- Menu -->
-      <nav class="menu" aria-label="Main">
-        <a href="{% url 'admin_dashboard' %}" class="menu-item">
-          <span style="font-size: 16px;">🏠</span>
-          <span class="item-label">Home</span>
+    <button
+      type="button"
+      class="sidebar-close-btn"
+      data-sidebar-toggle
+      aria-controls="appSidebar"
+      aria-expanded="false"
+      aria-label="Close sidebar"
+    >
+      ✕
+    </button>
+  </div>
+
+  <div class="profile-card">
+    <a href="{% url 'upload_profile_picture' %}" class="profile-top">
+      {% if user.profile_picture %}
+        <img src="{{ user.profile_picture.url }}" alt="User Profile Picture" class="profile-img">
+      {% else %}
+        <img src="{% static 'images/user.png' %}" alt="Default User Icon" class="profile-img">
+      {% endif %}
+
+      <div class="profile-meta">
+        <div class="profile-name">
+          {% if user.get_full_name %}
+            {{ user.get_full_name }}
+          {% else %}
+            {{ user.username }}
+          {% endif %}
+        </div>
+        <div class="profile-role">Church System Administrator</div>
+      </div>
+    </a>
+
+    <a href="{% url 'upload_profile_picture' %}" class="profile-badge">
+      ✨ Update Profile
+    </a>
+  </div>
+
+  <div class="sidebar-menu-wrap">
+
+    <div class="menu-section">
+      <div class="menu-section-title">Dashboard</div>
+      <nav class="menu" aria-label="Main Menu">
+
+        <a href="{% url 'admin_dashboard' %}" class="menu-link {% if current == 'admin_dashboard' %}active{% endif %}">
+          <span class="menu-icon">🏠</span>
+          <span class="menu-text">
+            <span class="menu-label">Home</span>
+            <span class="menu-desc">System overview</span>
+          </span>
         </a>
 
-        <a href="{% url 'superuser_detail' %}" class="menu-item">
-          <span style="font-size: 16px;">ℹ️</span>
-          <span class="item-label">Details</span>
+        <a href="{% url 'superuser_detail' %}" class="menu-link {% if current == 'superuser_detail' %}active{% endif %}">
+          <span class="menu-icon">👤</span>
+          <span class="menu-text">
+            <span class="menu-label">Details</span>
+            <span class="menu-desc">Administrator information</span>
+          </span>
         </a>
 
-        <a href="{% url 'leaders_home' %}" class="menu-item">
-          <span style="font-size: 16px;">👥</span>
-          <span class="item-label">Leaders</span>
-        </a>
-
-        <a href="{% url 'members_home' %}" class="menu-item">
-          <span style="font-size: 16px;">🧍</span>
-          <span class="item-label">Members</span>
-        </a>
-
-        <a href="{% url 'news_home' %}" class="menu-item">
-          <span style="font-size: 16px;">📰</span>
-          <span class="item-label">News</span>
-        </a>
-
-        <a href="{% url 'notifications_home' %}" class="menu-item">
-          <span style="font-size: 16px;">🔔</span>
-          <span class="item-label">Notifications</span>
-        </a>
-
-        <a href="{% url 'finance_home' %}" class="menu-item">
-          <span style="font-size: 16px;">💰</span>
-          <span class="item-label">Finance</span>
-        </a>
-
-        <a href="{% url 'sacraments_home' %}" class="menu-item">
-          <span style="font-size: 16px;">📖</span>
-          <span class="item-label">Sacrament</span>
-        </a>
-
-        <a href="{% url 'properties_home' %}" class="menu-item">
-          <span style="font-size: 16px;">🏡</span>
-          <span class="item-label">Properties</span>
-        </a>
-
-        <a href="{% url 'settings_home' %}" class="menu-item">
-          <span style="font-size: 16px;">⚙️</span>
-          <span class="item-label">Settings</span>
-        </a>
       </nav>
     </div>
-  </aside>
 
-  <!-- ====== MAIN CONTENT AREA ====== -->
-  <main id="appMain">
-    {% block content %}{% endblock %}
-  </main>
+    <div class="menu-section">
+      <div class="menu-section-title">Church Management</div>
+      <nav class="menu" aria-label="Church Management Menu">
+
+        <a href="{% url 'leaders_home' %}" class="menu-link {% if current == 'leaders_home' %}active{% endif %}">
+          <span class="menu-icon">👥</span>
+          <span class="menu-text">
+            <span class="menu-label">Leaders</span>
+            <span class="menu-desc">Church leadership records</span>
+          </span>
+        </a>
+
+        <a href="{% url 'members_home' %}" class="menu-link {% if current == 'members_home' %}active{% endif %}">
+          <span class="menu-icon">🧍</span>
+          <span class="menu-text">
+            <span class="menu-label">Members</span>
+            <span class="menu-desc">Member directory and records</span>
+          </span>
+        </a>
+
+        <a href="{% url 'news_home' %}" class="menu-link {% if current == 'news_home' %}active{% endif %}">
+          <span class="menu-icon">📰</span>
+          <span class="menu-text">
+            <span class="menu-label">News</span>
+            <span class="menu-desc">Church news and updates</span>
+          </span>
+        </a>
+
+        <a href="{% url 'notifications_home' %}" class="menu-link {% if current == 'notifications_home' %}active{% endif %}">
+          <span class="menu-icon">🔔</span>
+          <span class="menu-text">
+            <span class="menu-label">Notifications</span>
+            <span class="menu-desc">Alerts and reminders</span>
+          </span>
+        </a>
+
+      </nav>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-section-title">Administration</div>
+      <nav class="menu" aria-label="Administration Menu">
+
+        <a href="{% url 'finance_home' %}" class="menu-link {% if current == 'finance_home' %}active{% endif %}">
+          <span class="menu-icon">💰</span>
+          <span class="menu-text">
+            <span class="menu-label">Finance</span>
+            <span class="menu-desc">Offerings and expenses</span>
+          </span>
+        </a>
+
+        <a href="{% url 'sacraments_home' %}" class="menu-link {% if current == 'sacraments_home' %}active{% endif %}">
+          <span class="menu-icon">📖</span>
+          <span class="menu-text">
+            <span class="menu-label">Sacraments</span>
+            <span class="menu-desc">Sacramental services</span>
+          </span>
+        </a>
+
+        <a href="{% url 'properties_home' %}" class="menu-link {% if current == 'properties_home' %}active{% endif %}">
+          <span class="menu-icon">🏡</span>
+          <span class="menu-text">
+            <span class="menu-label">Properties</span>
+            <span class="menu-desc">Church assets and buildings</span>
+          </span>
+        </a>
+
+        <a href="{% url 'settings_home' %}" class="menu-link {% if current == 'settings_home' %}active{% endif %}">
+          <span class="menu-icon">⚙️</span>
+          <span class="menu-text">
+            <span class="menu-label">Settings</span>
+            <span class="menu-desc">System configuration</span>
+          </span>
+        </a>
+
+      </nav>
+    </div>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="footer-title">Church Panel</div>
+    <div class="footer-text">
+      Clean, modern, and fully scrollable sidebar for your church management dashboard.
+    </div>
+    <div class="footer-actions">
+      <a href="{% url 'settings_home' %}" class="footer-btn">⚙️ Settings</a>
+      <a href="{% url 'admin_dashboard' %}" class="footer-btn">🏠 Dashboard</a>
+    </div>
+  </div>
+
 </div>
 
-<!-- Backdrop ya kufunga kwa kubonyeza nje (simu) -->
-<div class="sidebar-backdrop" data-sidebar-toggle aria-hidden="true"></div>
-
-<!-- ====== Fallback JS: Toggle + hali ya mwanzo ====== -->
-<script>
-  (function(){
-    var body = document.body;
-    var mq = window.matchMedia('(max-width:1023px)');
-
-    function setAriaExpanded(isOpen){
-      document.querySelectorAll('[data-sidebar-toggle]').forEach(function(el){
-        if(el.tagName === 'BUTTON'){ el.setAttribute('aria-expanded', String(isOpen)); }
-      });
-    }
-
-    function applyInitial(){
-      if (mq.matches) {
-        body.classList.add('sidebar-collapsed');   // Simu: anza ikiwa imefichwa
-      } else {
-        body.classList.remove('sidebar-collapsed'); // Desktop: onyesha kwa default
-      }
-      setAriaExpanded(!body.classList.contains('sidebar-collapsed'));
-    }
-
-    // Toggle kwa vitu vyenye [data-sidebar-toggle]
-    document.addEventListener('click', function(e){
-      var t = e.target.closest('[data-sidebar-toggle]');
-      if (!t) return;
-      e.preventDefault();
-      body.classList.toggle('sidebar-collapsed');
-      setAriaExpanded(!body.classList.contains('sidebar-collapsed'));
-    });
-
-    // Rekebisha hali ukibadilisha ukubwa wa screen
-    if (mq.addEventListener) { mq.addEventListener('change', applyInitial); }
-    else if (mq.addListener) { mq.addListener(applyInitial); }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', applyInitial);
-    } else { applyInitial(); }
-  })();
-</script>
+{% endwith %}

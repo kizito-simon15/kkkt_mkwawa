@@ -1,100 +1,286 @@
 <!-- _leader_summary.html -->
-<!-- Summary Section -->
-<div class="summary-section"
-     style="display: flex; justify-content: center; align-items: center; gap: 15px; width: 100%; max-width: 600px; margin: 10px auto 15px auto; font-size: 16px; font-weight: bold;">
-    📊 Leaders: <strong id="totalLeaders">{{ total_leaders }}</strong> | 
-    👨‍💼 Males: <strong id="totalMales">{{ total_male }}</strong> | 
-    👩‍💼 Females: <strong id="totalFemales">{{ total_female }}</strong>
+<div class="lsum-wrap">
+
+  <!-- Summary cards -->
+  <div class="lsum-grid">
+    <div class="lsum-card">
+      <div class="lsum-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="lsum-text">
+        <span class="lsum-label">Total Leaders</span>
+        <strong id="totalLeaders" class="lsum-value">{{ total_leaders }}</strong>
+      </div>
+    </div>
+
+    <div class="lsum-card">
+      <div class="lsum-icon"><i class="bi bi-gender-male"></i></div>
+      <div class="lsum-text">
+        <span class="lsum-label">Males</span>
+        <strong id="totalMales" class="lsum-value">{{ total_male }}</strong>
+      </div>
+    </div>
+
+    <div class="lsum-card">
+      <div class="lsum-icon"><i class="bi bi-gender-female"></i></div>
+      <div class="lsum-text">
+        <span class="lsum-label">Females</span>
+        <strong id="totalFemales" class="lsum-value">{{ total_female }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sorting controls -->
+  <div class="lsum-sort-wrap">
+    <div class="lsum-sort-head">
+      <h3 class="lsum-sort-title">Quick Sorting</h3>
+      <p class="lsum-sort-sub">Arrange the leaders list by name or gender.</p>
+    </div>
+
+    <div class="lsum-sort-actions">
+      <button id="sortByName" type="button" onclick="toggleSortByName()" class="lsum-btn">
+        <i class="bi bi-sort-alpha-down"></i>
+        <span>Sort Name</span>
+      </button>
+
+      <button id="sortByGender" type="button" onclick="toggleSortByGender()" class="lsum-btn">
+        <i class="bi bi-filter-circle"></i>
+        <span>Sort Gender</span>
+      </button>
+    </div>
+  </div>
 </div>
 
-<!-- Sorting Buttons (iPhone-Like) -->
-<div class="sorting-buttons"
-     style="display: flex; justify-content: center; gap: 15px; margin-top: 10px; flex-wrap: nowrap;">
-    
-    <!-- Sort by Name (A-Z / Z-A) -->
-    <button id="sortByName" onclick="toggleSortByName()" 
-            style="width: 120px; height: 50px; font-size: 16px; font-weight: bold; 
-                   background: linear-gradient(130deg, #007bff, #0056b3); color: white;
-                   border: none; border-radius: 30px; cursor: pointer; 
-                   display: flex; align-items: center; justify-content: center;
-                   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2); transition: all 0.2s;">
-        🔤 Sort Name
-    </button>
-
-    <!-- Sort by Gender (Males First / Females First) -->
-    <button id="sortByGender" onclick="toggleSortByGender()" 
-            style="width: 140px; height: 50px; font-size: 16px; font-weight: bold;
-                   background: linear-gradient(130deg, #28a745, #1e7e34); color: white;
-                   border: none; border-radius: 30px; cursor: pointer;
-                   display: flex; align-items: center; justify-content: center;
-                   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2); transition: all 0.2s;">
-        ⚤ Sort Gender
-    </button>
-</div>
-
-<!-- JavaScript for Sorting -->
-<script>
-    let nameSortAsc = true;  // Toggle for sorting names
-    let genderSortAsc = true;  // Toggle for sorting gender
-
-    function toggleSortByName() {
-        let list = document.querySelector("tbody");
-        let items = Array.from(list.getElementsByClassName("leader-row"));
-
-        items.sort((a, b) => {
-            let nameA = a.getAttribute("data-name").toLowerCase();
-            let nameB = b.getAttribute("data-name").toLowerCase();
-            return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
-        });
-
-        nameSortAsc = !nameSortAsc;
-        items.forEach(item => list.appendChild(item));
-    }
-
-    function toggleSortByGender() {
-        let list = document.querySelector("tbody");
-        let items = Array.from(list.getElementsByClassName("leader-row"));
-
-        items.sort((a, b) => {
-            let genderA = a.getAttribute("data-gender");
-            let genderB = b.getAttribute("data-gender");
-            return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderB);
-        });
-
-        genderSortAsc = !genderSortAsc;
-        items.forEach(item => list.appendChild(item));
-    }
-</script>
-
-<!-- ✅ Inline Styling for Buttons -->
 <style>
-    /* 📌 Button Hover Effect */
-    .sorting-buttons button:hover {
-        transform: scale(1.05);
+  .lsum-wrap{
+    width:100%;
+  }
+
+  .lsum-grid{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:14px;
+    margin-bottom:16px;
+  }
+
+  .lsum-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 15px;
+    border-radius:18px;
+    background:linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+    min-width:0;
+  }
+
+  .lsum-icon{
+    width:46px;
+    height:46px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(49,171,200,.12);
+    border:1px solid rgba(49,171,200,.16);
+    color:#1f8faa;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+
+  .lsum-text{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+
+  .lsum-label{
+    font-size:12px;
+    font-weight:800;
+    color:#64748b;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+
+  .lsum-value{
+    font-size:24px;
+    line-height:1;
+    font-weight:1000;
+    color:#0f172a;
+  }
+
+  .lsum-sort-wrap{
+    border-radius:20px;
+    background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.05);
+    padding:16px;
+  }
+
+  .lsum-sort-head{
+    margin-bottom:14px;
+  }
+
+  .lsum-sort-title{
+    margin:0 0 4px;
+    font-size:16px;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .lsum-sort-sub{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    font-weight:700;
+    line-height:1.5;
+  }
+
+  .lsum-sort-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .lsum-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:46px;
+    padding:0 16px;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(135deg, #31abc8 0%, #2597b3 100%);
+    color:#ffffff;
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 10px 20px rgba(37,151,179,.18);
+    transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+  }
+
+  .lsum-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 14px 26px rgba(37,151,179,.24);
+    filter:brightness(1.02);
+  }
+
+  .lsum-btn:active{
+    transform:translateY(0);
+  }
+
+  .lsum-btn i{
+    font-size:15px;
+    line-height:1;
+  }
+
+  @media (max-width: 900px){
+    .lsum-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .lsum-card{
+      padding:13px 13px;
+      border-radius:16px;
     }
 
-    /* 📱 Mobile Optimization */
-    @media (max-width: 768px) {
-        .sorting-buttons {
-            flex-wrap: wrap; /* Ensures buttons remain side-by-side */
-        }
-
-        .sorting-buttons button {
-            width: 130px;
-            height: 45px;
-            font-size: 14px;
-        }
+    .lsum-icon{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      font-size:18px;
     }
 
-    @media (max-width: 480px) {
-        .sorting-buttons {
-            gap: 10px; /* Less gap for small screens */
-        }
-
-        .sorting-buttons button {
-            width: 120px;
-            height: 40px;
-            font-size: 14px;
-        }
+    .lsum-value{
+      font-size:21px;
     }
+
+    .lsum-sort-wrap{
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .lsum-sort-actions{
+      flex-direction:column;
+    }
+
+    .lsum-btn{
+      width:100%;
+      min-height:44px;
+      font-size:12.5px;
+    }
+  }
+
+  @media (max-width: 420px){
+    .lsum-grid{
+      gap:10px;
+    }
+
+    .lsum-card{
+      padding:12px;
+    }
+
+    .lsum-value{
+      font-size:20px;
+    }
+
+    .lsum-sort-title{
+      font-size:15px;
+    }
+
+    .lsum-sort-sub{
+      font-size:12px;
+    }
+  }
 </style>
+
+<script>
+  let nameSortAsc = true;
+  let genderSortAsc = true;
+
+  function getLeaderTableBody() {
+    return document.querySelector("tbody");
+  }
+
+  function getLeaderRows() {
+    const tableBody = getLeaderTableBody();
+    if (!tableBody) return [];
+    return Array.from(tableBody.querySelectorAll(".leader-row"));
+  }
+
+  function toggleSortByName() {
+    const tableBody = getLeaderTableBody();
+    if (!tableBody) return;
+
+    const rows = getLeaderRows();
+
+    rows.sort((a, b) => {
+      const nameA = (a.getAttribute("data-name") || "").toLowerCase();
+      const nameB = (b.getAttribute("data-name") || "").toLowerCase();
+      return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+    });
+
+    nameSortAsc = !nameSortAsc;
+    rows.forEach(row => tableBody.appendChild(row));
+  }
+
+  function toggleSortByGender() {
+    const tableBody = getLeaderTableBody();
+    if (!tableBody) return;
+
+    const rows = getLeaderRows();
+
+    rows.sort((a, b) => {
+      const genderA = (a.getAttribute("data-gender") || "").toLowerCase();
+      const genderB = (b.getAttribute("data-gender") || "").toLowerCase();
+      return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderA);
+    });
+
+    genderSortAsc = !genderSortAsc;
+    rows.forEach(row => tableBody.appendChild(row));
+  }
+</script>

@@ -1,156 +1,334 @@
-<!-- 🔍 Filter Section -->
-<h4 style="font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #007bff;">🔍 Filter Donations</h4>
+<!-- ✅ Filter Section (Donation Items) -->
+<div class="df-filter-card">
+  <div class="df-filter-head">
+    <h4 class="df-filter-title">
+      <i class="bi bi-funnel"></i>
+      Filter Donations
+    </h4>
 
-<!-- Common styles for filter containers -->
-<style>
-    .filter-container {
-        margin-bottom: 15px;
-        width: 100%;
-    }
-    .filter-label {
-        display: block;
-        font-weight: bold;
-        color: #333;
-        margin-bottom: 5px;
-    }
-    .filter-input {
-        width: 100%;
-        padding: 12px;
-        border-radius: 16px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        background: #f8f9fa;
-        transition: all 0.3s ease;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-        box-sizing: border-box;
-        -webkit-appearance: none;
-        appearance: none;
-        font-size: 14px;
-    }
-    .filter-input:focus {
-        border-color: #007bff;
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-        background: #ffffff;
-    }
-    select.filter-input {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
-        padding-right: 32px;
-    }
-</style>
+    <div class="df-total-pill" aria-live="polite">
+      <i class="bi bi-cash-coin"></i>
+      Total: <span id="total-amount">0 TZS</span>
+    </div>
+  </div>
 
-<!-- Filter by Year -->
-<div class="filter-container">
-    <label class="filter-label" for="year-filter">📅 Year:</label>
-    <select id="year-filter" class="filter-input">
+  <div class="df-filter-grid">
+    <!-- Year -->
+    <div class="df-filter-item">
+      <label class="df-label" for="year-filter">
+        <i class="bi bi-calendar3"></i> Year
+      </label>
+      <select id="year-filter" class="df-input">
         <option value="">All Years</option>
         {% for year in years %}
-            <option value="{{ year.year }}" {% if year.year == current_year %}selected{% endif %}>
-                {{ year.year }}
-            </option>
+          <option value="{{ year.year }}" {% if year.year == current_year %}selected{% endif %}>
+            {{ year.year }}
+          </option>
         {% endfor %}
-    </select>
-</div>
-
-<!-- Filter by Period -->
-<div class="filter-container">
-    <label class="filter-label" for="period-filter">🗓️ Period:</label>
-    <input type="text" id="period-filter" class="filter-input" placeholder="Enter Period">
-</div>
-
-<!-- Filter by Mass Name -->
-<div class="filter-container">
-    <label class="filter-label" for="mass-filter">⛪ Mass Name:</label>
-    <input type="text" id="mass-filter" class="filter-input" placeholder="Enter Mass Name">
-</div>
-
-<!-- Filter by Date Created (From-To) -->
-<div class="filter-container">
-    <label class="filter-label">📆 Date Range:</label>
-    <div style="display: flex; gap: 10px;">
-        <div style="flex: 1;">
-            <label class="filter-label" style="font-size: 13px; margin-bottom: 3px;">From Date:</label>
-            <input type="date" id="from-date" class="filter-input" placeholder="From Date">
-        </div>
-        <div style="flex: 1;">
-            <label class="filter-label" style="font-size: 13px; margin-bottom: 3px;">To Date:</label>
-            <input type="date" id="to-date" class="filter-input" placeholder="To Date">
-        </div>
+      </select>
     </div>
+
+    <!-- Period -->
+    <div class="df-filter-item">
+      <label class="df-label" for="period-filter">
+        <i class="bi bi-clock"></i> Period
+      </label>
+      <input type="text" id="period-filter" class="df-input" placeholder="e.g. January, Week 1, Q1..." autocomplete="off">
+    </div>
+
+    <!-- Mass -->
+    <div class="df-filter-item">
+      <label class="df-label" for="mass-filter">
+        <i class="bi bi-building"></i> Mass Name
+      </label>
+      <input type="text" id="mass-filter" class="df-input" placeholder="Search mass name..." autocomplete="off">
+    </div>
+
+    <!-- Date range -->
+    <div class="df-filter-item df-filter-span-2">
+      <label class="df-label">
+        <i class="bi bi-calendar-range"></i> Date Range
+      </label>
+
+      <div class="df-date-row">
+        <div class="df-date-item">
+          <label class="df-sub-label" for="from-date">From</label>
+          <input type="date" id="from-date" class="df-input">
+        </div>
+
+        <div class="df-date-item">
+          <label class="df-sub-label" for="to-date">To</label>
+          <input type="date" id="to-date" class="df-input">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p id="no-results-message" class="df-no-results" style="display:none;">
+    <i class="bi bi-exclamation-triangle"></i>
+    No donation item funds match the current filters.
+  </p>
 </div>
 
-<!-- 💰 Total Amount Display -->
-<h4 style="font-weight: bold; margin-top: 20px; color: #28a745; font-size: 16px;">
-    💰 Total Amount: <span id="total-amount">0 TZS</span>
-</h4>
+<style>
+  .df-filter-card{
+    width: 100%;
+    border: 1px solid rgba(15,23,42,.08);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(2,8,23,.05);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .df-filter-head{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .df-filter-title{
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+    color: #0f172a;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+
+  .df-filter-title i{
+    font-size: 16px;
+    color: #4d6fe3;
+  }
+
+  .df-total-pill{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid rgba(15,23,42,.08);
+    color: #166534;
+    font-weight: 900;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .df-total-pill i{
+    color: #16a34a;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .df-filter-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .df-filter-span-2{ grid-column: span 2; }
+
+  .df-label{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 900;
+    color: #334155;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .df-label i{
+    color:#4d6fe3;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .df-sub-label{
+    display:block;
+    font-weight: 800;
+    color: #64748b;
+    margin: 0 0 6px;
+    font-size: 12px;
+  }
+
+  .df-input{
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(15,23,42,.10);
+    background: #f8fafc;
+    transition: .15s ease;
+    box-sizing: border-box;
+    font-size: 14px;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(15,23,42,.03);
+  }
+
+  .df-input:focus{
+    border-color: rgba(77,111,227,.45);
+    box-shadow: 0 0 0 3px rgba(77,111,227,.12);
+    background: #fff;
+  }
+
+  select.df-input{
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5l6 6 6-6' stroke='%23334155' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  .df-date-row{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .df-date-item{
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .df-no-results{
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(239,68,68,.14);
+    background: #fff7f7;
+    color: #b91c1c;
+    font-weight: 900;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+
+  .df-no-results i{
+    color:#ef4444;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  @media (max-width: 768px){
+    .df-filter-card{
+      padding: 14px;
+      border-radius: 16px;
+    }
+
+    .df-filter-grid{
+      grid-template-columns: 1fr;
+    }
+
+    .df-filter-span-2{
+      grid-column: auto;
+    }
+
+    .df-filter-title{
+      font-size: 16px;
+    }
+
+    .df-total-pill{
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px){
+    .df-filter-card{
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .df-input{
+      font-size: 13px;
+      padding: 11px 12px;
+    }
+
+    .df-date-item{
+      min-width: 100%;
+    }
+  }
+</style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const filters = {
-            year: document.getElementById('year-filter'),
-            period: document.getElementById('period-filter'),
-            mass: document.getElementById('mass-filter'),
-            fromDate: document.getElementById('from-date'),
-            toDate: document.getElementById('to-date'),
-            totalAmount: document.getElementById('total-amount')
-        };
+  document.addEventListener('DOMContentLoaded', function () {
+    const filters = {
+      year: document.getElementById('year-filter'),
+      period: document.getElementById('period-filter'),
+      mass: document.getElementById('mass-filter'),
+      fromDate: document.getElementById('from-date'),
+      toDate: document.getElementById('to-date'),
+      totalAmount: document.getElementById('total-amount'),
+      noMsg: document.getElementById('no-results-message')
+    };
 
-        const rows = document.querySelectorAll('#donation-item-table-body tr');
+    const rows = document.querySelectorAll('#donation-item-table-body tr');
 
-        function filterDonations() {
-            let total = 0;
-            let visibleRows = 0;
+    function safeLower(v){ return (v || '').toString().toLowerCase(); }
+    function parseDateSafe(v){
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function parseAmount(v){
+      const n = parseFloat((v || '').toString().replace(/,/g,''));
+      return isNaN(n) ? 0 : n;
+    }
 
-            rows.forEach(row => {
-                const year = row.dataset.year;
-                const period = row.dataset.period.toLowerCase();
-                const mass = row.dataset.mass.toLowerCase();
-                const dateCreated = new Date(row.dataset.dateCreated);
-                const amount = parseFloat(row.dataset.amount);
+    function filterDonations() {
+      let total = 0;
+      let visibleRows = 0;
 
-                const filtersApplied = {
-                    year: filters.year.value && year !== filters.year.value,
-                    period: filters.period.value && !period.includes(filters.period.value.toLowerCase()),
-                    mass: filters.mass.value && !mass.includes(filters.mass.value.toLowerCase()),
-                    fromDate: filters.fromDate.value && dateCreated < new Date(filters.fromDate.value),
-                    toDate: filters.toDate.value && dateCreated > new Date(filters.toDate.value)
-                };
+      const fy = (filters.year.value || '').trim();
+      const fp = safeLower(filters.period.value).trim();
+      const fm = safeLower(filters.mass.value).trim();
+      const from = filters.fromDate.value ? new Date(filters.fromDate.value) : null;
+      const to = filters.toDate.value ? new Date(filters.toDate.value) : null;
 
-                const shouldHide = Object.values(filtersApplied).some(Boolean);
+      rows.forEach(row => {
+        if (row.id === 'no-results-message') return;
 
-                row.style.display = shouldHide ? 'none' : '';
-                if (!shouldHide) {
-                    total += amount;
-                    visibleRows++;
-                }
-            });
+        const year = (row.dataset.year || '').toString();
+        const period = safeLower(row.dataset.period);
+        const mass = safeLower(row.dataset.mass);
+        const dateCreated = parseDateSafe(row.dataset.dateCreated);
+        const amount = parseAmount(row.dataset.amount);
 
-            filters.totalAmount.textContent = `${total.toLocaleString()} TZS`;
+        let hide = false;
 
-            const noDataMessage = document.getElementById('no-results-message');
-            if (visibleRows === 0) {
-                if (!noDataMessage) {
-                    const message = document.createElement('p');
-                    message.id = 'no-results-message';
-                    message.textContent = 'No donation item funds match the current filters.';
-                    message.style.textAlign = 'center';
-                    message.style.color = '#dc3545';
-                    message.style.padding = '15px';
-                    message.style.fontWeight = 'bold';
-                    document.getElementById('donation-item-table-body').appendChild(message);
-                }
-            } else if (noDataMessage) {
-                noDataMessage.remove();
-            }
+        if (fy && year !== fy) hide = true;
+        if (!hide && fp && !period.includes(fp)) hide = true;
+        if (!hide && fm && !mass.includes(fm)) hide = true;
+
+        if (!hide && from && dateCreated && dateCreated < from) hide = true;
+        if (!hide && to && dateCreated && dateCreated > to) hide = true;
+
+        row.style.display = hide ? 'none' : '';
+
+        if (!hide) {
+          total += amount;
+          visibleRows++;
         }
+      });
 
-        // Add event listeners for filters
-        ['year', 'period', 'mass', 'fromDate', 'toDate'].forEach(key => {
-            filters[key].addEventListener('input', filterDonations);
-        });
+      filters.totalAmount.textContent = `${total.toLocaleString()} TZS`;
+      filters.noMsg.style.display = (visibleRows === 0) ? '' : 'none';
+    }
 
-        // Initial calculation
-        filterDonations();
-    });
+    filters.year.addEventListener('change', filterDonations);
+    filters.period.addEventListener('input', filterDonations);
+    filters.mass.addEventListener('input', filterDonations);
+    filters.fromDate.addEventListener('change', filterDonations);
+    filters.toDate.addEventListener('change', filterDonations);
+
+    filterDonations();
+  });
 </script>

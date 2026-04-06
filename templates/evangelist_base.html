@@ -1,176 +1,626 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="{% static 'manifest.json' %}">
-    <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
-    <meta name="theme-color" content="#007bff">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
+  <meta name="theme-color" content="#0b1730">
 
-    <title>{% block title %}KKKT Mkwawa - Evangelist{% endblock title %}</title>
+  <title>{% block title %}KKKT Mkwawa - Evangelist{% endblock title %}</title>
 
-    <!-- Include global styles -->
-    {% include 'partials/evangelist_styles.html' %}
-    {% block styles %}{% endblock styles %}
+  {% include 'partials/evangelist_styles.html' %}
+  {% block styles %}{% endblock styles %}
 
-    <style>
-        body {
-            margin: 0 !important;
-            padding-top: 5px !important;  /* minimal top padding near translator bar */
-            padding-bottom: 50px !important; /* space for bottom bar if any */
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-        .container,
-        .main-content {
-            display: block !important;
-            min-height: auto !important;
-            margin: 0 auto !important;
-        }
+  <style>
+    :root{
+      --tb-h: 64px;
+      --bb-h: 56px;
+      --sb-w: 278px;
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
 
-        /*
-         * Hide all these elements in print mode. 
-         * This includes translator bar, topbar, bottombar, sidebar, 
-         * add-to-homescreen button, plus the Google Translate iframes.
-         */
-        @media print {
-            #google_translate_element,
-            .topbar,
-            .bottombar,
-            .sidebar,
-            #installButton,
-            /* Google Translate generated frames & elements */
-            .goog-te-banner-frame,
-            .goog-te-menu-frame,
-            .skiptranslate,
-            .goog-te-menu2,
-            #goog-gt-tt {
-                display: none !important;
-                visibility: hidden !important;
-                height: 0 !important;
-                width: 0 !important;
-                overflow: hidden !important;
-            }
-        }
-    </style>
+    html, body{
+      height:100%;
+      margin:0;
+      padding:0;
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:#f5f7fb;
+      color:#0f172a;
+      overflow-x:hidden;
+      padding-top: calc(var(--tb-h) + 8px) !important;
+      padding-bottom: calc(var(--bb-h) + 10px + var(--safe-bottom)) !important;
+      top:0 !important;
+      position:relative !important;
+    }
+
+    html[data-theme="dark"] body{
+      background:#0b1020;
+      color:#e5e7eb;
+    }
+
+    /* hide original google widget */
+    #google_translate_element{
+      position:fixed !important;
+      left:-9999px !important;
+      top:-9999px !important;
+      width:1px !important;
+      height:1px !important;
+      overflow:hidden !important;
+      opacity:0 !important;
+      pointer-events:none !important;
+    }
+
+    .goog-te-banner-frame.skiptranslate,
+    iframe.goog-te-banner-frame{
+      display:none !important;
+    }
+
+    body{
+      top:0 !important;
+    }
+
+    .skiptranslate{
+      font-size:inherit !important;
+    }
+
+    .goog-te-gadget{
+      font-size:0 !important;
+    }
+
+    .goog-te-gadget .goog-te-combo{
+      opacity:0 !important;
+      pointer-events:none !important;
+      position:fixed !important;
+      left:-9999px !important;
+      top:-9999px !important;
+    }
+
+    /* ===== Topbar ===== */
+    .ev-topbar{
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      z-index:10010;
+      min-height:var(--tb-h);
+      display:flex;
+      align-items:center;
+      padding:10px 14px;
+      background:linear-gradient(90deg,#23335f 0%, #28386a 35%, #334b92 72%, #5a78ff 100%);
+      border-bottom:1px solid rgba(255,255,255,.12);
+      box-shadow:0 14px 28px rgba(0,0,0,.16);
+    }
+
+    .ev-topbar::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(900px 220px at 10% 0%, rgba(255,255,255,.10) 0%, transparent 60%),
+        radial-gradient(700px 240px at 90% 0%, rgba(255,255,255,.08) 0%, transparent 65%);
+      pointer-events:none;
+      opacity:.8;
+    }
+
+    .ev-topbar-inner{
+      position:relative;
+      width:100%;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .ev-icon-btn{
+      width:40px;
+      height:40px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(7,12,26,.42);
+      color:#fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition:.15s ease;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      flex:0 0 auto;
+    }
+
+    .ev-icon-btn:hover{
+      background:rgba(255,255,255,.14);
+      transform:translateY(-1px);
+    }
+
+    .ev-icon-btn i{
+      font-size:18px;
+    }
+
+    /* ===== Translate popup ===== */
+    .ev-translate-popup{
+      position:fixed;
+      top:calc(var(--tb-h) + 8px);
+      right:14px;
+      z-index:10030;
+      width:min(320px, calc(100vw - 20px));
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.98);
+      border:1px solid rgba(15,23,42,.10);
+      box-shadow:0 18px 40px rgba(15,23,42,.14);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      display:none;
+    }
+
+    .ev-translate-popup.show{
+      display:block;
+    }
+
+    html[data-theme="dark"] .ev-translate-popup{
+      background:rgba(15,23,42,.98);
+      border-color:rgba(255,255,255,.10);
+      box-shadow:0 18px 40px rgba(0,0,0,.35);
+    }
+
+    .ev-translate-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .ev-translate-title{
+      font-size:14px;
+      font-weight:900;
+      color:#0f172a;
+      margin:0;
+    }
+
+    html[data-theme="dark"] .ev-translate-title{
+      color:#f8fafc;
+    }
+
+    .ev-translate-close{
+      width:34px;
+      height:34px;
+      border:none;
+      border-radius:10px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      background:#eef2ff;
+      color:#0f172a;
+      border:1px solid rgba(15,23,42,.08);
+      transition:.16s ease;
+      flex:0 0 auto;
+    }
+
+    .ev-translate-close:hover{
+      background:#e0e7ff;
+      transform:translateY(-1px);
+    }
+
+    html[data-theme="dark"] .ev-translate-close{
+      background:#162033;
+      color:#fff;
+      border-color:rgba(255,255,255,.10);
+    }
+
+    .ev-translate-body{
+      display:grid;
+      gap:10px;
+    }
+
+    .ev-lang-btn{
+      width:100%;
+      border:none;
+      border-radius:12px;
+      padding:12px 14px;
+      text-align:left;
+      font-size:14px;
+      font-weight:800;
+      cursor:pointer;
+      background:#f8fafc;
+      color:#0f172a;
+      border:1px solid #dbe3ef;
+      transition:.16s ease;
+    }
+
+    .ev-lang-btn:hover{
+      background:#eef5ff;
+      border-color:#bfdbfe;
+      transform:translateY(-1px);
+    }
+
+    html[data-theme="dark"] .ev-lang-btn{
+      background:#0f172a;
+      color:#f8fafc;
+      border-color:rgba(255,255,255,.10);
+    }
+
+    html[data-theme="dark"] .ev-lang-btn:hover{
+      background:#172033;
+      border-color:rgba(147,197,253,.22);
+    }
+
+    .ev-translate-note{
+      margin-top:10px;
+      font-size:12px;
+      line-height:1.5;
+      color:#64748b;
+    }
+
+    html[data-theme="dark"] .ev-translate-note{
+      color:#cbd5e1;
+    }
+
+    /* ===== Shell ===== */
+    .ev-shell{
+      width:100%;
+      min-height:calc(100vh - (var(--tb-h) + var(--bb-h)));
+    }
+
+    .ev-sidebar{
+      width:var(--sb-w);
+      position:fixed;
+      left:0;
+      top:var(--tb-h);
+      height:calc(100vh - var(--tb-h));
+      z-index:9998;
+      background:transparent;
+      overflow:hidden;
+      transition:transform .22s ease;
+      pointer-events:auto;
+    }
+
+    .ev-sidebar-inner{
+      height:100%;
+      overflow:hidden;
+    }
+
+    .ev-main{
+      width:calc(100% - var(--sb-w));
+      margin-left:var(--sb-w);
+      padding:14px 16px 24px;
+      transition:margin-left .22s ease, width .22s ease;
+      opacity:1 !important;
+      filter:none !important;
+    }
+
+    .ev-main > *{
+      max-width:100%;
+    }
+
+    @media (min-width: 992px){
+      body.ev-collapsed .ev-sidebar{
+        transform:translateX(-102%);
+      }
+
+      body.ev-collapsed .ev-main{
+        margin-left:0;
+        width:100%;
+      }
+    }
+
+    .ev-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.45);
+      z-index:9997;
+      display:none;
+      pointer-events:none;
+    }
+
+    .ev-overlay.show{
+      display:block;
+      pointer-events:auto;
+    }
+
+    @media (max-width: 991px){
+      :root{
+        --tb-h: 58px;
+      }
+
+      .ev-topbar{
+        padding:10px 12px;
+      }
+
+      .ev-sidebar{
+        transform:translateX(-102%);
+        width:86vw;
+        max-width:330px;
+        border-right:0;
+        border-top-right-radius:18px;
+        border-bottom-right-radius:18px;
+      }
+
+      .ev-sidebar.open{
+        transform:translateX(0);
+      }
+
+      .ev-main{
+        width:100%;
+        margin-left:0;
+        padding:12px 10px 20px;
+      }
+
+      .ev-icon-btn{
+        width:36px;
+        height:36px;
+      }
+
+      .ev-icon-btn i{
+        font-size:17px;
+      }
+
+      .ev-translate-popup{
+        right:10px;
+        top:calc(var(--tb-h) + 6px);
+        padding:12px;
+        border-radius:16px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-    <!-- GOOGLE TRANSLATE WIDGET AT THE VERY TOP -->
-    <div id="google_translate_element" style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 9999;
-        background: #f8f9fa;
-        text-align: center;
-        border-bottom: 1px solid #ddd;
-        padding: 5px 0;
-    "></div>
+  <header class="ev-topbar" role="banner">
+    <div class="ev-topbar-inner">
+      <button class="ev-icon-btn" type="button" id="evMenuBtn" aria-label="Toggle sidebar" title="Menu">
+        <i id="evMenuIcon" class="bi bi-list"></i>
+      </button>
 
-    <!-- Topbar block -->
-    {% block topbar %}
+      {% block topbar %}
         {% include 'partials/evangelist_topbar.html' %}
-    {% endblock topbar %}
+      {% endblock topbar %}
 
-    <div class="container">
-        <!-- Sidebar block -->
-        {% block sidebar %}
-            {% include 'partials/evangelist_sidebar.html' %}
-        {% endblock sidebar %}
+      <button class="ev-icon-btn" type="button" id="evTranslateBtn" aria-label="Open translator" title="Translate">
+        <i class="bi bi-translate"></i>
+      </button>
+    </div>
+  </header>
 
-        <!-- Main content block -->
-        {% block content %}{% endblock content %}
+  <div id="evTranslatePopup" class="ev-translate-popup" aria-hidden="true">
+    <div class="ev-translate-head">
+      <h3 class="ev-translate-title">Translate</h3>
+      <button type="button" id="evTranslateClose" class="ev-translate-close" aria-label="Close translator" title="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
     </div>
 
-    <!-- Bottombar block -->
-    {% block bottombar %}
-        {% include 'partials/evangelist_bottombar.html' %}
-    {% endblock bottombar %}
+    <div class="ev-translate-body">
+      <button type="button" class="ev-lang-btn" data-lang="en">English</button>
+      <button type="button" class="ev-lang-btn" data-lang="sw">Kiswahili</button>
+      <button type="button" class="ev-lang-btn" data-lang="fr">Français</button>
+    </div>
 
-    <!-- Add to Home Screen Button -->
-    <button id="installButton" style="
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background-color: #007bff;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        cursor: pointer;
-        font-size: 14px;
-        z-index: 9999;
-        transition: background 0.3s;
-    ">📲 Add to Home Screen</button>
+    <div class="ev-translate-note">
+      Chagua moja kati ya lugha hizi tatu tu. Ukimaliza unaweza kufunga dirisha hili.
+    </div>
+  </div>
 
-    <!-- Global scripts (JS, references, etc.) -->
-    {% include 'partials/evangelist_scripts.html' %}
+  <!-- hidden google translator -->
+  <div id="google_translate_element"></div>
 
-    <!-- Additional Scripts -->
-    {% block scripts %}
-        <script>
-            // PWA Service Worker
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('{% static "service-worker.js" %}')
-                        .then(function(registration) {
-                            console.log('✅ Service Worker registered:', registration.scope);
-                        })
-                        .catch(function(err) {
-                            console.log('❌ Service Worker registration failed:', err);
-                        });
-                });
-            }
+  <div id="evOverlay" class="ev-overlay"></div>
 
-            // Add to Home Screen Button Logic
-            let deferredPrompt;
-            const installButton = document.getElementById('installButton');
+  <div class="ev-shell">
+    <aside id="evSidebar" class="ev-sidebar" aria-label="Evangelist sidebar">
+      <div class="ev-sidebar-inner">
+        {% include 'partials/evangelist_sidebar.html' %}
+      </div>
+    </aside>
 
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                installButton.style.display = 'block'; 
-            });
+    <main class="ev-main">
+      {% block content %}{% endblock content %}
+    </main>
+  </div>
 
-            installButton.addEventListener('click', () => {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    deferredPrompt.userChoice.then((choiceResult) => {
-                        if (choiceResult.outcome === 'accepted') {
-                            console.log('✅ App installed successfully.');
-                        } else {
-                            console.log('❌ App installation dismissed.');
-                        }
-                        installButton.style.display = 'none';
-                        deferredPrompt = null;
-                    });
-                }
-            });
+  {% block bottombar %}
+    {% include 'partials/evangelist_bottombar.html' %}
+  {% endblock bottombar %}
 
-            window.addEventListener('appinstalled', () => {
-                console.log('📲 App is already installed!');
-                installButton.style.display = 'none';
-            });
-        </script>
+  {% include 'partials/evangelist_scripts.html' %}
 
-        <!-- GOOGLE TRANSLATE SCRIPT -->
-        <script>
-            function googleTranslateElementInit() {
-                new google.translate.TranslateElement({
-                    pageLanguage: 'en',
-                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-                }, 'google_translate_element');
-            }
-        </script>
-        <script 
-            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-            type="text/javascript">
-        </script>
-    {% endblock scripts %}
+  {% block scripts %}
+  <script>
+    (function(){
+      const tb = document.querySelector('.ev-topbar');
+      const bb = document.querySelector('.bottombar');
+
+      function setHeights(){
+        const th = tb ? Math.ceil(tb.getBoundingClientRect().height || 64) : 64;
+        const bh = bb ? Math.ceil(bb.getBoundingClientRect().height || 56) : 56;
+        document.documentElement.style.setProperty('--tb-h', th + 'px');
+        document.documentElement.style.setProperty('--bb-h', bh + 'px');
+      }
+
+      setHeights();
+      window.addEventListener('resize', setHeights);
+      setTimeout(setHeights, 400);
+      setTimeout(setHeights, 1000);
+    })();
+
+    (function(){
+      const btn = document.getElementById("evMenuBtn");
+      const icon = document.getElementById("evMenuIcon");
+      const sidebar = document.getElementById("evSidebar");
+      const overlay = document.getElementById("evOverlay");
+      const body = document.body;
+      const closeBtn = document.getElementById("evCloseBtn");
+
+      function openMobile(){
+        if(!sidebar) return;
+        sidebar.classList.add("open");
+        overlay.classList.add("show");
+        body.style.overflow = "hidden";
+        if(icon) icon.className = "bi bi-x-lg";
+      }
+
+      function closeMobile(){
+        if(!sidebar) return;
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+        body.style.overflow = "";
+        if(icon) icon.className = "bi bi-list";
+      }
+
+      function setDesktopCollapsed(v){
+        body.classList.toggle("ev-collapsed", !!v);
+        try{
+          localStorage.setItem("evSidebarCollapsed", v ? "1" : "0");
+        }catch(e){}
+      }
+
+      function restoreState(){
+        if(window.innerWidth >= 992){
+          let saved = "0";
+          try{
+            saved = localStorage.getItem("evSidebarCollapsed") || "0";
+          }catch(e){}
+          setDesktopCollapsed(saved === "1");
+          closeMobile();
+        }else{
+          body.classList.remove("ev-collapsed");
+          closeMobile();
+        }
+      }
+
+      if(btn){
+        btn.addEventListener("click", function(){
+          if(window.innerWidth >= 992){
+            setDesktopCollapsed(!body.classList.contains("ev-collapsed"));
+            return;
+          }
+          if(sidebar.classList.contains("open")) closeMobile();
+          else openMobile();
+        });
+      }
+
+      if(closeBtn){
+        closeBtn.addEventListener("click", closeMobile);
+      }
+
+      if(overlay){
+        overlay.addEventListener("click", closeMobile);
+      }
+
+      document.addEventListener("click", function(e){
+        const a = e.target.closest("#evSidebar a");
+        if(!a) return;
+        if(window.innerWidth < 992) closeMobile();
+      });
+
+      window.addEventListener("keydown", function(e){
+        if(e.key === "Escape") closeMobile();
+      });
+
+      window.addEventListener("resize", restoreState);
+      restoreState();
+    })();
+
+    (function(){
+      const btn = document.getElementById('evTranslateBtn');
+      const popup = document.getElementById('evTranslatePopup');
+      const closeBtn = document.getElementById('evTranslateClose');
+
+      function openPopup(){
+        popup.classList.add('show');
+        popup.setAttribute('aria-hidden', 'false');
+      }
+
+      function closePopup(){
+        popup.classList.remove('show');
+        popup.setAttribute('aria-hidden', 'true');
+      }
+
+      if(btn){
+        btn.addEventListener('click', function(e){
+          e.stopPropagation();
+          popup.classList.toggle('show');
+          popup.setAttribute('aria-hidden', popup.classList.contains('show') ? 'false' : 'true');
+        });
+      }
+
+      if(closeBtn){
+        closeBtn.addEventListener('click', function(e){
+          e.stopPropagation();
+          closePopup();
+        });
+      }
+
+      document.addEventListener('click', function(e){
+        if(!popup.contains(e.target) && !btn.contains(e.target)){
+          closePopup();
+        }
+      });
+
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape'){
+          closePopup();
+        }
+      });
+    })();
+
+    function setGoogleTranslateLanguage(lang){
+      const select = document.querySelector('.goog-te-combo');
+      if(!select) return false;
+      select.value = lang;
+      select.dispatchEvent(new Event('change'));
+      return true;
+    }
+
+    (function(){
+      document.addEventListener('click', function(e){
+        const btn = e.target.closest('.ev-lang-btn');
+        if(!btn) return;
+
+        const lang = btn.getAttribute('data-lang');
+        let tries = 0;
+
+        const timer = setInterval(function(){
+          const ok = setGoogleTranslateLanguage(lang);
+          tries += 1;
+
+          if(ok || tries > 20){
+            clearInterval(timer);
+          }
+        }, 400);
+      });
+    })();
+  </script>
+
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          autoDisplay: false
+        },
+        'google_translate_element'
+      );
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" type="text/javascript"></script>
+  {% endblock scripts %}
 </body>
 </html>

@@ -1,211 +1,395 @@
 {% load static %}
 
-<!-- Bottombar -->
-<footer class="bottombar" style="
-    /* 10px above a 50px-high bottom-fixed topbar */
-    position: fixed;
-    bottom: 60px;
-    right: 10px;
-    z-index: 1000;
-">
-    <!-- Arrow Icon (⬆️ by default) -->
-    <div id="bottombarToggle" style="
-        font-size: 20px;         /* Reduced from 24px */
-        cursor: pointer;
-        color: var(--arrow-color, #007bff);
-        background-color: var(--button-background, white);
-        width: 30px;             /* Reduced from 35px */
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    "
-    onmouseover="this.style.backgroundColor='var(--button-hover-background, #e9ecef)'"
-    onmouseout="this.style.backgroundColor='var(--button-background, white)'">
-        <span id="arrowIcon">⬆️</span>
-    </div>
-</footer>
+<!-- Floating Member Quick Menu -->
+<div class="mem-fab-wrap">
+    <div class="mem-fab-menu" id="floatingButtons">
 
-<!-- Floating Buttons -->
-<div class="floating-buttons" id="floatingButtons" style="
-    position: fixed;
-    bottom: 50px; /* exactly topbar height => toggles upward */
-    right: 10px;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;              /* Reduced gap if desired */
-    z-index: 1001;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    opacity: 0;
-    transform: translateY(20px);
-">
-    <!-- Close Icon (❌) -->
-    <div id="closeFloatingButtons" style="
-        font-size: 16px;       /* Reduced from 20px */
-        cursor: pointer;
-        color: white;
-        background-color: #f44336;
-        width: 30px;           /* Reduced from 35px */
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    "
-    onmouseover="this.style.backgroundColor='#d32f2f'"
-    onmouseout="this.style.backgroundColor='#f44336'">
-        ❌
+        <button type="button" id="closeFloatingButtons" class="mem-fab-close" aria-label="Close quick menu">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <a href="{% url 'member_upload_profile_picture' %}" class="mem-fab-profile" title="Profile picture">
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="User Profile Picture" class="mem-fab-profile-img">
+            {% else %}
+                <img src="{% static 'images/user.png' %}" alt="Default User Icon" class="mem-fab-profile-img">
+            {% endif %}
+        </a>
+
+        <a href="{% url 'member_dashboard' %}" class="mem-fab-link mem-fab-link-blue">
+            <span class="mem-fab-link-icon"><i class="bi bi-house-door-fill"></i></span>
+            <span class="mem-fab-link-text">Home</span>
+        </a>
+
+        <a href="{% url 'logged_member_details' %}" class="mem-fab-link mem-fab-link-green">
+            <span class="mem-fab-link-icon"><i class="bi bi-info-circle-fill"></i></span>
+            <span class="mem-fab-link-text">Details</span>
+        </a>
+
+        <a href="{% url 'member_news_list' %}" class="mem-fab-link mem-fab-link-cyan">
+            <span class="mem-fab-link-icon"><i class="bi bi-newspaper"></i></span>
+            <span class="mem-fab-link-text">Posts</span>
+        </a>
+
+        <a href="{% url 'member_notifications' %}" class="mem-fab-link mem-fab-link-purple">
+            <span class="mem-fab-link-icon"><i class="bi bi-bell-fill"></i></span>
+            <span class="mem-fab-link-text">Notifications</span>
+        </a>
+
+        <a href="{% url 'member_tithes' %}" class="mem-fab-link mem-fab-link-emerald">
+            <span class="mem-fab-link-icon"><i class="bi bi-cash-coin"></i></span>
+            <span class="mem-fab-link-text">Tithe History</span>
+        </a>
+
+        <a href="{% url 'member_pledge_list' %}" class="mem-fab-link mem-fab-link-teal">
+            <span class="mem-fab-link-icon"><i class="bi bi-wallet2"></i></span>
+            <span class="mem-fab-link-text">Pledge History</span>
+        </a>
     </div>
 
-    <!-- User Profile Picture (slightly smaller) -->
-    <a href="{% url 'member_upload_profile_picture' %}" style="text-decoration: none;">
-        {% if user.profile_picture %}
-            <img
-                src="{{ user.profile_picture.url }}"
-                alt="User Profile Picture"
-                style="
-                    width: 40px;   /* Reduced from 50px */
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--image-border-color);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-bottom: 8px; /* Reduced from 10px */
-                "
-            />
-        {% else %}
-            <img
-                src="{% static 'images/user.png' %}"
-                alt="Default User Icon"
-                style="
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--image-border-color);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-bottom: 8px;
-                "
-            />
-        {% endif %}
-    </a>
-
-    <!-- Adjust floating-button size/style for smaller screens -->
-    <style>
-        .floating-button {
-            display: flex;
-            align-items: center;
-            gap: 6px;            /* Reduced from 8px */
-            text-decoration: none;
-            color: white;
-            padding: 6px 10px;   /* Reduced from 8px 12px */
-            width: 140px;        /* Reduced from 160px */
-            border-radius: 16px;
-            box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-            transition: background-color 0.3s ease, transform 0.3s ease;
-            font-size: 14px;     /* Label text size */
-        }
-        .floating-button:hover {
-            transform: scale(1.05);
-        }
-    </style>
-
-    <!-- Floating Buttons with Emojis -->
-    <a href="{% url 'member_dashboard' %}" class="floating-button" style="background-color: #007bff;"
-       onmouseover="this.style.backgroundColor='#0056b3'"
-       onmouseout="this.style.backgroundColor='#007bff'">
-        <span style="font-size: 16px;">🏠</span>
-        <span>Home</span>
-    </a>
-
-    <a href="{% url 'logged_member_details' %}" class="floating-button" style="background-color: #28a745;"
-       onmouseover="this.style.backgroundColor='#1c7430'"
-       onmouseout="this.style.backgroundColor='#28a745'">
-        <span style="font-size: 16px;">ℹ️</span>
-        <span>Details</span>
-    </a>
-
-    <a href="{% url 'member_news_list' %}" class="floating-button" style="background-color: #17a2b8;"
-       onmouseover="this.style.backgroundColor='#117a8b'"
-       onmouseout="this.style.backgroundColor='#17a2b8'">
-        <span style="font-size: 16px;">📰</span>
-        <span>Posts</span>
-    </a>
-
-    <a href="{% url 'member_notifications' %}" class="floating-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">🔔</span>
-        <span>Notifications</span>
-    </a>
-
-    <!-- New Buttons -->
-    <a href="{% url 'member_tithes' %}" class="floating-button" style="background-color: #20c997;"
-       onmouseover="this.style.backgroundColor='#198754'"
-       onmouseout="this.style.backgroundColor='#20c997'">
-        <span style="font-size: 16px;">💰</span>
-        <span>Tithe history</span>
-    </a>
-
-    <!-- New Buttons -->
-    <a href="{% url 'member_pledge_list' %}" class="floating-button" style="background-color: #20c997;"
-       onmouseover="this.style.backgroundColor='#198754'"
-       onmouseout="this.style.backgroundColor='#20c997'">
-        <span style="font-size: 16px;">💸</span>
-        <span>Pledge history</span>
-    </a>
-
+    <button type="button" class="mem-fab-toggle bottombar" id="bottombarToggle" aria-label="Open quick menu">
+        <span class="mem-fab-toggle-ring"></span>
+        <i class="bi bi-grid-3x3-gap-fill" id="arrowIcon"></i>
+    </button>
 </div>
 
-<!-- Styles for Light/Dark Mode -->
 <style>
-    :root {
-        --arrow-color: #007bff;
-        --button-background: white;
-        --button-hover-background: #e9ecef;
-        --image-border-color: #007bff;
+    :root{
+        --mem-fab-shadow: 0 16px 40px rgba(2, 6, 23, .18);
+        --mem-fab-shadow-sm: 0 10px 24px rgba(2, 6, 23, .16);
+        --mem-fab-border: rgba(255,255,255,.18);
+        --mem-fab-glass: rgba(15, 23, 42, .78);
+        --mem-fab-glass-2: rgba(15, 23, 42, .58);
+        --mem-fab-text: #ffffff;
     }
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --arrow-color: #90caf9;
-            --button-background: #1e1e1e;
-            --button-hover-background: #333333;
-            --image-border-color: #90caf9;
+
+    .mem-fab-wrap{
+        position: fixed;
+        right: 14px;
+        bottom: 72px;
+        z-index: 10020;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+    }
+
+    .mem-fab-toggle{
+        position: relative;
+        width: 54px;
+        height: 54px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: var(--mem-fab-shadow);
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+        overflow: hidden;
+    }
+
+    .mem-fab-toggle:hover{
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 20px 44px rgba(37, 99, 235, .28);
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }
+
+    .mem-fab-toggle i{
+        position: relative;
+        z-index: 2;
+        font-size: 20px;
+    }
+
+    .mem-fab-toggle-ring{
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+        pointer-events: none;
+    }
+
+    .mem-fab-menu{
+        width: 220px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 24px;
+        background:
+            radial-gradient(circle at top right, rgba(96,165,250,.18), transparent 28%),
+            linear-gradient(180deg, var(--mem-fab-glass), var(--mem-fab-glass-2));
+        border: 1px solid var(--mem-fab-border);
+        box-shadow: var(--mem-fab-shadow);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        opacity: 0;
+        transform: translateY(14px) scale(.98);
+        transform-origin: bottom right;
+        transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .mem-fab-menu.show{
+        display: flex;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    .mem-fab-close{
+        align-self: flex-end;
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(239, 68, 68, .16);
+        border: 1px solid rgba(248, 113, 113, .22);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: .18s ease;
+    }
+
+    .mem-fab-close:hover{
+        background: rgba(239, 68, 68, .24);
+        transform: rotate(90deg);
+    }
+
+    .mem-fab-profile{
+        display: flex;
+        justify-content: center;
+        text-decoration: none;
+        margin-top: -2px;
+        margin-bottom: 4px;
+    }
+
+    .mem-fab-profile-img{
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255,255,255,.18);
+        box-shadow: 0 12px 24px rgba(0,0,0,.22);
+        background: #fff;
+    }
+
+    .mem-fab-link{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-decoration: none;
+        color: var(--mem-fab-text);
+        padding: 11px 12px;
+        border-radius: 16px;
+        font-size: 13px;
+        font-weight: 800;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.07);
+        box-shadow: var(--mem-fab-shadow-sm);
+        transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .mem-fab-link:hover{
+        transform: translateX(-2px);
+        color: #fff;
+        background: rgba(255,255,255,.12);
+        border-color: rgba(255,255,255,.18);
+    }
+
+    .mem-fab-link-icon{
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        color: #fff;
+        font-size: 16px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    .mem-fab-link-text{
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mem-fab-link-blue .mem-fab-link-icon{
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .mem-fab-link-green .mem-fab-link-icon{
+        background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .mem-fab-link-cyan .mem-fab-link-icon{
+        background: linear-gradient(135deg, #0891b2, #0ea5e9);
+    }
+
+    .mem-fab-link-purple .mem-fab-link-icon{
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    }
+
+    .mem-fab-link-emerald .mem-fab-link-icon{
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .mem-fab-link-teal .mem-fab-link-icon{
+        background: linear-gradient(135deg, #14b8a6, #0f766e);
+    }
+
+    @media (max-width: 991px){
+        .mem-fab-wrap{
+            right: 12px;
+            bottom: 74px;
+        }
+
+        .mem-fab-menu{
+            width: 208px;
+            padding: 12px;
+            border-radius: 22px;
+            gap: 9px;
+        }
+
+        .mem-fab-toggle{
+            width: 50px;
+            height: 50px;
+        }
+
+        .mem-fab-toggle i{
+            font-size: 18px;
+        }
+
+        .mem-fab-profile-img{
+            width: 58px;
+            height: 58px;
+        }
+
+        .mem-fab-link{
+            padding: 10px 11px;
+            font-size: 12.5px;
+            border-radius: 15px;
+        }
+
+        .mem-fab-link-icon{
+            width: 32px;
+            height: 32px;
+            border-radius: 11px;
+            font-size: 15px;
+        }
+    }
+
+    @media (max-width: 575.98px){
+        .mem-fab-wrap{
+            right: 10px;
+            bottom: 78px;
+        }
+
+        .mem-fab-menu{
+            width: 188px;
+            padding: 11px;
+            border-radius: 20px;
+        }
+
+        .mem-fab-toggle{
+            width: 46px;
+            height: 46px;
+        }
+
+        .mem-fab-toggle i{
+            font-size: 17px;
+        }
+
+        .mem-fab-close{
+            width: 30px;
+            height: 30px;
+        }
+
+        .mem-fab-profile-img{
+            width: 54px;
+            height: 54px;
+        }
+
+        .mem-fab-link{
+            gap: 9px;
+            padding: 9px 10px;
+            font-size: 12px;
+            border-radius: 14px;
+        }
+
+        .mem-fab-link-icon{
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+    }
+
+    @media (prefers-color-scheme: dark){
+        .mem-fab-menu{
+            border-color: rgba(255,255,255,.12);
         }
     }
 </style>
 
 <script>
-    const bottombarToggle = document.getElementById('bottombarToggle');
-    const floatingButtons = document.getElementById('floatingButtons');
-    const closeFloatingButtons = document.getElementById('closeFloatingButtons');
-    const arrowIcon = document.getElementById('arrowIcon');
-    let menuVisible = false;
+    (function(){
+        const bottombarToggle = document.getElementById('bottombarToggle');
+        const floatingButtons = document.getElementById('floatingButtons');
+        const closeFloatingButtons = document.getElementById('closeFloatingButtons');
+        const arrowIcon = document.getElementById('arrowIcon');
 
-    const toggleFloatingButtons = () => {
-        menuVisible = !menuVisible;
+        let menuVisible = false;
 
-        if (menuVisible) {
+        function openMenu(){
+            menuVisible = true;
             floatingButtons.style.display = 'flex';
-            floatingButtons.style.opacity = '1';
-            floatingButtons.style.transform = 'translateY(0)';
-            arrowIcon.textContent = '⬇️'; /* expanded => down arrow */
-        } else {
-            floatingButtons.style.opacity = '0';
-            floatingButtons.style.transform = 'translateY(20px)';
-            setTimeout(() => {
-                floatingButtons.style.display = 'none';
-            }, 300);
-            arrowIcon.textContent = '⬆️'; /* collapsed => up arrow */
+            requestAnimationFrame(() => {
+                floatingButtons.classList.add('show');
+            });
+            arrowIcon.className = 'bi bi-x-lg';
         }
-    };
 
-    bottombarToggle.addEventListener('click', toggleFloatingButtons);
-    closeFloatingButtons.addEventListener('click', toggleFloatingButtons);
+        function closeMenu(){
+            menuVisible = false;
+            floatingButtons.classList.remove('show');
+            setTimeout(() => {
+                if (!menuVisible) floatingButtons.style.display = 'none';
+            }, 250);
+            arrowIcon.className = 'bi bi-grid-3x3-gap-fill';
+        }
+
+        function toggleMenu(){
+            if (menuVisible) closeMenu();
+            else openMenu();
+        }
+
+        if (bottombarToggle){
+            bottombarToggle.addEventListener('click', toggleMenu);
+        }
+
+        if (closeFloatingButtons){
+            closeFloatingButtons.addEventListener('click', closeMenu);
+        }
+
+        document.addEventListener('click', function(e){
+            if (!menuVisible) return;
+            const wrap = document.querySelector('.mem-fab-wrap');
+            if (wrap && !wrap.contains(e.target)){
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function(e){
+            if (e.key === 'Escape' && menuVisible){
+                closeMenu();
+            }
+        });
+    })();
 </script>

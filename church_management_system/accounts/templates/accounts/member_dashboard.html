@@ -1,0 +1,686 @@
+{% extends 'member_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="memdash">
+
+    <!-- HERO -->
+    <section class="memdash-hero">
+        <div class="memdash-hero__content">
+            <div class="memdash-badge">
+                <span class="memdash-badge__dot"></span>
+                MEMBER DASHBOARD
+            </div>
+
+            <div class="memdash-hero__head">
+                <div class="memdash-profile-mini">
+                    {% if request.user.profile_picture %}
+                        <img src="{{ request.user.profile_picture.url }}" alt="Profile" class="memdash-profile-mini__img">
+                    {% else %}
+                        <img src="{% static 'images/user.png' %}" alt="Profile" class="memdash-profile-mini__img">
+                    {% endif %}
+                </div>
+
+                <div class="memdash-hero__titlewrap">
+                    <h1 class="memdash-title">
+                        Hello {{ request.user.church_member.full_name }}
+                    </h1>
+
+                    <p class="memdash-subtitle">
+                        Member ID:
+                        <strong>{{ request.user.church_member.member_id }}</strong>
+                        — welcome to your dashboard. Manage your details, posts, notifications,
+                        tithe history, pledges, and church updates in one place.
+                    </p>
+                </div>
+            </div>
+
+            <div class="memdash-quick">
+                <a href="{% url 'member_details' %}" class="memdash-quick__btn">
+                    <span class="memdash-quick__badge memdash-badge-blue">
+                        <i class="bi bi-person-vcard"></i>
+                    </span>
+                    <span class="memdash-quick__text">My Details</span>
+                </a>
+
+                <a href="{% url 'member_notifications' %}" class="memdash-quick__btn">
+                    <span class="memdash-quick__badge memdash-badge-purple">
+                        <i class="bi bi-bell"></i>
+                    </span>
+                    <span class="memdash-quick__text">Notifications</span>
+                </a>
+
+                <a href="{% url 'member_tithe_history' %}" class="memdash-quick__btn">
+                    <span class="memdash-quick__badge memdash-badge-green">
+                        <i class="bi bi-cash-coin"></i>
+                    </span>
+                    <span class="memdash-quick__text">Tithe History</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="memdash-hero__art">
+            <div class="memdash-hero__orb memdash-hero__orb--one"></div>
+            <div class="memdash-hero__orb memdash-hero__orb--two"></div>
+            <div class="memdash-hero__icon">
+                <i class="bi bi-person-circle"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- GRID -->
+    <section class="memdash-grid">
+
+        <a href="{% url 'member_dashboard' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-blue">
+                <i class="bi bi-house-door-fill"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Home</h3>
+                <p>Member Dashboard</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'member_details' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-indigo">
+                <i class="bi bi-card-list"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Details</h3>
+                <p>View personal details</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'member_posts' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-amber">
+                <i class="bi bi-newspaper"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Posts</h3>
+                <p>Manage your posts</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'member_notifications' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-purple">
+                <i class="bi bi-bell-fill"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Notifications</h3>
+                <p>Check notifications</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'member_tithe_history' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-green">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Tithe History</h3>
+                <p>View tithe contributions</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'member_pledges' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-orange">
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Pledges</h3>
+                <p>Create and view your pledges</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'member_help' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-rose">
+                <i class="bi bi-headset"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Help</h3>
+                <p>Get support and assistance</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'public_page' %}" class="memdash-card">
+            <div class="memdash-card__icon memdash-badge-cyan">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div class="memdash-card__body">
+                <h3>Public Page</h3>
+                <p>View public page</p>
+            </div>
+            <div class="memdash-card__arrow">
+                <i class="bi bi-arrow-right"></i>
+            </div>
+        </a>
+
+    </section>
+</div>
+
+<style>
+    .memdash{
+        --mem-line:#cfe8e9;
+        --mem-text:#0f172a;
+        --mem-muted:#5b6b74;
+        --mem-card:#ffffff;
+        --mem-shadow:0 16px 40px rgba(20,83,88,.10);
+        --mem-shadow-sm:0 10px 24px rgba(20,83,88,.08);
+
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 18px 16px 28px;
+        color: var(--mem-text);
+    }
+
+    .memdash-hero{
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.35fr .65fr;
+        gap: 20px;
+        align-items: center;
+        overflow: hidden;
+        background:
+            radial-gradient(700px 280px at 0% 0%, rgba(255,255,255,.22), transparent 55%),
+            radial-gradient(520px 220px at 100% 10%, rgba(255,255,255,.12), transparent 55%),
+            linear-gradient(135deg, #8DCDCF 0%, #6fc2c5 48%, #4faab0 100%);
+        border: 1px solid rgba(255,255,255,.20);
+        border-radius: 28px;
+        box-shadow: 0 18px 40px rgba(33,99,104,.16);
+        padding: 28px;
+        margin-bottom: 20px;
+    }
+
+    .memdash-hero::before{
+        content:"";
+        position:absolute;
+        inset:0;
+        background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03));
+        pointer-events:none;
+    }
+
+    .memdash-badge{
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.18);
+        border: 1px solid rgba(255,255,255,.24);
+        color: #ffffff;
+        backdrop-filter: blur(6px);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+    }
+
+    .memdash-badge__dot{
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(255,255,255,.18);
+    }
+
+    .memdash-hero__head{
+        position: relative;
+        z-index: 1;
+        display:flex;
+        align-items:flex-start;
+        gap:14px;
+    }
+
+    .memdash-profile-mini{
+        width:58px;
+        height:58px;
+        border-radius:50%;
+        padding:3px;
+        background:rgba(255,255,255,.22);
+        border:1px solid rgba(255,255,255,.30);
+        box-shadow:0 10px 20px rgba(15,23,42,.10);
+        flex:0 0 auto;
+    }
+
+    .memdash-profile-mini__img{
+        width:100%;
+        height:100%;
+        border-radius:50%;
+        object-fit:cover;
+        display:block;
+        background:#fff;
+    }
+
+    .memdash-hero__titlewrap{
+        min-width:0;
+    }
+
+    .memdash-title{
+        margin: 0 0 10px;
+        font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -.03em;
+        color: #ffffff;
+    }
+
+    .memdash-subtitle{
+        margin: 0;
+        max-width: 760px;
+        color: rgba(255,255,255,.92);
+        font-size: 1rem;
+        line-height: 1.75;
+    }
+
+    .memdash-subtitle strong{
+        color:#ffffff;
+    }
+
+    .memdash-quick{
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .memdash-quick__btn{
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: #0f172a;
+        font-weight: 800;
+        background: rgba(255,255,255,.92);
+        border: 1px solid rgba(255,255,255,.55);
+        box-shadow: 0 8px 18px rgba(15,23,42,.08);
+        transition: .16s ease;
+    }
+
+    .memdash-quick__btn:hover{
+        transform: translateY(-1px);
+        color: #0f172a;
+        background: #ffffff;
+        border-color: rgba(255,255,255,.75);
+    }
+
+    .memdash-quick__badge{
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#fff;
+        font-size: 15px;
+        flex:0 0 auto;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    .memdash-quick__text{
+        display:block;
+        line-height:1.2;
+    }
+
+    .memdash-hero__art{
+        position: relative;
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .memdash-hero__orb{
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(2px);
+    }
+
+    .memdash-hero__orb--one{
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(255,255,255,.28), transparent 68%);
+        top: 8px;
+        right: 28px;
+    }
+
+    .memdash-hero__orb--two{
+        width: 130px;
+        height: 130px;
+        background: radial-gradient(circle, rgba(255,255,255,.18), transparent 68%);
+        bottom: 6px;
+        left: 30px;
+    }
+
+    .memdash-hero__icon{
+        position: relative;
+        z-index: 2;
+        width: 112px;
+        height: 112px;
+        border-radius: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.10));
+        color: #ffffff;
+        font-size: 3.15rem;
+        box-shadow: 0 18px 35px rgba(20,83,88,.20);
+        border: 1px solid rgba(255,255,255,.26);
+        backdrop-filter: blur(8px);
+    }
+
+    .memdash-grid{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .memdash-card{
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 108px;
+        padding: 18px;
+        border-radius: 24px;
+        text-decoration: none;
+        color: #0f172a;
+        background: #ffffff;
+        border: 1px solid var(--mem-line);
+        box-shadow: var(--mem-shadow-sm);
+        transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+        overflow: hidden;
+    }
+
+    .memdash-card:hover{
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px rgba(15,23,42,.12);
+        color:#0f172a;
+        background:#fbfdff;
+    }
+
+    .memdash-card__icon{
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex: 0 0 auto;
+        color:#fff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    .memdash-card__body{
+        flex: 1;
+        min-width: 0;
+    }
+
+    .memdash-card__body h3{
+        margin: 0 0 5px;
+        font-size: 1.04rem;
+        font-weight: 900;
+        letter-spacing: -.01em;
+        color:#0f172a;
+    }
+
+    .memdash-card__body p{
+        margin: 0;
+        font-size: .92rem;
+        font-weight: 700;
+        color: #64748b;
+        line-height: 1.55;
+    }
+
+    .memdash-card__arrow{
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color:#94a3b8;
+        font-size: 1rem;
+        flex: 0 0 auto;
+    }
+
+    .memdash-badge-blue{ background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+    .memdash-badge-indigo{ background:linear-gradient(135deg,#6366f1,#4338ca); }
+    .memdash-badge-amber{ background:linear-gradient(135deg,#f59e0b,#ea580c); }
+    .memdash-badge-purple{ background:linear-gradient(135deg,#8b5cf6,#7c3aed); }
+    .memdash-badge-green{ background:linear-gradient(135deg,#16a34a,#15803d); }
+    .memdash-badge-orange{ background:linear-gradient(135deg,#f97316,#ea580c); }
+    .memdash-badge-rose{ background:linear-gradient(135deg,#ef4444,#be123c); }
+    .memdash-badge-cyan{ background:linear-gradient(135deg,#0891b2,#0ea5e9); }
+
+    @media (max-width: 992px){
+        .memdash-hero{
+            grid-template-columns: 1fr;
+            padding: 22px 20px;
+        }
+
+        .memdash-hero__art{
+            min-height: 150px;
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 768px){
+        .memdash{
+            padding: 12px 10px 22px;
+        }
+
+        .memdash-hero{
+            grid-template-columns: 1fr;
+            padding: 18px 14px;
+            border-radius: 22px;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .memdash-badge{
+            font-size: 11px;
+            padding: 7px 10px;
+            margin-bottom: 12px;
+        }
+
+        .memdash-hero__head{
+            gap:10px;
+            align-items:flex-start;
+        }
+
+        .memdash-profile-mini{
+            width:46px;
+            height:46px;
+            padding:2px;
+        }
+
+        .memdash-title{
+            font-size: 1.28rem;
+            margin-bottom: 8px;
+        }
+
+        .memdash-subtitle{
+            font-size: 13.5px;
+            line-height: 1.65;
+        }
+
+        .memdash-quick{
+            margin-top: 16px;
+            gap: 8px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+            padding-top: 2px;
+        }
+
+        .memdash-quick__btn{
+            width: 100%;
+            min-width: 0;
+            padding: 10px 6px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.14);
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .memdash-quick__btn:hover{
+            transform: none;
+            background: rgba(255,255,255,.14);
+            border-color: rgba(255,255,255,.18);
+            box-shadow: none;
+            color: #ffffff;
+        }
+
+        .memdash-quick__badge{
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(0,0,0,.12);
+            flex: 0 0 auto;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .memdash-quick__badge i{
+            font-size: 1.2rem;
+            line-height: 1;
+            display: inline-block;
+            opacity: 1 !important;
+            visibility: visible !important;
+            color: #ffffff !important;
+        }
+
+        .memdash-quick__text{
+            font-size: 11.5px;
+            font-weight: 800;
+            line-height: 1.25;
+            text-align: center;
+            color: #ffffff;
+            display: block;
+            width: 100%;
+        }
+
+        .memdash-hero__art{
+            min-height: 110px;
+        }
+
+        .memdash-hero__icon{
+            width: 82px;
+            height: 82px;
+            border-radius: 22px;
+            font-size: 2.25rem;
+        }
+
+        .memdash-grid{
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .memdash-card{
+            min-height: 96px;
+            padding: 14px;
+            border-radius: 20px;
+        }
+
+        .memdash-card__icon{
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            font-size: 1.08rem;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .memdash-card__icon i{
+            display: inline-block;
+            opacity: 1 !important;
+            visibility: visible !important;
+            color: #ffffff !important;
+            font-size: 1.05rem;
+        }
+
+        .memdash-card__body h3{
+            font-size: 1rem;
+        }
+
+        .memdash-card__body p{
+            font-size: .86rem;
+        }
+
+        .memdash-card__arrow{
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+        }
+    }
+
+    @media (max-width: 480px){
+        .memdash-quick{
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .memdash-quick__btn{
+            padding: 8px 4px;
+            gap: 5px;
+        }
+
+        .memdash-quick__badge{
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+        }
+
+        .memdash-quick__badge i{
+            font-size: 1.08rem;
+        }
+
+        .memdash-quick__text{
+            font-size: 10.8px;
+        }
+    }
+</style>
+{% endblock %}

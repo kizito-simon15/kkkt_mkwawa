@@ -1,20 +1,246 @@
-<div style="overflow-x: auto;">
-    <table style="width: 100%; border-collapse: collapse; text-align: center;">
-        <thead style="background-color: #007bff; color: white;">
-            <tr>
-                <th style="padding: 12px;">⚙️ Actions</th>
-                <th style="padding: 12px;">📅 Period</th>
-                <th style="padding: 12px;">⛪ Mass Name</th>
-                <th style="padding: 12px;">💰 Amount (TZS)</th>
-                <th style="padding: 12px;">📝 Notes</th>
-                <th style="padding: 12px;">📆 Date Created</th>
-                <th style="padding: 12px;">🕰️ Date Updated</th>
-            </tr>
-        </thead>
-        <tbody id="donation-item-table-body">
-            {% for item in donation_items %}
-                {% include 'accountant/finance/donation_item_fund/_table_row.html' with item=item contribution=contribution %}
-            {% endfor %}
-        </tbody>
+<!-- ✅ Donation Items Table (modern + responsive + attractive) -->
+<div class="df-table-wrap">
+  <div class="df-table-head">
+    <div class="df-table-head__left">
+      <h3 class="df-table-title">Donation Items</h3>
+      <p class="df-table-subtitle">A clear overview of all recorded donation items.</p>
+    </div>
+  </div>
+
+  <div class="df-table-scroll" role="region" aria-label="Donation items table" tabindex="0">
+    <table class="df-table">
+      <thead>
+        <tr>
+          <th class="df-col-actions">Actions</th>
+          <th>Period</th>
+          <th>Mass Name</th>
+          <th class="df-col-money">Amount (TZS)</th>
+          <th>Notes</th>
+          <th>Date Created</th>
+          <th>Date Updated</th>
+        </tr>
+      </thead>
+
+      <tbody id="donation-item-table-body">
+        {% for item in donation_items %}
+          {% include 'accountant/finance/donation_item_fund/_table_row.html' with item=item contribution=contribution %}
+        {% empty %}
+          <tr>
+            <td colspan="7" class="df-empty">
+              <div class="df-empty-box">
+                <div class="df-empty-icon">📭</div>
+                <div class="df-empty-text">No donation items found.</div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
 </div>
+
+<style>
+  .df-table-wrap{
+    width:100%;
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:20px;
+    box-shadow:0 12px 28px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .df-table-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:18px 18px 14px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background: linear-gradient(135deg, #5b79ea 0%, #4d6fe3 100%);
+  }
+
+  .df-table-head__left{
+    min-width:0;
+  }
+
+  .df-table-title{
+    margin:0;
+    font-size:18px;
+    font-weight:800;
+    line-height:1.2;
+    color:#ffffff;
+    letter-spacing:-.01em;
+  }
+
+  .df-table-subtitle{
+    margin:4px 0 0;
+    font-size:13px;
+    color:rgba(255,255,255,.90);
+    line-height:1.5;
+  }
+
+  .df-table-scroll{
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    background:#fff;
+  }
+
+  .df-table-scroll::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .df-table-scroll::-webkit-scrollbar-thumb{
+    background:rgba(148,163,184,.45);
+    border-radius:999px;
+  }
+
+  .df-table{
+    width:100%;
+    min-width:980px;
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:14px;
+    color:#0f172a;
+    background:#fff;
+  }
+
+  .df-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#ffffff;
+    color:#1e3a8a; /* dark blue ya heading */
+    text-align:left;
+    font-weight:900;
+    padding:14px 14px;
+    white-space:nowrap;
+    border-bottom:1px solid #dbe4f0;
+    font-size:13px;
+    letter-spacing:.02em;
+    text-transform:none;
+  }
+
+  .df-table tbody td{
+    padding:14px 14px;
+    border-bottom:1px solid #eef2f7;
+    white-space:nowrap;
+    vertical-align:middle;
+    background:#fff;
+    text-align:left;
+    color:#0f172a;
+  }
+
+  .df-table tbody tr:nth-child(even) td{
+    background:#fcfcfd;
+  }
+
+  .df-table tbody tr:hover td{
+    background:#f8fafc;
+  }
+
+  .df-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .df-col-actions{
+    width:110px;
+    text-align:center;
+  }
+
+  .df-col-money{
+    width:170px;
+    text-align:right;
+  }
+
+  .df-table .df-money{
+    text-align:right;
+    font-weight:700;
+  }
+
+  .df-empty{
+    padding:28px 18px !important;
+    text-align:center !important;
+    background:#fff !important;
+  }
+
+  .df-empty-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    color:#64748b;
+  }
+
+  .df-empty-icon{
+    font-size:26px;
+    line-height:1;
+  }
+
+  .df-empty-text{
+    font-size:14px;
+    font-weight:700;
+  }
+
+  @media (max-width: 768px){
+    .df-table-wrap{
+      border-radius:16px;
+    }
+
+    .df-table-head{
+      padding:14px 14px 12px;
+    }
+
+    .df-table-title{
+      font-size:16px;
+    }
+
+    .df-table-subtitle{
+      font-size:12.5px;
+    }
+
+    .df-table{
+      min-width:900px;
+      font-size:13px;
+    }
+
+    .df-table thead th,
+    .df-table tbody td{
+      padding:12px 12px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .df-table-wrap{
+      border-radius:14px;
+    }
+
+    .df-table-head{
+      padding:12px 12px 10px;
+    }
+
+    .df-table-title{
+      font-size:15px;
+    }
+
+    .df-table-subtitle{
+      font-size:12px;
+    }
+
+    .df-table{
+      min-width:860px;
+      font-size:12.5px;
+    }
+
+    .df-table thead th,
+    .df-table tbody td{
+      padding:11px 10px;
+    }
+
+    .df-empty{
+      padding:22px 14px !important;
+    }
+  }
+</style>

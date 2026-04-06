@@ -1,22 +1,105 @@
+<!-- ✅ Modern Renting Table (same content, better UI) -->
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line: rgba(15,23,42,.12);
+    --card:#ffffff;
+    --shadow: 0 12px 26px rgba(2,8,23,.08);
+    --r: 18px;
+  }
+
+  /* Card wrapper */
+  #renting-table-container{
+    overflow-x:auto !important;
+    -webkit-overflow-scrolling:touch;
+    border-radius: var(--r);
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  /* Nice scrollbar (optional) */
+  #renting-table-container::-webkit-scrollbar{ height: 8px; }
+  #renting-table-container::-webkit-scrollbar-thumb{ background:#cbd5e1; border-radius:999px; }
+
+  /* Table base */
+  #renting-table-container table{
+    width:100% !important;
+    border-collapse: collapse !important;
+    text-align:center !important;
+    min-width: 980px; /* keeps layout; scroll on mobile */
+  }
+
+  /* Head */
+  #renting-table-container thead tr{
+    background: linear-gradient(90deg, #0b65d8, #007bff) !important;
+    color:#fff !important;
+  }
+  #renting-table-container th{
+    padding: 12px !important;
+    font-weight: 900 !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(255,255,255,.18);
+  }
+
+  /* Body cells */
+  #renting-table-container td{
+    padding: 12px !important;
+    font-size: 13px !important;
+    color: var(--ink);
+    border-bottom: 1px solid rgba(15,23,42,.08) !important;
+    white-space: nowrap;
+    background:#fff;
+  }
+
+  /* Zebra + hover */
+  #renting-table-container tbody tr:nth-child(even) td{
+    background:#f8fafc !important;
+  }
+  #renting-table-container tbody tr:hover td{
+    background: rgba(59,130,246,.06) !important;
+  }
+
+  /* Make long text wrap nicely on purpose column (7th col -> Purpose is 6th) */
+  #renting-table-container td:nth-child(6){
+    white-space: normal !important;
+    text-align: left !important;
+    max-width: 420px;
+  }
+
+  /* Amount column pop (4th col) */
+  #renting-table-container td:nth-child(4){
+    font-weight: 900 !important;
+    color: #16a34a !important;
+  }
+
+  /* Actions column: keep inside */
+  #renting-table-container td:last-child{
+    white-space: nowrap !important;
+  }
+</style>
+
 <div id="renting-table-container" style="overflow-x: auto;">
-    <table style="width: 100%; border-collapse: collapse; text-align: center;">
-        <thead>
-            <tr style="background-color: #007bff; color: white;">
-                <th style="padding: 12px;">🧾 Receipt ID</th>
-                <th style="padding: 12px;">🏠 Property</th>
-                <th style="padding: 12px;">👤 Rentor</th>
-                <th style="padding: 12px;">💰 Amount (TZS)</th>
-                <th style="padding: 12px;">📅 Rental Period</th> <!-- Updated Header -->
-                <th style="padding: 12px;">🎯 Purpose</th>
-                <th style="padding: 12px;">📆 Date Created</th>
-                <th style="padding: 12px;">🕰️ Date Updated</th>
-                <th style="padding: 12px;">⚙️ Actions</th>
-            </tr>
-        </thead>
-        <tbody id="renting-table-body">
-            {% for renting in rentings %}
-                {% include 'accountant/finance/facility_renting/_table_row.html' with renting=renting %}
-            {% endfor %}
-        </tbody>
-    </table>
+  <table style="width: 100%; border-collapse: collapse; text-align: center;">
+    <thead>
+      <tr style="background-color: #007bff; color: white;">
+        <th style="padding: 12px;">🧾 Receipt ID</th>
+        <th style="padding: 12px;">🏠 Property</th>
+        <th style="padding: 12px;">👤 Rentor</th>
+        <th style="padding: 12px;">💰 Amount (TZS)</th>
+        <th style="padding: 12px;">📅 Rental Period</th>
+        <th style="padding: 12px;">🎯 Purpose</th>
+        <th style="padding: 12px;">📆 Date Created</th>
+        <th style="padding: 12px;">🕰️ Date Updated</th>
+        <th style="padding: 12px;">⚙️ Actions</th>
+      </tr>
+    </thead>
+    <tbody id="renting-table-body">
+      {% for renting in rentings %}
+        {% include 'accountant/finance/facility_renting/_table_row.html' with renting=renting %}
+      {% endfor %}
+    </tbody>
+  </table>
 </div>

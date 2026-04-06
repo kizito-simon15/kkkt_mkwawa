@@ -2,183 +2,614 @@
 {% load static %}
 
 {% block content %}
-<h2 class="header-title">🧑‍💼 Leaders Management</h2>
+<div class="lhome">
 
-<div class="button-stack">
-    <a href="{% url 'evangelist_leader_list' %}" class="big-button active-button">
-        <div class="button-text">
-            <span class="button-emoji">✅</span>
-            <div class="text-content">
-                <h3>Active Leaders</h3>
-                <p>View all active leaders in your outstation ({{ total_active_leaders }}).</p>
-            </div>
-            <span class="arrow-emoji">➡️</span>
+  <!-- HERO -->
+  <div class="lhome-hero">
+    <div class="lhome-hero-left">
+      <div class="lhome-badge">
+        <i class="bi bi-person-badge"></i>
+        <span>Leaders</span>
+      </div>
+
+      <h2 class="lhome-title">Leaders Management</h2>
+      <p class="lhome-sub">
+        Muhtasari wa viongozi wa parokia yako — active na inactive.
+      </p>
+
+      <!-- hizi zibaki plain -->
+      <div class="lhome-actions">
+        <a class="lhome-btn lhome-btn-plain" href="{% url 'evangelist_leader_list' %}">
+          <i class="bi bi-person-check"></i>
+          <span>Active</span>
+        </a>
+
+        <a class="lhome-btn lhome-btn-plain" href="{% url 'evangelist_inactive_leader_list' %}">
+          <i class="bi bi-person-x"></i>
+          <span>Inactive</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="lhome-hero-right">
+      <div class="lhome-pill lhome-pill-plain">
+        <span class="dot dot-green"></span>
+        <span>Active</span>
+        <b>{{ total_active_leaders }}</b>
+      </div>
+
+      <div class="lhome-pill lhome-pill-plain">
+        <span class="dot dot-red"></span>
+        <span>Inactive</span>
+        <b>{{ total_inactive_leaders }}</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIZI NDIZO ZIBAKI NA LANGI -->
+  <div class="lhome-grid">
+    <a href="{% url 'evangelist_leader_list' %}" class="lhome-card lhome-card-theme" aria-label="View active leaders">
+      <div class="lhome-card-top">
+        <span class="lhome-ico lhome-ico-theme">
+          <i class="bi bi-person-check"></i>
+        </span>
+        <span class="lhome-chip lhome-chip-theme">ACTIVE</span>
+      </div>
+
+      <div class="lhome-card-mid">
+        <h3>Active Leaders</h3>
+        <p>Orodha ya viongozi walio active kwenye parokia yako.</p>
+      </div>
+
+      <div class="lhome-card-bot">
+        <div class="lhome-count">
+          <span class="num">{{ total_active_leaders }}</span>
+          <span class="lbl">leaders</span>
         </div>
+        <span class="lhome-go lhome-go-theme">
+          View list <i class="bi bi-arrow-right"></i>
+        </span>
+      </div>
     </a>
 
-    <a href="{% url 'evangelist_inactive_leader_list' %}" class="big-button inactive-button">
-        <div class="button-text">
-            <span class="button-emoji">❌</span>
-            <div class="text-content">
-                <h3>Inactive Leaders</h3>
-                <p>Check inactive leaders in your outstation ({{ total_inactive_leaders }}).</p>
-            </div>
-            <span class="arrow-emoji">➡️</span>
-        </div>
-    </a>
-</div>
+    <a href="{% url 'evangelist_inactive_leader_list' %}" class="lhome-card lhome-card-theme" aria-label="View inactive leaders">
+      <div class="lhome-card-top">
+        <span class="lhome-ico lhome-ico-theme">
+          <i class="bi bi-person-x"></i>
+        </span>
+        <span class="lhome-chip lhome-chip-theme">INACTIVE</span>
+      </div>
 
-<div class="leaders-distribution-section">
-    {% include 'evangelist/leaders/partials/leaders_distribution_trend.html' %}
+      <div class="lhome-card-mid">
+        <h3>Inactive Leaders</h3>
+        <p>Angalia viongozi walio inactive kwa ufuatiliaji.</p>
+      </div>
+
+      <div class="lhome-card-bot">
+        <div class="lhome-count">
+          <span class="num">{{ total_inactive_leaders }}</span>
+          <span class="lbl">leaders</span>
+        </div>
+        <span class="lhome-go lhome-go-theme">
+          View list <i class="bi bi-arrow-right"></i>
+        </span>
+      </div>
+    </a>
+  </div>
+
+  <!-- DISTRIBUTION -->
+  <div class="lhome-section">
+    <div class="lhome-section-head">
+      <div class="ttl">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Leaders Distribution</span>
+      </div>
+      <div class="hint">Muhtasari wa usambazaji wa viongozi kwa vigezo mbalimbali.</div>
+    </div>
+
+    <div class="lhome-section-body">
+      {% include 'evangelist/leaders/partials/leaders_distribution_trend.html' %}
+    </div>
+  </div>
 </div>
 
 <style>
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        width: 100%;
-        overflow-x: hidden;
+  .lhome{
+    --ink:#0f172a;
+    --mut:#475569;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.10);
+
+    /* theme ya cards mbili */
+    --theme-1:#20a9c8;
+    --theme-2:#28b9d8;
+    --theme-3:#1498b7;
+
+    --soft:#f8fbff;
+    --shadow:0 14px 36px rgba(2,6,23,.10);
+    --shadow2:0 20px 55px rgba(2,6,23,.14);
+    --r:20px;
+
+    max-width:1120px;
+    margin:0 auto;
+    padding:12px 12px 22px;
+    color:var(--ink);
+  }
+
+  html[data-theme="dark"] .lhome{
+    --ink:#e5e7eb;
+    --mut:#a8b6c8;
+    --card:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.13);
+    --soft:rgba(255,255,255,.04);
+    --shadow:0 18px 44px rgba(0,0,0,.48);
+    --shadow2:0 26px 70px rgba(0,0,0,.55);
+  }
+
+  /* HERO */
+  .lhome-hero{
+    border-radius:calc(var(--r) + 8px);
+    padding:18px 16px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.90));
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    overflow:hidden;
+    position:relative;
+  }
+
+  html[data-theme="dark"] .lhome-hero{
+    background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05));
+  }
+
+  .lhome-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 11px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.82);
+    color:var(--ink);
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:.04em;
+  }
+
+  html[data-theme="dark"] .lhome-badge{
+    background:rgba(255,255,255,.08);
+  }
+
+  .lhome-badge i{
+    color:#0ea5c6;
+  }
+
+  .lhome-title{
+    margin:12px 0 6px;
+    font-size:24px;
+    font-weight:1000;
+    letter-spacing:-.4px;
+    color:var(--ink);
+    line-height:1.15;
+  }
+
+  .lhome-sub{
+    margin:0;
+    color:var(--mut);
+    font-weight:750;
+    font-size:13.5px;
+    line-height:1.5;
+    max-width:580px;
+  }
+
+  /* plain action buttons */
+  .lhome-actions{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .lhome-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:900;
+    font-size:12.5px;
+    transition:transform .14s ease, box-shadow .14s ease, background .14s ease;
+    white-space:nowrap;
+  }
+
+  .lhome-btn:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  .lhome-btn-plain{
+    background:#ffffff;
+    border:1px solid var(--line);
+    color:var(--ink);
+    box-shadow:0 8px 18px rgba(15,23,42,.05);
+  }
+
+  .lhome-btn-plain:hover{
+    color:var(--ink);
+    background:#f8fafc;
+  }
+
+  .lhome-btn-plain i{
+    color:#0ea5c6;
+    font-size:15px;
+  }
+
+  .lhome-hero-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .lhome-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+    border-radius:999px;
+    font-weight:900;
+    font-size:12px;
+    white-space:nowrap;
+  }
+
+  .lhome-pill-plain{
+    background:#ffffff;
+    border:1px solid var(--line);
+    color:var(--ink);
+    box-shadow:0 8px 18px rgba(15,23,42,.05);
+  }
+
+  .lhome-pill .dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    display:inline-block;
+  }
+
+  .dot-green{
+    background:#22c55e;
+    box-shadow:0 0 0 4px rgba(34,197,94,.16);
+  }
+
+  .dot-red{
+    background:#ef4444;
+    box-shadow:0 0 0 4px rgba(239,68,68,.14);
+  }
+
+  /* CARDS ZENYE LANGI */
+  .lhome-grid{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:16px;
+  }
+
+  .lhome-card{
+    text-decoration:none;
+    color:inherit;
+    border-radius:calc(var(--r) + 8px);
+    box-shadow:var(--shadow);
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    transition:transform .16s ease, box-shadow .16s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .lhome-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 24px 60px rgba(2,6,23,.15);
+    text-decoration:none;
+    color:inherit;
+  }
+
+  .lhome-card-theme{
+    background:linear-gradient(135deg,var(--theme-1),var(--theme-2));
+    color:#ffffff;
+    border:1px solid rgba(255,255,255,.16);
+  }
+
+  .lhome-card-theme::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(600px 220px at 0% 0%, rgba(255,255,255,.16), transparent 58%),
+      radial-gradient(500px 220px at 100% 100%, rgba(255,255,255,.08), transparent 60%);
+    pointer-events:none;
+  }
+
+  .lhome-card-top,
+  .lhome-card-mid,
+  .lhome-card-bot{
+    position:relative;
+    z-index:1;
+  }
+
+  .lhome-card-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .lhome-ico{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .lhome-ico-theme{
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+    color:#fff;
+  }
+
+  .lhome-ico i{
+    font-size:22px;
+  }
+
+  .lhome-chip{
+    font-weight:1000;
+    font-size:11px;
+    letter-spacing:.7px;
+    padding:6px 10px;
+    border-radius:999px;
+  }
+
+  .lhome-chip-theme{
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.14);
+    color:#fff;
+  }
+
+  .lhome-card-mid h3{
+    margin:0;
+    color:#fff;
+    font-size:18px;
+    font-weight:1000;
+    letter-spacing:-.2px;
+  }
+
+  .lhome-card-mid p{
+    margin:6px 0 0;
+    color:rgba(255,255,255,.92);
+    font-weight:700;
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  .lhome-card-bot{
+    margin-top:2px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .lhome-count{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    color:#fff;
+  }
+
+  .lhome-count .num{
+    font-size:28px;
+    font-weight:1000;
+    line-height:1;
+  }
+
+  .lhome-count .lbl{
+    font-size:12px;
+    font-weight:900;
+    color:rgba(255,255,255,.88);
+  }
+
+  .lhome-go{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:12px;
+    font-weight:1000;
+    font-size:12px;
+    white-space:nowrap;
+  }
+
+  .lhome-go-theme{
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.14);
+    color:#fff;
+  }
+
+  .lhome-go i{
+    transition:transform .14s ease;
+  }
+
+  .lhome-card:hover .lhome-go i{
+    transform:translateX(3px);
+  }
+
+  /* SECTION */
+  .lhome-section{
+    margin-top:16px;
+    border:1px solid var(--line);
+    border-radius:calc(var(--r) + 8px);
+    background:var(--card);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .lhome-section-head{
+    padding:13px 15px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    background:rgba(255,255,255,.62);
+  }
+
+  html[data-theme="dark"] .lhome-section-head{
+    background:rgba(255,255,255,.05);
+  }
+
+  .lhome-section-head .ttl{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:1000;
+    color:var(--ink);
+  }
+
+  .lhome-section-head .ttl i{
+    font-size:18px;
+    color:#0ea5c6;
+  }
+
+  .lhome-section-head .hint{
+    color:var(--mut);
+    font-weight:750;
+    font-size:12px;
+    margin-top:2px;
+    text-align:right;
+  }
+
+  .lhome-section-body{
+    padding:10px 10px 12px;
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px){
+    .lhome-hero{
+      flex-direction:column;
     }
 
-    :root {
-        --text-color: #fff;
-        --shadow: rgba(0, 0, 0, 0.3);
+    .lhome-hero-right{
+      justify-content:flex-start;
     }
 
-    [data-theme="dark"] {
-        --text-color: #e0e0e0;
-        --shadow: rgba(0, 0, 0, 0.5);
+    .lhome-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 600px){
+    .lhome{
+      padding:8px 8px 18px;
     }
 
-    .header-title {
-        font-size: 22px;
-        font-weight: bold;
-        margin: 15px;
-        color: #007bff;
-        text-align: center;
+    .lhome-hero{
+      padding:16px 14px;
+      border-radius:22px;
     }
 
-    .button-stack {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        align-items: center;
-        padding: 0 10px;
-        box-sizing: border-box;
+    .lhome-title{
+      font-size:21px;
     }
 
-    .big-button {
-        width: 100%;
-        max-width: 100vw;
-        height: 100px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        color: var(--text-color);
-        background: linear-gradient(130deg, #4CAF50, #388E3C);
-        box-shadow: 0 3px 8px var(--shadow);
-        transition: transform 0.2s ease;
-        margin: 8px 0;
-        border-radius: 12px;
-        box-sizing: border-box;
+    .lhome-sub{
+      font-size:13px;
     }
 
-    .active-button {
-        background: linear-gradient(130deg, #4CAF50, #388E3C);
-    }
-    .inactive-button {
-        background: linear-gradient(130deg, #FF5722, #E64A19);
+    .lhome-actions{
+      flex-direction:column;
+      gap:10px;
     }
 
-    .button-text {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 90%;
-        padding: 10px;
+    .lhome-btn{
+      width:100%;
+      justify-content:center;
+      min-height:44px;
     }
 
-    .button-emoji {
-        font-size: 28px;
-        flex-shrink: 0;
+    .lhome-hero-right{
+      width:100%;
+      flex-direction:column;
+      align-items:stretch;
     }
 
-    .text-content {
-        flex-grow: 1;
-        text-align: left;
-        margin: 0 15px;
+    .lhome-pill{
+      width:100%;
+      justify-content:center;
+      min-height:44px;
     }
 
-    .big-button h3 {
-        font-size: 18px;
-        font-weight: bold;
-        margin: 0;
+    .lhome-card{
+      border-radius:20px;
+      padding:14px;
     }
 
-    .big-button p {
-        font-size: 13px;
-        margin: 2px 0 0;
+    .lhome-card-mid h3{
+      font-size:17px;
     }
 
-    .arrow-emoji {
-        font-size: 26px;
-        flex-shrink: 0;
-        transition: transform 0.2s ease;
+    .lhome-card-mid p{
+      font-size:12.8px;
     }
 
-    .big-button:hover {
-        transform: scale(1.02);
+    .lhome-count .num{
+      font-size:24px;
     }
 
-    .big-button:hover .arrow-emoji {
-        transform: translateX(5px);
+    .lhome-card-bot{
+      flex-direction:column;
+      align-items:flex-start;
     }
 
-    .big-button:active {
-        transform: scale(0.98);
+    .lhome-go{
+      width:100%;
+      justify-content:center;
     }
 
-    .leaders-distribution-section {
-        width: 100%;
-        max-width: 800px;
-        margin: 20px auto;
-        padding: 0 10px;
-        box-sizing: border-box;
+    .lhome-section-head{
+      flex-direction:column;
+      align-items:flex-start;
     }
 
-    @media screen and (max-width: 768px) {
-        .big-button {
-            height: 90px;
-        }
-        .button-text {
-            width: 95%;
-        }
-        .button-emoji {
-            font-size: 26px;
-        }
-        .big-button h3 {
-            font-size: 16px;
-        }
-        .big-button p {
-            font-size: 12px;
-        }
-        .arrow-emoji {
-            font-size: 24px;
-        }
-        .header-title {
-            font-size: 20px;
-        }
-        .leaders-distribution-section {
-            padding: 0 5px;
-        }
+    .lhome-section-head .hint{
+      text-align:left;
     }
-
-    html, body {
-        height: 100%;
-        overflow-y: auto;
-        overflow-x: hidden;
-    }
+  }
 </style>
+
+<script>
+  (function(){
+    const root = document.querySelector('.lhome');
+    if(!root) return;
+
+    const ink = getComputedStyle(root).getPropertyValue('--ink').trim() || '#0f172a';
+    const grid = 'rgba(15,23,42,.12)';
+
+    if (window.Chart && window.Chart.defaults){
+      try{
+        Chart.defaults.color = ink;
+        if (Chart.defaults.scale && Chart.defaults.scale.grid){
+          Chart.defaults.scale.grid.color = grid;
+        }
+      }catch(e){}
+    }
+  })();
+</script>
 {% endblock %}

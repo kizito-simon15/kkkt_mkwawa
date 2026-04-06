@@ -1,319 +1,366 @@
 {% load static %}
 
-<!-- 
-    Forcing the topbar to the bottom with inline style + !important
-    height: 50px, etc.
--->
-<div class="topbar"
-     style="
-       position: fixed !important;
-       bottom: 0 !important;
-       top: auto !important;
-       left: 0 !important;
-       right: 0 !important;
-       z-index: 9999 !important;
+<style>
+  .mem-topbar-inner{
+    width:100%;
+    max-width:1320px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:nowrap;
+    min-width:0;
+  }
 
-       height: 50px !important; 
-       padding: 5px 10px !important;
-       box-sizing: border-box;
-       max-width: 100vw;
-       overflow: hidden;
+  .mem-tb-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:1;
+    min-width:0;
+  }
 
-       background: var(--topbar-background, linear-gradient(130deg, #007bff, #0056d2)) !important;
-       color: var(--topbar-text-color, #fff) !important;
-       border-top-left-radius: 15px;
-       border-top-right-radius: 15px;
-       border-bottom-left-radius: 0;
-       border-bottom-right-radius: 0;
-       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-       display: flex;
-       align-items: center;
-       justify-content: space-between;
-     ">
+  .mem-icon-btn{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.10);
+    color:#fff;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.15s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    flex:0 0 auto;
+    text-decoration:none;
+  }
 
-    <!-- Toggle button (🍔) -->
-    <div class="toggle-button" id="sidebarToggle" style="
-        cursor: pointer;
-        font-size: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 35px;
-        height: 35px;
-        background-color: rgba(255, 255, 255, 0.2);
-        border-radius: 50%;
-        transition: background-color 0.3s ease;
-    ">
-        🍔
+  .mem-icon-btn:hover{
+    background:rgba(255,255,255,.16);
+    transform:translateY(-1px);
+    color:#fff;
+  }
+
+  .mem-icon-btn i{ font-size:18px; }
+
+  .mem-app{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-decoration:none;
+    color:#fff;
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(10,17,36,.55);
+    border:1px solid rgba(255,255,255,.16);
+    backdrop-filter: blur(10px);
+    min-width:0;
+    flex:1;
+    overflow:hidden;
+  }
+
+  .mem-app:hover{ color:#fff; }
+
+  .mem-app-logo{
+    width:34px;
+    height:34px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+
+  .mem-app-logo img{
+    width:24px;
+    height:24px;
+    object-fit:contain;
+  }
+
+  .mem-app-txt{
+    line-height:1.05;
+    min-width:0;
+    overflow:hidden;
+  }
+
+  .mem-app-name{
+    font-weight:900;
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .mem-role-pill{
+    font-size:10px;
+    font-weight:900;
+    padding:3px 8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    letter-spacing:.6px;
+    flex:0 0 auto;
+  }
+
+  .mem-app-sub{
+    font-size:11px;
+    color:rgba(255,255,255,.70);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:360px;
+  }
+
+  .mem-search{
+    flex:1;
+    max-width:560px;
+    height:38px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(10,17,36,.55);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;
+    padding:0 12px;
+    backdrop-filter: blur(10px);
+    min-width:0;
+  }
+
+  .mem-search i{ color:rgba(255,255,255,.70); }
+
+  .mem-search input{
+    flex:1;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:#fff;
+    font-size:12.5px;
+    padding:0 6px;
+    min-width:0;
+  }
+
+  .mem-search input::placeholder{
+    color:rgba(255,255,255,.55);
+  }
+
+  .mem-tb-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:0 0 auto;
+    position:relative;
+  }
+
+  .mem-meta{
+    background:rgba(10,17,36,.55);
+    border:1px solid rgba(255,255,255,.16);
+    color:rgba(255,255,255,.82);
+    font-size:11px;
+    padding:8px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+    backdrop-filter: blur(10px);
+  }
+
+  .mem-translate-wrap{
+    position:relative;
+    flex:0 0 auto;
+  }
+
+  .mem-translate-panel{
+    position:absolute;
+    top:48px;
+    right:0;
+    width:220px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.10);
+    border-radius:16px;
+    box-shadow:0 18px 40px rgba(15,23,42,.16);
+    padding:12px;
+    display:none;
+    z-index:10050;
+  }
+
+  .mem-translate-panel.show{
+    display:block;
+  }
+
+  .mem-translate-title{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+  }
+
+  .mem-translate-title strong{
+    font-size:13px;
+    color:#0f172a;
+  }
+
+  .mem-translate-close{
+    border:none;
+    background:#f1f5f9;
+    color:#334155;
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .mem-translate-actions{
+    display:grid;
+    gap:8px;
+  }
+
+  .mem-lang-btn{
+    width:100%;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    padding:11px 12px;
+    border-radius:12px;
+    background:#f8fafc;
+    color:#0f172a;
+    font-weight:700;
+    transition:.15s ease;
+    border:1px solid #e2e8f0;
+  }
+
+  .mem-lang-btn:hover{
+    background:#eef5ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .mem-lang-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:#2563eb;
+    flex:0 0 auto;
+  }
+
+  .mem-translate-note{
+    margin-top:10px;
+    font-size:11px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  @media (max-width: 991px){
+    .mem-search{ display:none; }
+    .mem-meta{ display:none; }
+    .mem-app-sub{ display:none; }
+    .mem-icon-btn{ width:36px; height:36px; }
+    .mem-icon-btn i{ font-size:17px; }
+    .mem-app{ padding:6px 8px; gap:8px; }
+    .mem-app-logo{ width:32px; height:32px; }
+    .mem-app-logo img{ width:22px; height:22px; }
+    .mem-tb-right{ gap:8px; }
+    .mem-translate-panel{ width:200px; top:44px; }
+  }
+
+  @media (max-width: 420px){
+    .mem-role-pill{ display:none; }
+    .mem-app-name{ font-size:12px; }
+    .mem-tb-right{ gap:6px; }
+    .mem-icon-btn{ width:34px; height:34px; }
+  }
+</style>
+
+<div class="mem-topbar-inner">
+  <div class="mem-tb-left">
+    <button class="mem-icon-btn" type="button" id="memMenuBtn" aria-label="Toggle sidebar" title="Menu">
+      <i id="memMenuIcon" class="bi bi-list"></i>
+    </button>
+
+    <a class="mem-app" href="{% url 'member_dashboard' %}">
+      <span class="mem-app-logo">
+        <img src="{% static 'images/church.png' %}" alt="Logo">
+      </span>
+
+      <span class="mem-app-txt">
+        <div class="mem-app-name">
+          KKKT Mkwawa
+          <span class="mem-role-pill">MEMBER</span>
+        </div>
+        <div class="mem-app-sub">Member dashboard</div>
+      </span>
+    </a>
+  </div>
+
+  <form class="mem-search" method="get" action="">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" placeholder="Search members, payments, invoices..." aria-label="Search">
+  </form>
+
+  <div class="mem-tb-right">
+    <div class="mem-meta">
+      {{ topbar_meta|default:"Today • 2026 • first term • monthly test" }}
     </div>
 
-    <!-- Search field (🔍) -->
-    <div class="search-field" style="
-        flex: 1;
-        margin: 0 8px;
-        display: flex;
-        align-items: center;
-        max-width: 400px;
-        background-color: #fff;
-        border-radius: 20px;
-        padding: 3px 10px;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-    ">
-        <input
-            type="text"
-            placeholder="Search links..."
-            id="sidebarSearch"
-            style="
-                width: 100%;
-                border: none;
-                background: none;
-                font-size: 14px;
-                color: #333;
-                outline: none;
-                box-sizing: border-box;
-            "
-        />
-        <span style="font-size: 20px;">🔍</span>
+    <div class="mem-translate-wrap">
+      <button type="button" class="mem-icon-btn" id="memTranslateBtn" title="Translate" aria-label="Translate">
+        <i class="bi bi-translate"></i>
+      </button>
+
+      <div class="mem-translate-panel" id="memTranslatePanel">
+        <div class="mem-translate-title">
+          <strong>Select language</strong>
+          <button type="button" class="mem-translate-close" id="memTranslateClose" aria-label="Close">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+
+        <div class="mem-translate-actions">
+          <button type="button" class="mem-lang-btn" data-lang="en">
+            <span class="mem-lang-dot"></span>
+            <span>English</span>
+          </button>
+
+          <button type="button" class="mem-lang-btn" data-lang="sw">
+            <span class="mem-lang-dot"></span>
+            <span>Kiswahili</span>
+          </button>
+
+          <button type="button" class="mem-lang-btn" data-lang="fr">
+            <span class="mem-lang-dot"></span>
+            <span>Français</span>
+          </button>
+        </div>
+
+        <div class="mem-translate-note">
+          Choose one language to translate this page.
+        </div>
+      </div>
     </div>
 
-    <!-- Icons: User, Notifications, Mode Selector, Logout -->
-    <div class="topbar-icons" style="display: flex; align-items: center; gap: 10px;">
-        
-        <!-- Profile Picture (we'll preload via JavaScript) -->
-        <a href="{% url 'member_upload_profile_picture' %}">
-            <img
-                id="memberProfileImg"
-                alt="User Profile Picture"
-                style="
-                    width: 28px;
-                    height: 28px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid #fff;
-                    cursor: pointer;
-                    transition: transform 0.3s ease;
-                    display: none; /* Hide until it's fully loaded */
-                "
-            />
-        </a>
+    <button class="mem-icon-btn" type="button" id="memThemeBtn" title="Theme" aria-label="Theme">
+      <i id="memThemeIcon" class="bi bi-moon-stars"></i>
+    </button>
 
-        <!-- Notifications Icon (🔔) -->
-        <span class="notifications" style="
-            font-size: 20px;
-            cursor: pointer;
-            transition: transform 0.3s ease, color 0.3s ease;
-        ">🔔</span>
+    <a class="mem-icon-btn" href="#" title="Notifications" aria-label="Notifications">
+      <i class="bi bi-bell"></i>
+    </a>
 
-        <!-- Mode Selector (Dropdown) -->
-        <select id="modeSelector" style="font-size: 14px; padding: 4px; border-radius: 4px;">
-          <option value="light">Light Mode</option>
-          <option value="dark">Dark Mode</option>
-          <option value="blue">Blue Mode</option>
-          <option value="sepia">Sepia Mode</option>
-          <option value="green">Green Mode</option>
-          <option value="contrast">High Contrast</option>
-          <option value="orange">Orange Mode</option>
-          <option value="purple">Purple Mode</option>
-          <option value="yellow">Yellow Mode</option>
-          <option value="aqua">Aqua Mode</option>
-          <option value="custom">Custom Mode</option>
-        </select>
-
-        <!-- Logout Icon (🚪) -->
-        <a href="{% url 'logout' %}">
-            <span class="logout" style="
-                font-size: 20px;
-                cursor: pointer;
-                transition: transform 0.3s ease, color 0.3s ease;
-            ">🚪</span>
-        </a>
-    </div>
+    <a class="mem-icon-btn" href="#" title="Profile" aria-label="Profile">
+      <i class="bi bi-person"></i>
+    </a>
+  </div>
 </div>
-
-<!-- Custom mode color pickers (hidden by default) -->
-<div id="customPicker" 
-     style="
-       display: none; 
-       position: fixed; 
-       bottom: 60px; 
-       right: 10px; 
-       background-color: #fff; 
-       padding: 10px; 
-       border-radius: 8px; 
-       box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
-       font-family: sans-serif;
-     ">
-  <label style="margin-right: 8px;">
-    BG Color <input type="color" id="customBgInput" style="vertical-align: middle;">
-  </label>
-  <label style="margin-right: 8px;">
-    Text Color <input type="color" id="customTextInput" style="vertical-align: middle;">
-  </label>
-  <button id="customApplyBtn" 
-          style="
-            padding: 5px 10px; 
-            border-radius: 4px; 
-            background-color: #007bff; 
-            color: #fff; 
-            border: none; 
-            cursor: pointer;
-          ">
-    Apply
-  </button>
-</div>
-
-<script>
-    /*************************************************************/
-    /* 1) Preload the Member's Profile Picture (like a "cache")  */
-    /*************************************************************/
-    // If user has a profile picture, use that, otherwise fallback to user.png
-    let memberProfileUrl = "{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}{% static 'images/user.png' %}{% endif %}";
-    
-    const preloadedMemberImg = new Image();
-    preloadedMemberImg.src = memberProfileUrl;
-
-    preloadedMemberImg.onload = function() {
-        const memberProfileImg = document.getElementById('memberProfileImg');
-        memberProfileImg.src = preloadedMemberImg.src;
-        memberProfileImg.style.display = 'block'; // Reveal once fully loaded
-    };
-
-    /*******************************************/
-    /* 2) UI Mode / Theme Handling for Member  */
-    /*******************************************/
-    // Retrieve saved mode or default to 'light'
-    const savedMode = localStorage.getItem('memberUiMode') || 'light';
-
-    // Retrieve custom color selections (defaults if not found)
-    const savedCustomBg = localStorage.getItem('memberCustomBg') || '#ffffff';
-    const savedCustomText = localStorage.getItem('memberCustomText') || '#000000';
-
-    // Function: Apply the chosen mode
-    function applyMode(mode) {
-      switch (mode) {
-        case 'dark':
-          document.documentElement.style.setProperty('--background-color', '#121212');
-          document.documentElement.style.setProperty('--text-color', '#fff');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #333, #222)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'blue':
-          document.documentElement.style.setProperty('--background-color', '#E7F3FF');
-          document.documentElement.style.setProperty('--text-color', '#000');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #0066CC, #003366)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'sepia':
-          document.documentElement.style.setProperty('--background-color', '#F5E9DA');
-          document.documentElement.style.setProperty('--text-color', '#5B4636');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #C2A782, #9D8B6E)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'green':
-          document.documentElement.style.setProperty('--background-color', '#E7FFE7');
-          document.documentElement.style.setProperty('--text-color', '#004400');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #00AA00, #008800)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'contrast':
-          document.documentElement.style.setProperty('--background-color', '#000');
-          document.documentElement.style.setProperty('--text-color', '#fff');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #000, #000)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'orange':
-          document.documentElement.style.setProperty('--background-color', '#FFF5E6');
-          document.documentElement.style.setProperty('--text-color', '#CC6600');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #FF9900, #CC6600)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'purple':
-          document.documentElement.style.setProperty('--background-color', '#F7F0FF');
-          document.documentElement.style.setProperty('--text-color', '#4B0082');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #8A2BE2, #4B0082)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'yellow':
-          document.documentElement.style.setProperty('--background-color', '#FFFFE0');
-          document.documentElement.style.setProperty('--text-color', '#666600');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #FFFF00, #CCCC00)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'aqua':
-          document.documentElement.style.setProperty('--background-color', '#E0FFFF');
-          document.documentElement.style.setProperty('--text-color', '#006666');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #00FFFF, #00CCCC)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-
-        case 'custom':
-          // Use saved or newly chosen custom colors
-          document.documentElement.style.setProperty('--background-color', savedCustomBg);
-          document.documentElement.style.setProperty('--text-color', savedCustomText);
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, ' + savedCustomBg + ', ' + savedCustomBg + ')');
-          document.documentElement.style.setProperty('--topbar-text-color', savedCustomText);
-          break;
-
-        case 'light':
-        default:
-          document.documentElement.style.setProperty('--background-color', '#fff');
-          document.documentElement.style.setProperty('--text-color', '#000');
-          document.documentElement.style.setProperty('--topbar-background', 'linear-gradient(130deg, #007bff, #0056d2)');
-          document.documentElement.style.setProperty('--topbar-text-color', '#fff');
-          break;
-      }
-    }
-
-    // Apply the saved mode on page load
-    applyMode(savedMode);
-
-    // Initialize color pickers
-    const customBgInput = document.getElementById('customBgInput');
-    const customTextInput = document.getElementById('customTextInput');
-    const customApplyBtn = document.getElementById('customApplyBtn');
-    const customPicker = document.getElementById('customPicker');
-
-    customBgInput.value = savedCustomBg;
-    customTextInput.value = savedCustomText;
-
-    // Mode selector
-    const modeSelector = document.getElementById('modeSelector');
-    if (modeSelector) {
-      modeSelector.value = savedMode;
-      customPicker.style.display = (savedMode === 'custom') ? 'block' : 'none';
-
-      modeSelector.addEventListener('change', () => {
-        const newMode = modeSelector.value;
-        localStorage.setItem('memberUiMode', newMode);
-
-        // Toggle the custom picker
-        if (newMode === 'custom') {
-          customPicker.style.display = 'block';
-        } else {
-          customPicker.style.display = 'none';
-        }
-        applyMode(newMode);
-      });
-    }
-
-    // Custom mode apply button
-    customApplyBtn.addEventListener('click', () => {
-      const chosenBg = customBgInput.value;
-      const chosenText = customTextInput.value;
-      localStorage.setItem('memberCustomBg', chosenBg);
-      localStorage.setItem('memberCustomText', chosenText);
-
-      // Re-apply if still in custom mode
-      if (modeSelector && modeSelector.value === 'custom') {
-        applyMode('custom');
-      }
-    });
-</script>

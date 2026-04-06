@@ -1,0 +1,22 @@
+{% extends "base.html" %} {# BADILISHA kama base yako ni nyingine #}
+
+{% block title %}No Finance Access{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="alert alert-danger">
+        <h4 class="alert-heading">🚫 Huna ruhusa ya kuingia kwenye mfumo wa fedha</h4>
+        <p>
+            Akaunti yako haina mamlaka ya kuangalia au kurekodi taarifa za kifedha.
+            Kama unaamini hili ni kosa, tafadhali wasiliana na Admin au Mwenyekiti wa Fedha.
+        </p>
+        <hr>
+        <p class="mb-0">
+            <a href="{% url 'root_login' %}" class="btn btn-primary">
+                ← Rudi kwenye ukurasa mkuu
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+

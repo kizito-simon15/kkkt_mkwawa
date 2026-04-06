@@ -1,125 +1,319 @@
 <!-- Leader Table -->
-<div class="table-container" style="width: 100%; overflow-x: auto;">
-    <table class="styled-table" id="leaderTable" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-        <thead style="background-color: #007bff; color: white;">
-            <tr>
-                <th>🔢 S/N</th>
-                <th>🔢 Leader ID</th>
-                <th>✅ Status</th>
-                <th>🖼️ Passport</th>
-                <th>📛 Full Name</th>
-                <th>⚥ Gender</th>
-                <th>💼 Occupation</th>
-                <th>🏘️ Community (Zone)</th>
-                <th>⏳ Time in Service</th>
-                <th>⚙️ Actions</th>
-            </tr>
-        </thead>
-        <tbody id="leaderTableBody">
-            {% for leader in leaders %}
-                {% include 'pastor/leaders/partials/_leader_row.html' with leader=leader counter=forloop.counter %}
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="pld-tablewrap">
+
+    <!-- Mobile hint -->
+    <div class="pld-swipehint" aria-hidden="true">
+        <span class="pld-swipechip">
+            <i class="bi bi-arrow-left-right"></i>
+            Swipe to view more
+        </span>
+    </div>
+
+    <div class="pld-tablecard">
+        <div class="pld-tablescroll">
+            <table class="styled-table pld-table" id="leaderTable">
+                <thead>
+                    <tr>
+                        <th class="pld-col-sn">S/N</th>
+                        <th>Leader ID</th>
+                        <th>Status</th>
+                        <th>Passport</th>
+                        <th>Full Name</th>
+                        <th>Gender</th>
+                        <th>Occupation</th>
+                        <th>Community (Zone)</th>
+                        <th>Time in Service</th>
+                        <th class="pld-col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderTableBody">
+                    {% for leader in leaders %}
+                        {% include 'pastor/leaders/partials/_leader_row.html' with leader=leader counter=forloop.counter %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
-<!-- No Results Message (Initially Hidden) -->
-<p id="noResultsMessage" class="no-results"
-   style="color: red; font-size: 16px; text-align: center; margin-top: 15px; display: none;">
-    ❌ No search results are found in the current filtering.
-</p>
+<!-- No Results Message -->
+<div id="noResultsMessage" class="pld-noresults" style="display:none;">
+    <div class="pld-noresults-icon"><i class="bi bi-search"></i></div>
+    <div>
+        <div class="pld-noresults-title">No results found</div>
+        <div class="pld-noresults-sub">No search results are found in the current filtering.</div>
+    </div>
+</div>
 
-<!-- ✅ Inline Table Styling -->
 <style>
-    /* 📌 Table Styling */
-    .styled-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 16px;
-        text-align: left;
-        min-width: 800px;
-        overflow: hidden;
+    .pld-tablewrap{
+        width:100%;
+        padding:10px;
+        box-sizing:border-box;
     }
 
-    /* 📌 Table Header */
-    .styled-table thead {
-        display: table-header-group;
+    .pld-swipehint{
+        display:none;
+        justify-content:flex-end;
+        margin:0 0 8px;
     }
 
-    .styled-table thead tr {
-        background-color: #007bff;
-        color: white;
-        text-align: left;
-        font-weight: bold;
+    .pld-swipechip{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:7px 10px;
+        border-radius:999px;
+        background:#ffffff;
+        border:1px solid #e2e8f0;
+        color:#64748b;
+        font-size:12px;
+        font-weight:800;
+        box-shadow:0 6px 14px rgba(15,23,42,.04);
     }
 
-    .styled-table th, .styled-table td {
-        padding: 12px 15px;
-        border-bottom: 1px solid #ddd;
-        white-space: nowrap;
+    .pld-tablecard{
+        border-radius:20px;
+        border:1px solid #e5e7eb;
+        background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+        box-shadow:0 14px 30px rgba(15,23,42,.08);
+        overflow:hidden;
     }
 
-    /* 🖼️ Profile Picture */
-    .profile-pic {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #ccc;
+    .pld-tablescroll{
+        width:100%;
+        overflow-x:auto;
+        -webkit-overflow-scrolling:touch;
     }
 
-    /* ✅ Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .styled-table {
-            font-size: 14px;
-            min-width: 100%;
+    .pld-tablescroll::-webkit-scrollbar{
+        height:10px;
+    }
+
+    .pld-tablescroll::-webkit-scrollbar-thumb{
+        background:rgba(15,23,42,.14);
+        border-radius:999px;
+    }
+
+    .pld-table{
+        width:100%;
+        min-width:980px;
+        border-collapse:separate;
+        border-spacing:0;
+        margin-top:0 !important;
+        font-size:14px;
+        color:#0f172a;
+        background:#fff;
+    }
+
+    .pld-table thead{
+        display:table-header-group !important;
+    }
+
+    .pld-table thead tr{
+        background:#f8fafc !important;
+        color:#1e3a8a !important;
+    }
+
+    .pld-table th{
+        padding:13px 14px !important;
+        white-space:nowrap;
+        font-size:12px;
+        font-weight:900;
+        letter-spacing:.06em;
+        text-transform:uppercase;
+        text-align:left;
+        color:#1e3a8a;
+        border-bottom:1px solid #e5e7eb;
+        background:#f8fafc;
+    }
+
+    .pld-table td{
+        padding:13px 14px !important;
+        border-bottom:1px solid #eef2f7;
+        white-space:nowrap;
+        vertical-align:middle;
+        font-size:13px;
+        background:#fff;
+        color:#0f172a;
+    }
+
+    .pld-table tbody tr:nth-child(even) td{
+        background:#fcfcfd;
+    }
+
+    .pld-table tbody tr:hover td{
+        background:#f8fafc;
+    }
+
+    .pld-col-sn{
+        width:64px;
+    }
+
+    .pld-col-actions{
+        width:130px;
+    }
+
+    .profile-pic{
+        width:46px;
+        height:46px;
+        border-radius:50%;
+        object-fit:cover;
+        border:2px solid #e2e8f0;
+        background:#fff;
+        box-shadow:0 8px 16px rgba(15,23,42,.08);
+    }
+
+    .pld-noresults{
+        margin:12px 10px 0;
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:14px 16px;
+        border-radius:18px;
+        border:1px solid #e5e7eb;
+        background:#ffffff;
+        box-shadow:0 10px 22px rgba(15,23,42,.05);
+    }
+
+    .pld-noresults-icon{
+        width:42px;
+        height:42px;
+        border-radius:14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#f8fafc;
+        border:1px solid #e2e8f0;
+        color:#64748b;
+        font-size:18px;
+        flex:0 0 auto;
+    }
+
+    .pld-noresults-title{
+        font-size:15px;
+        font-weight:900;
+        color:#0f172a;
+        line-height:1.2;
+    }
+
+    .pld-noresults-sub{
+        margin-top:3px;
+        font-size:13px;
+        color:#64748b;
+        font-weight:600;
+        line-height:1.45;
+    }
+
+    @media (max-width: 768px){
+        .pld-tablewrap{
+            padding:8px;
         }
 
-        .styled-table th, .styled-table td {
-            padding: 8px;
+        .pld-swipehint{
+            display:flex;
+        }
+
+        .pld-tablecard{
+            border-radius:16px;
+        }
+
+        .pld-table{
+            min-width:900px;
+            font-size:13px;
+        }
+
+        .pld-table th{
+            padding:11px 12px !important;
+            font-size:11px;
+        }
+
+        .pld-table td{
+            padding:11px 12px !important;
+            font-size:12.5px;
+        }
+
+        .profile-pic{
+            width:40px;
+            height:40px;
+        }
+
+        .pld-noresults{
+            margin:10px 8px 0;
+            padding:12px 14px;
+            border-radius:16px;
         }
     }
 
-    @media (max-width: 480px) {
-        .styled-table {
-            font-size: 13px;
+    @media (max-width: 480px){
+        .pld-table{
+            min-width:840px;
+            font-size:12px;
         }
 
-        .styled-table th, .styled-table td {
-            padding: 6px;
+        .pld-table th{
+            padding:10px 10px !important;
+            font-size:10.5px;
         }
 
-        .profile-pic {
-            width: 40px;
-            height: 40px;
+        .pld-table td{
+            padding:10px 10px !important;
+            font-size:12px;
+        }
+
+        .profile-pic{
+            width:36px;
+            height:36px;
+        }
+
+        .pld-swipechip{
+            font-size:11px;
+            padding:6px 9px;
+        }
+
+        .pld-noresults-title{
+            font-size:14px;
+        }
+
+        .pld-noresults-sub{
+            font-size:12px;
         }
     }
 </style>
 
-<!-- ✅ JavaScript for Hiding Table Headers When No Results -->
 <script>
     function checkNoResults() {
         let tableBody = document.getElementById("leaderTableBody");
-        let tableHead = document.querySelector(".styled-table thead");
+        let tableHead = document.querySelector("#leaderTable thead");
         let noResultsMessage = document.getElementById("noResultsMessage");
+        let tableCard = document.querySelector(".pld-tablecard");
         let rows = tableBody.querySelectorAll("tr");
         let visibleRows = Array.from(rows).filter(row => row.style.display !== "none");
 
         if (visibleRows.length === 0) {
-            tableHead.style.display = "none"; // Hide table headers
-            noResultsMessage.style.display = "block"; // Show no results message
+            tableHead.style.display = "none";
+            tableCard.style.display = "none";
+            noResultsMessage.style.display = "flex";
         } else {
-            tableHead.style.display = "table-header-group"; // Show table headers
-            noResultsMessage.style.display = "none"; // Hide no results message
+            tableHead.style.display = "table-header-group";
+            tableCard.style.display = "";
+            noResultsMessage.style.display = "none";
         }
     }
 
-    // Run the check initially and after filtering
-    document.addEventListener("DOMContentLoaded", checkNoResults);
-    document.getElementById("searchName").addEventListener("input", checkNoResults);
-    document.getElementById("genderFilter").addEventListener("change", checkNoResults);
-    document.getElementById("occupationFilter").addEventListener("change", checkNoResults);
-    document.getElementById("communityFilter").addEventListener("change", checkNoResults);
-    document.getElementById("zoneFilter").addEventListener("change", checkNoResults);
+    document.addEventListener("DOMContentLoaded", function () {
+        checkNoResults();
+
+        const searchName = document.getElementById("searchName");
+        const genderFilter = document.getElementById("genderFilter");
+        const occupationFilter = document.getElementById("occupationFilter");
+        const communityFilter = document.getElementById("communityFilter");
+        const zoneFilter = document.getElementById("zoneFilter");
+
+        if (searchName) searchName.addEventListener("input", checkNoResults);
+        if (genderFilter) genderFilter.addEventListener("change", checkNoResults);
+        if (occupationFilter) occupationFilter.addEventListener("change", checkNoResults);
+        if (communityFilter) communityFilter.addEventListener("change", checkNoResults);
+        if (zoneFilter) zoneFilter.addEventListener("change", checkNoResults);
+    });
 </script>

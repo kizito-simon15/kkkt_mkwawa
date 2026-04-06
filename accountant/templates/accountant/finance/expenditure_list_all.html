@@ -1,0 +1,722 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+
+    --green:#16a34a;
+    --green-2:#22c55e;
+
+    --amber:#f59e0b;
+    --amber-2:#fb923c;
+
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
+
+  /* page wrapper */
+  .rep-wrap{
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+
+  /* HERO (like member list) */
+  .rep-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px 18px;
+    color: #fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .rep-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+  }
+
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--blue);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+    box-shadow: 0 10px 22px rgba(37,99,235,.22);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn-blue:hover{
+    background: var(--blue-2);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .btn-soft{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    background: rgba(255,255,255,.14);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn-soft:hover{
+    background: rgba(255,255,255,.20);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  /* GRID */
+  .rep-grid{
+    margin-top: 14px;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  /* FILTERS CARD (like member list) */
+  .filters-card{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    position: relative;
+    overflow:hidden;
+  }
+  .filters-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+  }
+  .filters-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-left: 10px;
+    margin-bottom: 10px;
+  }
+  .filters-head h3{
+    margin:0;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .filters-grid{
+    padding-left: 10px;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+  }
+
+  .field{
+    grid-column: span 3;
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+  }
+  .field.w4{ grid-column: span 4; }
+  .field.w6{ grid-column: span 6; }
+  .field label{
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--mut);
+    margin: 0;
+  }
+  .field input, .field select{
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fbfdff;
+    padding: 0 12px;
+    font-weight: 800;
+    color: var(--ink);
+    outline: none;
+  }
+  .field input:focus, .field select:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .filters-actions{
+    padding-left: 10px;
+    margin-top: 10px;
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items:center;
+    justify-content: flex-end;
+  }
+
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration:none;
+  }
+  .btn-ghost:hover{
+    background: #f8fafc;
+    text-decoration:none;
+    color: var(--ink);
+  }
+
+  /* SUMMARY CARD (clean) */
+  .summary-card{
+    grid-column: span 12;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+  .summary-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--amber) 0%, var(--amber-2) 100%);
+  }
+  .summary-head{
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15,23,42,.10);
+    background: linear-gradient(90deg, rgba(59,130,246,.10), rgba(14,165,233,.06));
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    flex-wrap:wrap;
+    padding-left: 20px;
+  }
+  .summary-title{
+    font-weight: 900; font-size: 15px; color:#0f172a;
+  }
+  .badges{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+  }
+  .badge-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid rgba(15,23,42,.12);
+    font-size: 12.5px;
+    font-weight: 900;
+    color:#0f172a;
+  }
+  .badge-pill .dot{ width:8px; height:8px; border-radius:999px; background:#94a3b8; }
+  .badge-pill.total .dot{ background:#ef4444; }
+  .badge-pill.filters .dot{ background:#0ea5e9; }
+
+  .summary-body{
+    padding: 12px 14px;
+    padding-left: 20px;
+    color: rgba(15,23,42,.70);
+    font-size: 13px;
+    display:flex; gap:14px; flex-wrap:wrap;
+    font-weight: 700;
+  }
+
+  /* CATEGORY CARD */
+  .category-card{
+    grid-column: span 12;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+  .category-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--green) 0%, var(--green-2) 100%);
+  }
+  .category-head{
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15,23,42,.10);
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    flex-wrap:wrap;
+    padding-left: 20px;
+  }
+  .cat-left h3{
+    margin:0;
+    font-size: 16px;
+    font-weight: 900;
+    color:#0f172a;
+  }
+  .cat-left p{
+    margin:4px 0 0 0;
+    color: rgba(15,23,42,.60);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .cat-total{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(34,197,94,.10);
+    border: 1px solid rgba(34,197,94,.20);
+    font-weight: 900;
+    color:#166534;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .cat-total strong{ color:#dc2626; }
+
+  /* TABLE */
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+  }
+  .table-scroll table{
+    border-collapse: collapse;
+    text-align: center;
+    min-width: 980px;
+    width: 100%;
+  }
+  .table-scroll thead tr{
+    background: linear-gradient(90deg, #0b65d8, #007bff);
+    color:#fff;
+  }
+  .table-scroll th, .table-scroll td{
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .table-scroll tbody tr:nth-child(even){ background:#f8fafc; }
+  .table-scroll tbody tr:hover{ background: rgba(59,130,246,.06); }
+  .table-scroll td.notes{
+    text-align:left;
+    white-space: normal;
+    max-width: 420px;
+  }
+
+  /* Receipt pill */
+  .receipt-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(34,197,94,.12);
+    border: 1px solid rgba(34,197,94,.20);
+    color:#15803d;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 12px;
+  }
+  .no-file{
+    color:#9ca3af;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  /* Actions */
+  .row-actions{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .icon-action{
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display:inline-flex; align-items:center; justify-content:center;
+    text-decoration:none;
+    border: 1px solid rgba(15,23,42,.12);
+    transition: .12s ease;
+  }
+  .icon-action:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(2,6,23,.10);
+  }
+  .icon-edit{
+    background: rgba(245,158,11,.16);
+    border-color: rgba(245,158,11,.25);
+    color:#92400e;
+  }
+  .icon-del{
+    background: rgba(239,68,68,.14);
+    border-color: rgba(239,68,68,.22);
+    color:#b91c1c;
+  }
+
+  /* Print */
+  .print-brand{ display:none; text-align:center; margin-bottom: 8px; }
+  .print-brand img{ height: 58px; width:auto; object-fit: contain; }
+  .print-title{ display:none; }
+
+  @page { size: A4; margin: 10mm 8mm; }
+
+  @media print{
+    body * { visibility: hidden !important; }
+    #reportArea, #reportArea * { visibility: visible !important; }
+    #reportArea{ position: absolute; left:0; top:0; width:100%; background:#fff; }
+
+    .print-brand{ display:block !important; }
+    .print-title{ display:block !important; text-align:center; margin: 0 0 10px; color:#0f172a; }
+
+    #reportArea table thead{ display: table-header-group; }
+    #reportArea table tfoot{ display: table-footer-group; }
+
+    .table-scroll{ overflow: visible !important; }
+    .table-scroll table{
+      min-width: unset !important;
+      width: 100% !important;
+      table-layout: auto !important;
+    }
+    .table-scroll th, .table-scroll td{
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+      hyphens:none !important;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
+    }
+
+    tr, img{ page-break-inside: avoid; }
+    h2, h3{ page-break-after: avoid; }
+
+    .print-hide{ display:none !important; }
+  }
+
+  @media (max-width: 980px){
+    .field{ grid-column: span 6; }
+  }
+</style>
+
+<div class="rep-wrap">
+
+  <!-- HERO (screen only) -->
+  <div class="rep-hero print-hide">
+    <div>
+      <h2>Expenditures by Category</h2>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn-soft" onclick="printReport()">
+        <i class="bi bi-printer"></i> Print
+      </button>
+      <button type="button" class="btn-blue" onclick="downloadPDF()">
+        <i class="bi bi-file-earmark-pdf"></i> Download PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="rep-grid">
+
+    <!-- FILTERS (screen only) -->
+    <div class="filters-card print-hide">
+      <div class="filters-head">
+        <h3>Search / Filters</h3>
+      </div>
+
+      <form method="GET">
+        <div class="filters-grid">
+
+          <div class="field w4">
+            <label for="id_year_filter">Year</label>
+            <select name="year" id="id_year_filter">
+              {% for y in all_years %}
+                <option value="{{ y.year }}" {% if y.year|stringformat:"s" == year_filter %}selected{% endif %}>
+                  {{ y.year }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w4">
+            <label for="id_month_filter">Month</label>
+            <select name="month" id="id_month_filter">
+              <option value="">-- All --</option>
+              {% for m in all_months %}
+                <option value="{{ m }}" {% if m == month_filter %}selected{% endif %}>{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w4">
+            <label for="id_category_filter">Category</label>
+            <select name="category" id="id_category_filter">
+              <option value="">-- All --</option>
+              {% for c in all_categories %}
+                <option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category_filter %}selected{% endif %}>
+                  {{ c.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w6">
+            <label for="id_purpose_filter">Purpose</label>
+            <input type="text" name="purpose" id="id_purpose_filter"
+                   value="{{ purpose_filter }}"
+                   placeholder="Partial purpose">
+          </div>
+
+          <div class="field w3">
+            <label for="id_from_date">From Date</label>
+            <input type="date" name="from_date" id="id_from_date" value="{{ from_date }}">
+          </div>
+
+          <div class="field w3">
+            <label for="id_to_date">To Date</label>
+            <input type="date" name="to_date" id="id_to_date" value="{{ to_date }}">
+          </div>
+
+        </div>
+
+        <div class="filters-actions">
+          <button type="submit" class="btn-blue">
+            <i class="bi bi-funnel"></i> Apply
+          </button>
+          <button type="button" class="btn-ghost" onclick="window.location.href='?';">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- REPORT AREA (print / export) -->
+    <div id="reportArea" style="grid-column: span 12;">
+
+      <!-- Logo juu (print-only) -->
+      <div class="print-brand">
+        <img src="{% static 'images/church.png' %}" alt="Logo">
+      </div>
+
+      <!-- Title for print only -->
+      <h2 class="print-title">Expenditures by Category</h2>
+
+      <!-- SUMMARY CARD -->
+      <div class="summary-card">
+        <div class="summary-head">
+          <div class="summary-title">Summary</div>
+
+          <div class="badges">
+            <span class="badge-pill total">
+              <span class="dot"></span>
+              Overall Total: <strong style="color:#dc2626;">{{ overall_sum }}</strong>
+            </span>
+
+            <span class="badge-pill filters">
+              <span class="dot"></span>
+              Filters:
+              <span style="font-weight:900; color:#0f172a;">
+                Year {{ year_filter|default:"All" }},
+                Month {{ month_filter|default:"All" }},
+                Category {{ category_filter|default:"All" }},
+                Purpose {{ purpose_filter|default:"—" }}
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="summary-body">
+          <span><strong>From:</strong> {{ from_date|default:"—" }}</span>
+          <span><strong>To:</strong> {{ to_date|default:"—" }}</span>
+        </div>
+      </div>
+
+      <!-- RESULTS BY CATEGORY -->
+      {% for cat in categories %}
+        <div class="category-card" style="margin-top: 14px;">
+          <div class="category-head">
+            <div class="cat-left">
+              <h3>{{ cat.name }}</h3>
+              <p>{{ cat.description|default:"No description" }}</p>
+            </div>
+
+            <div class="cat-total">
+              Category Total: <strong>{{ cat.cat_sum }}</strong>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>S/N</th>
+                  <th>Purpose</th>
+                  <th>Year - Month - Date</th>
+                  <th>Expenditure Amount</th>
+                  <th>Receipt</th>
+                  <th>Date Created</th>
+                  <th>Date Updated</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for exp in cat.expenditures_list %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ exp.expenditure_purpose|default:"—" }}</td>
+                    <td>
+                      {% if exp.year %}{{ exp.year.year }}{% else %}----{% endif %} -
+                      {{ exp.month|default:"--" }} -
+                      {% if exp.date_taken %}{{ exp.date_taken|date:"Y-m-d" }}{% else %}----{% endif %}
+                    </td>
+                    <td>{{ exp.expenditure_amount }}</td>
+
+                    <td>
+                      {% if exp.receipt %}
+                        <a href="{{ exp.receipt.url }}" class="receipt-pill" target="_blank" rel="noopener">
+                          <i class="bi bi-paperclip"></i> View
+                        </a>
+                      {% else %}
+                        <span class="no-file">No file</span>
+                      {% endif %}
+                    </td>
+
+                    <td>{{ exp.date_created|date:"Y-m-d H:i" }}</td>
+                    <td>{{ exp.date_updated|date:"Y-m-d H:i" }}</td>
+
+                    <td class="notes">{{ exp.notes|default:"—" }}</td>
+
+                    <td>
+                      <div class="row-actions">
+                        <a class="icon-action icon-edit"
+                           href="{% url 'accountant_expenditure_update' exp.pk %}"
+                           title="Update">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                        <a class="icon-action icon-del"
+                           href="{% url 'accountant_expenditure_delete' exp.pk %}"
+                           title="Delete">
+                          <i class="bi bi-trash"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="9" style="color:#9ca3af; font-style:italic; padding: 10px;">
+                      No expenditures in this category.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% empty %}
+        <div class="summary-card" style="margin-top:14px; padding:16px; text-align:center;">
+          <p style="margin:0; color:#9ca3af; font-style: italic;">
+            No categories with expenditures for the selected filters.
+          </p>
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== Libraries for PDF ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- ===== Print & PDF scripts ===== -->
+<script>
+function printReport(){
+  window.print();
+}
+
+async function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const el = document.getElementById('reportArea');
+  if(!el){ return; }
+
+  const canvas = await html2canvas(el, {
+    scale: 2,
+    useCORS: true,
+    background: '#ffffff',
+    windowWidth: document.documentElement.scrollWidth
+  });
+
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  const imgWidth = pageWidth;
+  const imgHeight = canvas.height * imgWidth / canvas.width;
+
+  const pageHeightPx = canvas.width * (pageHeight / pageWidth);
+
+  let sY = 0;
+  let first = true;
+
+  while (sY < canvas.height) {
+    const pageCanvas = document.createElement('canvas');
+    pageCanvas.width = canvas.width;
+    pageCanvas.height = Math.min(pageHeightPx, canvas.height - sY);
+    const ctx = pageCanvas.getContext('2d');
+
+    ctx.drawImage(
+      canvas,
+      0, sY, pageCanvas.width, pageCanvas.height,
+      0, 0, pageCanvas.width, pageCanvas.height
+    );
+
+    const pageImg = pageCanvas.toDataURL('image/jpeg', 0.95);
+    const pageImgHeightMM = (pageCanvas.height / pageCanvas.width) * imgWidth;
+
+    if (!first) pdf.addPage();
+    pdf.addImage(pageImg, 'JPEG', 0, 0, imgWidth, pageImgHeightMM);
+
+    first = false;
+    sY += pageHeightPx;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const yr = params.get('year') || 'AllYears';
+  const mon = params.get('month') || 'AllMonths';
+  const cat = params.get('category') || 'AllCategories';
+  const fn = `Expenditures_${yr}_${mon}_${cat}.pdf`;
+
+  pdf.save(fn);
+}
+</script>
+
+{% endblock %}

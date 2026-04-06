@@ -1,0 +1,72 @@
+{% extends 'accountant_base.html' %}
+
+{% block content %}
+<!-- 🏛️ Admin Dashboard Header -->
+{% include 'accounts/partials/accountant_header.html' %}
+
+<!-- 📊 Dashboard Sections -->
+{% include 'accounts/partials/accountant_dashboard_boxes.html' %}
+
+<!-- 📊 Graphs Grid Layout (Two per Row) -->
+<div class="dashboard-graphs-grid">
+    <div class="graph-container">{% include 'accounts/partials/general_finance_graph.html' %}</div>
+
+    <div class="graph-container">{% include 'accounts/partials/general_properties_analysis.html' %}</div>
+</div>
+
+<style>
+    /* 🔗 Make links inherit normal text color */
+    .dashboard-graphs-grid a,
+    .graph-container a,
+    .dashboard-graphs-grid a:link,
+    .dashboard-graphs-grid a:visited,
+    .graph-container a:link,
+    .graph-container a:visited {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+
+    .dashboard-graphs-grid a:hover,
+    .dashboard-graphs-grid a:focus,
+    .graph-container a:hover,
+    .graph-container a:focus {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+
+    /* 📊 Grid Layout for Graphs */
+    .dashboard-graphs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 20px;
+        width: 100%;
+        max-width: 1200px;
+        margin: auto;
+        margin-top: 20px;
+    }
+
+    /* 🖼 Graph Containers with Separation */
+    .graph-container {
+        padding: 20px 0;
+        border-bottom: 2px solid #ddd;
+    }
+
+    /* 📱 Responsive Design */
+    @media screen and (max-width: 1024px) {
+        .dashboard-graphs-grid {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        .dashboard-graphs-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .graph-container {
+            border-bottom: 1px solid #ddd;
+        }
+    }
+</style>
+
+{% endblock %}

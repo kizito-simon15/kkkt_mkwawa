@@ -15,9 +15,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # --------------------------
 # LOAD ENV VARIABLES
 # --------------------------
-# Loads .env and .nextsms.env if present
-load_dotenv(BASE_DIR / ".env")          # optional (for general Django vars)
-load_dotenv(BASE_DIR / ".nextsms.env")  # NextSMS configuration
+load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR / ".nextsms.env")
 
 # --------------------------
 # SECURITY
@@ -52,7 +51,7 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
 
     # Local apps
-    "accounts",
+    "church_management_system.accounts",
     "registration",
     "settings",
     "members",
@@ -71,6 +70,7 @@ INSTALLED_APPS = [
     "pastor",
     "evangelist",
     "ai",
+    "website",
 ]
 
 # --------------------------
@@ -85,7 +85,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "accounts.middleware.LastPathMiddleware",
+    "church_management_system.accounts.middleware.LastPathMiddleware",
 ]
 
 # --------------------------
@@ -177,11 +177,10 @@ AUTH_USER_MODEL = "accounts.CustomUser"
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+
 # --------------------------
 # INTEGRATIONS
 # --------------------------
-
-# ✅ NextSMS (API v2)
 NEXTSMS_API_TOKEN = os.environ.get("NEXTSMS_API_TOKEN", "")
 NEXTSMS_SENDER_ID = os.environ.get("NEXTSMS_SENDER_ID", "KIZITA SOFT")
 NEXTSMS_BASE_URL = os.environ.get("NEXTSMS_BASE_URL", "https://messaging-service.co.tz")
@@ -193,16 +192,13 @@ NEXTSMS_VERIFY_SSL = os.environ.get("NEXTSMS_VERIFY_SSL", "true").lower() != "fa
 NEXTSMS_USERNAME = os.environ.get("NEXTSMS_USERNAME", "")
 NEXTSMS_PASSWORD = os.environ.get("NEXTSMS_PASSWORD", "")
 
-# Optional legacy Beem (kept for backward compatibility)
 BEEM_SENDER_NAME = os.environ.get("BEEM_SENDER_NAME", "")
 BEEM_API_KEY = os.environ.get("BEEM_API_KEY", "")
 BEEM_SECRET_KEY = os.environ.get("BEEM_SECRET_KEY", "")
 
-# LibreTranslate (optional)
 LIBRETRANSLATE_URL = os.environ.get("LIBRETRANSLATE_URL", "http://localhost:5000/translate")
 LIBRETRANSLATE_API_KEY = os.environ.get("LIBRETRANSLATE_API_KEY")
 
-# AI / Integrations (optional)
 QWEN_API_KEY = os.environ.get("QWEN_API_KEY", "")
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 

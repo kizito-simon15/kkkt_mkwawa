@@ -1,71 +1,180 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required, user_passes_test
-from accounts.models import CustomUser
+
+from church_management_system.accounts.models import CustomUser
 from members.models import ChurchMember
-from accounts.decorators import church_member_required
+from church_management_system.accounts.decorators import church_member_required
+from finance.models import Tithe  # 👈 ili member_tithes_view iweze kutumia Tithe
+
 
 # ✅ Helper function to allow only church members
 def is_church_member(user):
     return user.is_authenticated and user.user_type == 'CHURCH_MEMBER'
 
-@login_required
-@user_passes_test(is_church_member)
+# churchmember/views.py
+
+from datetime import date
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render, get_object_or_404
+from django.utils.timezone import localtime, now
+
+from members.models import ChurchMember
+
+
+def _calculate_age(dob):
+    if not dob:
+        return "----"
+    today = date.today()
+    years = today.year - dob.year - (
+        (today.month, today.day) < (dob.month, dob.day)
+    )
+    return f"{years} years old"
+
+
+def _since_created(created):
+    if not created:
+        return "N/A"
+    delta = now() - created
+    if delta.days < 1:
+        if delta.seconds < 60:
+            return "Just now"
+        if delta.seconds < 3600:
+            return f"{delta.seconds // 60} minute(s) ago"
+        return f"{delta.seconds // 3600} hour(s) ago"
+    if delta.days == 1:
+        return "1 day ago"
+    if delta.days < 7:
+        return f"{delta.days} day(s) ago"
+    if delta.days < 30:
+        return f"{delta.days // 7} week(s) ago"
+    if delta.days < 365:
+        return f"{delta.days // 30} month(s) ago"
+    return f"{delta.days // 365} year(s) ago"
+
+
+@login_required(login_url="login")
 def logged_member_details(request):
     """
-    View to retrieve and display all details of the logged-in church member,
-    including documents like baptism, communion, confirmation, and marriage certificates.
+    Details za member aliye-log-in mwenyewe (akaunti ya kawaida).
+    HAPA TUNATUMIA:
+      - member.cell
+      - member.cell.outstation
+    SIYO 'community' tena.
     """
+    user = request.user
 
-    user = request.user  # Get logged-in user
-    church_member = user.church_member  # Get church member linked to the user
+    # Hakikisha akaunti imefunganishwa na ChurchMember
+    church_member = getattr(user, "church_member", None)
+    if not church_member:
+        messages.error(
+            request,
+            "Your account is not linked to a church member record. "
+            "Please contact the parish office for assistance.",
+        )
+        # unaweza kubadilisha redirect hii kama unataka
+        return redirect("member_dashboard")
 
-    # ✅ Helper to format boolean values with icons
-    def format_boolean(value):
-        return '✅' if value else '❌'
+    since_created = _since_created(church_member.date_created)
+    age_text = _calculate_age(church_member.date_of_birth)
 
-    # 📋 Prepare context with formatted labels
-    member_details = {
-        "Username": user.username,
-        "Full Name": church_member.full_name,
-        "Member ID": church_member.member_id,
-        "Date of Birth": church_member.date_of_birth,
-        "Gender": church_member.gender,
-        "Phone Number": church_member.phone_number,
-        "Email": church_member.email or "Not provided",
-        "Address": church_member.address,
-        "Community": church_member.community.name if church_member.community else "Not Assigned",
-        "Apostolic Movement": church_member.apostolic_movement.name if church_member.apostolic_movement else "Not Assigned",
-        "Leader of Movement": format_boolean(church_member.is_the_member_a_leader_of_the_movement),
-        "Baptized": format_boolean(church_member.is_baptised),
-        "Date of Baptism": church_member.date_of_baptism or "Not Available",
-        "Confirmed": format_boolean(church_member.is_confirmed),
-        "Date Confirmed": church_member.date_confirmed or "Not Available",
-        "Marital Status": church_member.marital_status,
-        "Spouse Name": church_member.spouse_name or "Not provided",
-        "Number of Children": church_member.number_of_children or "Not provided",
-        "Job": church_member.job,
-        "Talent": church_member.talent or "Not Provided",
-        "Church Services": church_member.services or "Not Involved",
-        "Emergency Contact Name": church_member.emergency_contact_name,
-        "Emergency Contact Phone": church_member.emergency_contact_phone,
-        "Disability": church_member.disability or "None",
-        "Special Interests": church_member.special_interests or "None",
-        "Passport": church_member.passport.url if church_member.passport else None,
-        "Date Created": church_member.date_created.strftime("%d %B %Y"),
+    # helpers za YES/NO
+    def yes_no(v: bool) -> str:
+        return "✅" if bool(v) else "❌"
+
+    def yes_no_tri(v) -> str:
+        if v is True:
+            return "✅ Yes"
+        if v is False:
+            return "❌ No"
+        return "----"
+
+    # Cell + Outstation (badala ya community/zone)
+    if church_member.cell:
+        cell_display = f"{church_member.cell.name} ({church_member.cell.outstation.name})"
+    else:
+        cell_display = "----"
+
+    details = {
+        "👤 Full Name": church_member.full_name,
+        "🆔 Member ID": church_member.member_id or "----",
+        "🎂 Date of Birth": (
+            church_member.date_of_birth.strftime("%d %B, %Y")
+            if church_member.date_of_birth
+            else "----"
+        ),
+        "🔢 Age": age_text,
+        "⚥ Gender": church_member.gender or "----",
+        "📞 Phone Number": church_member.phone_number or "----",
+        "📧 Email": church_member.email or "----",
+        "🏠 Address (Street)": church_member.address or "----",
+        "🏘️ Cell & Outstation": cell_display,
+        "🔘 Status": {
+            "Active": "✅ Active",
+            "Pending": "⏳ Pending",
+            "Inactive": "❌ Inactive",
+        }.get(church_member.status, "❓ Unknown"),
+        "📅 Date Created": (
+            f"{localtime(church_member.date_created).strftime('%d %B, %Y %I:%M %p')} "
+            f"({since_created})"
+            if church_member.date_created
+            else "----"
+        ),
+        # Sacraments
+        "🌊 Baptized": yes_no(church_member.is_baptised),
+        "🗓️ Date of Baptism": (
+            church_member.date_of_baptism.strftime("%d %B, %Y")
+            if church_member.date_of_baptism
+            else "----"
+        ),
+        "🕊️ Confirmed": yes_no(church_member.is_confirmed),
+        "🗓️ Date of Confirmation": (
+            church_member.date_confirmed.strftime("%d %B, %Y")
+            if church_member.date_confirmed
+            else "----"
+        ),
+        "🍞 Receives Holy Communion": yes_no_tri(
+            church_member.receives_holy_communion
+        ),
+        # Marriage
+        "💍 Marital Status": church_member.marital_status or "----",
+        "🗓️ Date of Marriage": (
+            church_member.date_of_marriage.strftime("%d %B, %Y")
+            if church_member.date_of_marriage
+            else "----"
+        ),
+        # Emergency
+        "📛 Emergency Contact Name": church_member.emergency_contact_name or "----",
+        "📞 Emergency Contact Phone": church_member.emergency_contact_phone or "----",
     }
 
-    # 📂 Add Certificates
-    certificates = {
-        "Baptism Certificate": church_member.baptism_certificate.url if church_member.baptism_certificate else None,
-        "Confirmation Certificate": church_member.confirmation_certificate.url if church_member.confirmation_certificate else None,
-        "Marriage Certificate": church_member.marriage_certificate.url if church_member.marriage_certificate else None,
+    documents = {
+        "📜 Baptism Certificate": (
+            church_member.baptism_certificate.url
+            if church_member.baptism_certificate
+            else None
+        ),
+        "🕊️ Confirmation Certificate": (
+            church_member.confirmation_certificate.url
+            if church_member.confirmation_certificate
+            else None
+        ),
+        "📸 Passport": (
+            church_member.passport.url if church_member.passport else None
+        ),
     }
 
-    return render(request, "churchmember/logged_member_details.html", {
-        "user": user,
-        "member_details": member_details,
-        "certificates": certificates,
-    })
+    return render(
+        request,
+        "churchmember/logged_member_details.html",
+        {
+            "church_member": church_member,
+            "details": details,
+            "documents": documents,
+        },
+    )
+
 
 
 
@@ -323,7 +432,7 @@ def public_chatbot_view(request):
 
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from accounts.decorators import admin_required
+from church_management_system.accounts.decorators import admin_required
 
 @login_required
 @admin_required  # 🔒 Requires authentication
@@ -404,7 +513,7 @@ def admin_chatbot_view(request):
 
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from accounts.decorators import admin_required
+from church_management_system.accounts.decorators import admin_required
 
 @login_required
 def secretary_chatbot_view(request):
@@ -484,7 +593,7 @@ def secretary_chatbot_view(request):
 
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from accounts.decorators import admin_required
+from church_management_system.accounts.decorators import admin_required
 
 @login_required
 def accountant_chatbot_view(request):
@@ -568,7 +677,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.utils.timezone import now
 from django.contrib.auth.decorators import login_required
-from accounts.models import CustomUser
+from church_management_system.accounts.models import CustomUser
 from members.models import ChurchMember
 from .forms import MemberPledgeForm
 
@@ -578,21 +687,21 @@ def member_pledge_create_view(request):
     """
     Allows a logged-in CHURCH_MEMBER to create a pledge for themselves.
     """
-    # Ensure user is a CHURCH_MEMBER (optional check, if you want to restrict)
-    if request.user.user_type != "CHURCH_MEMBER":
-        messages.error(request, "Only Church Members can create pledges here.")
-        return redirect("pledge_list")  # or some other page
+    church_member = getattr(request.user, "church_member", None)
 
-    # Get the ChurchMember linked to this user
-    church_member = request.user.church_member  
+    if not church_member:
+        messages.error(
+            request,
+            "Your account is not linked to a church member record. Please contact the church office."
+        )
+        return redirect("member_dashboard")
 
     if request.method == "POST":
         form = MemberPledgeForm(request.POST, member=church_member)
         if form.is_valid():
             form.save()
             messages.success(request, "Pledge successfully recorded!")
-            return redirect("member_pledge_list")  
-            # or redirect anywhere you prefer
+            return redirect("member_pledge_list")
         else:
             messages.error(request, "Please correct the errors below.")
     else:
@@ -610,36 +719,38 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from finance.models import Pledge
 from settings.models import Year
-from accounts.models import CustomUser
+from church_management_system.accounts.models import CustomUser
 
 @login_required
+@church_member_required
 def member_pledge_list_view(request):
     """
     Lists all pledges for the currently logged-in church member.
     Includes additional context (all_years, months_list, current_year_val)
     needed for filtering in the template.
     """
-    # Optionally, ensure user is CHURCH_MEMBER
-    if request.user.user_type != "CHURCH_MEMBER":
-        messages.error(request, "Only Church Members can view this page.")
+    church_member = getattr(request.user, "church_member", None)
+
+    if not church_member:
+        messages.error(
+            request,
+            "Your account is not linked to a church member record. Please contact the church office."
+        )
         return redirect("member_dashboard")
 
-    # Get the ChurchMember linked to this user
-    church_member = request.user.church_member
+    pledges = (
+        Pledge.objects
+        .filter(member=church_member)
+        .select_related("member", "year")
+        .order_by("-date_given", "-date_created")
+    )
 
-    # Retrieve all pledges for this member
-    pledges = Pledge.objects.filter(member=church_member).order_by('-date_created')
+    all_years = Year.objects.all().order_by("year")
 
-    # Fetch all Year objects from the database for the "Filter by Year" dropdown
-    all_years = Year.objects.all().order_by('year')
-
-    # Hardcode the 12 months in Python for the "Filter by Month" dropdown
     months_list = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
+        label for value, label in Pledge.MONTH_CHOICES
     ]
 
-    # Get the "current" year if it exists, so we can default the filter
     current_year_obj = Year.objects.filter(is_current=True).first()
     current_year_val = str(current_year_obj.year) if current_year_obj else ""
 
@@ -648,6 +759,6 @@ def member_pledge_list_view(request):
         "pledges": pledges,
         "all_years": all_years,
         "months_list": months_list,
-        "current_year_val": current_year_val,  # for pre-selecting the year filter
+        "current_year_val": current_year_val,
     }
     return render(request, "churchmember/member_pledge_list.html", context)

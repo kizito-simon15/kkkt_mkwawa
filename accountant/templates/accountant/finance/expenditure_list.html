@@ -1,0 +1,432 @@
+{% extends 'accountant_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+
+    --green:#16a34a;
+    --green-2:#22c55e;
+
+    --amber:#f59e0b;
+    --amber-2:#fb923c;
+
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
+
+  .exp-wrapper{
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+  }
+
+  /* HERO like member list */
+  .exp-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px 18px;
+    color: #fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .exp-title{ margin:0; font-size: 18px; font-weight: 900; letter-spacing:.2px; }
+  .exp-subtitle{ margin:4px 0 0; font-size: 12px; opacity: .92; font-weight: 700; }
+
+  .hero-actions{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--blue);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+    box-shadow: 0 10px 22px rgba(37,99,235,.22);
+    white-space: nowrap;
+    cursor:pointer;
+  }
+  .btn-blue:hover{
+    background: var(--blue-2);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .btn-soft{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    background: rgba(255,255,255,.14);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease;
+    white-space: nowrap;
+    cursor:pointer;
+  }
+  .btn-soft:hover{
+    background: rgba(255,255,255,.20);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  /* GRID like member list */
+  .exp-grid{
+    margin-top: 14px;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  /* Filter Card (same style) */
+  .filters-card{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    position: relative;
+    overflow:hidden;
+  }
+  .filters-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+  }
+  .filters-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-left: 10px;
+    margin-bottom: 10px;
+  }
+  .filters-head h3{
+    margin:0;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .filters-grid{
+    padding-left: 10px;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+    align-items:end;
+  }
+  .field{
+    grid-column: span 4;
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+  }
+  .field label{
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--mut);
+    margin: 0;
+  }
+  .field select{
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fbfdff;
+    padding: 0 12px;
+    font-weight: 800;
+    color: var(--ink);
+    outline: none;
+  }
+  .field select:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .filters-actions{
+    grid-column: span 12;
+    padding-left: 10px;
+    margin-top: 2px;
+    display:flex;
+    justify-content:flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items:center;
+  }
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration:none;
+  }
+  .btn-ghost:hover{
+    background: #f8fafc;
+    text-decoration:none;
+    color: var(--ink);
+  }
+
+  /* STAT cards like member list */
+  .stat{
+    grid-column: span 6;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: 0 8px 22px rgba(15,23,42,.06);
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+  }
+  .stat.blue::before{
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+  }
+  .stat.green::before{
+    background: linear-gradient(180deg, var(--green) 0%, var(--green-2) 100%);
+  }
+  .stat .label{
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 900;
+    margin-left: 10px;
+  }
+  .stat .value{
+    font-size: 22px;
+    font-weight: 900;
+    margin-left: 10px;
+    margin-top: 4px;
+    letter-spacing: .2px;
+  }
+
+  /* Table Card */
+  .exp-table-wrap{
+    grid-column: span 12;
+    border-radius: var(--r);
+    border:1px solid var(--line);
+    overflow:hidden;
+    background:#fff;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .exp-table-wrap::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:6px;
+    background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 100%);
+  }
+
+  .table-scroll{ width:100%; overflow-x:auto; }
+  .exp-table{
+    width:100%;
+    min-width: 860px;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  .exp-table thead tr{
+    background: linear-gradient(90deg, #0b65d8, #007bff);
+    color:#fff;
+  }
+  .exp-table th, .exp-table td{
+    padding:12px 10px;
+    border-bottom:1px solid rgba(15,23,42,.08);
+    white-space:nowrap;
+    text-align:left;
+  }
+  .exp-table tbody tr:nth-child(even){ background:#f8fafc; }
+  .exp-table tbody tr:hover{ background: rgba(59,130,246,.06); }
+  .text-end{ text-align:right !important; }
+
+  .table-action-btn{
+    text-decoration:none;
+    font-size:12px;
+    padding:6px 10px;
+    border-radius: 999px;
+    font-weight: 900;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border: 1px solid rgba(15,23,42,.10);
+    background:#f8fafc;
+    color: var(--ink);
+  }
+  .table-action-btn.edit{
+    background: rgba(245,158,11,.16);
+    border-color: rgba(245,158,11,.25);
+    color:#92400e;
+  }
+  .table-action-btn.delete{
+    background: rgba(239,68,68,.14);
+    border-color: rgba(239,68,68,.22);
+    color:#b91c1c;
+  }
+
+  .empty{
+    grid-column: span 12;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: var(--r);
+    padding: 22px;
+    text-align:center;
+    color: var(--mut);
+    font-weight: 800;
+  }
+
+  @media (max-width: 980px){
+    .field{ grid-column: span 12; }
+    .stat{ grid-column: span 12; }
+    .exp-table{ min-width: 860px; }
+  }
+</style>
+
+<div class="exp-wrapper">
+
+  <!-- HERO -->
+  <div class="exp-hero">
+    <div>
+      <h2 class="exp-title">Expenditure List</h2>
+      <p class="exp-subtitle">
+        Filter matumizi kwa mwaka kisha uone jumla na rekodi zote.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <span class="btn-soft">
+        Year:
+        <strong>
+          {% if selected_year %}{{ selected_year.year }}{% else %}All{% endif %}
+        </strong>
+      </span>
+
+      <span class="btn-soft">
+        Total: <strong>TZS {{ total_expenditure|default:0 }}</strong>
+      </span>
+
+      <a href="{% url 'accountant_expenditure_create' %}" class="btn-blue">
+        + Create
+      </a>
+
+      <a href="{% url 'accountant_expenditure_list_all' %}" class="btn-soft">
+        👁 View All Expenditures
+      </a>
+    </div>
+  </div>
+
+  <div class="exp-grid">
+
+    <!-- FILTER BY YEAR -->
+    <div class="filters-card">
+      <div class="filters-head">
+        <h3>Filter</h3>
+      </div>
+
+      <form method="get">
+        <div class="filters-grid">
+          <div class="field">
+            <label class="exp-filter-label" for="id_year">Filter by year:</label>
+            <select name="year" id="id_year" class="exp-filter-select">
+              <option value="">All</option>
+              {% for y in years %}
+                <option value="{{ y.id }}"
+                  {% if selected_year and y.id == selected_year.id %}selected{% endif %}>
+                  {{ y.year }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filters-actions">
+            <button class="btn-blue" type="submit">Apply</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- LIST YA MATUMIZI -->
+    {% if expenditures %}
+      <div class="exp-table-wrap">
+        <div class="table-scroll">
+          <table class="exp-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Year</th>
+                <th>Month</th>
+                <th>Category</th>
+                <th class="text-end">Amount (TZS)</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exp in expenditures %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td>{{ exp.date_taken|date:"Y-m-d" }}</td>
+                  <td>{{ exp.year }}</td>
+                  <td>{{ exp.month }}</td>
+                  <td>{{ exp.category }}</td>
+                  <td class="text-end">{{ exp.expenditure_amount }}</td>
+                  <td class="text-end">
+                    <a href="{% url 'accountant_expenditure_update' exp.pk %}"
+                       class="table-action-btn edit">✏️ Edit</a>
+                    <a href="{% url 'accountant_expenditure_delete' exp.pk %}"
+                       class="table-action-btn delete">🗑 Delete</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty">
+        No expenditure records available.
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

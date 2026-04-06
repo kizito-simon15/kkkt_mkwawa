@@ -1,0 +1,67 @@
+{% extends "finance/finance_chair_base.html" %}
+
+{% block fc_content %}
+<h2 style="margin:0 0 10px;color:#0b3b9c;">🧑‍🤝‍🧑 Members (Read-Only)</h2>
+
+<form method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+  <input name="name" value="{{ name_query }}" placeholder="Search name / ID" />
+  <select name="gender">
+    <option value="">Gender</option>
+    <option value="Male" {% if gender_query == "Male" %}selected{% endif %}>Male</option>
+    <option value="Female" {% if gender_query == "Female" %}selected{% endif %}>Female</option>
+  </select>
+  <select name="status">
+    <option value="Active" {% if status_query == "Active" %}selected{% endif %}>Active</option>
+    <option value="Inactive" {% if status_query == "Inactive" %}selected{% endif %}>Inactive</option>
+  </select>
+  <select name="cell">
+    <option value="">Cell</option>
+    {% for c in cells %}
+      <option value="{{ c.id }}" {% if cell_query|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="outstation">
+    <option value="">Outstation</option>
+    {% for o in outstations %}
+      <option value="{{ o.id }}" {% if outstation_query|stringformat:"s" == o.id|stringformat:"s" %}selected{% endif %}>{{ o.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+  <div><b>Total:</b> {{ total_members }}</div>
+  <div><b>Males:</b> {{ total_males }}</div>
+  <div><b>Females:</b> {{ total_females }}</div>
+</div>
+
+<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;">
+  <thead>
+    <tr style="background:#0b3b9c;color:#fff;">
+      <th style="padding:10px;text-align:left;">Name</th>
+      <th style="padding:10px;text-align:left;">Member ID</th>
+      <th style="padding:10px;text-align:left;">Gender</th>
+      <th style="padding:10px;text-align:left;">Status</th>
+      <th style="padding:10px;text-align:left;">Since Created</th>
+      <th style="padding:10px;">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in church_members %}
+      <tr style="border-bottom:1px solid rgba(0,0,0,.08);">
+        <td style="padding:10px;">{{ m.full_name }}</td>
+        <td style="padding:10px;">{{ m.member_id }}</td>
+        <td style="padding:10px;">{{ m.gender }}</td>
+        <td style="padding:10px;">{{ m.status }}</td>
+        <td style="padding:10px;">{{ m.time_since_created }}</td>
+        <td style="padding:10px;text-align:center;">
+          <a href="{% url 'finance_chair_member_detail' m.pk %}">Details</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" style="padding:12px;">No members found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+

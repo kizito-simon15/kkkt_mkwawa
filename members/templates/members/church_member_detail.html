@@ -2,338 +2,541 @@
 {% load static %}
 
 {% block content %}
-<div class="profile-container">
-    <!-- Profile Section with Header Row -->
-    <div class="profile-header">
-        <!-- Header Row with Back Button, Name, and Menu Button -->
-        <div class="header-row">
-            <!-- Back Button -->
-            <button onclick="window.history.back()" class="back-btn">
+<div class="member-profile-page">
+    <div class="member-profile-shell">
+
+        <!-- Header -->
+        <div class="member-topbar">
+            <button onclick="window.history.back()" class="back-btn" aria-label="Go back">
                 <span class="emoji">⬅️</span>
             </button>
 
-            <!-- Member Name -->
-            <h2 class="member-name">{{ church_member.full_name }}</h2>
+            <h2 class="member-page-title">{{ church_member.full_name }}</h2>
 
-            <!-- Menu Button Partial -->
             {% include 'accounts/partials/menu_button_partial.html' %}
         </div>
 
-        <!-- Member Status -->
-        <p class="member-status 
-            {% if church_member.status == 'Active' %}status-active
-            {% elif church_member.status == 'Pending' %}status-pending
-            {% else %}status-inactive{% endif %}">
-            {% if church_member.status == "Active" %}
-                ✅ Active Member
-            {% elif church_member.status == "Pending" %}
-                ⏳ Pending Member
-            {% else %}
-                ❌ Inactive Member
-            {% endif %}
-        </p>
+        <!-- Hero Card -->
+        <div class="member-hero-card">
+            <div class="member-hero-left">
+                <div class="profile-picture-wrap">
+                    <a href="{% url 'upload_passport' church_member.pk %}" title="Click to upload or update passport">
+                        <img
+                            id="member-passport-{{ church_member.pk }}"
+                            alt="Profile Picture"
+                            class="profile-picture"
+                            style="display: none;"
+                            data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+                        >
+                    </a>
+                </div>
 
-        <!-- Profile Picture (Click to Upload/Update) -->
-        <div class="profile-picture">
-            <a href="{% url 'upload_passport' church_member.pk %}" title="Click to upload or update passport">
-                <img 
-                     id="member-passport-{{ church_member.pk }}"
-                     alt="Profile Picture"
-                     style="display: none;"
-                     data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
-                >
-            </a>
+                <div class="member-hero-text">
+                    <h1 class="member-full-name">{{ church_member.full_name }}</h1>
+
+                    <p class="member-status
+                        {% if church_member.status == 'Active' %}status-active
+                        {% elif church_member.status == 'Pending' %}status-pending
+                        {% else %}status-inactive{% endif %}">
+                        {% if church_member.status == "Active" %}
+                            ✅ Active Member
+                        {% elif church_member.status == "Pending" %}
+                            ⏳ Pending Member
+                        {% else %}
+                            ❌ Inactive Member
+                        {% endif %}
+                    </p>
+
+                    <p class="member-subtitle">
+                        Member profile details and uploaded documents.
+                    </p>
+                </div>
+            </div>
+
+            <div class="member-hero-actions">
+                <a href="{% url 'update_church_member' church_member.pk %}" class="action-btn edit-btn">
+                    ✏️ Edit
+                </a>
+                <a href="{% url 'delete_church_member' church_member.pk %}" class="action-btn delete-btn"
+                   onclick="return confirm('Are you sure you want to delete this member?');">
+                    🗑️ Delete
+                </a>
+            </div>
         </div>
-    </div>
 
-    <!-- Navigation Buttons -->
-    <div class="nav-buttons">
-        <a href="{% url 'update_church_member' church_member.pk %}" class="nav-btn edit-btn">✏️ Edit</a>
-        <a href="{% url 'delete_church_member' church_member.pk %}" class="nav-btn delete-btn"
-           onclick="return confirm('Are you sure you want to delete this member?');">🗑️ Delete</a>
-    </div>
+        <!-- Details -->
+        <div class="details-card">
+            <div class="section-head">
+                <h3>Member Details</h3>
+            </div>
 
-    <!-- Details Section -->
-    <div class="details-container">
-        <table class="details-table">
-            <tbody>
-                {% for field, value in details.items %}
-                <tr>
-                    <td class="field-name">{{ field }}</td>
-                    <td class="field-value">{{ value }}</td>
-                </tr>
+            <div class="details-table-wrap">
+                <table class="details-table">
+                    <tbody>
+                        {% for field, value in details.items %}
+                        <tr>
+                            <td class="field-name">
+                                {% if field|lower == 'address' or field|lower == 'anuani' or field|lower == 'mtaa' %}
+                                    Street
+                                {% else %}
+                                    {{ field }}
+                                {% endif %}
+                            </td>
+                            <td class="field-value">
+                                {% if value %}
+                                    {{ value }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        {% if documents %}
+        <div class="documents-card">
+            <div class="section-head">
+                <h3>📂 Uploaded Documents</h3>
+            </div>
+
+            <div class="documents-container">
+                {% for doc_name, doc_url in documents.items %}
+                    {% if doc_url %}
+                    <a href="{{ doc_url }}" target="_blank" class="document-button">
+                        {{ doc_name }}
+                    </a>
+                    {% endif %}
                 {% endfor %}
-            </tbody>
-        </table>
-    </div>
+            </div>
+        </div>
+        {% endif %}
 
-    <!-- Uploaded Documents Section -->
-    {% if documents %}
-    <h3 class="documents-header">📂 Uploaded Documents</h3>
-    <div class="documents-container">
-        {% for doc_name, doc_url in documents.items %}
-            {% if doc_url %}
-            <a href="{{ doc_url }}" target="_blank" class="document-button">{{ doc_name }}</a>
-            {% endif %}
-        {% endfor %}
     </div>
-    {% endif %}
 </div>
 
-<!-- 🌙 Dark Mode Friendly CSS -->
 <style>
-    /* 🌍 Light Mode Colors */
     :root {
-        --text-color: #333333;
-        --highlight-color: #007bff;
-        --status-active: #28a745;
-        --status-pending: #f39c12; /* Orange for Pending */
-        --status-inactive: #dc3545;
-        --button-bg: #007bff;
-        --button-hover-bg: #0056b3;
-        --document-button-bg: #28a745;
-        --document-button-hover: #1e7e34;
+        --bg-main: #f8fbff;
+        --card-bg: #ffffff;
+        --text-main: #0f172a;
+        --text-soft: #64748b;
+        --line: #e2e8f0;
+        --primary: #2563eb;
+        --primary-soft: #eff6ff;
+        --success: #16a34a;
+        --success-soft: #ecfdf3;
+        --warning: #d97706;
+        --warning-soft: #fff7ed;
+        --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
     }
 
-    /* 🌙 Dark Mode Colors */
     [data-theme="dark"] {
-        --text-color: #e0e0e0;
-        --highlight-color: #4fa3ff;
-        --status-active: #34d058;
-        --status-pending: #f1c40f; /* Lighter orange for dark mode */
-        --status-inactive: #ff6b6b;
-        --button-bg: #4fa3ff;
-        --button-hover-bg: #2a6ebc;
-        --document-button-bg: #34d058;
-        --document-button-hover: #24923f;
+        --bg-main: #0b1220;
+        --card-bg: #111827;
+        --text-main: #f8fafc;
+        --text-soft: #cbd5e1;
+        --line: rgba(255,255,255,.08);
+        --primary: #60a5fa;
+        --primary-soft: #172554;
+        --success: #4ade80;
+        --success-soft: rgba(34,197,94,.12);
+        --warning: #fbbf24;
+        --warning-soft: rgba(251,191,36,.12);
+        --danger: #f87171;
+        --danger-soft: rgba(239,68,68,.12);
+        --shadow: none;
     }
 
-    /* Container */
-    .profile-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+    .member-profile-page {
         min-height: 100vh;
-        padding: 20px;
+        background: var(--bg-main);
+        padding: 20px 12px 40px;
         box-sizing: border-box;
-        width: 100%;
-        overflow-x: hidden; /* Prevent horizontal scroll */
     }
 
-    /* 📸 Profile Section */
-    .profile-header {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-bottom: 20px;
-        text-align: center;
+    .member-profile-shell {
         width: 100%;
+        max-width: 1050px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
     }
 
-    /* Header Row Styling */
-    .header-row {
+    .member-topbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
         width: 100%;
-        max-width: 100%;
-        margin-bottom: 10px;
-        padding: 0 10px;
-        box-sizing: border-box;
-        gap: 10px; /* Space between elements */
     }
 
-    /* Back Button Styling */
     .back-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        color: var(--primary);
         cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0; /* Prevent shrinking too much */
-    }
-
-    .back-btn .emoji {
-        font-size: clamp(16px, 3vw, 20px);
+        transition: .2s ease;
+        flex-shrink: 0;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
     }
 
     .back-btn:hover {
-        background: #bbdefb;
-        transform: scale(1.05);
+        transform: translateY(-2px);
     }
 
-    .profile-picture img {
-        width: 120px;
-        height: 120px;
+    .back-btn .emoji {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .member-page-title {
+        margin: 0;
+        flex: 1;
+        text-align: center;
+        font-size: clamp(18px, 4vw, 26px);
+        font-weight: 800;
+        color: var(--primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .member-hero-card,
+    .details-card,
+    .documents-card {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+    }
+
+    .member-hero-card {
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+    }
+
+    .member-hero-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .profile-picture-wrap {
+        flex-shrink: 0;
+    }
+
+    .profile-picture {
+        width: 124px;
+        height: 124px;
         border-radius: 50%;
         object-fit: cover;
-        cursor: pointer;
-        transition: transform 0.3s ease;
+        display: block;
+        border: 4px solid #fff;
+        box-shadow: 0 12px 28px rgba(0,0,0,.12);
+        transition: transform .25s ease, box-shadow .25s ease;
+        background: #f8fafc;
     }
 
-    .profile-picture img:hover {
-        transform: scale(1.1);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    .profile-picture:hover {
+        transform: scale(1.04);
+        box-shadow: 0 16px 32px rgba(0,0,0,.16);
     }
 
-    .member-name {
-        font-size: clamp(18px, 4vw, 22px); /* Scale with viewport, max matches original */
-        font-weight: bold;
-        margin: 0; /* Adjusted for header row */
-        color: var(--highlight-color);
-        flex-grow: 1; /* Take available space */
-        text-align: center;
-        white-space: normal; /* Allow wrapping */
+    .member-hero-text {
+        min-width: 0;
+    }
+
+    .member-full-name {
+        margin: 0 0 10px;
+        font-size: clamp(22px, 4vw, 32px);
+        line-height: 1.15;
+        font-weight: 900;
+        color: var(--text-main);
+        word-break: break-word;
     }
 
     .member-status {
-        font-size: 14px;
-        font-weight: bold;
-        padding: 4px 10px;
-        border-radius: 15px;
-        margin-top: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 800;
+        border: 1px solid transparent;
     }
 
     .status-active {
-        color: var(--status-active);
+        color: var(--success);
+        background: var(--success-soft);
+        border-color: rgba(34,197,94,.18);
     }
 
     .status-pending {
-        color: var(--status-pending);
+        color: var(--warning);
+        background: var(--warning-soft);
+        border-color: rgba(245,158,11,.18);
     }
 
     .status-inactive {
-        color: var(--status-inactive);
+        color: var(--danger);
+        background: var(--danger-soft);
+        border-color: rgba(239,68,68,.18);
     }
 
-    /* 🔄 Navigation Buttons */
-    .nav-buttons {
+    .member-subtitle {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text-soft);
+    }
+
+    .member-hero-actions {
         display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 15px;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+        min-width: 150px;
     }
 
-    .nav-btn {
+    .action-btn {
         text-decoration: none;
-        padding: 6px 10px;
-        border-radius: 15px;
-        font-size: 13px;
-        font-weight: bold;
-        background: var(--button-bg);
-        color: white;
-        transition: transform 0.2s ease, background 0.3s ease;
-    }
-
-    .nav-btn:hover {
-        transform: scale(1.05);
-        background: var(--button-hover-bg);
-    }
-
-    .edit-btn { background: #28a745; }
-    .delete-btn { background: #dc3545; }
-
-    /* 📋 Details Section */
-    .details-container {
-        display: flex;
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
+        min-height: 46px;
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 800;
+        transition: .2s ease;
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(0,0,0,.08);
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .edit-btn {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .delete-btn {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .details-card,
+    .documents-card {
+        padding: 20px;
+    }
+
+    .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .section-head h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--text-main);
+    }
+
+    .details-table-wrap {
         width: 100%;
+        overflow-x: auto;
     }
 
     .details-table {
-        width: 90%;
-        max-width: 600px;
+        width: 100%;
         border-collapse: collapse;
-        text-align: center;
     }
 
     .details-table tbody tr {
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .details-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .field-name,
+    .field-value {
+        padding: 14px 12px;
+        vertical-align: top;
+        text-align: left;
     }
 
     .field-name {
-        padding: 10px;
-        font-weight: bold;
-        color: var(--highlight-color);
-        text-align: left;
-        width: 50%;
+        width: 34%;
+        font-weight: 800;
+        color: var(--primary);
+        white-space: nowrap;
     }
 
     .field-value {
-        padding: 10px;
-        text-align: left;
-        width: 50%;
+        width: 66%;
+        color: var(--text-main);
         word-break: break-word;
-        color: var(--text-color);
-    }
-
-    /* 📂 Uploaded Documents Section */
-    .documents-header {
-        text-align: center;
-        font-size: 20px;
-        font-weight: bold;
-        color: var(--document-button-bg);
-        margin-top: 30px;
+        line-height: 1.65;
+        font-weight: 600;
     }
 
     .documents-container {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-        margin-top: 10px;
+        gap: 12px;
     }
 
     .document-button {
         text-decoration: none;
-        background: var(--document-button-bg);
-        color: white;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-weight: bold;
-        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: #fff;
+        font-weight: 800;
+        transition: .2s ease;
+        box-shadow: 0 8px 18px rgba(22,163,74,.18);
     }
 
     .document-button:hover {
-        background: var(--document-button-hover);
+        transform: translateY(-2px);
     }
 
-    /* 📱 Responsive Design */
-    @media (max-width: 768px) {
-        .profile-picture img {
-            width: 90px;
-            height: 90px;
+    @media (max-width: 900px) {
+        .member-hero-card {
+            flex-direction: column;
+            align-items: stretch;
         }
 
-        .member-name {
-            font-size: clamp(16px, 3.5vw, 18px); /* Slightly smaller on small screens */
+        .member-hero-left {
+            flex-direction: column;
+            text-align: center;
         }
 
-        .nav-buttons {
-            gap: 5px;
+        .member-hero-actions {
+            flex-direction: row;
+            min-width: 0;
+            width: 100%;
         }
 
-        .nav-btn {
-            font-size: 11px;
-            padding: 5px 8px;
+        .action-btn {
+            flex: 1;
         }
 
-        .details-table {
+        .member-status {
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .member-profile-page {
+            padding: 14px 10px 28px;
+        }
+
+        .member-topbar {
+            gap: 8px;
+        }
+
+        .back-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+        }
+
+        .member-page-title {
+            font-size: 18px;
+        }
+
+        .member-hero-card,
+        .details-card,
+        .documents-card {
+            border-radius: 18px;
+        }
+
+        .member-hero-card {
+            padding: 18px 16px;
+        }
+
+        .profile-picture {
+            width: 96px;
+            height: 96px;
+        }
+
+        .member-full-name {
+            font-size: 22px;
+        }
+
+        .member-subtitle {
+            font-size: 13px;
+        }
+
+        .member-hero-actions {
+            flex-direction: column;
+        }
+
+        .details-card,
+        .documents-card {
+            padding: 16px;
+        }
+
+        .details-table,
+        .details-table tbody,
+        .details-table tr,
+        .details-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .details-table tbody tr {
+            padding: 10px 0;
+        }
+
+        .field-name {
+            padding: 0 0 6px;
+            width: 100%;
+            white-space: normal;
+        }
+
+        .field-value {
+            padding: 0;
+            width: 100%;
+        }
+
+        .documents-container {
+            flex-direction: column;
+        }
+
+        .document-button {
             width: 100%;
         }
     }
 </style>
 
-<!-- Preload Script for Profile Picture -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const picEl = document.getElementById('member-passport-{{ church_member.pk }}');
@@ -342,7 +545,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const hiddenImage = new Image();
         hiddenImage.src = passportUrl;
         hiddenImage.onload = function() {
-            // Once loaded, set <img> src and show it
             picEl.src = passportUrl;
             picEl.style.display = 'block';
         };

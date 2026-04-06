@@ -1,0 +1,211 @@
+{% extends 'evangelist_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root{
+    --card:#fff; --text:#0f172a; --muted:rgba(15,23,42,.62);
+    --line:rgba(15,23,42,.12); --primary:#0d6efd; --shadow:0 12px 28px rgba(15,23,42,.10);
+  }
+  [data-theme="dark"]{
+    --card:rgba(255,255,255,.06);
+    --text:rgba(255,255,255,.92);
+    --muted:rgba(255,255,255,.62);
+    --line:rgba(255,255,255,.12);
+    --shadow:0 18px 44px rgba(0,0,0,.35);
+  }
+  .ev-wrap{max-width:1000px;margin:0 auto;padding:16px;color:var(--text)}
+  .ev-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+  .ev-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ev-title{flex:1;min-width:220px}
+  .ev-title h2{margin:0;font-size:18px;font-weight:950;color:var(--primary)}
+  .ev-title p{margin:2px 0 0;font-weight:800;color:var(--muted)}
+  .ev-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btn-pill{
+    border:0;border-radius:999px;padding:10px 14px;font-weight:900;cursor:pointer;
+    color:#fff;background:linear-gradient(135deg,#0d6efd,#0b5ed7);
+  }
+  .btn-pill.alt{background:linear-gradient(135deg,#22c55e,#16a34a)}
+  .btn-pill.gray{background:linear-gradient(135deg,#64748b,#475569)}
+  .ev-grid{margin-top:14px;display:grid;grid-template-columns:320px 1fr;gap:14px}
+  .avatar{display:grid;place-items:center;gap:10px}
+  .avatar img{width:140px;height:140px;border-radius:999px;object-fit:cover;cursor:pointer;
+    border:2px solid rgba(255,255,255,.55);background:rgba(148,163,184,.10);
+    box-shadow:0 10px 22px rgba(0,0,0,.18);}
+  [data-theme="dark"] .avatar img{border-color:rgba(255,255,255,.16)}
+  .muted{color:var(--muted);font-weight:800}
+  .sec-title{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:950}
+  .line{height:1px;flex:1;background:var(--line)}
+  table{width:100%;border-collapse:collapse}
+  tr{border-bottom:1px solid var(--line)}
+  td{padding:10px 6px;vertical-align:top}
+  .k{width:45%;font-weight:950;color:var(--primary)}
+  .v{width:55%;font-weight:900;text-align:right;word-break:break-word}
+  .docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .doc{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+    padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(148,163,184,.06);
+    text-decoration:none;color:var(--text)}
+  .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(13,110,253,.14);border:1px solid rgba(13,110,253,.22)}
+  .doc-name{font-weight:950;font-size:13px}
+  .doc-sub{font-weight:800;font-size:12px;color:var(--muted);margin-top:2px}
+  .open{font-weight:950;color:var(--muted)}
+  .full{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;align-items:center;justify-content:center;padding:16px}
+  .full img{max-width:92vw;max-height:92vh;object-fit:contain;border-radius:14px}
+  .close{position:absolute;top:18px;right:22px;color:#fff;font-size:36px;cursor:pointer;font-weight:900}
+  @media(max-width:900px){.ev-grid{grid-template-columns:1fr}.docs{grid-template-columns:1fr}.v{text-align:left}}
+</style>
+
+<div class="ev-wrap">
+
+  <!-- TOP CARD: Upload -->
+  <div class="ev-card">
+    <div class="ev-top">
+      <div class="ev-title">
+        <h2>🖼️ Provide Your Profile Picture</h2>
+        <p>This picture will represent your identity.</p>
+      </div>
+
+      <form id="passportForm" method="post" enctype="multipart/form-data" style="margin:0">
+        {% csrf_token %}
+        <input id="passportInput" type="file" name="passport" accept="image/*" hidden>
+        <input id="passportInputCamera" type="file" name="passport" accept="image/*" capture="environment" hidden>
+
+        <div class="ev-actions">
+          <button type="button" class="btn-pill alt" onclick="document.getElementById('passportInputCamera').click()">
+            camera_alt &nbsp; Take Picture
+          </button>
+
+          <button type="button" class="btn-pill" onclick="document.getElementById('passportInput').click()">
+            upload_file &nbsp; Upload from Files
+          </button>
+
+          <button type="submit" class="btn-pill gray">
+            cloud_upload &nbsp; Upload Picture
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="ev-grid">
+
+    <!-- LEFT: Avatar + Certificates -->
+    <div class="ev-card">
+      <div class="avatar">
+        {% if passport_url %}
+          <img src="{{ passport_url }}" alt="Passport" onclick="openFullScreen('{{ passport_url }}')">
+        {% else %}
+          <img src="{% static 'images/user.png' %}" alt="Default" onclick="openFullScreen('{% static 'images/user.png' %}')">
+        {% endif %}
+        <div class="muted">Tap photo to view full screen</div>
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="sec-title">📜 Certificates <span class="line"></span></div>
+
+        <div class="docs">
+          {% for label, value in certificates.items %}
+            {% if value %}
+              <a class="doc" href="{{ value }}" target="_blank" rel="noopener">
+                <div class="ico">📄</div>
+                <div>
+                  <div class="doc-name">{{ label }}</div>
+                  <div class="doc-sub">Open</div>
+                </div>
+                <div class="open">↗</div>
+              </a>
+            {% else %}
+              <div class="doc" style="opacity:.65;pointer-events:none">
+                <div class="ico">❌</div>
+                <div>
+                  <div class="doc-name">{{ label }}</div>
+                  <div class="doc-sub">Not available</div>
+                </div>
+                <div class="open">—</div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Details -->
+    <div class="ev-card">
+      <div class="sec-title">📱 Account Information <span class="line"></span></div>
+      <table>
+        <tbody>
+          {% for label, value in account_details.items %}
+          <tr>
+            <td class="k">{{ label }}</td>
+            <td class="v">{{ value|safe }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div style="height:12px"></div>
+
+      <div class="sec-title">🙋‍♂️ Membership Details <span class="line"></span></div>
+      <table>
+        <tbody>
+          {% for label, value in membership_details.items %}
+          <tr>
+            <td class="k">{{ label }}</td>
+            <td class="v">{{ value|safe }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div style="height:12px"></div>
+
+      <div class="sec-title">🎯 Leadership Details <span class="line"></span></div>
+      <table>
+        <tbody>
+          {% for label, value in leadership_details.items %}
+          <tr>
+            <td class="k">{{ label }}</td>
+            <td class="v">{{ value|safe }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- FULLSCREEN -->
+<div id="fullScreenBox" class="full" onclick="closeFullScreen(event)">
+  <div class="close" onclick="closeFullScreen(event)">✖</div>
+  <img id="fullScreenImg" src="" alt="Full">
+</div>
+
+<script>
+  // auto-submit when file chosen (hata bila kubonyeza "Upload Picture")
+  const form = document.getElementById("passportForm");
+  const input1 = document.getElementById("passportInput");
+  const input2 = document.getElementById("passportInputCamera");
+
+  function autoSubmit(e){
+    if (e.target.files && e.target.files.length){
+      form.submit();
+    }
+  }
+  input1.addEventListener("change", autoSubmit);
+  input2.addEventListener("change", autoSubmit);
+
+  function openFullScreen(src){
+    document.getElementById("fullScreenImg").src = src;
+    document.getElementById("fullScreenBox").style.display = "flex";
+  }
+  function closeFullScreen(e){
+    if (e) e.stopPropagation();
+    document.getElementById("fullScreenBox").style.display = "none";
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.getElementById("fullScreenBox").style.display = "none";
+  });
+</script>
+{% endblock %}

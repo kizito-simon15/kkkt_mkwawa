@@ -3880,7 +3880,7 @@ def secretary_delete_notification(request, delete_type, identifier):
 
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from accounts.decorators import admin_required
+from church_management_system.accounts.decorators import admin_required
 
 @login_required
 @parish_council_secretary_required

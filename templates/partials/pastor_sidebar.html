@@ -1,183 +1,298 @@
 {% load static %}
 
-<!-- Sidebar -->
-<div class="sidebar" id="sidebar" style="
-    position: fixed;
-    /* Offset from the top so the close icon is visible (e.g., 60px) */
-    top: 60px; 
-    left: -200px; /* Hidden initially */
-    width: 200px;
-    /* Fit the remaining viewport height */
-    max-height: calc(100vh - 60px);
-    overflow: auto; /* Allow vertical scrolling if needed */
-    z-index: 2000;  /* Ensure it's above other elements */
-    display: none;  /* Hidden initially */
-    flex-direction: column;
-    align-items: center;
-    background-color: var(--sidebar-background);
-    animation: none; /* Will be applied via JS below */
-    transition: left 0.3s ease, display 0.3s ease;
-">
+{# ---- Resolve URLs safely (no crash if name missing) ---- #}
+{% url 'accounts:pastor_dashboard' as HOME_URL_1 %}
+{% url 'pastor_dashboard' as HOME_URL_2 %}
 
-    <!-- Close Icon (❌) -->
-    <div id="closeSidebar" style="
-        position: absolute;
-        top: 8px;  /* Smaller offset inside the sidebar */
-        right: 8px;
-        font-size: 18px; /* Reduced from 22px */
-        cursor: pointer;
-        color: #fff; /* White text/icon color */
-        background-color: blue; /* Red background */
-        width: 32px;  /* Smaller dimension */
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.3);
-        z-index: 2001; /* Above the rest of the sidebar */
-        overflow: hidden;
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    " 
-    onmouseover="this.style.backgroundColor='blue'" 
-    onmouseout="this.style.backgroundColor='blue'">
-        ❌
-    </div>
+{% url 'pastor_details' as DETAILS_URL %}
 
-    <!-- User Profile Picture -->
-    <a href="{% url 'pastor_upload_profile_picture' %}" style="text-decoration: none;">
-        {% if user.profile_picture %}
-            <img
-                src="{{ user.profile_picture.url }}"
-                alt="User Profile Picture"
-                style="
-                    width: 40px;  /* Decreased from 50px */
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--sidebar-icon-border);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-top: 40px; /* Space below close button */
-                    margin-bottom: 15px; /* Reduced from 20px */
-                "
-            />
-        {% else %}
-            <img
-                src="{% static 'images/user.png' %}"
-                alt="Default User Icon"
-                style="
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--sidebar-icon-border);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-top: 40px;
-                    margin-bottom: 15px;
-                "
-            />
-        {% endif %}
-    </a>
+{% url 'pastor_members_home' as MEMBERS_URL %}
+{% url 'pastor_leaders_home' as LEADERS_URL %}
 
-    <!-- Reusable .sidebar-button style -->
-    <style>
-        .sidebar-button {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            /* Decreased spacing & size for smaller screens */
-            gap: 6px;            /* from 8px */
-            width: 80%;
-            padding: 6px 10px;   /* from 8px 12px */
-            margin-bottom: 8px;  /* from 10px */
-            font-size: 12px;     /* from 14px */
-            text-decoration: none;
-            color: white;
-            border-radius: 12px; /* from 16px */
-            box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-            transition: background-color 0.3s ease, transform 0.3s ease;
-        }
-        .sidebar-button:hover {
-            transform: scale(1.03);
-        }
-    </style>
+{% url 'all_reports' as REPORTS_URL %}
 
-    <!-- Home Button (🏠) -->
-    <a href="{% url 'pastor_dashboard' %}" class="sidebar-button" style="background-color: #007bff;"
-       onmouseover="this.style.backgroundColor='#0056b3'"
-       onmouseout="this.style.backgroundColor='#007bff'">
-        <span style="font-size: 16px;">🏠</span>
-        <span>Home</span>
-    </a>
+{% url 'pastor_upload_profile_picture' as PROFILE_URL %}
+{% url 'logout' as LOGOUT_URL %}
 
-    <!-- Details Button (ℹ️) -->
-    <a href="{% url 'pastor_details' %}" class="sidebar-button" style="background-color: #28a745;"
-       onmouseover="this.style.backgroundColor='#1c7430'"
-       onmouseout="this.style.backgroundColor='#28a745'">
-        <span style="font-size: 16px;">ℹ️</span>
-        <span>Details</span>
-    </a>
+{% with urlname=request.resolver_match.url_name %}
 
-    <a href="{% url 'pastor_members_home' %}" class="sidebar-button" style="background-color: #17a2b8;"
-       onmouseover="this.style.backgroundColor='#117a8b'"
-       onmouseout="this.style.backgroundColor='#17a2b8'">
-        <span style="font-size: 16px;">👥</span>
-        <span>Members</span>
-    </a>
-
-    <a href="{% url 'pastor_leaders_home' %}" class="sidebar-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">🧑‍💼</span>
-        <span>Leaders</span>
-    </a>
-
-    <a href="{% url 'all_reports' %}" class="sidebar-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">📝</span>
-        <span>Report</span>
-    </a>
+<!-- Sidebar Brand -->
+<div class="acc-side-brand">
+  <div class="acc-side-badge">
+    <img src="{% static 'images/church.png' %}" alt="Logo">
+  </div>
+  <div class="acc-side-title">
+    <div class="t1">KKKT MKWAWA</div>
+    <div class="t2">Pastor Console</div>
+  </div>
 </div>
-<script>
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle'); // Must exist somewhere (e.g. topbar)
-    const closeSidebar = document.getElementById('closeSidebar');
-    let sidebarVisible = false;
 
-    const toggleSidebar = () => {
-        sidebarVisible = !sidebarVisible;
-        if (sidebarVisible) {
-            // Show sidebar
-            sidebar.style.display = 'flex';
-            sidebar.style.animation = 'slideIn 0.5s ease forwards';
-            setTimeout(() => {
-                sidebar.style.left = '0';
-            }, 10);
-        } else {
-            // Hide sidebar
-            sidebar.style.left = '-200px';
-            sidebar.style.animation = 'slideOut 0.5s ease forwards';
-            setTimeout(() => {
-                sidebar.style.display = 'none';
-            }, 300);
-        }
-    };
+<!-- Profile row (optional but modern) -->
+<a class="pt-prof" href="{{ PROFILE_URL|default:'#' }}">
+  <span class="pt-prof-ava">
+    {% if user.profile_picture %}
+      <img src="{{ user.profile_picture.url }}" alt="Profile">
+    {% else %}
+      <img src="{% static 'images/user.png' %}" alt="Profile">
+    {% endif %}
+  </span>
+  <span class="pt-prof-txt">
+    <span class="pt-prof-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+    <span class="pt-prof-role">PASTOR</span>
+  </span>
+</a>
 
-    sidebarToggle.addEventListener('click', toggleSidebar);
-    closeSidebar.addEventListener('click', toggleSidebar);
+<!-- GROUP 1 -->
+<div class="acc-group">
+  <div class="acc-group-title">
+    <span>OVERVIEW</span>
+    <i class="bi bi-chevron-down"></i>
+  </div>
 
-    // Keyframe animations
-    const style = document.createElement('style');
-    style.innerHTML = `
-        @keyframes slideIn {
-            from { left: -200px; opacity: 0; }
-            to { left: 0; opacity: 1; }
-        }
-        @keyframes slideOut {
-            from { left: 0; opacity: 1; }
-            to { left: -200px; opacity: 0; }
-        }
-    `;
-    document.head.appendChild(style);
-</script>
+  <div class="acc-group-card">
+    <nav class="acc-nav">
+      <a class="acc-link{% if urlname == 'pastor_dashboard' %} active{% endif %}"
+         href="{{ HOME_URL_1|default:HOME_URL_2|default:'#' }}">
+        <span class="acc-ico ic-home"><i class="bi bi-house-door"></i></span>
+        <span class="acc-txt">Home</span>
+      </a>
+
+      <a class="acc-link{% if urlname == 'pastor_details' %} active{% endif %}"
+         href="{{ DETAILS_URL|default:'#' }}">
+        <span class="acc-ico ic-details"><i class="bi bi-card-text"></i></span>
+        <span class="acc-txt">Details</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<!-- GROUP 2 -->
+<div class="acc-group">
+  <div class="acc-group-title">
+    <span>PEOPLE</span>
+    <i class="bi bi-chevron-down"></i>
+  </div>
+
+  <div class="acc-group-card">
+    <nav class="acc-nav">
+      <a class="acc-link{% if urlname == 'pastor_members_home' %} active{% endif %}"
+         href="{{ MEMBERS_URL|default:'#' }}">
+        <span class="acc-ico ic-members"><i class="bi bi-people"></i></span>
+        <span class="acc-txt">Members</span>
+      </a>
+
+      <a class="acc-link{% if urlname == 'pastor_leaders_home' %} active{% endif %}"
+         href="{{ LEADERS_URL|default:'#' }}">
+        <span class="acc-ico ic-leaders"><i class="bi bi-person-badge"></i></span>
+        <span class="acc-txt">Leaders</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<!-- GROUP 3 -->
+<div class="acc-group acc-group-last">
+  <div class="acc-group-title">
+    <span>REPORTS</span>
+    <i class="bi bi-chevron-down"></i>
+  </div>
+
+  <div class="acc-group-card">
+    <nav class="acc-nav">
+      <a class="acc-link{% if urlname == 'all_reports' %} active{% endif %}"
+         href="{{ REPORTS_URL|default:'#' }}">
+        <span class="acc-ico ic-report"><i class="bi bi-journal-text"></i></span>
+        <span class="acc-txt">Report</span>
+      </a>
+
+      <a class="acc-link acc-logout" href="{{ LOGOUT_URL|default:'#' }}">
+        <span class="acc-ico ic-logout"><i class="bi bi-box-arrow-right"></i></span>
+        <span class="acc-txt">Logout</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<style>
+  /* =========================
+     Match accountant sidebar look
+     ========================= */
+
+  /* Brand */
+  .acc-side-brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 10px 14px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  .acc-side-badge{
+    width:38px;height:38px;border-radius:12px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;flex:0 0 auto;
+  }
+  .acc-side-badge img{ width:28px; height:28px; object-fit:contain; }
+  .acc-side-title{ line-height:1.1; }
+  .acc-side-title .t1{
+    font-weight: 900;
+    font-size: 11.5px;
+    color: rgba(255,255,255,.95);
+    letter-spacing: .7px;
+  }
+  .acc-side-title .t2{
+    font-size: 10.5px;
+    color: rgba(255,255,255,.65);
+  }
+
+  /* Profile row */
+  .pt-prof{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 10px 12px;
+    margin: 0 6px 8px;
+    text-decoration:none;
+    border-radius: 16px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  .pt-prof:hover{ background: rgba(255,255,255,.07); }
+  .pt-prof-ava{
+    width: 40px; height: 40px;
+    border-radius: 14px;
+    overflow:hidden;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.08);
+    flex: 0 0 auto;
+  }
+  .pt-prof-ava img{ width:100%; height:100%; object-fit:cover; }
+  .pt-prof-txt{ display:flex; flex-direction:column; line-height:1.05; min-width:0; }
+  .pt-prof-name{
+    color: rgba(255,255,255,.92);
+    font-weight: 900;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+  .pt-prof-role{
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .16em;
+    color: rgba(255,255,255,.62);
+  }
+
+  /* Groups */
+  .acc-group{ margin-top: 10px; padding: 0 6px; }
+  .acc-group-title{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 8px;
+    color: rgba(255,255,255,.60);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .acc-group-title i{ opacity:.8; }
+
+  .acc-group-card{
+    position: relative;
+    border-radius: 16px;
+    padding: 8px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+  }
+  .acc-group-card::before{
+    content:"";
+    position:absolute;
+    left: 8px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(59,130,246,.85), rgba(34,211,238,.55));
+    opacity: .65;
+  }
+
+  .acc-nav{
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    padding-left: 10px;
+  }
+
+  .acc-link{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 10px;
+    border-radius: 14px;
+    text-decoration:none;
+    color: rgba(255,255,255,.86);
+    border: 1px solid transparent;
+    background: transparent;
+    transition: .12s ease;
+  }
+  .acc-link:hover{
+    background: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.10);
+    transform: translateY(-1px);
+  }
+  .acc-link.active{
+    background: rgba(59,130,246,.14);
+    border-color: rgba(59,130,246,.25);
+    box-shadow: 0 0 0 3px rgba(59,130,246,.10);
+  }
+  .acc-txt{ font-weight: 700; font-size: 13px; }
+
+  .acc-ico{
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.10);
+  }
+  .acc-ico i{ font-size: 14px; }
+
+  /* Icon colors */
+  .ic-home{ background: rgba(96,165,250,.18); border-color: rgba(96,165,250,.25); }
+  .ic-home i{ color:#60a5fa; }
+
+  .ic-details{ background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.22); }
+  .ic-details i{ color:#34d399; }
+
+  .ic-members{ background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.22); }
+  .ic-members i{ color:#38bdf8; }
+
+  .ic-leaders{ background: rgba(167,139,250,.16); border-color: rgba(167,139,250,.22); }
+  .ic-leaders i{ color:#a78bfa; }
+
+  .ic-report{ background: rgba(251,191,36,.16); border-color: rgba(251,191,36,.22); }
+  .ic-report i{ color:#fbbf24; }
+
+  .ic-logout{ background: rgba(251,113,133,.14); border-color: rgba(251,113,133,.22); }
+  .ic-logout i{ color:#fb7185; }
+
+  .acc-link.acc-logout{
+    border: 1px solid rgba(244,63,94,.22);
+  }
+  .acc-link.acc-logout:hover{
+    border-color: rgba(244,63,94,.38);
+    background: rgba(244,63,94,.06);
+  }
+</style>
+
+{% endwith %}

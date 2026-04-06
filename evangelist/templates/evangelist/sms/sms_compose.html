@@ -1,0 +1,310 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Compose SMS{% endblock %}
+
+{% block content %}
+<div class="sms-page">
+  <div class="sms-wrap">
+
+    <section class="sms-hero sms-hero-small">
+      <div class="sms-hero-left">
+        <span class="sms-badge">
+          <i class="bi bi-pencil-square"></i>
+          COMPOSE SMS
+        </span>
+        <h1>Send SMS</h1>
+        <p>Tuma ujumbe kwa washirika wa mtaa wako: <strong>{{ street_name }}</strong></p>
+      </div>
+
+      <div class="sms-hero-right">
+        <div class="sms-hero-icon">
+          <i class="bi bi-send-fill"></i>
+        </div>
+      </div>
+    </section>
+
+    <form method="post" class="sms-form-card">
+      {% csrf_token %}
+
+      <div class="sms-form-group">
+        <label>Choose Recipients</label>
+        <div class="sms-recipient-box">
+          {% for member in members %}
+            <label class="sms-recipient-item">
+              <input type="checkbox" name="recipients" value="{{ member.id }}">
+              <span class="sms-recipient-text">
+                <strong>{{ member.full_name }}</strong>
+                <small>{{ member.phone_number }}</small>
+              </span>
+            </label>
+          {% empty %}
+            <div class="sms-empty-box">No members found for your street.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sms-form-group">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="7" placeholder="Andika ujumbe hapa..."></textarea>
+      </div>
+
+      <div class="sms-form-actions">
+        <a href="{% url 'evangelist_sms_home' %}" class="sms-btn sms-btn-light">Back</a>
+        <button type="submit" class="sms-btn sms-btn-primary">
+          <i class="bi bi-send-fill"></i>
+          Send SMS
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<style>
+  .sms-page{
+    background:#f4f7fb;
+    min-height:100%;
+    padding:18px 0 26px;
+  }
+
+  .sms-wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 16px;
+    display:grid;
+    gap:16px;
+  }
+
+  .sms-hero{
+    display:grid;
+    grid-template-columns:1.5fr .7fr;
+    gap:16px;
+    align-items:center;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:24px;
+    padding:22px;
+    box-shadow:0 12px 28px rgba(15,23,42,.08);
+  }
+
+  .sms-hero-small h1{
+    font-size:clamp(22px,3vw,34px);
+    margin:12px 0 6px;
+    color:#0f172a;
+    font-weight:950;
+  }
+
+  .sms-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:900;
+  }
+
+  .sms-hero p{
+    margin:0;
+    color:#64748b;
+    line-height:1.7;
+  }
+
+  .sms-hero-right{
+    display:flex;
+    justify-content:center;
+  }
+
+  .sms-hero-icon{
+    width:96px;
+    height:96px;
+    border-radius:24px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 16px 30px rgba(37,99,235,.24);
+  }
+
+  .sms-hero-icon i{
+    font-size:2.5rem;
+  }
+
+  .sms-form-card{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:24px;
+    padding:20px;
+    box-shadow:0 12px 28px rgba(15,23,42,.08);
+    display:grid;
+    gap:18px;
+  }
+
+  .sms-form-group label{
+    display:block;
+    margin-bottom:8px;
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .sms-recipient-box{
+    max-height:320px;
+    overflow:auto;
+    border:1px solid #e2e8f0;
+    border-radius:18px;
+    padding:12px;
+    display:grid;
+    gap:10px;
+    background:#f8fafc;
+  }
+
+  .sms-recipient-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    cursor:pointer;
+  }
+
+  .sms-recipient-item input{
+    width:18px;
+    height:18px;
+    accent-color:#2563eb;
+    flex:0 0 auto;
+  }
+
+  .sms-recipient-text{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .sms-recipient-text strong{
+    font-size:14px;
+    color:#0f172a;
+  }
+
+  .sms-recipient-text small{
+    color:#64748b;
+    font-size:12px;
+  }
+
+  .sms-empty-box{
+    padding:14px;
+    text-align:center;
+    color:#64748b;
+    background:#fff;
+    border-radius:14px;
+    border:1px dashed #cbd5e1;
+  }
+
+  textarea{
+    width:100%;
+    border:1px solid #cbd5e1;
+    border-radius:18px;
+    padding:14px 16px;
+    font-size:15px;
+    color:#0f172a;
+    outline:none;
+    resize:vertical;
+    min-height:180px;
+    background:#fff;
+  }
+
+  textarea:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  .sms-form-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .sms-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:none;
+    border-radius:14px;
+    padding:12px 16px;
+    font-size:14px;
+    font-weight:900;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  .sms-btn-primary{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    box-shadow:0 12px 22px rgba(37,99,235,.20);
+  }
+
+  .sms-btn-primary:hover{
+    transform:translateY(-1px);
+  }
+
+  .sms-btn-light{
+    background:#f8fafc;
+    border:1px solid #cbd5e1;
+    color:#0f172a;
+  }
+
+  .sms-btn-light:hover{
+    background:#eef2ff;
+    text-decoration:none;
+    color:#0f172a;
+  }
+
+  @media (max-width: 900px){
+    .sms-hero{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .sms-page{
+      padding:12px 0 20px;
+    }
+
+    .sms-wrap{
+      padding:0 10px;
+    }
+
+    .sms-hero,
+    .sms-form-card{
+      padding:16px 14px;
+      border-radius:20px;
+    }
+
+    .sms-form-actions{
+      justify-content:stretch;
+      flex-direction:column;
+    }
+
+    .sms-btn{
+      width:100%;
+      justify-content:center;
+    }
+
+    .sms-hero-icon{
+      width:82px;
+      height:82px;
+      border-radius:20px;
+    }
+  }
+</style>
+{% endblock %}

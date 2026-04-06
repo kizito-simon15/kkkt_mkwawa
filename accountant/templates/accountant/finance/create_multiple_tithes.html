@@ -1,196 +1,364 @@
 {% extends 'accountant_base.html' %}
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>➕ Create Multiple Tithes</title>
-    <style>
-        /* ✅ Scoped Styles Only for Tithe Form */
-        .tithe-form-wrapper {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            padding: 20px;
-            margin: 0;
-            text-align: center;
-        }
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-        .tithe-form-wrapper h2 {
-            font-size: 26px;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
 
-        .tithe-form-wrapper .form-container {
-            max-width: 400px;
-            margin: auto;
-        }
+    --green:#16a34a;
+    --green-2:#22c55e;
 
-        /* ✅ iPhone-like Fields (Scoped) */
-        .tithe-form-wrapper input[type="text"],
-        .tithe-form-wrapper input[type="number"],
-        .tithe-form-wrapper input[type="date"],
-        .tithe-form-wrapper select,
-        .tithe-form-wrapper textarea {
-            width: 100%;
-            padding: 15px;
-            border: 1px solid #ccc;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            font-size: 16px;
-            box-sizing: border-box;
-            outline: none;
-            transition: border 0.3s ease;
-        }
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
 
-        /* Focus Effect */
-        .tithe-form-wrapper input:focus,
-        .tithe-form-wrapper select:focus,
-        .tithe-form-wrapper textarea:focus {
-            border: 1.5px solid #007bff;
-        }
+  /* wrapper like other modern pages */
+  .tm-wrap{
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+  }
 
-        /* Buttons */
-        .tithe-form-wrapper .btn-submit,
-        .tithe-form-wrapper .btn-add-more {
-            width: 100%;
-            background: linear-gradient(130deg, #007bff, #0056b3);
-            color: white;
-            font-size: 18px;
-            padding: 12px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin-bottom: 10px;
-        }
+  /* hero */
+  .tm-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px 18px;
+    color: #fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tm-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: .2px;
+  }
+  .tm-hero .sub{
+    margin: 4px 0 0;
+    font-size: 12px;
+    opacity: .92;
+    font-weight: 700;
+  }
 
-        .tithe-form-wrapper .btn-submit:hover,
-        .tithe-form-wrapper .btn-add-more:hover {
-            transform: scale(1.05);
-        }
+  /* card */
+  .tm-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+  .tm-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+    pointer-events:none;
+  }
+  .tm-inner{ padding: 16px; }
 
-        .tithe-form-wrapper .success-message {
-            color: green;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+  /* messages */
+  .tm-msg{
+    border: 1px solid rgba(34,197,94,.20);
+    background: rgba(34,197,94,.10);
+    color:#166534;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-weight: 900;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
 
-        .tithe-form-wrapper .formset-form {
-            margin-bottom: 20px;
-        }
+  /* form container */
+  .tm-form{
+    display:flex;
+    flex-direction:column;
+    gap: 12px;
+  }
 
-        /* Search Field Style */
-        .tithe-form-wrapper .filter-container {
-            margin-bottom: 15px;
-        }
+  /* each formset block */
+  .tm-formset{
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 16px;
+    background: #fbfdff;
+    padding: 12px;
+    position: relative;
+  }
+  .tm-formset::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    border-radius: 16px 0 0 16px;
+    background: linear-gradient(180deg, rgba(37,99,235,.18) 0%, rgba(96,165,250,.18) 100%);
+  }
+  .tm-formset .tm-formset-inner{
+    padding-left: 10px;
+  }
 
-        .tithe-form-wrapper .filter-input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #aaa;
-            border-radius: 10px;
-            font-size: 16px;
-        }
-    </style>
+  /* filter input */
+  .tm-filter{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom: 10px;
+  }
+  .tm-filter label{
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--mut);
+  }
+  .tm-filter input{
+    width:100%;
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 0 12px;
+    font-weight: 800;
+    color: var(--ink);
+    outline:none;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .tm-filter input:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
 
-    <script>
-        function addForm() {
-            const formContainer = document.getElementById('form-container');
-            const totalForms = document.getElementById('id_form-TOTAL_FORMS');
-            const currentFormCount = parseInt(totalForms.value);
-            const newFormIndex = currentFormCount;
+  /* style fields coming from form.as_p */
+  .tm-formset p{
+    margin: 0 0 10px 0;
+    text-align: left;
+  }
+  .tm-formset label{
+    display:block;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--mut);
+    margin-bottom: 6px;
+  }
+  .tm-formset input[type="text"],
+  .tm-formset input[type="number"],
+  .tm-formset input[type="date"],
+  .tm-formset select,
+  .tm-formset textarea{
+    width: 100%;
+    min-height: 42px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 10px 12px;
+    font-weight: 800;
+    color: var(--ink);
+    outline:none;
+    box-sizing: border-box;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .tm-formset textarea{ min-height: 90px; resize: vertical; }
+  .tm-formset input:focus,
+  .tm-formset select:focus,
+  .tm-formset textarea:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+  .tm-formset ul.errorlist{
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: #dc2626;
+    font-weight: 800;
+    font-size: 13px;
+  }
 
-            const newForm = document.querySelector('.formset-form').cloneNode(true);
-            newForm.setAttribute('data-index', newFormIndex);
+  /* actions */
+  .tm-actions{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content:flex-end;
+    margin-top: 6px;
+  }
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    background: var(--blue);
+    color:#fff;
+    padding: 11px 16px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease, box-shadow .12s ease, opacity .12s ease;
+    box-shadow: 0 10px 22px rgba(37,99,235,.22);
+    cursor:pointer;
+    min-width: 180px;
+  }
+  .btn-blue:hover{
+    background: var(--blue-2);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
 
-            // Update form field names and IDs
-            newForm.innerHTML = newForm.innerHTML.replace(/form-(\d+)/g, `form-${newFormIndex}`);
+  .btn-green{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-2) 100%);
+    color:#fff;
+    padding: 11px 16px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, opacity .12s ease;
+    box-shadow: 0 10px 22px rgba(34,197,94,.22);
+    cursor:pointer;
+    min-width: 180px;
+  }
+  .btn-green:hover{
+    transform: translateY(-1px);
+    opacity: .98;
+    color:#fff;
+    text-decoration:none;
+  }
 
-            // Clear input fields in the cloned form
-            newForm.querySelectorAll('input, select, textarea').forEach(input => {
-                if (input.type !== 'hidden') {
-                    input.value = '';
-                }
-            });
+  @media (max-width: 640px){
+    .btn-blue, .btn-green{ width: 100%; min-width: unset; }
+    .tm-actions{ justify-content: stretch; }
+    .tm-inner{ padding: 14px; }
+  }
+</style>
 
-            // Update the filter input's data-index
-            const filterInput = newForm.querySelector('.filter-input');
-            filterInput.setAttribute('data-index', newFormIndex);
-            filterInput.addEventListener('keyup', function () {
-                filterMembers(this);
-            });
+<script>
+  function addForm() {
+      const formContainer = document.getElementById('form-container');
+      const totalForms = document.getElementById('id_form-TOTAL_FORMS');
+      const currentFormCount = parseInt(totalForms.value);
+      const newFormIndex = currentFormCount;
 
-            // Update the member select's ID for unique identification
-            const memberSelect = newForm.querySelector('select[name^="form-"][name$="-member"]');
-            memberSelect.id = `member-select-${newFormIndex}`;
+      const newForm = document.querySelector('.formset-form').cloneNode(true);
+      newForm.setAttribute('data-index', newFormIndex);
 
-            formContainer.appendChild(newForm);
-            totalForms.value = newFormIndex + 1;
-        }
+      // Update form field names and IDs
+      newForm.innerHTML = newForm.innerHTML.replace(/form-(\d+)/g, `form-${newFormIndex}`);
 
-        function filterMembers(input) {
-            const index = input.getAttribute('data-index');
-            const filterValue = input.value.toLowerCase();
-            const memberSelect = document.querySelector(`#member-select-${index}`);
+      // Clear input fields in the cloned form
+      newForm.querySelectorAll('input, select, textarea').forEach(input => {
+          if (input.type !== 'hidden') {
+              input.value = '';
+          }
+      });
 
-            if (memberSelect) {
-                const options = memberSelect.options;
-                for (let i = 0; i < options.length; i++) {
-                    const optionText = options[i].text.toLowerCase();
-                    options[i].style.display = optionText.includes(filterValue) ? 'block' : 'none';
-                }
-            }
-        }
-    </script>
-</head>
-<body>
+      // Update the filter input's data-index
+      const filterInput = newForm.querySelector('.filter-input');
+      filterInput.setAttribute('data-index', newFormIndex);
+      filterInput.addEventListener('keyup', function () {
+          filterMembers(this);
+      });
 
-    <div class="tithe-form-wrapper">
-        <h2>➕ Create Multiple Tithes</h2>
+      // Update the member select's ID for unique identification
+      const memberSelect = newForm.querySelector('select[name^="form-"][name$="-member"]');
+      memberSelect.id = `member-select-${newFormIndex}`;
 
-        {% if messages %}
-            {% for message in messages %}
-                <p class="success-message">{{ message }}</p>
-            {% endfor %}
-        {% endif %}
+      formContainer.appendChild(newForm);
+      totalForms.value = newFormIndex + 1;
+  }
 
-        <div class="form-container">
-            <form method="POST">
-                {% csrf_token %}
-                {{ formset.management_form }}
+  function filterMembers(input) {
+      const index = input.getAttribute('data-index');
+      const filterValue = input.value.toLowerCase();
+      const memberSelect = document.querySelector(`#member-select-${index}`);
 
-                <div id="form-container">
-                    {% for form in formset %}
-                        <div class="formset-form" data-index="{{ forloop.counter0 }}">
-                            <!-- Filter Input for Each Form -->
-                            <div class="filter-container">
-                                <input type="text" class="filter-input" placeholder="🔍 Filter Church Member..."
-                                       data-index="{{ forloop.counter0 }}" onkeyup="filterMembers(this)">
-                            </div>
+      if (memberSelect) {
+          const options = memberSelect.options;
+          for (let i = 0; i < options.length; i++) {
+              const optionText = options[i].text.toLowerCase();
+              options[i].style.display = optionText.includes(filterValue) ? 'block' : 'none';
+          }
+      }
+  }
 
-                            <!-- Add unique ID for each member select -->
-                            {{ form.as_p|safe }}
-                            <script>
-                                document.addEventListener('DOMContentLoaded', function () {
-                                    const memberSelect = document.querySelector('select[name="form-{{ forloop.counter0 }}-member"]');
-                                    if (memberSelect) {
-                                        memberSelect.id = `member-select-{{ forloop.counter0 }}`;
-                                    }
-                                });
-                            </script>
-                        </div>
-                    {% endfor %}
+  document.addEventListener('DOMContentLoaded', function(){
+    // make sure existing selects get ids once
+    document.querySelectorAll('select[name^="form-"][name$="-member"]').forEach((sel) => {
+      const m = sel.getAttribute('name').match(/^form-(\d+)-member$/);
+      if(m){ sel.id = `member-select-${m[1]}`; }
+    });
+  });
+</script>
+
+<div class="tm-wrap">
+  <div class="tm-hero">
+    <div>
+      <h2>➕ Create Multiple Tithes</h2>
+      <div class="sub">Fill multiple tithe records quickly, then save once.</div>
+    </div>
+  </div>
+
+  <div class="tm-card">
+    <div class="tm-inner">
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="tm-msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" class="tm-form">
+        {% csrf_token %}
+        {{ formset.management_form }}
+
+        <div id="form-container">
+          {% for form in formset %}
+            <div class="formset-form tm-formset" data-index="{{ forloop.counter0 }}">
+              <div class="tm-formset-inner">
+
+                <!-- Filter Input for Each Form -->
+                <div class="filter-container tm-filter">
+                  <label>🔍 Filter Church Member...</label>
+                  <input type="text"
+                         class="filter-input"
+                         placeholder="🔍 Filter Church Member..."
+                         data-index="{{ forloop.counter0 }}"
+                         onkeyup="filterMembers(this)">
                 </div>
 
-                <button type="button" class="btn-add-more" onclick="addForm()">➕ Add More Forms</button>
-                <button type="submit" class="btn-submit">💾 Save Tithes</button>
-            </form>
-        </div>
-    </div>
+                {{ form.as_p|safe }}
 
-</body>
-</html>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="tm-actions">
+          <button type="button" class="btn-green" onclick="addForm()">➕ Add More Forms</button>
+          <button type="submit" class="btn-blue">💾 Save Tithes</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
 
 {% endblock %}

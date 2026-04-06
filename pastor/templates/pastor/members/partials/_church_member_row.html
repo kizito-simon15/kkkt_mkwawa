@@ -1,164 +1,308 @@
 {% load static %}
 
-<tr class="church-member-row"
+<tr class="church-member-row pmr-row"
     data-name="{{ member.full_name|lower }}"
     data-gender="{{ member.gender }}"
     data-community="{% if member.community %}{{ member.community.name }}{% else %}N/A{% endif %}"
     data-zone="{% if member.community and member.community.zone %}{{ member.community.zone.name }}{% else %}N/A{% endif %}">
 
-    <td>{{ counter }}</td>
-    <td>{{ member.member_id }}</td>
+  <td class="pmr-td pmr-sn">{{ counter }}</td>
 
-    <td>
-        {% if member.status == "Active" %}
-            <span class="status-icon active">✅</span>
-        {% else %}
-            <span class="status-icon inactive">❌</span>
-        {% endif %}
-    </td>
+  <td class="pmr-td pmr-id">
+    <span class="pmr-id-pill">{{ member.member_id }}</span>
+  </td>
 
-    <td>
-        <!-- Link to upload passport remains the same -->
-        <a href="#">
-            <!-- Remove src; use data-passport-url so JS can preload -->
-            <img 
-                 id="member-passport-{{ member.pk }}"
-                 class="profile-pic"
-                 style="display: none;"
-                 alt="Passport"
-                 data-passport-url="{% if member.passport %}{{ member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
-            >
-        </a>
-    </td>
+  <td class="pmr-td pmr-status">
+    {% if member.status == "Active" %}
+      <span class="pmr-status-pill ok" title="Active">✅ Active</span>
+    {% else %}
+      <span class="pmr-status-pill bad" title="Inactive">❌ Inactive</span>
+    {% endif %}
+  </td>
 
-    <td class="member-name">{{ member.full_name }}</td>
-    <td>{{ member.gender }}</td>
-    <td>{{ member.phone_number }}</td>
+  <td class="pmr-td pmr-avatar">
+    <a href="#" class="pmr-avatar-link" title="Passport">
+      <img
+        id="member-passport-{{ member.pk }}"
+        class="profile-pic pmr-avatar-img"
+        alt="Passport"
+        loading="lazy"
+        decoding="async"
+        src="{% static 'images/user.png' %}"
+        data-passport-url="{% if member.passport %}{{ member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+      >
+    </a>
+  </td>
 
-    <td>
-        {% if member.community %}
-            {{ member.community.name }} ({{ member.community.zone.name }})
-        {% else %}
-            N/A
-        {% endif %}
-    </td>
+  <td class="pmr-td pmr-name">
+    <span class="pmr-name-txt">{{ member.full_name }}</span>
+  </td>
 
-    <td>{{ member.date_created }} ({{ member.time_since_created }})</td>
+  <td class="pmr-td pmr-gender">
+    <span class="pmr-gender-pill">{{ member.gender }}</span>
+  </td>
 
-    <td class="action-buttons">
-        <a href="{% url 'pastor_church_member_detail' member.pk %}" class="view-btn">👁️ View</a>
-    </td>
+  <td class="pmr-td pmr-phone">
+    <span class="pmr-phone-txt">{{ member.phone_number|default:"—" }}</span>
+  </td>
+
+  <td class="pmr-td pmr-community">
+    {% if member.community %}
+      <span class="pmr-community-txt">
+        {{ member.community.name }} ({{ member.community.zone.name }})
+      </span>
+    {% else %}
+      <span class="pmr-muted">N/A</span>
+    {% endif %}
+  </td>
+
+  <td class="pmr-td pmr-created">
+    <span class="pmr-created-txt">{{ member.date_created }} ({{ member.time_since_created }})</span>
+  </td>
+
+  <td class="pmr-td pmr-actions">
+    <a href="{% url 'pastor_church_member_detail' member.pk %}" class="pmr-action-pill view-btn">
+      <span class="pmr-action-icon">👁️</span>
+      <span>View</span>
+    </a>
+  </td>
 </tr>
 
-<!-- ✅ Inline Styling for Row -->
+{% if forloop.first %}
 <style>
-    /* 📌 Table Row Actions */
-    .church-member-row {
-        border-bottom: 1px solid #ddd;
+  .pmr-row td{
+    vertical-align: middle;
+    padding: 11px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    background: transparent;
+  }
+
+  .pmr-sn{
+    color: #64748b;
+    font-weight: 900;
+  }
+
+  .pmr-id-pill{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-weight: 900;
+    font-size: 12px;
+    color: #0f172a;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .pmr-status-pill{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 88px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11.5px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .pmr-status-pill.ok{
+    background: #ecfdf3;
+    color: #15803d;
+    border-color: #bbf7d0;
+  }
+
+  .pmr-status-pill.bad{
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+  }
+
+  .pmr-avatar-link{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  .pmr-avatar-img{
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+    background: #fff;
+    box-shadow: 0 8px 16px rgba(15,23,42,.08);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  .pmr-avatar-img:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 12px 18px rgba(15,23,42,.10);
+  }
+
+  .pmr-name-txt{
+    font-weight: 900;
+    letter-spacing: -.01em;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .pmr-gender-pill{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #dbeafe;
+    background: #eff6ff;
+    font-weight: 800;
+    font-size: 11.5px;
+    color: #1d4ed8;
+    white-space: nowrap;
+  }
+
+  .pmr-phone-txt{
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  .pmr-community-txt{
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .pmr-created-txt{
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+    font-size: 12.5px;
+  }
+
+  .pmr-muted{
+    color: #94a3b8;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pmr-action-pill{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+
+  .pmr-action-pill:hover{
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  .pmr-action-pill.view-btn{
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border: 1px solid rgba(37,99,235,.25);
+    box-shadow: 0 8px 16px rgba(37,99,235,.18);
+  }
+
+  .pmr-action-icon{
+    line-height: 1;
+    font-size: 13px;
+  }
+
+  @media (max-width: 768px){
+    .pmr-row td{
+      padding: 9px 10px;
+      font-size: 12.5px;
     }
 
-    .church-member-row td {
-        vertical-align: middle;
-        padding: 10px;
-        font-size: 14px;
+    .pmr-avatar-img{
+      width: 40px;
+      height: 40px;
     }
 
-    .church-member-row .status-icon {
-        font-size: 1.2rem;
+    .pmr-id-pill,
+    .pmr-gender-pill,
+    .pmr-status-pill{
+      font-size: 11px;
+      padding: 5px 9px;
     }
 
-    .status-icon.active {
-        color: green;
+    .pmr-status-pill{
+      min-width: 78px;
     }
 
-    .status-icon.inactive {
-        color: red;
+    .pmr-action-pill{
+      padding: 7px 10px;
+      font-size: 11.5px;
+      gap: 6px;
     }
 
-    .profile-pic {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        object-fit: cover;
+    .pmr-created-txt{
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .pmr-row td{
+      padding: 8px 9px;
+      font-size: 12px;
     }
 
-    .member-name {
-        font-weight: bold;
-        white-space: nowrap;
+    .pmr-avatar-img{
+      width: 36px;
+      height: 36px;
     }
 
-    /* 🏹 Action Buttons */
-    .action-buttons a {
-        display: inline-block;
-        text-align: center;
-        margin-right: 5px;
-        font-size: 14px;
-        padding: 6px 10px;
-        border-radius: 5px;
-        text-decoration: none;
+    .pmr-action-pill{
+      padding: 6px 9px;
+      font-size: 11px;
     }
 
-    .view-btn {
-        background: #007bff;
-        color: white;
+    .pmr-name-txt,
+    .pmr-community-txt,
+    .pmr-phone-txt,
+    .pmr-created-txt{
+      font-size: 11.8px;
     }
-
-    .edit-btn {
-        background: #ffc107;
-        color: black;
-    }
-
-    .delete-btn {
-        background: #dc3545;
-        color: white;
-    }
-
-    .action-buttons a:hover {
-        transform: scale(1.1);
-    }
-
-    /* 📱 Responsive Design */
-    @media (max-width: 768px) {
-        .church-member-row td {
-            font-size: 12px;
-            padding: 8px;
-        }
-
-        .action-buttons a {
-            font-size: 12px;
-            padding: 4px 8px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .church-member-row td {
-            font-size: 11px;
-        }
-
-        .action-buttons a {
-            font-size: 10px;
-            padding: 3px 6px;
-        }
-    }
+  }
 </style>
 
-<!-- Preload Script for Member Passport Photos -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Find all .profile-pic elements that have a data-passport-url
-    const profilePics = document.querySelectorAll('.profile-pic[data-passport-url]');
+  document.addEventListener('DOMContentLoaded', function() {
+    const imgs = document.querySelectorAll('.profile-pic[data-passport-url]');
+    imgs.forEach(imgEl => {
+      const url = imgEl.getAttribute('data-passport-url');
+      if(!url) return;
 
-    profilePics.forEach(imgEl => {
-        // Offscreen image to preload
-        const hiddenImage = new Image();
-        const passportUrl = imgEl.getAttribute('data-passport-url');
+      const cur = imgEl.getAttribute('src') || '';
+      if (cur === url) return;
 
-        hiddenImage.src = passportUrl;
-        hiddenImage.onload = function() {
-            // Once fully loaded, set the <img> src and show it
-            imgEl.src = passportUrl;
-            imgEl.style.display = 'block';
-        };
+      const pre = new Image();
+      pre.src = url;
+
+      pre.onload = function(){
+        imgEl.src = url;
+      };
+
+      pre.onerror = function(){
+        imgEl.src = "{% static 'images/user.png' %}";
+      };
     });
-});
+  });
 </script>
+{% endif %}

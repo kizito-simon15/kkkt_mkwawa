@@ -1,23 +1,97 @@
 {% extends 'accountant_base.html' %}
+{% load static %}
 {% block content %}
 
-<!-- Adjust container to move contents higher -->
-<div class="container" style="
-    margin-top: -20px;  /* Move closer to the top */
-    padding-top: 10px;  /* Prevent overlap */
-    max-width: 95%;
-    margin-left: auto;
-    margin-right: auto;
-">
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.12);
+    --shadow:0 14px 34px rgba(2,8,23,.08);
+    --r:18px;
+    --blue:#2563eb;
+  }
 
-    <!-- 📌 Offerings Header -->
-    {% include 'accountant/finance/_offerings_header.html' %}
+  /* Page wrapper */
+  .of-page{
+    max-width: 1200px;
+    margin: 12px auto 28px;
+    padding: 0 14px;
+    color: var(--ink);
+  }
 
-    <!-- 🔍 Offerings Filters -->
-    {% include 'accountant/finance/_offerings_filters.html' %}
+  /* Soft header band (subtle, modern) */
+  .of-shell{
+    background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(14,165,233,.06));
+    border: 1px solid var(--line);
+    border-radius: calc(var(--r) + 4px);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
 
-    <!-- 📊 Offerings Table -->
-    {% include 'accountant/finance/_offerings_table.html' %}
+  .of-shell-inner{
+    padding: 14px;
+    background: rgba(255,255,255,.65);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Sections spacing */
+  .of-block{
+    margin-top: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: 0 10px 24px rgba(2,8,23,.06);
+    overflow: hidden;
+  }
+
+  .of-block.pad{ padding: 12px; }
+
+  /* Make included tables look consistent even if they have inline styles */
+  .of-block table{
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* Responsive helpers */
+  @media (max-width: 768px){
+    .of-page{ margin-top: 8px; padding: 0 10px; }
+    .of-shell-inner{ padding: 12px; }
+    .of-block.pad{ padding: 10px; }
+  }
+
+  /* Print: keep clean */
+  @media print{
+    .of-page{ max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .of-shell, .of-block{ box-shadow: none !important; }
+  }
+</style>
+
+<div class="of-page">
+
+  <!-- Shell gives a modern top feel without touching your texts -->
+  <div class="of-shell">
+    <div class="of-shell-inner">
+
+      <!-- 📌 Offerings Header -->
+      <div class="of-block pad">
+        {% include 'accountant/finance/_offerings_header.html' %}
+      </div>
+
+      <!-- 🔍 Offerings Filters -->
+      <div class="of-block pad">
+        {% include 'accountant/finance/_offerings_filters.html' %}
+      </div>
+
+      <!-- 📊 Offerings Table -->
+      <div class="of-block">
+        {% include 'accountant/finance/_offerings_table.html' %}
+      </div>
+
+    </div>
+  </div>
 
 </div>
 

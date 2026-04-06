@@ -1,138 +1,487 @@
-<!-- Filter Section -->
-<div class="filter-form">
-    <!-- Name Filter -->
-    <input type="text" id="searchName" placeholder="🔍 Search by Name">
+<!-- ===================== MODERN MEMBER FILTER WITH APPLY BUTTON ===================== -->
+<div class="member-filter-wrap">
+  <div class="member-filter-header">
+    <div class="member-filter-title-box">
+      <h3 class="member-filter-title">Member Filters</h3>
+      <p class="member-filter-subtitle">
+        Search and filter members by name, gender, street, marital status, and baptism status.
+      </p>
+    </div>
 
-    <!-- Gender Filter -->
-    <select id="genderFilter">
-        <option value="all">⚥ Filter by Gender</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-    </select>
+    <div class="member-filter-summary">
+      <div class="summary-pill">
+        <span class="summary-label">Visible</span>
+        <strong id="totalMembers">0</strong>
+      </div>
+      <div class="summary-pill">
+        <span class="summary-label">Males</span>
+        <strong id="totalMales">0</strong>
+      </div>
+      <div class="summary-pill">
+        <span class="summary-label">Females</span>
+        <strong id="totalFemales">0</strong>
+      </div>
+      <div class="summary-pill summary-pill-accent">
+        <span class="summary-label">Active Filters</span>
+        <strong id="activeFiltersCount">0</strong>
+      </div>
+    </div>
+  </div>
 
-    <!-- Cell Filter -->
-    <select id="cellFilter">
-        <option value="all">🏡 Filter by Cell</option>
-        {% for cell in cells %}
-            <option value="{{ cell.cell_id }}">{{ cell.name }}</option>
-        {% endfor %}
-    </select>
+  <div class="member-filter-grid">
+    <!-- Search by name -->
+    <div class="filter-group filter-group-search">
+      <label for="searchName">Search Member</label>
+      <div class="filter-input-icon">
+        <span class="filter-icon">🔎</span>
+        <input type="text" id="searchName" placeholder="Search by full name">
+      </div>
+    </div>
 
-    <!-- OutStation Filter -->
-    <select id="outstationFilter">
-        <option value="all">📍 Filter by OutStation</option>
-        {% for outstation in outstations %}
-            <option value="{{ outstation.outstation_id }}">{{ outstation.name }}</option>
-        {% endfor %}
-    </select>
+    <!-- Gender -->
+    <div class="filter-group">
+      <label for="genderFilter">Gender</label>
+      <select id="genderFilter">
+        <option value="all">All Genders</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+    </div>
+
+    <!-- Street -->
+    <div class="filter-group">
+      <label for="streetFilter">Street</label>
+      <select id="streetFilter">
+        <option value="all">All Streets</option>
+        <option value="mkwawa">MKWAWA</option>
+        <option value="ikonongo">IKONONGO</option>
+        <option value="frelimo">FRELIMO</option>
+        <option value="itamba">ITAMBA</option>
+      </select>
+    </div>
+
+    <!-- Marital Status -->
+    <div class="filter-group">
+      <label for="maritalFilter">Marital Status</label>
+      <select id="maritalFilter">
+        <option value="all">All Statuses</option>
+        <option value="married">Married</option>
+        <option value="single">Single</option>
+        <option value="widowed">Widowed</option>
+        <option value="divorced">Divorced</option>
+      </select>
+    </div>
+
+    <!-- Baptized -->
+    <div class="filter-group">
+      <label for="baptizedFilter">Baptized</label>
+      <select id="baptizedFilter">
+        <option value="all">All</option>
+        <option value="yes">Baptized</option>
+        <option value="no">Not Baptized</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="member-filter-actions-row">
+    <button type="button" id="applyFiltersBtn" class="apply-filter-btn">
+      Apply Filter
+    </button>
+
+    <button type="button" id="resetFiltersBtn" class="reset-filter-btn">
+      Reset Filters
+    </button>
+  </div>
+
+  <div id="noFilterResults" class="no-filter-results" style="display:none;">
+    No members matched your filters.
+  </div>
 </div>
 
-<!-- JavaScript for Real-Time Filtering -->
-<script>
-    function filterChurchMembers() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let genderFilter = document.getElementById("genderFilter").value;
-        let cellFilter = document.getElementById("cellFilter").value;
-        let outstationFilter = document.getElementById("outstationFilter").value;
-
-        let members = document.querySelectorAll(".church-member-row");
-
-        let totalMales = 0;
-        let totalFemales = 0;
-        let totalMembers = 0;
-
-        members.forEach(member => {
-            let name = member.getAttribute("data-name").toLowerCase();
-            let gender = member.getAttribute("data-gender");
-            let cell = member.getAttribute("data-cell");
-            let outstation = member.getAttribute("data-outstation");
-
-            let showByName = name.includes(nameFilter);
-            let showByGender = (genderFilter === "all" || gender === genderFilter);
-            let showByCell = (cellFilter === "all" || cell === cellFilter);
-            let showByOutstation = (outstationFilter === "all" || outstation === outstationFilter);
-
-            if (showByName && showByGender && showByCell && showByOutstation) {
-                member.style.display = "table-row";
-                totalMembers++;
-
-                if (gender === "Male") {
-                    totalMales++;
-                } else if (gender === "Female") {
-                    totalFemales++;
-                }
-            } else {
-                member.style.display = "none";
-            }
-        });
-
-        // Update the summary section
-        document.getElementById("totalMales").textContent = totalMales;
-        document.getElementById("totalFemales").textContent = totalFemales;
-        document.getElementById("totalMembers").textContent = totalMembers;
-    }
-
-    // Attach event listeners for real-time filtering
-    document.getElementById("searchName").addEventListener("input", filterChurchMembers);
-    document.getElementById("genderFilter").addEventListener("change", filterChurchMembers);
-    document.getElementById("cellFilter").addEventListener("change", filterChurchMembers);
-    document.getElementById("outstationFilter").addEventListener("change", filterChurchMembers);
-
-    // Trigger initial filter to apply any pre-selected filters from URL
-    filterChurchMembers();
-</script>
-
-<!-- CSS for Styling -->
 <style>
-    /* 🌟 Full-Width Filter Section */
-    .filter-form {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 10px; /* Match cell_list.html */
-        width: 100%; /* Full width within parent container */
-        margin-bottom: 10px; /* Match spacing in cell_list.html */
-        padding: 0; /* No padding here, handled by parent in church_member_list.html */
-        box-sizing: border-box;
+  .member-filter-wrap{
+    width:100%;
+    margin:14px 0 18px;
+    padding:18px;
+    border-radius:22px;
+    background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    border:1px solid #e5e7eb;
+    box-shadow:0 12px 30px rgba(15,23,42,0.08);
+    box-sizing:border-box;
+  }
+
+  .member-filter-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+
+  .member-filter-title-box{
+    min-width:220px;
+    flex:1;
+  }
+
+  .member-filter-title{
+    margin:0 0 6px 0;
+    font-size:22px;
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .member-filter-subtitle{
+    margin:0;
+    font-size:14px;
+    line-height:1.6;
+    color:#64748b;
+  }
+
+  .member-filter-summary{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:flex-end;
+  }
+
+  .summary-pill{
+    min-width:95px;
+    padding:10px 12px;
+    border-radius:16px;
+    background:#ffffff;
+    border:1px solid #e2e8f0;
+    box-shadow:0 6px 16px rgba(15,23,42,0.05);
+    text-align:center;
+  }
+
+  .summary-pill-accent{
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border-color:#bfdbfe;
+  }
+
+  .summary-label{
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    color:#64748b;
+    margin-bottom:4px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+
+  .summary-pill strong{
+    font-size:18px;
+    color:#0f172a;
+  }
+
+  .member-filter-grid{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:14px;
+    align-items:end;
+  }
+
+  .filter-group{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    min-width:0;
+  }
+
+  .filter-group-search{
+    grid-column:span 1;
+  }
+
+  .filter-group label{
+    font-size:13px;
+    font-weight:700;
+    color:#334155;
+  }
+
+  .filter-input-icon{
+    position:relative;
+  }
+
+  .filter-icon{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:15px;
+    pointer-events:none;
+  }
+
+  .member-filter-wrap input,
+  .member-filter-wrap select{
+    width:100%;
+    min-height:48px;
+    border:1px solid #dbe1ea;
+    border-radius:16px;
+    background:#fff;
+    padding:0 14px;
+    font-size:15px;
+    color:#0f172a;
+    box-sizing:border-box;
+    outline:none;
+    transition:.2s ease;
+  }
+
+  .member-filter-wrap input{
+    padding-left:42px;
+  }
+
+  .member-filter-wrap input:focus,
+  .member-filter-wrap select:focus{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 4px rgba(59,130,246,0.10);
+  }
+
+  .member-filter-actions-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+
+  .apply-filter-btn,
+  .reset-filter-btn{
+    min-height:48px;
+    border:none;
+    border-radius:16px;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    padding:0 18px;
+    transition:.2s ease;
+  }
+
+  .apply-filter-btn{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    box-shadow:0 10px 18px rgba(37,99,235,0.18);
+  }
+
+  .apply-filter-btn:hover{
+    transform:translateY(-1px);
+    opacity:.97;
+  }
+
+  .reset-filter-btn{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:#fff;
+    box-shadow:0 10px 18px rgba(15,23,42,0.16);
+  }
+
+  .reset-filter-btn:hover{
+    transform:translateY(-1px);
+    opacity:.96;
+  }
+
+  .no-filter-results{
+    margin-top:14px;
+    padding:14px 16px;
+    border-radius:16px;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:#9a3412;
+    font-size:14px;
+    font-weight:700;
+    text-align:center;
+  }
+
+  @media (max-width:1100px){
+    .member-filter-grid{
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width:768px){
+    .member-filter-wrap{
+      padding:16px;
+      border-radius:18px;
     }
 
-    /* 🔍 iPhone-Like Input Fields */
-    .filter-form input,
-    .filter-form select {
-        padding: 10px; /* Match cell_list.html */
-        border-radius: 20px; /* Match cell_list.html for iPhone-like corners */
-        border: 1px solid #ccc; /* Match cell_list.html */
-        width: 100%; /* Full width within parent */
-        max-width: 100vw; /* Prevent exceeding viewport */
-        box-sizing: border-box; /* Include padding and border in width */
-        text-align: center; /* Match cell_list.html */
-        font-size: 16px; /* Match cell_list.html */
-        outline: none; /* Clean focus state */
-        transition: border-color 0.3s ease; /* Smooth transition like iPhone */
+    .member-filter-title{
+      font-size:18px;
     }
 
-    /* 🎨 Input Focus Effect */
-    .filter-form input:focus,
-    .filter-form select:focus {
-        border-color: #007bff; /* Blue focus like iPhone */
+    .member-filter-subtitle{
+      font-size:13px;
     }
 
-    /* 📱 Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 14px; /* Slightly smaller for tablets */
-            padding: 8px; /* Adjust padding */
-            border-radius: 18px; /* Slightly smaller radius */
-        }
+    .member-filter-summary{
+      width:100%;
+      justify-content:flex-start;
     }
 
-    @media (max-width: 480px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 13px; /* Smaller for phones */
-            padding: 6px; /* Minimal padding */
-            border-radius: 16px; /* Smaller radius */
-        }
+    .summary-pill{
+      flex:1 1 calc(50% - 8px);
+      min-width:unset;
     }
+
+    .member-filter-grid{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .member-filter-wrap input,
+    .member-filter-wrap select,
+    .apply-filter-btn,
+    .reset-filter-btn{
+      min-height:46px;
+      font-size:14px;
+    }
+
+    .member-filter-actions-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+  }
+
+  @media (max-width:480px){
+    .member-filter-actions-row{
+      grid-template-columns:1fr;
+    }
+  }
 </style>
+
+<script>
+(function () {
+  const searchName = document.getElementById("searchName");
+  const genderFilter = document.getElementById("genderFilter");
+  const streetFilter = document.getElementById("streetFilter");
+  const maritalFilter = document.getElementById("maritalFilter");
+  const baptizedFilter = document.getElementById("baptizedFilter");
+  const applyFiltersBtn = document.getElementById("applyFiltersBtn");
+  const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+  const totalMalesEl = document.getElementById("totalMales");
+  const totalFemalesEl = document.getElementById("totalFemales");
+  const totalMembersEl = document.getElementById("totalMembers");
+  const activeFiltersCountEl = document.getElementById("activeFiltersCount");
+  const noResultsBox = document.getElementById("noFilterResults");
+
+  function normalize(value) {
+    return (value || "").toString().trim().toLowerCase();
+  }
+
+  function yesNoNormalize(value) {
+    const v = normalize(value);
+    if (["yes", "true", "1", "baptized"].includes(v)) return "yes";
+    if (["no", "false", "0", "not baptized"].includes(v)) return "no";
+    return v;
+  }
+
+  function maritalNormalize(value) {
+    const v = normalize(value);
+    if (v.includes("married")) return "married";
+    if (v.includes("single")) return "single";
+    if (v.includes("widow")) return "widowed";
+    if (v.includes("divorc")) return "divorced";
+    return v;
+  }
+
+  function getMemberRows() {
+    const tableRows = document.querySelectorAll("#member-table tbody tr");
+    return Array.from(tableRows).filter(row => row.querySelectorAll("td").length > 0);
+  }
+
+  function getRowData(row) {
+    const cells = row.querySelectorAll("td");
+
+    return {
+      name: normalize(row.getAttribute("data-name") || (cells[1] ? cells[1].textContent : "")),
+      gender: normalize(row.getAttribute("data-gender") || (cells[3] ? cells[3].textContent : "")),
+      street: normalize(row.getAttribute("data-street") || (cells[5] ? cells[5].textContent : "")),
+      marital: maritalNormalize(row.getAttribute("data-marital") || (cells[9] ? cells[9].textContent : "")),
+      baptized: yesNoNormalize(row.getAttribute("data-baptized") || (cells[7] ? cells[7].textContent : ""))
+    };
+  }
+
+  function updateSummary(totalMembers, totalMales, totalFemales, activeFilters) {
+    if (totalMalesEl) totalMalesEl.textContent = totalMales;
+    if (totalFemalesEl) totalFemalesEl.textContent = totalFemales;
+    if (totalMembersEl) totalMembersEl.textContent = totalMembers;
+    if (activeFiltersCountEl) activeFiltersCountEl.textContent = activeFilters;
+
+    if (noResultsBox) {
+      noResultsBox.style.display = totalMembers === 0 ? "block" : "none";
+    }
+  }
+
+  function filterChurchMembers() {
+    const nameValue = normalize(searchName.value);
+    const genderValue = normalize(genderFilter.value);
+    const streetValue = normalize(streetFilter.value);
+    const maritalValue = normalize(maritalFilter.value);
+    const baptizedValue = normalize(baptizedFilter.value);
+
+    const members = getMemberRows();
+
+    let totalMales = 0;
+    let totalFemales = 0;
+    let totalMembers = 0;
+
+    let activeFilters = 0;
+    if (nameValue) activeFilters++;
+    if (genderValue !== "all") activeFilters++;
+    if (streetValue !== "all") activeFilters++;
+    if (maritalValue !== "all") activeFilters++;
+    if (baptizedValue !== "all") activeFilters++;
+
+    members.forEach(member => {
+      const data = getRowData(member);
+
+      const showByName = !nameValue || data.name.includes(nameValue);
+      const showByGender = genderValue === "all" || data.gender === genderValue;
+      const showByStreet = streetValue === "all" || data.street.includes(streetValue);
+      const showByMarital = maritalValue === "all" || data.marital === maritalValue;
+      const showByBaptized = baptizedValue === "all" || data.baptized === baptizedValue;
+
+      const shouldShow = showByName && showByGender && showByStreet && showByMarital && showByBaptized;
+
+      if (shouldShow) {
+        member.style.display = "";
+        totalMembers++;
+
+        if (data.gender === "male") totalMales++;
+        if (data.gender === "female") totalFemales++;
+      } else {
+        member.style.display = "none";
+      }
+    });
+
+    updateSummary(totalMembers, totalMales, totalFemales, activeFilters);
+  }
+
+  function resetFilters() {
+    searchName.value = "";
+    genderFilter.value = "all";
+    streetFilter.value = "all";
+    maritalFilter.value = "all";
+    baptizedFilter.value = "all";
+    filterChurchMembers();
+  }
+
+  if (applyFiltersBtn) {
+    applyFiltersBtn.addEventListener("click", filterChurchMembers);
+  }
+
+  if (resetFiltersBtn) {
+    resetFiltersBtn.addEventListener("click", resetFilters);
+  }
+
+  if (searchName) {
+    searchName.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        filterChurchMembers();
+      }
+    });
+  }
+
+  filterChurchMembers();
+})();
+</script>

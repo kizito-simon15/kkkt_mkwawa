@@ -20,17 +20,12 @@
     </td>
 
     <td>
-            <img
-                id="leader-passport-{{ leader.pk }}"
-                alt="Passport"
-                style="display: none; width: 50px; height: 50px; border-radius: 50%; object-fit: cover;"
-                data-passport-url="{% if leader.church_member.passport %}
-                                     {{ leader.church_member.passport.url }}
-                                   {% else %}
-                                     {% static 'images/user.png' %}
-                                   {% endif %}"
-            >
-        </a>
+        <img
+            id="leader-passport-{{ leader.pk }}"
+            alt="Passport"
+            style="display: none; width: 50px; height: 50px; border-radius: 50%; object-fit: cover;"
+            data-passport-url="{% if leader.church_member.passport %}{{ leader.church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+        >
     </td>
 
     <td style="font-weight: bold; font-size: 1rem; white-space: nowrap;">{{ leader.church_member.full_name }}</td>
@@ -42,21 +37,18 @@
     <td style="font-size: 1rem; white-space: nowrap;">{{ leader.time_in_service }}</td>
 
     <td>
-        <a href="{% url 'leader_detail' leader.pk %}" 
+        <a href="{% url 'pastor_leader_detail' leader.pk %}"
            style="text-decoration: none; padding: 6px 10px; background: #007bff; color: white; border-radius: 5px;">
             👁️
         </a>
     </td>
 </tr>
 
-<!-- ✅ Inline Styling for Row -->
 <style>
-    /* 📌 Table Row Actions */
     .leader-row td {
         vertical-align: middle;
     }
 
-    /* 📌 Action Buttons */
     .leader-row a {
         display: inline-block;
         text-align: center;
@@ -69,7 +61,6 @@
         transform: scale(1.1);
     }
 
-    /* ✅ Mobile Optimization */
     @media (max-width: 768px) {
         .leader-row td {
             font-size: 14px;
@@ -84,22 +75,18 @@
     }
 </style>
 
-<!-- Preload Script for Leader Passport Photos -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Query all leader passport images that have the data-passport-url attribute
     const leaderPics = document.querySelectorAll('img[id^="leader-passport-"][data-passport-url]');
 
     leaderPics.forEach(imgEl => {
-        // Offscreen image to preload
         const hiddenImg = new Image();
         const passportUrl = imgEl.dataset.passportUrl;
 
         hiddenImg.src = passportUrl;
         hiddenImg.onload = function() {
-            // Once fully loaded, set the <img> src and show it
             imgEl.src = passportUrl;
-            imgEl.style.display = 'inline';  // or 'block'
+            imgEl.style.display = 'inline';
         };
     });
 });

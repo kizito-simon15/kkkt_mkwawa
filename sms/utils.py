@@ -53,7 +53,7 @@ def _normalize_number(msisdn):
 
 
 # --- Send single message ---
-def send_sms(to, message, member=None, reference="church-app"):
+def send_sms(to, message, member=None, reference="church-app", sender_user=None, sender_name="", street_name=""):
     try:
         headers = _auth_headers()
     except Exception as e:
@@ -82,15 +82,18 @@ def send_sms(to, message, member=None, reference="church-app"):
     except Exception:
         pass
 
-    if SentSMS and success:
+    if SentSMS and success and member:
         try:
             SentSMS.objects.create(
-                recipient=member if member else None,
+                recipient=member,
                 phone_number=_normalize_number(to),
                 message=message,
                 request_id=message_id,
                 status="PENDING",
                 sent_at=now(),
+                sender_user=sender_user,
+                sender_name=sender_name,
+                street_name=street_name,
             )
         except Exception as e:
             logging.warning("Could not save SentSMS: %s", e)

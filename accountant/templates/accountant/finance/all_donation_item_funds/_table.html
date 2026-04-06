@@ -1,24 +1,119 @@
-<div style="overflow-x: auto;">
-    <table data-contribution="{{ contribution.name }}" style="
-        width: 100%; 
-        border-collapse: collapse; 
-        text-align: center; 
-        border: 1px solid #ccc;
-    ">
-        <thead style="background-color: #343a40; color: white;">
-            <tr>
-                <th style="padding: 12px;">📅 Period</th>
-                <th style="padding: 12px;">⛪ Mass Name</th>
-                <th style="padding: 12px;">💰 Amount (TZS)</th>
-                <th style="padding: 12px;">📝 Notes</th>
-                <th style="padding: 12px;">📆 Date Created</th>
-                <th style="padding: 12px;">🕰️ Date Updated</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in donation_items %}
-                {% include 'accountant/finance/all_donation_item_funds/_table_row.html' with item=item %}
-            {% endfor %}
-        </tbody>
+<!-- ✅ Donation items table (per contribution) — modern, scrollable, no overflow mess -->
+<div class="di-wrap">
+  <div class="di-scroll" role="region" aria-label="Donation items table" tabindex="0">
+    <table class="di-table" data-contribution="{{ contribution.name|lower }}">
+      <thead>
+        <tr>
+          <th>📅 Period</th>
+          <th>⛪ Mass Name</th>
+          <th class="di-col-money">💰 Amount (TZS)</th>
+          <th class="di-col-notes">📝 Notes</th>
+          <th class="di-col-date">📆 Date Created</th>
+          <th class="di-col-date">🕰️ Date Updated</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in donation_items %}
+          {% include 'accountant/finance/all_donation_item_funds/_table_row.html' with item=item %}
+        {% empty %}
+          <tr>
+            <td colspan="6" class="di-empty">🚨 No donation items found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
 </div>
+
+<style>
+  /* ✅ Scoped styles (di-*) */
+  .di-wrap{ width: 100%; margin-top: 10px; }
+
+  .di-scroll{
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 16px;
+    border: 1px solid rgba(15,23,42,.10);
+    background: #fff;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+  }
+
+  .di-table{
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 860px; /* keeps layout nice, scrolls on mobile */
+    font-size: 14px;
+  }
+
+  /* Header */
+  .di-table thead th{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(135deg, #0f172a, #1f2937);
+    color: #fff;
+    text-align: left;
+    font-weight: 1000;
+    padding: 12px 14px;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .di-table thead th:first-child{ border-top-left-radius: 16px; }
+  .di-table thead th:last-child{ border-top-right-radius: 16px; }
+
+  /* Body */
+  .di-table tbody td{
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    background: #fff;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .di-table tbody tr:nth-child(even) td{ background: #f8fafc; }
+  .di-table tbody tr:hover td{ background: rgba(37,99,235,.06); }
+  .di-table tbody tr:last-child td{ border-bottom: 0; }
+
+  /* Columns */
+  .di-col-money{
+    width: 180px;
+    text-align: right;
+  }
+  .di-col-date{ width: 165px; }
+  .di-col-notes{
+    min-width: 260px;
+  }
+
+  /* Notes cell: allow nice truncation if your row template prints long notes */
+  .di-notes{
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Money cell helper if you want to wrap amount inside span.di-money */
+  .di-money{
+    display:inline-block;
+    font-weight: 1100;
+    color: #166534;
+    white-space: nowrap;
+  }
+
+  /* Empty row */
+  .di-empty{
+    text-align: center;
+    padding: 18px 14px !important;
+    font-weight: 1000;
+    color: #dc3545;
+    background: #fff7f7 !important;
+  }
+
+  @media (max-width: 768px){
+    .di-table{ min-width: 860px; font-size: 13px; }
+    .di-table thead th, .di-table tbody td{ padding: 10px 12px; }
+  }
+</style>

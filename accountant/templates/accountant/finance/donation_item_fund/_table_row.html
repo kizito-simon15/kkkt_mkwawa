@@ -1,40 +1,192 @@
-<tr 
-    style="border-bottom: 1px solid #ccc;"
-    data-year="{{ item.year.year }}" 
-    data-period="{{ item.period }}" 
-    data-mass="{{ item.mass_name }}" 
-    data-date-created="{{ item.date_created|date:'Y-m-d' }}" 
-    data-amount="{{ item.amount }}"
->
-    <td style="padding: 10px;">
-        <a href="{% url 'accountant_donation_item_fund_update' contribution.id item.id %}" style="
-            background-color: #ffc107;
-            color: black;
-            padding: 6px 10px;
-            border-radius: 50px;
-            text-decoration: none;
-            margin: 2px;
-            display: inline-block;
-            transition: transform 0.2s ease;
-        " onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">✏️</a>
+<tr class="df-row"
+    data-year="{{ item.year.year }}"
+    data-period="{{ item.period }}"
+    data-mass="{{ item.mass_name }}"
+    data-date-created="{{ item.date_created|date:'Y-m-d' }}"
+    data-amount="{{ item.amount }}">
 
-        <a href="{% url 'accountant_donation_item_fund_delete' contribution.id item.id %}" style="
-            background-color: #dc3545;
-            color: white;
-            padding: 6px 10px;
-            border-radius: 50px;
-            text-decoration: none;
-            margin: 2px;
-            display: inline-block;
-            transition: transform 0.2s ease;
-        " onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">🗑️</a>
-    </td>
-    <td style="padding: 10px;">{{ item.period }}</td>
-    <td style="padding: 10px;">{{ item.mass_name }}</td>
-    <td style="padding: 10px;">{{ item.amount|floatformat:2 }} TZS</td>
-    <td style="padding: 10px;">{{ item.notes|default:"N/A" }}</td>
-    <td style="padding: 10px;">{{ item.date_created|date:"Y-m-d H:i" }}</td>
-    <td style="padding: 10px;">{{ item.date_updated|date:"Y-m-d H:i" }}</td>
+  <!-- Actions -->
+  <td class="df-actions">
+    <div class="df-actions-row">
+      <a href="{% url 'accountant_donation_item_fund_update' contribution.id item.id %}"
+         class="df-action"
+         title="Edit" aria-label="Edit">
+        <i class="bi bi-pencil-square"></i>
+      </a>
+
+      <a href="{% url 'accountant_donation_item_fund_delete' contribution.id item.id %}"
+         class="df-action"
+         title="Delete" aria-label="Delete"
+         onclick="return confirm('Are you sure you want to delete this item?');">
+        <i class="bi bi-trash3"></i>
+      </a>
+    </div>
+  </td>
+
+  <!-- Period -->
+  <td class="df-text" title="{{ item.period }}">
+    <i class="bi bi-calendar-week df-muted"></i>
+    <span class="df-ellipsis">{{ item.period }}</span>
+  </td>
+
+  <!-- Mass -->
+  <td class="df-text" title="{{ item.mass_name }}">
+    <i class="bi bi-building df-muted"></i>
+    <span class="df-ellipsis">{{ item.mass_name }}</span>
+  </td>
+
+  <!-- Amount -->
+  <td class="df-money">
+    <span class="df-money-wrap" title="Amount (TZS)">
+      <i class="bi bi-cash-coin df-muted"></i>
+      {{ item.amount|floatformat:2 }}
+      <small class="df-currency">TZS</small>
+    </span>
+  </td>
+
+  <!-- Notes -->
+  <td class="df-notes" title="{{ item.notes|default:'N/A' }}">
+    <i class="bi bi-journal-text df-muted"></i>
+    <span class="df-ellipsis">{{ item.notes|default:"N/A" }}</span>
+  </td>
+
+  <!-- Created -->
+  <td class="df-date">
+    <span class="df-date-main">
+      <i class="bi bi-clock-history df-muted"></i>
+      {{ item.date_created|date:"Y-m-d H:i" }}
+    </span>
+  </td>
+
+  <!-- Updated -->
+  <td class="df-date">
+    <span class="df-date-main">
+      <i class="bi bi-arrow-repeat df-muted"></i>
+      {{ item.date_updated|date:"Y-m-d H:i" }}
+    </span>
+  </td>
 </tr>
+
+<style>
+  .df-row td{
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    vertical-align: middle;
+    white-space: nowrap;
+    background: transparent;
+  }
+
+  .df-muted{
+    color:#94a3b8;
+  }
+
+  .df-text,
+  .df-notes{
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .df-ellipsis{
+    vertical-align: middle;
+  }
+
+  .df-money{
+    width: 170px;
+    text-align: right;
+  }
+
+  .df-money-wrap{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 900;
+    color:#0f172a;
+  }
+
+  .df-currency{
+    font-weight: 800;
+    color:#64748b;
+    opacity:.9;
+  }
+
+  .df-date{
+    white-space: nowrap;
+  }
+
+  .df-date-main{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    font-weight: 800;
+    color:#334155;
+  }
+
+  /* plain modern action icons */
+  .df-actions{
+    width: 92px;
+    text-align: center;
+  }
+
+  .df-actions-row{
+    display:inline-flex;
+    gap: 10px;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .df-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    width: 18px;
+    height: 18px;
+    color:#475569;
+    transition: transform .12s ease, opacity .12s ease, color .12s ease;
+  }
+
+  .df-action:hover{
+    transform: translateY(-1px);
+    opacity: .92;
+    color:#0f172a;
+    text-decoration:none;
+  }
+
+  .df-action i{
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  @media (max-width: 768px){
+    .df-row td{
+      padding: 11px 12px;
+    }
+
+    .df-text,
+    .df-notes{
+      max-width: 180px;
+    }
+
+    .df-money{
+      width: 150px;
+    }
+
+    .df-actions{
+      width: 82px;
+    }
+
+    .df-actions-row{
+      gap: 8px;
+    }
+
+    .df-action i{
+      font-size: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Finance Chair Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h3 class="card-title">Finance Chair Dashboard</h3>
+            <p class="text-muted mb-0">
+                Karibu Mwenyekiti wa Fedha. Unaweza <strong>kuangalia</strong> taarifa zote za fedha,
+                kuangalia maombi ya matumizi na <strong>kuyapitisha (approve)</strong>,
+                lakini <strong>huna ruhusa ya ku-create / ku-edit / ku-delete</strong> kumbukumbu za fedha.
+            </p>
+        </div>
+    </div>
+
+    {# ====== General finance analysis (tunatumia data kutoka view) ====== #}
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1">Total Income</h6>
+                    <h4 class="mb-0">
+                        TZS {{ general_finance_data.total_income|default:"0" }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1">Total Expenditure</h6>
+                    <h4 class="mb-0">
+                        TZS {{ general_finance_data.total_expenditure|default:"0" }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1">Balance</h6>
+                    <h4 class="mb-0">
+                        TZS {{ general_finance_data.balance|default:"0" }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1">Year</h6>
+                    <h4 class="mb-0">
+                        {{ general_finance_data.year|default:"-" }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ====== Links za vitu unavyotaka aone (read-only) ====== #}
+    <div class="row mt-3">
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'finance_home' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Offerings & Income</h5>
+                        <p class="card-text text-muted">
+                            Angalia sadaka, zaka, makusanyo mengine. (View only)
+                        </p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'expenditure_list_for_chair' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Expenditures</h5>
+                        <p class="card-text text-muted">
+                            Angalia matumizi yote na uyapitishe (approve) bila ku-edit entries.
+                        </p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'pledges_list_for_chair' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Pledges</h5>
+                        <p class="card-text text-muted">
+                            Angalia ahadi (pledges) na status zake.
+                        </p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'finance_reports_for_chair' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Reports</h5>
+                        <p class="card-text text-muted">
+                            Tazama ripoti mbalimbali za kifedha.
+                        </p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    {# ====== Sehemu ya maombi ya matumizi (example – unaweza kuunganisha na expenditure app) ====== #}
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Requests za Matumizi</h5>
+            <p class="text-muted">
+                Hapa utaunganisha na model/maombi ya matumizi (Pending, Approved, Released).
+                Kwa sasa, bado hakuna maombi yaliyohusishwa.
+            </p>
+
+            <p><strong>Pending:</strong> 0 (TZS 0)</p>
+            <p><strong>Approved:</strong> 0 (TZS 0)</p>
+            <p><strong>Released:</strong> TZS 0</p>
+
+            <hr>
+
+            <p>Hakuna maombi.</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

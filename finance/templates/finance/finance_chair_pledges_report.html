@@ -1,0 +1,452 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}
+
+{% block title %}Pledges Report – Finance Chair{% endblock %}
+
+{% block fc_content %}
+
+<div class="fc-page-wrapper">
+
+  <!-- 🔹 Header -->
+  <header class="fc-header">
+    <h1 class="fc-header-title">📊 Pledges Report</h1>
+    <p class="fc-header-subtitle">
+      Summary of all member pledges for the Finance Chair (VIEW ONLY).
+    </p>
+
+    <div class="fc-role-chip">
+      <span class="fc-role-main">👤 chairman</span>
+      <span class="fc-role-note">
+        View only – hakuna ku-create / ku-edit kutoka ukurasa huu.
+      </span>
+    </div>
+  </header>
+
+  <!-- 🔹 Filters card -->
+  <form method="get" class="fc-filter-card">
+    <div class="fc-filter-grid">
+
+      <!-- Year -->
+      <div class="fc-field">
+        <label class="fc-label">Year</label>
+        <select name="year" class="form-select form-select-sm fc-input">
+          <option value="">All years</option>
+          {% for y in years %}
+            <option value="{{ y.year }}" {% if request.GET.year == y.year|stringformat:"s" %}selected{% endif %}>
+              {{ y.year }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Month -->
+      <div class="fc-field">
+        <label class="fc-label">Month</label>
+        <select name="month" class="form-select form-select-sm fc-input">
+          <option value="">All months</option>
+          {% for value,label in months %}
+            <option value="{{ value }}" {% if request.GET.month == value|stringformat:"s" %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Member -->
+      <div class="fc-field">
+        <label class="fc-label">Member</label>
+        <input type="text"
+               name="member"
+               class="form-control form-control-sm fc-input"
+               placeholder="Name, phone or address"
+               value="{{ request.GET.member }}">
+      </div>
+
+      <!-- Envelope no -->
+      <div class="fc-field">
+        <label class="fc-label">Envelope No.</label>
+        <input type="text"
+               name="envelope"
+               class="form-control form-control-sm fc-input"
+               placeholder="Envelope number"
+               value="{{ request.GET.envelope }}">
+      </div>
+
+      <!-- From date -->
+      <div class="fc-field">
+        <label class="fc-label">From date</label>
+        <input type="date"
+               name="from_date"
+               class="form-control form-control-sm fc-input"
+               value="{{ request.GET.from_date }}">
+      </div>
+
+      <!-- To date -->
+      <div class="fc-field">
+        <label class="fc-label">To date</label>
+        <input type="date"
+               name="to_date"
+               class="form-control form-control-sm fc-input"
+               value="{{ request.GET.to_date }}">
+      </div>
+
+    </div>
+
+    <div class="fc-filter-actions">
+      <button type="submit" class="btn btn-sm fc-btn-primary">Apply</button>
+      <a href="?" class="btn btn-sm fc-btn-ghost">Reset</a>
+    </div>
+  </form>
+
+  <!-- 🔹 KPI cards -->
+  <section class="fc-kpi-grid">
+
+    <!-- Main pledges -->
+    <article class="fc-kpi-card fc-kpi-green">
+      <div class="fc-kpi-icon">✅</div>
+      <div class="fc-kpi-text">
+        <div class="fc-kpi-title">MAIN PLEDGES</div>
+        <div class="fc-kpi-value">
+          TZS {{ stats.main_pledges|default:0|floatformat:0|intcomma }}
+        </div>
+        <div class="fc-kpi-note">
+          Total amount for normal / main pledges.
+        </div>
+      </div>
+      <div class="fc-kpi-chev">➜</div>
+    </article>
+
+    <!-- Construction / projects -->
+    <article class="fc-kpi-card fc-kpi-pink">
+      <div class="fc-kpi-icon">👷‍♂️</div>
+      <div class="fc-kpi-text">
+        <div class="fc-kpi-title">CONSTRUCTION / PROJECTS</div>
+        <div class="fc-kpi-value">
+          TZS {{ stats.construction_pledges|default:0|floatformat:0|intcomma }}
+        </div>
+        <div class="fc-kpi-note">
+          Amount pledged specifically for construction and projects.
+        </div>
+      </div>
+      <div class="fc-kpi-chev">➜</div>
+    </article>
+
+    <!-- Total pledges -->
+    <article class="fc-kpi-card fc-kpi-blue">
+      <div class="fc-kpi-icon">💼</div>
+      <div class="fc-kpi-text">
+        <div class="fc-kpi-title">TOTAL PLEDGES</div>
+        <div class="fc-kpi-value">
+          TZS {{ stats.total_pledges|default:0|floatformat:0|intcomma }}
+        </div>
+        <div class="fc-kpi-note">
+          Combined value of all pledges in this report.
+        </div>
+      </div>
+      <div class="fc-kpi-chev">➜</div>
+    </article>
+
+    <!-- Records count -->
+    <article class="fc-kpi-card fc-kpi-dark">
+      <div class="fc-kpi-icon">📊</div>
+      <div class="fc-kpi-text">
+        <div class="fc-kpi-title">NUMBER OF RECORDS</div>
+        <div class="fc-kpi-value">
+          {{ stats.records_count|default:0|intcomma }}
+        </div>
+        <div class="fc-kpi-note">
+          Total number of pledge records included.
+        </div>
+      </div>
+      <div class="fc-kpi-chev">➜</div>
+    </article>
+
+  </section>
+
+  <!-- 🔹 Table -->
+  <section class="fc-table-section">
+    <div class="fc-table-header">
+      <div>
+        <h2 class="fc-table-title">Pledges Table</h2>
+        <p class="fc-table-subtitle">
+          Full list of pledges that match the selected filters, including remaining balance.
+        </p>
+      </div>
+      <span class="fc-view-only-pill">View only</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm fc-table align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Member</th>
+            <th>Envelope No.</th>
+            <th>Main Pledge (TZS)</th>
+            <th>Construction (TZS)</th>
+            <th>Total (TZS)</th>
+            <th>Reduced (TZS)</th>
+            <th>Remaining (TZS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pledge in pledges %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ pledge.date|date:"d M Y" }}</td>
+              <td>{{ pledge.member.full_name }}</td>
+              <td>{{ pledge.envelope_number }}</td>
+              <td class="text-end">
+                {{ pledge.main_pledge_amount|default:0|floatformat:0|intcomma }}
+              </td>
+              <td class="text-end">
+                {{ pledge.construction_amount|default:0|floatformat:0|intcomma }}
+              </td>
+              <td class="text-end">
+                {{ pledge.total_pledge_amount|default:0|floatformat:0|intcomma }}
+              </td>
+              <td class="text-end">
+                {{ pledge.reduced_amount|default:0|floatformat:0|intcomma }}
+              </td>
+              <td class="text-end">
+                {{ pledge.remaining_balance|default:0|floatformat:0|intcomma }}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" class="text-center text-muted py-4">
+                Hakuna rekodi za ahadi zinazolingana na vigezo ulivyochagua.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="fc-table-totals">
+            <th colspan="4" class="text-end">Totals:</th>
+            <th class="text-end">
+              TZS {{ stats.main_pledges|default:0|floatformat:0|intcomma }}
+            </th>
+            <th class="text-end">
+              TZS {{ stats.construction_pledges|default:0|floatformat:0|intcomma }}
+            </th>
+            <th class="text-end">
+              TZS {{ stats.total_pledges|default:0|floatformat:0|intcomma }}
+            </th>
+            <th class="text-end">
+              TZS {{ stats.total_reduced|default:0|floatformat:0|intcomma }}
+            </th>
+            <th class="text-end">
+              TZS {{ stats.total_remaining|default:0|floatformat:0|intcomma }}
+            </th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<style>
+  .fc-page-wrapper{
+    max-width:1200px;
+    margin:0 auto 40px;
+    padding:16px 12px 40px;
+  }
+  .fc-header-title{
+    font-size:24px;
+    font-weight:800;
+    margin-bottom:4px;
+  }
+  .fc-header-subtitle{
+    margin:0 0 8px;
+    color:#6b7280;
+    font-size:14px;
+  }
+  .fc-role-chip{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    font-size:13px;
+    margin-bottom:14px;
+  }
+  .fc-role-main{
+    background:#eef2ff;
+    color:#4f46e5;
+    padding:4px 10px;
+    border-radius:999px;
+    font-weight:600;
+  }
+  .fc-role-note{
+    color:#6b7280;
+  }
+
+  .fc-filter-card{
+    background:#ffffff;
+    border-radius:18px;
+    padding:14px 16px 10px;
+    margin-bottom:18px;
+    box-shadow:0 12px 24px rgba(15,23,42,.06);
+    border:1px solid rgba(148,163,184,.3);
+  }
+  .fc-filter-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:10px 12px;
+  }
+  .fc-field{display:flex;flex-direction:column;gap:4px;}
+  .fc-label{font-size:12px;font-weight:600;color:#6b7280;}
+  .fc-input{
+    border-radius:10px !important;
+    font-size:13px;
+  }
+  .fc-filter-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:10px;
+  }
+  .fc-btn-primary{
+    background:#0ea5e9;
+    border-color:#0ea5e9;
+    color:#fff;
+    border-radius:999px;
+    padding:4px 16px;
+    font-weight:600;
+  }
+  .fc-btn-primary:hover{
+    background:#0284c7;
+    border-color:#0284c7;
+  }
+  .fc-btn-ghost{
+    border-radius:999px;
+    padding:4px 14px;
+    font-weight:500;
+    border:1px solid transparent;
+    color:#7c3aed;
+  }
+  .fc-btn-ghost:hover{
+    background:#ede9fe;
+    border-color:#ddd6fe;
+  }
+
+  .fc-kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .fc-kpi-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 16px;
+    border-radius:18px;
+    color:#fff;
+    box-shadow:0 14px 28px rgba(15,23,42,.18);
+    position:relative;
+    overflow:hidden;
+  }
+  .fc-kpi-icon{font-size:26px;}
+  .fc-kpi-text{flex:1;min-width:0;}
+  .fc-kpi-title{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:4px;
+    opacity:.9;
+    font-weight:600;
+  }
+  .fc-kpi-value{
+    font-size:20px;
+    font-weight:800;
+    margin-bottom:2px;
+  }
+  .fc-kpi-note{
+    font-size:11px;
+    opacity:.9;
+  }
+  .fc-kpi-chev{
+    background:rgba(255,255,255,.24);
+    border-radius:999px;
+    width:32px;height:32px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;
+    font-weight:700;
+  }
+  .fc-kpi-green{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+  }
+  .fc-kpi-pink{
+    background:linear-gradient(135deg,#fb7185,#ec4899);
+  }
+  .fc-kpi-blue{
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+  }
+  .fc-kpi-dark{
+    background:linear-gradient(135deg,#0f172a,#111827);
+  }
+
+  .fc-table-section{
+    background:#ffffff;
+    border-radius:18px;
+    padding:14px 16px 18px;
+    box-shadow:0 12px 24px rgba(15,23,42,.06);
+    border:1px solid rgba(148,163,184,.3);
+  }
+  .fc-table-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .fc-table-title{
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:2px;
+  }
+  .fc-table-subtitle{
+    margin:0;
+    font-size:12px;
+    color:#6b7280;
+  }
+  .fc-view-only-pill{
+    font-size:11px;
+    padding:4px 9px;
+    border-radius:999px;
+    background:#f3f4f6;
+    color:#4b5563;
+    border:1px solid #e5e7eb;
+    align-self:flex-start;
+  }
+  .fc-table thead th{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#6b7280;
+    border-bottom-width:1px;
+    border-color:#e5e7eb !important;
+    background:#f9fafb;
+  }
+  .fc-table td{
+    font-size:13px;
+    border-color:#e5e7eb !important;
+  }
+  .fc-table-totals th{
+    border-top-width:2px;
+    border-color:#d1d5db !important;
+    font-size:13px;
+    font-weight:700;
+    background:#f9fafb;
+  }
+
+  @media (max-width:768px){
+    .fc-filter-grid{grid-template-columns:1fr;}
+    .fc-table-header{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+
+{% endblock fc_content %}
+

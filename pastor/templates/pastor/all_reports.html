@@ -3,105 +3,624 @@
 
 {% block content %}
 <style>
-  .reports-container {
-    max-width: 800px;
-    margin: 2rem auto;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  .prlist{
+    --bg:#f8fbff;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e5e7eb;
+    --soft:#f8fafc;
+
+    --brand:#8fcfd1;
+    --brand-2:#84c7c9;
+    --blue:#2563eb;
+    --blue-deep:#1d4ed8;
+    --green:#22c55e;
+    --red:#ef4444;
+
+    --shadow:0 12px 28px rgba(15,23,42,.08);
+    --shadow-sm:0 8px 18px rgba(15,23,42,.05);
+
+    max-width:1100px;
+    margin:0 auto;
+    padding:12px 10px 28px;
+    color:var(--ink);
   }
 
-  /* Page title */
-  .page-title {
-    text-align: center;
-    font-size: 2rem;
-    margin-bottom: 2rem;
+  .prlist *{
+    box-sizing:border-box;
   }
 
-  /* Button for new report */
-  .new-report-button {
-    display: inline-block;
-    background-color: #007AFF;
-    color: #fff;
-    text-decoration: none;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  .new-report-button:hover {
-    background-color: #005BB5;
+  .prhead{
+    position:relative;
+    overflow:hidden;
+    border-radius:24px;
+    background:linear-gradient(135deg,#8fcfd1 0%, #84c7c9 100%);
+    border:1px solid rgba(255,255,255,.4);
+    box-shadow:0 18px 40px rgba(15,23,42,.10);
+    padding:18px;
+    margin-bottom:14px;
   }
 
-  /* Single line separating each report block */
-  .report-block {
-    border-bottom: 1px solid #ccc;
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
+  .prhead::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(700px 220px at 10% 0%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(500px 220px at 100% 0%, rgba(255,255,255,.14), transparent 60%);
+    pointer-events:none;
   }
 
-  .report-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0 0 0.5rem 0;
+  .prhead > *{
+    position:relative;
+    z-index:1;
   }
 
-  .report-metadata {
-    margin: 0.25rem 0;
-    font-size: 0.95rem;
+  .prhead-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
   }
 
-  /* Icon links */
-  .icon-links {
-    margin-top: 0.5rem;
+  .prhead-left{
+    min-width:0;
+    flex:1;
   }
-  .icon-links a {
-    text-decoration: none;
-    font-size: 1.25rem;
-    color: #007AFF;
-    margin-right: 1rem; /* small space between icons */
+
+  .badgex{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#0f172a;
+    background:rgba(255,255,255,.55);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:var(--shadow-sm);
+  }
+
+  .badgex .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#22c55e;
+    box-shadow:0 0 0 4px rgba(34,197,94,.16);
+  }
+
+  .title{
+    margin:12px 0 0;
+    font-size:clamp(1.3rem, 3.6vw, 2rem);
+    line-height:1.1;
+    font-weight:900;
+    letter-spacing:-.02em;
+    color:#0f172a;
+  }
+
+  .sub{
+    margin:8px 0 0;
+    font-size:14px;
+    line-height:1.6;
+    color:#1f2937;
+    font-weight:600;
+    max-width:60ch;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .btnx{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:0 15px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:13px;
+    cursor:pointer;
+    text-decoration:none;
+    border:1px solid rgba(255,255,255,.65);
+    background:rgba(255,255,255,.55);
+    color:#0f172a;
+    box-shadow:var(--shadow-sm);
+    transition:.16s ease;
+  }
+
+  .btnx:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    color:#0f172a;
+    background:rgba(255,255,255,.72);
+  }
+
+  .btnx-primary{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    border-color:transparent;
+    color:#fff;
+  }
+
+  .btnx-primary:hover{
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+    color:#fff;
+  }
+
+  .tools{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+
+  .search{
+    flex:1;
+    min-width:220px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 13px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.55);
+    background:rgba(255,255,255,.65);
+    box-shadow:var(--shadow-sm);
+  }
+
+  .search i{
+    color:#64748b;
+    font-size:14px;
+  }
+
+  .search input{
+    flex:1;
+    border:0;
+    outline:0;
+    background:transparent;
+    font-weight:600;
+    font-size:13px;
+    color:#0f172a;
+    min-width:0;
+  }
+
+  .search input::placeholder{
+    color:#64748b;
+  }
+
+  .countpill{
+    flex:0 0 auto;
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.65);
+    background:rgba(255,255,255,.55);
+    font-weight:800;
+    color:#0f172a;
+    font-size:12px;
+    white-space:nowrap;
+    box-shadow:var(--shadow-sm);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+    margin-top:14px;
+  }
+
+  @media (min-width: 900px){
+    .grid{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+  .card{
+    position:relative;
+    overflow:hidden;
+    border-radius:22px;
+    border:1px solid var(--line);
+    background:var(--card);
+    box-shadow:var(--shadow);
+    transition:.18s ease;
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:6px;
+    background:linear-gradient(180deg,#2563eb 0%, #60a5fa 100%);
+  }
+
+  .card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 34px rgba(15,23,42,.10);
+  }
+
+  .card-top{
+    padding:14px 14px 12px 18px;
+    background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+    border-bottom:1px solid #eef2f7;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .monthyear{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+    flex:1;
+  }
+
+  .ico{
+    width:46px;
+    height:46px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#60a5fa);
+    box-shadow:0 10px 18px rgba(37,99,235,.16);
+    flex:0 0 auto;
+  }
+
+  .ico i{
+    font-size:20px;
+  }
+
+  .mttl{
+    min-width:0;
+    flex:1;
+  }
+
+  .mttl h3{
+    margin:0;
+    font-size:1.05rem;
+    font-weight:900;
+    letter-spacing:-.01em;
+    color:#0f172a;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .mttl p{
+    margin:5px 0 0;
+    color:#64748b;
+    font-weight:600;
+    font-size:.92rem;
+    line-height:1.45;
+  }
+
+  .kebab{
+    width:38px;
+    height:38px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid #e5e7eb;
+    background:#f8fafc;
+    color:#64748b;
+    flex:0 0 auto;
+  }
+
+  .card-mid{
+    padding:12px 14px 0 18px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .meta{
+    border:1px solid #e5e7eb;
+    background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    border-radius:16px;
+    padding:12px;
+    box-shadow:0 6px 14px rgba(15,23,42,.03);
+  }
+
+  .meta .lbl{
+    color:#64748b;
+    font-weight:800;
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .meta .val{
+    margin-top:7px;
+    font-weight:800;
+    font-size:13px;
+    color:#0f172a;
+    word-break:break-word;
+    line-height:1.5;
+  }
+
+  .card-actions{
+    padding:14px 14px 14px 18px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    border-top:1px solid #eef2f7;
+    background:#fff;
+    margin-top:12px;
+  }
+
+  .act{
+    flex:1;
+    min-width:130px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:0 12px;
+    border-radius:14px;
+    border:1px solid #e5e7eb;
+    background:#ffffff;
+    font-weight:800;
+    font-size:13px;
+    text-decoration:none;
+    color:#0f172a;
+    transition:.16s ease;
+    box-shadow:0 6px 14px rgba(15,23,42,.04);
+  }
+
+  .act:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  .act-view{
+    background:#eff6ff;
+    border-color:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .act-edit{
+    background:#ecfdf5;
+    border-color:#d1fae5;
+    color:#047857;
+  }
+
+  .act-del{
+    background:#fff1f2;
+    border-color:#ffe4e6;
+    color:#be123c;
+  }
+
+  .empty{
+    margin-top:14px;
+    border:1px dashed #cbd5e1;
+    background:#ffffff;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+    color:#64748b;
+    box-shadow:var(--shadow);
+  }
+
+  .empty-title{
+    font-weight:900;
+    color:#0f172a;
+    font-size:1.05rem;
+    margin-bottom:6px;
+  }
+
+  @media (max-width: 768px){
+    .prlist{
+      padding:10px 8px 24px;
+    }
+
+    .prhead{
+      padding:14px;
+      border-radius:20px;
+    }
+
+    .actions{
+      width:100%;
+    }
+
+    .btnx{
+      width:100%;
+    }
+
+    .tools{
+      margin-top:12px;
+    }
+
+    .countpill{
+      width:100%;
+      text-align:center;
+    }
+
+    .card{
+      border-radius:18px;
+    }
+
+    .card-top{
+      padding:12px 12px 10px 16px;
+    }
+
+    .card-mid{
+      grid-template-columns:1fr;
+      padding:12px 12px 0 16px;
+    }
+
+    .card-actions{
+      padding:12px 12px 12px 16px;
+    }
+
+    .act{
+      min-width:unset;
+    }
+
+    .mttl h3{
+      font-size:1rem;
+      white-space:normal;
+    }
+
+    .mttl p{
+      font-size:.88rem;
+    }
+  }
+
+  @media (max-width: 480px){
+    .title{
+      font-size:1.45rem;
+    }
+
+    .sub{
+      font-size:13px;
+    }
+
+    .badgex{
+      font-size:10px;
+    }
+
+    .search{
+      padding:10px 12px;
+    }
+
+    .search input{
+      font-size:12.5px;
+    }
+
+    .act{
+      width:100%;
+    }
   }
 </style>
 
-<div class="reports-container">
-  <!-- "New Monthly Report" Button -->
-  <div style="text-align: right;">
-    <a class="new-report-button" href="{% url 'pastor_report_create' %}">
-      🆕 New Monthly Report
-    </a>
-  </div>
+<div class="prlist">
 
-  <h1 class="page-title">All Reports of Pastor</h1>
+  <div class="prhead">
+    <div class="prhead-top">
+      <div class="prhead-left">
+        <div class="badgex"><span class="dot"></span> Pastor Reports</div>
+        <h1 class="title">All Reports of Pastor</h1>
+        <p class="sub">Manage monthly reports with a modern, clean, and mobile-friendly interface.</p>
+      </div>
 
-  {% for report in reports %}
-    <div class="report-block">
-      <p class="report-title">
-        The report of month {{ report.month }}, year {{ report.year.year }}
-      </p>
-
-      <p class="report-metadata">
-        <strong>Date Created:</strong> {{ report.date_created }}
-      </p>
-      <p class="report-metadata">
-        <strong>Date Updated:</strong> {{ report.date_updated }}
-      </p>
-
-      <!-- Icon links for View, Edit, and Delete -->
-      <div class="icon-links">
-        <!-- View link (eye emoji) -->
-        <a href="{% url 'pastor_report_detail' report.pk %}" title="View Report">
-          👁️
-        </a>
-        <!-- Update link (pencil emoji) -->
-        <a href="{% url 'pastor_report_edit' report.pk %}" title="Update Report">
-          ✏️
-        </a>
-        <!-- Delete link (trash emoji) -->
-        <a href="{% url 'pastor_report_delete' report.pk %}" title="Delete Report">
-          🗑️
+      <div class="actions">
+        <a class="btnx btnx-primary" href="{% url 'pastor_report_create' %}">
+          <i class="bi bi-plus-circle"></i>
+          <span>New Monthly Report</span>
         </a>
       </div>
     </div>
-  {% empty %}
-    <p style="text-align: center;">No pastor reports found.</p>
-  {% endfor %}
+
+    <div class="tools">
+      <div class="search">
+        <i class="bi bi-search"></i>
+        <input id="reportSearch" type="text" placeholder="Search by month, year..." aria-label="Search reports">
+      </div>
+      <div class="countpill" id="reportCount">Showing: 0</div>
+    </div>
+  </div>
+
+  <div class="grid" id="reportGrid">
+    {% for report in reports %}
+      <article class="card report-item"
+               data-search="{{ report.month }} {{ report.year.year }} {{ report.date_created }} {{ report.date_updated }}">
+
+        <div class="card-top">
+          <div class="monthyear">
+            <div class="ico"><i class="bi bi-journal-text"></i></div>
+            <div class="mttl">
+              <h3>{{ report.month }} — {{ report.year.year }}</h3>
+              <p>The report of month {{ report.month }}, year {{ report.year.year }}</p>
+            </div>
+          </div>
+
+          <div class="kebab" title="Report">
+            <i class="bi bi-three-dots-vertical"></i>
+          </div>
+        </div>
+
+        <div class="card-mid">
+          <div class="meta">
+            <div class="lbl"><i class="bi bi-calendar-plus"></i> Date Created</div>
+            <div class="val">{{ report.date_created }}</div>
+          </div>
+
+          <div class="meta">
+            <div class="lbl"><i class="bi bi-calendar-check"></i> Date Updated</div>
+            <div class="val">{{ report.date_updated }}</div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a class="act act-view" href="{% url 'pastor_report_detail' report.pk %}" title="View Report">
+            <i class="bi bi-eye"></i>
+            <span>View</span>
+          </a>
+
+          <a class="act act-edit" href="{% url 'pastor_report_edit' report.pk %}" title="Update Report">
+            <i class="bi bi-pencil-square"></i>
+            <span>Edit</span>
+          </a>
+
+          <a class="act act-del" href="{% url 'pastor_report_delete' report.pk %}" title="Delete Report">
+            <i class="bi bi-trash3"></i>
+            <span>Delete</span>
+          </a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty">
+        <div class="empty-title">No pastor reports found.</div>
+        <div>Click <strong>New Monthly Report</strong> to create the first report.</div>
+      </div>
+    {% endfor %}
+  </div>
 </div>
+
+<script>
+  (function(){
+    const input = document.getElementById('reportSearch');
+    const grid  = document.getElementById('reportGrid');
+    const count = document.getElementById('reportCount');
+    if(!input || !grid || !count) return;
+
+    const items = Array.from(grid.querySelectorAll('.report-item'));
+
+    const setCount = () => {
+      const visible = items.filter(el => el.style.display !== 'none').length;
+      count.textContent = 'Showing: ' + visible;
+    };
+
+    const filter = () => {
+      const q = (input.value || '').toLowerCase().trim();
+      items.forEach(el => {
+        const hay = (el.getAttribute('data-search') || '').toLowerCase();
+        el.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+      setCount();
+    };
+
+    setCount();
+    input.addEventListener('input', filter);
+  })();
+</script>
 {% endblock %}

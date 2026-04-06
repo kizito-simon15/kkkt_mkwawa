@@ -1,100 +1,416 @@
-<!-- Table Wrapper -->
-<div class="table-container" style="width: 100%; overflow-x: auto;">
-    <table class="styled-table"
-           style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1rem; border: 1px solid #ddd; table-layout: auto;">
-        <thead>
-            <tr>
-                <th>🔢 S/N</th>
-                <th>🔢 Member ID</th>
-                <th>✅ Status</th>
-                <th>🖼️ Passport</th>
-                <th>📛 Full Name</th>
-                <th>⚥ Gender</th>
-                <th>📞 Phone</th>
-                <th>🏡 Cell (OutStation)</th>
-                <th>⏳ Created</th>
-                <th>⚙️ Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for member in church_members %}
-                {% include 'evangelist/members/partials/_church_member_row.html' with member=member counter=forloop.counter %}
-            {% endfor %}
-        </tbody>
+{# ✅ Modern Evangelist Members Table #}
+<div class="evtbl">
+  <div class="evtbl-head">
+    <div class="evtbl-head-left">
+      <div class="evtbl-title">
+        <span class="evtbl-title-icon"><i class="bi bi-people-fill"></i></span>
+        <div class="evtbl-title-text">
+          <span class="main">Church Members</span>
+          <span class="sub">Clean list of all church members</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="evtbl-head-right">
+      <span class="evtbl-hint">
+        <i class="bi bi-arrow-left-right"></i>
+        Swipe/scroll on small screens
+      </span>
+    </div>
+  </div>
+
+  <div class="evtbl-scroll" role="region" aria-label="Church members table" tabindex="0">
+    <table class="evtbl-table">
+      <thead>
+        <tr>
+          <th>🔢 S/N</th>
+          <th>🆔 Member ID</th>
+          <th>✅ Status</th>
+          <th>🖼️ Passport</th>
+          <th>📛 Full Name</th>
+          <th>⚥ Gender</th>
+          <th>📞 Phone</th>
+          <th>🏡 Cell (OutStation)</th>
+          <th>⏳ Created</th>
+          <th class="evtbl-actions">⚙️ Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for member in church_members %}
+          {% include 'evangelist/members/partials/_church_member_row.html' with member=member counter=forloop.counter %}
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
+
+  {% if not church_members %}
+    <div class="evtbl-empty">
+      <span class="evtbl-empty-ico"><i class="bi bi-emoji-frown"></i></span>
+      <div class="evtbl-empty-txt">
+        <div class="ttl">No church members found</div>
+        <div class="sub">Jaribu kubadilisha filters/search kisha urudie tena.</div>
+      </div>
+    </div>
+  {% endif %}
 </div>
 
-{% if not church_members %}
-    <p class="no-results"
-       style="color: red; font-size: 1.2rem; text-align: center; margin-top: 20px;">
-        ❌ No church members found. 
-    </p>
-{% endif %}
-
-<!-- ✅ Inline Table Styling -->
 <style>
-    /* 📌 Table Styling */
-    .styled-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 16px;
-        text-align: left;
-        min-width: 800px;
-        overflow: hidden;
+  .evtbl{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.08);
+    --line-soft:rgba(15,23,42,.05);
+    --soft:#f8fafc;
+    --soft-2:#f1f5f9;
+
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
+    --cyan:#06b6d4;
+    --cyan2:#0891b2;
+
+    --shadow:0 14px 36px rgba(2,6,23,.08);
+    --shadow-soft:0 8px 22px rgba(15,23,42,.05);
+    --r:20px;
+
+    width:100%;
+    border-radius:var(--r);
+    background:var(--card);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  html[data-theme="dark"] .evtbl{
+    --ink:#e5e7eb;
+    --mut:#94a3b8;
+    --card:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.12);
+    --line-soft:rgba(255,255,255,.06);
+    --soft:rgba(255,255,255,.05);
+    --soft-2:rgba(255,255,255,.03);
+    --shadow:0 16px 34px rgba(0,0,0,.42);
+    --shadow-soft:0 8px 18px rgba(0,0,0,.22);
+  }
+
+  /* Header */
+  .evtbl-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(700px 180px at 0% 0%, rgba(37,99,235,.08), transparent 55%),
+      linear-gradient(180deg,#ffffff,#fbfdff);
+  }
+
+  html[data-theme="dark"] .evtbl-head{
+    background:
+      radial-gradient(700px 180px at 0% 0%, rgba(37,99,235,.14), transparent 55%),
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  }
+
+  .evtbl-head-left,
+  .evtbl-head-right{
+    min-width:0;
+  }
+
+  .evtbl-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+
+  .evtbl-title-icon{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    color:#fff;
+    box-shadow:0 10px 22px rgba(37,99,235,.20);
+    flex:0 0 auto;
+  }
+
+  .evtbl-title-icon i{
+    font-size:18px;
+  }
+
+  .evtbl-title-text{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .evtbl-title-text .main{
+    font-size:15px;
+    font-weight:950;
+    letter-spacing:-.02em;
+    color:var(--ink);
+    line-height:1.2;
+  }
+
+  .evtbl-title-text .sub{
+    margin-top:2px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--mut);
+    line-height:1.35;
+  }
+
+  .evtbl-hint{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    color:var(--mut);
+    font-size:12px;
+    font-weight:850;
+    white-space:nowrap;
+  }
+
+  /* Scroll area */
+  .evtbl-scroll{
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    outline:none;
+    background:transparent;
+  }
+
+  .evtbl-scroll::-webkit-scrollbar{
+    height:10px;
+  }
+
+  .evtbl-scroll::-webkit-scrollbar-track{
+    background:transparent;
+  }
+
+  .evtbl-scroll::-webkit-scrollbar-thumb{
+    background:rgba(100,116,139,.32);
+    border-radius:999px;
+  }
+
+  html[data-theme="dark"] .evtbl-scroll::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.16);
+  }
+
+  /* Table */
+  .evtbl-table{
+    width:100%;
+    min-width:1020px;
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:13.5px;
+    color:var(--ink);
+    background:transparent;
+  }
+
+  .evtbl-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    padding:13px 14px;
+    text-align:left;
+    white-space:nowrap;
+    font-size:12px;
+    font-weight:950;
+    letter-spacing:.03em;
+    color:#fff;
+    background:linear-gradient(90deg,var(--blue),var(--cyan2));
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+
+  .evtbl-table thead th:first-child{
+    border-top-left-radius:0;
+  }
+
+  .evtbl-table thead th:last-child{
+    border-top-right-radius:0;
+  }
+
+  .evtbl-table tbody td{
+    padding:12px 14px;
+    border-bottom:1px solid var(--line-soft);
+    white-space:nowrap;
+    vertical-align:middle;
+    color:var(--ink);
+    font-weight:750;
+    background:transparent;
+  }
+
+  .evtbl-table tbody tr:nth-child(even) td{
+    background:rgba(2,6,23,.018);
+  }
+
+  html[data-theme="dark"] .evtbl-table tbody tr:nth-child(even) td{
+    background:rgba(255,255,255,.03);
+  }
+
+  .evtbl-table tbody tr:hover td{
+    background:rgba(37,99,235,.07);
+  }
+
+  html[data-theme="dark"] .evtbl-table tbody tr:hover td{
+    background:rgba(37,99,235,.14);
+  }
+
+  .evtbl-actions{
+    text-align:right;
+  }
+
+  .evtbl-table tbody td:last-child{
+    text-align:right;
+  }
+
+  /* Profile pic fallback styling */
+  .profile-pic{
+    width:44px;
+    height:44px;
+    border-radius:999px;
+    object-fit:cover;
+    border:2px solid rgba(100,116,139,.24);
+    background:#fff;
+    box-shadow:var(--shadow-soft);
+  }
+
+  html[data-theme="dark"] .profile-pic{
+    border-color:rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);
+  }
+
+  /* Empty state */
+  .evtbl-empty{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 18px;
+    border-top:1px dashed var(--line);
+    background:var(--soft);
+  }
+
+  .evtbl-empty-ico{
+    width:44px;
+    height:44px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(239,68,68,.10);
+    color:#ef4444;
+    border:1px solid rgba(239,68,68,.14);
+    font-size:20px;
+    flex:0 0 auto;
+  }
+
+  .evtbl-empty-txt .ttl{
+    font-size:14px;
+    font-weight:950;
+    color:var(--ink);
+    line-height:1.2;
+  }
+
+  .evtbl-empty-txt .sub{
+    margin-top:3px;
+    font-size:12.5px;
+    font-weight:750;
+    color:var(--mut);
+    line-height:1.4;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px){
+    .evtbl{
+      border-radius:16px;
     }
 
-    /* 📌 Table Header */
-    .styled-table thead {
-        display: table-header-group;
+    .evtbl-head{
+      padding:12px 13px;
+      gap:10px;
+      align-items:flex-start;
+      flex-direction:column;
     }
 
-    .styled-table thead tr {
-        background-color: #007bff;
-        color: white;
-        text-align: left;
-        font-weight: bold;
+    .evtbl-head-right{
+      width:100%;
     }
 
-    .styled-table th, .styled-table td {
-        padding: 12px 15px;
-        border-bottom: 1px solid #ddd;
-        white-space: nowrap;
+    .evtbl-hint{
+      width:100%;
+      justify-content:center;
+      font-size:11.5px;
+      padding:8px 10px;
     }
 
-    /* 🖼️ Profile Picture */
-    .profile-pic {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #ccc;
+    .evtbl-title-icon{
+      width:38px;
+      height:38px;
+      border-radius:12px;
     }
 
-    /* ✅ Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .styled-table {
-            font-size: 14px;
-            min-width: 100%;
-        }
-
-        .styled-table th, .styled-table td {
-            padding: 8px;
-        }
+    .evtbl-title-text .main{
+      font-size:14px;
     }
 
-    @media (max-width: 480px) {
-        .styled-table {
-            font-size: 13px;
-        }
-
-        .styled-table th, .styled-table td {
-            padding: 6px;
-        }
-
-        .profile-pic {
-            width: 40px;
-            height: 40px;
-        }
+    .evtbl-title-text .sub{
+      font-size:11.5px;
     }
+
+    .evtbl-table{
+      min-width:920px;
+      font-size:13px;
+    }
+
+    .evtbl-table thead th,
+    .evtbl-table tbody td{
+      padding:11px 12px;
+    }
+
+    .profile-pic{
+      width:38px;
+      height:38px;
+    }
+
+    .evtbl-empty{
+      padding:14px 13px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .evtbl{
+      border-radius:14px;
+    }
+
+    .evtbl-head{
+      padding:11px 11px;
+    }
+
+    .evtbl-table{
+      min-width:860px;
+      font-size:12.6px;
+    }
+
+    .evtbl-table thead th,
+    .evtbl-table tbody td{
+      padding:10px 10px;
+    }
+
+    .evtbl-title-text .main{
+      font-size:13.5px;
+    }
+
+    .evtbl-title-text .sub{
+      font-size:11px;
+    }
+  }
 </style>

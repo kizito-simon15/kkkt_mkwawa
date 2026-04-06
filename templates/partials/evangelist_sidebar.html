@@ -1,208 +1,723 @@
 {% load static %}
+{% with current=request.resolver_match.url_name %}
 
-<!-- Sidebar -->
-<div class="sidebar" id="sidebar" style="
-    position: fixed;
-    /* Offset the sidebar below any top bar or translator widget. 
-       E.g., if your topbar is ~60px high, you can set top: 60px.
-       If you prefer no offset, set top: 0; but ensure the close icon is visible. */
-    top: 60px; 
-    left: -200px; /* Hidden initially */
-    width: 200px;
-    /* Make the sidebar fit the viewport minus the offset: */
-    max-height: calc(100vh - 60px); 
-    overflow: auto;       /* Allow vertical scrolling if content is taller */
-    z-index: 2000;        /* Above other elements, so the sidebar is visible */
-    display: none;        /* Hidden until toggled */
-    flex-direction: column;
-    align-items: center;
-    background-color: var(--sidebar-background);
-    animation: none;      /* Applied dynamically via JS */
-    transition: left 0.3s ease, display 0.3s ease;
-">
+<div class="ev-sidebar-panel">
 
-    <!-- Close Icon (❌) -->
-    <div id="closeSidebar" style="
-        position: absolute;
-        top: 8px;  /* Slightly smaller offset inside the sidebar */
-        right: 8px;
-        font-size: 18px;  /* Smaller close icon */
-        cursor: pointer;
-        color: #fff; /* White text/icon color */
-        background-color: blue; /* Red background */
-        width: 32px;               /* Slightly smaller dimension */
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.3);
-        z-index: 2001;   /* Even higher than the sidebar container */
-        overflow: hidden;
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    " 
-    onmouseover="this.style.backgroundColor='blue'" 
-    onmouseout="this.style.backgroundColor='blue'">
-        ❌
+  <!-- HEADER -->
+  <div class="ev-sidebar-header">
+    <div class="ev-brand">
+      <div class="ev-brand-logo">✝️</div>
+      <div class="ev-brand-text">
+        <div class="ev-brand-title">Evangelist Panel</div>
+        <div class="ev-brand-subtitle">Church Evangelism Dashboard</div>
+      </div>
     </div>
 
-    <!-- User Profile Picture -->
-    <a href="{% url 'evangelist_upload_profile_picture' %}" style="text-decoration: none;">
+    <button
+      type="button"
+      class="ev-sidebar-close-btn"
+      id="evCloseBtn"
+      aria-label="Close sidebar"
+      title="Close"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="ev-profile-card">
+    <a class="ev-profile-top" href="{% url 'evangelist_upload_profile_picture' %}">
+      <div class="ev-profile-avatar-wrap">
         {% if user.profile_picture %}
-            <img
-                src="{{ user.profile_picture.url }}"
-                alt="User Profile Picture"
-                style="
-                    width: 40px;  /* Slightly smaller user pic */
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--sidebar-icon-border);
-                    box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-                    margin-top: 40px;  /* Leaves space for close button at top */
-                    margin-bottom: 15px; 
-                "
-            />
+          <img src="{{ user.profile_picture.url }}" alt="Profile" class="ev-profile-img">
         {% else %}
-            <img
-                src="{% static 'images/user.png' %}"
-                alt="Default User Icon"
-                style="
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--sidebar-icon-border);
-                    box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-                    margin-top: 40px;
-                    margin-bottom: 15px;
-                "
-            />
+          <img src="{% static 'images/user.png' %}" alt="Profile" class="ev-profile-img">
         {% endif %}
+        <span class="ev-profile-status"></span>
+      </div>
+
+      <div class="ev-profile-meta">
+        <div class="ev-profile-name">{{ user.get_full_name|default:user.username }}</div>
+        <div class="ev-profile-role">Evangelist Panel</div>
+      </div>
     </a>
 
-    <!-- Reusable .sidebar-button style -->
-    <style>
-        .sidebar-button {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            /* Slightly smaller spacing & sizing for phones */
-            gap: 6px;       
-            width: 80%;
-            padding: 6px 10px; 
-            margin-bottom: 8px;
-            font-size: 12px;   /* Smaller text for phone screens */
-            text-decoration: none;
-            color: white;
-            border-radius: 12px;
-            box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-            transition: background-color 0.3s ease, transform 0.3s ease;
-        }
-
-        .sidebar-button:hover {
-            transform: scale(1.03);
-        }
-    </style>
-
-    <!-- Example Buttons with Emojis -->
-    <!-- Home Button (🏠) -->
-    <a href="{% url 'evangelist_dashboard' %}" class="sidebar-button" style="background-color: #007bff;"
-       onmouseover="this.style.backgroundColor='#0056b3'"
-       onmouseout="this.style.backgroundColor='#007bff'">
-        <span style="font-size: 16px;">🏠</span>
-        <span>Home</span>
+    <a href="{% url 'evangelist_upload_profile_picture' %}" class="ev-profile-badge">
+      ✨ Update Profile
     </a>
+  </div>
 
-    <!-- Details Button (ℹ️) -->
-    <a href="{% url 'evangelist_details' %}" class="sidebar-button" style="background-color: #28a745;"
-       onmouseover="this.style.backgroundColor='#1c7430'"
-       onmouseout="this.style.backgroundColor='#28a745'">
-        <span style="font-size: 16px;">ℹ️</span>
-        <span>Details</span>
-    </a>
+  <!-- MENU AREA -->
+  <div class="ev-sidebar-menu-wrap">
 
-    <!-- Leaders Button (👥) -->
-    <a href="{% url 'evangelist_leaders_home' %}" class="sidebar-button" style="background-color: #ffc107;"
-       onmouseover="this.style.backgroundColor='#e0a800'"
-       onmouseout="this.style.backgroundColor='#ffc107'">
-        <span style="font-size: 16px;">👥</span>
-        <span>Leaders</span>
-    </a>
+    <div class="ev-menu-section">
+      <div class="ev-menu-section-title">Main Menu</div>
 
-    <!-- Members (🧍) -->
-    <a href="{% url 'evangelist_members_home' %}" class="sidebar-button" style="background-color: #fd7e14;"
-       onmouseover="this.style.backgroundColor='#e86800'"
-       onmouseout="this.style.backgroundColor='#fd7e14'">
-        <span style="font-size: 16px;">🧍</span>
-        <span>Members</span>
-    </a>
+      <nav class="ev-menu" role="navigation">
 
-    <!-- News (📰) -->
-    <a href="{% url 'evangelist_news_home' %}" class="sidebar-button" style="background-color: #17a2b8;"
-       onmouseover="this.style.backgroundColor='#117a8b'"
-       onmouseout="this.style.backgroundColor='#17a2b8'">
-        <span style="font-size: 16px;">📰</span>
-        <span>News</span>
-    </a>
+        <a href="{% url 'evangelist_dashboard' %}" class="ev-menu-link {% if current == 'evangelist_dashboard' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-home"><i class="bi bi-house-door"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Home</span>
+            <span class="ev-menu-desc">Dashboard</span>
+          </span>
+        </a>
 
-    <!-- Notifications (🔔) -->
-    <a href="{% url 'evangelist_notifications' %}" class="sidebar-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">🔔</span>
-        <span>Notifications</span>
-    </a>
+        <a href="{% url 'evangelist_details' %}" class="ev-menu-link {% if current == 'evangelist_details' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-info"><i class="bi bi-info-circle"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Details</span>
+            <span class="ev-menu-desc">Profile info</span>
+          </span>
+        </a>
 
-    <!-- Offerings Button (💰) -->
-    <a href="#" class="sidebar-button" style="background-color: #dc3545;"
-       onmouseover="this.style.backgroundColor='#b02a37'"
-       onmouseout="this.style.backgroundColor='#dc3545'">
-        <span style="font-size: 16px;">💰</span>
-        <span>Offerings</span>
-    </a>
+        <a href="{% url 'evangelist_leaders_home' %}" class="ev-menu-link {% if current == 'evangelist_leaders_home' or current == 'evangelist_leader_list' or current == 'evangelist_inactive_leader_list' or current == 'evangelist_leader_detail' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-leaders"><i class="bi bi-people"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Leaders</span>
+            <span class="ev-menu-desc">Street leaders</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_members_home' %}" class="ev-menu-link {% if current == 'evangelist_members_home' or current == 'evangelist_church_member_list' or current == 'evangelist_inactive_church_member_list' or current == 'evangelist_create_church_member' or current == 'evangelist_church_member_detail' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-members"><i class="bi bi-person-lines-fill"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Members</span>
+            <span class="ev-menu-desc">Registered members</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_finance_dashboard' %}" class="ev-menu-link {% if current == 'evangelist_finance_dashboard' or current == 'evangelist_finance_list' or current == 'evangelist_finance_reports' or current == 'evangelist_pledge_list' or current == 'evangelist_offering_list' or current == 'evangelist_special_contribution_list' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-finance"><i class="bi bi-cash-stack"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Finance</span>
+            <span class="ev-menu-desc">Offerings & records</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_sms_home' %}" class="ev-menu-link {% if current == 'evangelist_sms_home' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-sms"><i class="bi bi-chat-dots"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">SMS Center</span>
+            <span class="ev-menu-desc">Messages dashboard</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_sms_compose' %}" class="ev-menu-link {% if current == 'evangelist_sms_compose' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-compose"><i class="bi bi-pencil-square"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Compose SMS</span>
+            <span class="ev-menu-desc">Send new message</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_sms_sent' %}" class="ev-menu-link {% if current == 'evangelist_sms_sent' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-sent"><i class="bi bi-send-check"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Sent SMS</span>
+            <span class="ev-menu-desc">Outgoing messages</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_sms_inbox' %}" class="ev-menu-link {% if current == 'evangelist_sms_inbox' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-inbox"><i class="bi bi-inbox"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Inbox</span>
+            <span class="ev-menu-desc">Incoming replies</span>
+          </span>
+        </a>
+
+        <a href="{% url 'evangelist_news_list' %}" class="ev-menu-link {% if current == 'evangelist_news_home' or current == 'evangelist_news_list' or current == 'evangelist_create_news' or current == 'evangelist_news_detail' or current == 'evangelist_delete_news' or current == 'evangelist_edit_news' %}active{% endif %}">
+          <span class="ev-menu-icon ev-ico-posts"><i class="bi bi-newspaper"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Posts</span>
+            <span class="ev-menu-desc">Church updates</span>
+          </span>
+        </a>
+
+        <a href="{% url 'logout' %}" class="ev-menu-link ev-menu-link-danger">
+          <span class="ev-menu-icon ev-ico-logout"><i class="bi bi-box-arrow-right"></i></span>
+          <span class="ev-menu-text">
+            <span class="ev-menu-label">Logout</span>
+            <span class="ev-menu-desc">Exit account</span>
+          </span>
+        </a>
+
+      </nav>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="ev-sidebar-footer">
+    <div class="ev-footer-title">Evangelist Panel</div>
+    <div class="ev-footer-text">
+      Clean, modern, and fully scrollable sidebar for your evangelism dashboard.
+    </div>
+    <div class="ev-footer-actions">
+      <a href="{% url 'evangelist_dashboard' %}" class="ev-footer-btn">🏠 Dashboard</a>
+      <a href="{% url 'evangelist_sms_home' %}" class="ev-footer-btn">💬 SMS</a>
+    </div>
+  </div>
 
 </div>
 
+<style>
+  :root{
+    --ev-sb-bg-1:#081225;
+    --ev-sb-bg-2:#0f1f44;
+    --ev-sb-bg-3:#17346f;
+    --ev-sb-border:rgba(255,255,255,0.10);
+    --ev-sb-text:#eef4ff;
+    --ev-sb-soft:#b9c9ea;
+    --ev-sb-accent:#60a5fa;
+    --ev-sb-accent-2:#7dd3fc;
+  }
+
+  .ev-sidebar-panel{
+    height:100%;
+    min-height:0;
+    display:grid;
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:12px;
+    padding:12px 10px 12px 8px;
+    color:var(--ev-sb-text);
+    background:
+      radial-gradient(circle at top right, rgba(125,211,252,.16), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(96,165,250,.14), transparent 28%),
+      linear-gradient(180deg, var(--ev-sb-bg-3) 0%, var(--ev-sb-bg-2) 38%, var(--ev-sb-bg-1) 100%);
+    overflow:hidden;
+  }
+
+  .ev-sidebar-panel,
+  .ev-sidebar-panel *{ box-sizing:border-box; }
+
+  .ev-sidebar-panel a{
+    color:inherit;
+    text-decoration:none;
+  }
+
+  .ev-sidebar-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding-left:2px;
+  }
+
+  .ev-brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+    flex:1;
+  }
+
+  .ev-brand-logo{
+    width:44px;
+    height:44px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg, rgba(125,211,252,.30), rgba(255,255,255,.10));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 10px 24px rgba(0,0,0,.18);
+    font-size:19px;
+    font-weight:800;
+    flex-shrink:0;
+  }
+
+  .ev-brand-text{ min-width:0; }
+
+  .ev-brand-title{
+    font-size:15px;
+    font-weight:800;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-brand-subtitle{
+    margin-top:3px;
+    font-size:11px;
+    color:var(--ev-sb-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-sidebar-close-btn{
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.10);
+    font-size:18px;
+    color:#fff;
+    flex-shrink:0;
+  }
+
+  .ev-profile-card{
+    position:relative;
+    border-radius:24px;
+    padding:14px 13px;
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+    border:1px solid var(--ev-sb-border);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    overflow:hidden;
+  }
+
+  .ev-profile-card::before{
+    content:"";
+    position:absolute;
+    top:-30px;
+    right:-30px;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(125,211,252,.20), transparent 65%);
+    pointer-events:none;
+  }
+
+  .ev-profile-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    z-index:1;
+  }
+
+  .ev-profile-avatar-wrap{
+    position:relative;
+    flex-shrink:0;
+  }
+
+  .ev-profile-img{
+    width:56px;
+    height:56px;
+    border-radius:18px;
+    object-fit:cover;
+    border:2px solid rgba(255,255,255,.18);
+    box-shadow:0 8px 18px rgba(0,0,0,.24);
+    background:#fff;
+  }
+
+  .ev-profile-status{
+    position:absolute;
+    right:-1px;
+    bottom:-1px;
+    width:13px;
+    height:13px;
+    border-radius:50%;
+    background:#22c55e;
+    border:2px solid #0f172a;
+  }
+
+  .ev-profile-meta{
+    min-width:0;
+    flex:1;
+  }
+
+  .ev-profile-name{
+    font-size:15px;
+    font-weight:800;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-profile-role{
+    margin-top:4px;
+    font-size:12px;
+    color:var(--ev-sb-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-profile-badge{
+    margin-top:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 11px;
+    border-radius:12px;
+    background:rgba(34,197,94,.14);
+    border:1px solid rgba(34,197,94,.22);
+    font-size:12px;
+    font-weight:700;
+  }
+
+  .ev-sidebar-menu-wrap{
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding-right:2px;
+  }
+
+  .ev-sidebar-menu-wrap::-webkit-scrollbar{ width:8px; }
+  .ev-sidebar-menu-wrap::-webkit-scrollbar-track{
+    background:rgba(255,255,255,.05);
+    border-radius:999px;
+  }
+  .ev-sidebar-menu-wrap::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.18);
+    border-radius:999px;
+  }
+
+  .ev-menu-section{ margin-bottom:14px; }
+
+  .ev-menu-section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 2px;
+    margin:0 0 10px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ev-sb-soft);
+  }
+
+  .ev-menu-section-title::before{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--ev-sb-accent-2), var(--ev-sb-accent));
+    flex-shrink:0;
+  }
+
+  .ev-menu{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .ev-menu-link{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 10px 10px 8px;
+    border-radius:16px;
+    border:1px solid transparent;
+    transition:all .22s ease;
+    overflow:hidden;
+    min-width:0;
+  }
+
+  .ev-menu-link:hover{
+    background:rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.08);
+    transform:translateX(4px);
+  }
+
+  .ev-menu-link.active{
+    background:linear-gradient(90deg, rgba(125,211,252,.24), rgba(255,255,255,.08));
+    border-color:rgba(125,211,252,.22);
+    box-shadow:0 10px 22px rgba(2,8,23,.18), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  .ev-menu-link.active::after{
+    content:"";
+    position:absolute;
+    left:0;
+    top:8px;
+    bottom:8px;
+    width:4px;
+    border-radius:999px;
+    background:linear-gradient(180deg, var(--ev-sb-accent-2), var(--ev-sb-accent));
+  }
+
+  .ev-menu-icon{
+    width:36px;
+    height:36px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.10);
+    font-size:16px;
+    flex-shrink:0;
+    color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+
+  .ev-menu-text{
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    text-align:left;
+  }
+
+  .ev-menu-label{
+    font-size:14px;
+    font-weight:700;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-menu-desc{
+    margin-top:2px;
+    font-size:11px;
+    color:var(--ev-sb-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .ev-ico-home{ background:linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .ev-ico-info{ background:linear-gradient(135deg, #0ea5e9, #0284c7); }
+  .ev-ico-leaders{ background:linear-gradient(135deg, #7c3aed, #6d28d9); }
+  .ev-ico-members{ background:linear-gradient(135deg, #16a34a, #15803d); }
+  .ev-ico-finance{ background:linear-gradient(135deg, #f59e0b, #d97706); }
+  .ev-ico-sms{ background:linear-gradient(135deg, #06b6d4, #0891b2); }
+  .ev-ico-compose{ background:linear-gradient(135deg, #3b82f6, #2563eb); }
+  .ev-ico-sent{ background:linear-gradient(135deg, #10b981, #059669); }
+  .ev-ico-inbox{ background:linear-gradient(135deg, #8b5cf6, #7c3aed); }
+  .ev-ico-posts{ background:linear-gradient(135deg, #ec4899, #db2777); }
+  .ev-ico-logout{ background:linear-gradient(135deg, #ef4444, #dc2626); }
+
+  .ev-menu-link-danger{
+    background:linear-gradient(180deg, rgba(239,68,68,.14), rgba(239,68,68,.08));
+    border-color:rgba(239,68,68,.18);
+  }
+
+  .ev-sidebar-footer{
+    border-radius:20px;
+    padding:14px 13px;
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+
+  .ev-footer-title{
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .ev-footer-text{
+    margin-top:6px;
+    font-size:12px;
+    color:var(--ev-sb-soft);
+    line-height:1.5;
+  }
+
+  .ev-footer-actions{
+    margin-top:12px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .ev-footer-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 12px;
+    border-radius:12px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.10);
+    font-size:12px;
+    font-weight:700;
+    transition:all .2s ease;
+  }
+
+  .ev-sidebar-panel a:focus,
+  .ev-sidebar-panel button:focus{
+    outline:2px solid rgba(125,211,252,.95);
+    outline-offset:2px;
+  }
+
+  /* TABLET */
+  @media (max-width:1023px){
+    .ev-sidebar-panel{
+      padding:10px 8px 10px 8px;
+      gap:10px;
+    }
+
+    .ev-menu-link{
+      padding:9px 8px;
+      gap:8px;
+    }
+
+    .ev-menu-icon{
+      width:34px;
+      height:34px;
+      font-size:15px;
+    }
+  }
+
+  /* MOBILE - kama screenshot uliyoonyesha */
+  @media (max-width:575.98px){
+    .ev-sidebar-panel{
+      padding:10px 10px 10px 10px;
+      gap:10px;
+    }
+
+    .ev-sidebar-header{
+      gap:10px;
+      margin-bottom:2px;
+    }
+
+    .ev-brand-logo{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      font-size:17px;
+    }
+
+    .ev-brand-title{
+      font-size:14px;
+    }
+
+    .ev-brand-subtitle{
+      font-size:10.5px;
+      margin-top:2px;
+    }
+
+    .ev-sidebar-close-btn{
+      width:38px;
+      height:38px;
+      border-radius:12px;
+      font-size:17px;
+    }
+
+    .ev-profile-card{
+      padding:12px 12px;
+      border-radius:22px;
+    }
+
+    .ev-profile-img{
+      width:50px;
+      height:50px;
+      border-radius:16px;
+    }
+
+    .ev-profile-name{
+      font-size:13px;
+    }
+
+    .ev-profile-role{
+      font-size:11px;
+      margin-top:2px;
+    }
+
+    .ev-profile-badge{
+      margin-top:10px;
+      padding:8px 11px;
+      font-size:11px;
+      border-radius:12px;
+    }
+
+    .ev-sidebar-menu-wrap{
+      padding-right:4px;
+    }
+
+    .ev-menu-section{
+      margin-bottom:10px;
+    }
+
+    .ev-menu-section-title{
+      margin-bottom:8px;
+      font-size:10px;
+    }
+
+    .ev-menu{
+      gap:6px;
+    }
+
+    .ev-menu-link{
+      padding:9px 6px;
+      border-radius:15px;
+      gap:10px;
+    }
+
+    .ev-menu-icon{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      font-size:14px;
+    }
+
+    .ev-menu-label{
+      font-size:12.8px;
+      line-height:1.1;
+    }
+
+    .ev-menu-desc{
+      display:block;
+      font-size:10.5px;
+      margin-top:2px;
+    }
+
+    .ev-sidebar-footer{
+      padding:12px 12px;
+      border-radius:18px;
+      margin-top:2px;
+    }
+
+    .ev-footer-title{
+      font-size:12.5px;
+    }
+
+    .ev-footer-text{
+      margin-top:5px;
+      font-size:11px;
+      line-height:1.45;
+    }
+
+    .ev-footer-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .ev-footer-btn{
+      width:100%;
+      min-width:0;
+      justify-content:center;
+      padding:8px 8px;
+      font-size:10.5px;
+      white-space:nowrap;
+      border-radius:11px;
+    }
+  }
+</style>
+
 <script>
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const closeSidebar = document.getElementById('closeSidebar');
-    let sidebarVisible = false;
+  (function(){
+    const sidebar = document.getElementById('evSidebar');
+    const overlay = document.getElementById('evOverlay');
+    const closeBtn = document.getElementById('evCloseBtn');
+    const icon = document.getElementById('evMenuIcon');
 
-    const toggleSidebar = () => {
-        sidebarVisible = !sidebarVisible;
-        if (sidebarVisible) {
-            // Show sidebar
-            sidebar.style.display = 'flex';
-            sidebar.style.animation = 'slideIn 0.5s ease forwards';
-            setTimeout(() => {
-                sidebar.style.left = '0';
-            }, 10);
-        } else {
-            // Hide sidebar
-            sidebar.style.left = '-200px';
-            sidebar.style.animation = 'slideOut 0.5s ease forwards';
-            setTimeout(() => {
-                sidebar.style.display = 'none';
-            }, 300);
-        }
-    };
+    function closeMobile(){
+      if(!sidebar) return;
+      sidebar.classList.remove('open');
+      if(overlay) overlay.classList.remove('show');
+      document.body.style.overflow = '';
+      if(icon) icon.className = 'bi bi-list';
+    }
 
-    sidebarToggle.addEventListener('click', toggleSidebar);
-    closeSidebar.addEventListener('click', toggleSidebar);
+    if(closeBtn) closeBtn.addEventListener('click', closeMobile);
 
-    // Keyframe animations
-    const style = document.createElement('style');
-    style.innerHTML = `
-        @keyframes slideIn {
-            from { left: -200px; opacity: 0; }
-            to { left: 0; opacity: 1; }
-        }
-        @keyframes slideOut {
-            from { left: 0; opacity: 1; }
-            to { left: -200px; opacity: 0; }
-        }
-    `;
-    document.head.appendChild(style);
+    document.querySelectorAll('#evSidebar a.ev-menu-link').forEach(a=>{
+      a.addEventListener('click', function(){
+        if(window.innerWidth < 992) closeMobile();
+      });
+    });
+  })();
 </script>
+
+{% endwith %}

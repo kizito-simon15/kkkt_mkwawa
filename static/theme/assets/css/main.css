@@ -1,0 +1,235 @@
+/* =============================================================
+   Amani & Peace Schools — Modern UI on top of Dewi/Bootstrap 5
+   Matches the “Victory” look: bold blue title bar, pill nav,
+   circular dual logos, clean cards, and image-only hero.
+   ============================================================= */
+
+/* Brand colors */
+:root{
+  --primary-accent:#0ea5a5; /* Amani teal */
+  --secondary-accent:#6f42c1; /* Peace purple */
+
+  --bar-start:#2493ff;
+  --bar-end:#1670f5;
+
+  --heading-color:#273d4e;
+  --default-color:#444;
+  --background-color:#ffffff;
+  --surface-color:#ffffff;
+  --accent-color:#ffb703; /* warm CTA accent */
+  --contrast-color:#ffffff;
+}
+
+/* Typography */
+body{
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", Inter, Arial, sans-serif;
+  color:var(--default-color);
+  background:var(--background-color);
+}
+h1,h2,h3,h4,h5,h6{color:var(--heading-color);font-family:"Raleway", sans-serif}
+
+/* ----------------------------- Header / Title Bar ----------------------------- */
+.header{
+  --height:72px;
+  position:fixed; inset:0 0 auto 0; z-index:1000;
+  background:linear-gradient(90deg,var(--bar-start),var(--bar-end));
+  box-shadow:0 6px 18px rgba(0,0,0,.08);
+  color:#fff;
+}
+.header .container-xl{min-height:var(--height)}
+.brand-text{color:#fff;font-weight:800;letter-spacing:.2px;font-family:"Raleway",sans-serif}
+.brand-text:hover{color:#fff}
+
+/* Duo circular logos */
+.logo-duo{display:inline-flex; align-items:center; position:relative}
+.logo-circle{
+  width:38px; height:38px; border-radius:50%; object-fit:cover;
+  border:3px solid rgba(255,255,255,.9); background:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+.logo-amani{outline:3px solid rgba(14,165,165,.25)}
+.logo-peace {outline:3px solid rgba(111,66,193,.25)}
+.ms-n2{margin-left:-12px}
+
+/* Nav links (desktop) */
+.navmenu .nav-link{
+  color:#eaf4ff; font-weight:600; text-transform:none; padding:.6rem .9rem; border-radius:999px;
+}
+.navmenu .nav-link:hover,
+.navmenu .nav-link.active{background:rgba(255,255,255,.18); color:#fff}
+
+/* Call-to-action pills */
+.btn.cta{
+  border:none; border-radius:999px; padding:.6rem 1.1rem; font-weight:700;
+  box-shadow:0 10px 22px rgba(0,0,0,.12);
+}
+.cta-primary{background:var(--accent-color); color:#111}
+.cta-primary:hover{filter:brightness(1.05)}
+.cta-secondary{background:var(--secondary-accent); color:#fff}
+.cta-secondary:hover{filter:brightness(1.08)}
+
+/* Mobile drawer */
+.mobile-drawer{
+  position:fixed; top:72px; left:0; right:0; background:#fff; border-bottom:1px solid rgba(0,0,0,.08);
+  transform:translateY(-100%); transition:.3s ease; box-shadow:0 12px 24px rgba(0,0,0,.08);
+}
+.mobile-drawer.open{transform:translateY(0)}
+.mobile-drawer a{display:block; padding:14px 18px; color:#1f2937; font-weight:600}
+.mobile-drawer a:hover{background:#f5f7fb}
+
+/* On scroll add a subtle glass effect */
+.scrolled .header{backdrop-filter:saturate(120%) blur(8px)}
+
+/* ----------------------------- Hero (image only) ----------------------------- */
+/* Make hero photos vivid and sharp while keeping text readable */
+.hero{
+  width:100%;
+  min-height:72vh;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+}
+.hero img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center;
+  z-index:1;
+
+  /* Remove any fade/washed look and render crisply */
+  opacity:1 !important;
+  filter:none;
+  backface-visibility:hidden;
+  transform:translateZ(0);
+  image-rendering:auto;
+}
+/* Softer overlay than before so the photo remains clear */
+.hero:before{
+  content:""; position:absolute; inset:0; z-index:2;
+  background:linear-gradient(to bottom, rgba(0,0,0,.18), rgba(0,0,0,.32));
+}
+/* Keep headlines readable without dimming the image */
+.hero .headline h1,
+.hero .headline .lede{
+  text-shadow:0 2px 14px rgba(0,0,0,.35);
+}
+@media (min-width: 992px){
+  .hero{min-height:86vh;}
+  .hero img{filter:brightness(.99) contrast(1.04);} /* tiny pop on large screens */
+}
+/* Respect motion preferences during swiper fades */
+@media (prefers-reduced-motion: reduce){
+  .hero img{transition:none !important}
+}
+
+/* ----------------------------- Sections ----------------------------- */
+.section{padding:72px 0; scroll-margin-top:90px}
+.section-title{padding-bottom:36px; text-align:center}
+.section-title h2{font-size:14px; letter-spacing:1.5px; color:#6b7280; text-transform:uppercase}
+.section-title p{font-size:32px; font-weight:800; margin:6px 0 0}
+
+/* About */
+.about .timeline{border-left:3px solid #e5eefb; padding-left:16px; margin-top:12px}
+.about .timeline>div{margin-bottom:6px}
+.checklist li{margin-bottom:10px}
+.checklist i{color:#10b981; margin-right:8px}
+
+/* Services / Facilities */
+.services .service-item{border-radius:14px; background:#fff; box-shadow:0 10px 26px rgba(2,8,23,.08); overflow:hidden}
+.services .img img{transition:.6s; display:block; width:100%}
+.services .service-item:hover .img img{transform:scale(1.08)}
+.services .details{padding:28px; text-align:center; position:relative; background:rgba(255,255,255,.88)}
+.services .details .icon{
+  position:absolute; top:-36px; left:50%; transform:translateX(-50%);
+  width:72px; height:72px; display:flex; align-items:center; justify-content:center;
+  border-radius:50%; background:var(--accent-color); color:#111; border:6px solid #fff;
+  box-shadow:0 10px 24px rgba(0,0,0,.16); font-size:28px;
+}
+
+/* Cards general */
+.card-hover{transition:transform .25s ease, box-shadow .25s ease}
+.card-hover:hover{transform:translateY(-4px); box-shadow:0 20px 30px rgba(15,23,42,.08)}
+
+/* Accordion style polish */
+.accordion-button:not(.collapsed){
+  background:rgba(2,132,199,.06); color:var(--heading-color); box-shadow:none;
+}
+
+/* Core Values */
+.values-card{background:#fff}
+.values-list{padding-left:0; margin:0}
+.values-list li{list-style:none; padding:8px 0; font-weight:600}
+.bg-amani{background-color:var(--primary-accent)!important; color:#fff!important}
+.bg-peace{background-color:var(--secondary-accent)!important; color:#fff!important}
+
+/* Team */
+.team .member{position:relative}
+.team .member .pic{overflow:hidden; margin-bottom:50px; border-radius:12px}
+.team .member .member-info{
+  position:absolute; left:20px; right:20px; bottom:-50px; background:#fff; color:#5b6270;
+  box-shadow:0 10px 35px rgba(2,8,23,.12); border-radius:14px; padding:18px 14px; text-align:center
+}
+
+/* Gallery */
+.portfolio .portfolio-content{position:relative; overflow:hidden; border-radius:12px}
+.portfolio .portfolio-content img{transition:.3s}
+.portfolio .portfolio-content:hover img{transform:scale(1.08)}
+.portfolio .portfolio-content .portfolio-info{
+  opacity:0; position:absolute; inset:0; background:rgba(0,0,0,.55); transition:.3s; padding:14px
+}
+.portfolio .portfolio-content:hover .portfolio-info{opacity:1}
+.portfolio .portfolio-info h4{display:inline-block; background:var(--accent-color); color:#111; padding:4px 10px; border-radius:6px}
+
+/* News (services-2 variant) */
+.services-2 .service-item{background:#fff; border:1px solid rgba(2,8,23,.06); border-radius:12px; padding:22px}
+.services-2 .icon{font-size:36px; margin-right:14px; color:#0ea5a5}
+
+/* Contact */
+.contact .info-item{
+  background:#fff; border-radius:12px; padding:24px 0 30px; box-shadow:0 0 20px rgba(0,0,0,.06)
+}
+.contact .info-item i{
+  width:56px; height:56px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+  color:var(--accent-color); border:2px dotted rgba(255,183,3,.4); font-size:24px;
+}
+.contact .php-email-form{
+  background:#fff; border-radius:12px; padding:30px; box-shadow:0 0 20px rgba(0,0,0,.06)
+}
+.contact .php-email-form input, .contact .php-email-form textarea{
+  border-color:rgba(2,8,23,.12); background:#fff; color:#111
+}
+.contact .php-email-form input:focus, .contact .php-email-form textarea:focus{border-color:var(--accent-color)}
+.contact .php-email-form button{
+  background:var(--accent-color); color:#111; border:none; border-radius:999px; padding:10px 26px; font-weight:700
+}
+
+/* Footer */
+.footer{color:#e5eefb; background:#142a3d}
+.footer .sitename{color:#fff; font-weight:800}
+.footer .social-links a{
+  width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:12px;
+  border:1px solid rgba(255,255,255,.35); color:#eaf4ff; margin-left:10px
+}
+.footer .social-links a:hover{background:#fff; color:#0f172a}
+.footer .logo-duo .logo-circle{border-color:#dfeaff}
+
+/* Floating contact button */
+.floating-contact{position:fixed; right:16px; bottom:16px; z-index:1050}
+
+/* Scroll top */
+.scroll-top{right:15px; bottom:15px; background:var(--accent-color)}
+.scroll-top:hover{filter:brightness(1.06)}
+
+/* Responsive tweaks */
+@media (max-width: 1199.98px){
+  .header{--height:66px}
+}
+@media (max-width: 575.98px){
+  .logo-circle{width:34px; height:34px}
+  .section-title p{font-size:26px}
+}
+
+/* Minor polish */
+.gallery-grid img{object-fit:cover; height:240px}
+@media (max-width: 991.98px){ .gallery-grid img{height:180px} }
+@media (max-width: 575.98px){ .gallery-grid img{height:150px} }

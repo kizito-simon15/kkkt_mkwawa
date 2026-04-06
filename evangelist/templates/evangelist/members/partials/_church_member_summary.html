@@ -1,129 +1,336 @@
-<!-- Summary Section -->
-<div class="summary-section">
-    📊 Males: <strong id="totalMales">{{ total_males }}</strong> | 
-    📊 Females: <strong id="totalFemales">{{ total_females }}</strong> | 
-    📊 Total: <strong id="totalMembers">{{ total_members }}</strong>
+<!-- Members Summary + Sorting -->
+<div class="cms2-wrap">
+
+  <!-- Summary Cards -->
+  <div class="cms2-stats">
+    <div class="cms2-stat-card">
+      <div class="cms2-stat-icon cms2-male-icon">👨</div>
+      <div class="cms2-stat-content">
+        <div class="cms2-stat-label">Male Members</div>
+        <div class="cms2-stat-value" id="totalMales">{{ total_males }}</div>
+      </div>
+    </div>
+
+    <div class="cms2-stat-card">
+      <div class="cms2-stat-icon cms2-female-icon">👩</div>
+      <div class="cms2-stat-content">
+        <div class="cms2-stat-label">Female Members</div>
+        <div class="cms2-stat-value" id="totalFemales">{{ total_females }}</div>
+      </div>
+    </div>
+
+    <div class="cms2-stat-card cms2-stat-card-total">
+      <div class="cms2-stat-icon cms2-total-icon">👥</div>
+      <div class="cms2-stat-content">
+        <div class="cms2-stat-label">Total Members</div>
+        <div class="cms2-stat-value" id="totalMembers">{{ total_members }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sorting Controls -->
+  <div class="cms2-sort-panel">
+    <div class="cms2-sort-head">
+      <h3 class="cms2-sort-title">Sort Members</h3>
+      <p class="cms2-sort-subtitle">Organize the table by name or gender.</p>
+    </div>
+
+    <div class="cms2-sort-actions">
+      <button id="sortByName" onclick="toggleSortByName()" class="cms2-sort-btn cms2-sort-btn-name" type="button">
+        <span class="cms2-btn-icon">🔤</span>
+        <span class="cms2-btn-text">Sort by Name</span>
+      </button>
+
+      <button id="sortByGender" onclick="toggleSortByGender()" class="cms2-sort-btn cms2-sort-btn-gender" type="button">
+        <span class="cms2-btn-icon">⚥</span>
+        <span class="cms2-btn-text">Sort by Gender</span>
+      </button>
+    </div>
+  </div>
+
 </div>
 
-<!-- Sorting Buttons -->
-<div class="sorting-buttons">
-    <!-- Sort by Name -->
-    <button id="sortByName" onclick="toggleSortByName()" class="btn-blue">
-        🔤 Sort by Name
-    </button>
-
-    <!-- Sort by Gender -->
-    <button id="sortByGender" onclick="toggleSortByGender()" class="btn-green">
-        ⚥ Sort by Gender
-    </button>
-</div>
-
-<!-- ✅ Inline CSS for Sorting Buttons -->
 <style>
-    /* 📊 Summary Section */
-    .summary-section {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        width: 100%;
-        max-width: 100vw;
-        margin: 10px auto;
-        padding: 8px;
-        font-size: 1.2rem;
-        font-weight: bold;
-        text-align: center;
-        box-sizing: border-box;
+  .cms2-wrap{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    margin:12px auto 16px;
+  }
+
+  /* Stats grid */
+  .cms2-stats{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:14px;
+    width:100%;
+  }
+
+  .cms2-stat-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 18px;
+    border-radius:20px;
+    background:linear-gradient(180deg,#ffffff,#f8fafc);
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 12px 26px rgba(15,23,42,.06);
+  }
+
+  .cms2-stat-card-total{
+    background:linear-gradient(180deg,#f8fbff,#eef6ff);
+    border-color:rgba(37,99,235,.12);
+  }
+
+  .cms2-stat-icon{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    flex:0 0 auto;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+  }
+
+  .cms2-male-icon{
+    background:rgba(37,99,235,.10);
+  }
+
+  .cms2-female-icon{
+    background:rgba(236,72,153,.10);
+  }
+
+  .cms2-total-icon{
+    background:rgba(16,185,129,.10);
+  }
+
+  .cms2-stat-content{
+    min-width:0;
+  }
+
+  .cms2-stat-label{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:#64748b;
+    line-height:1.2;
+  }
+
+  .cms2-stat-value{
+    margin-top:5px;
+    font-size:26px;
+    font-weight:1000;
+    line-height:1;
+    color:#0f172a;
+  }
+
+  /* Sort panel */
+  .cms2-sort-panel{
+    border-radius:20px;
+    background:linear-gradient(180deg,#ffffff,#f8fafc);
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 12px 24px rgba(15,23,42,.05);
+    padding:16px;
+  }
+
+  .cms2-sort-head{
+    margin-bottom:12px;
+  }
+
+  .cms2-sort-title{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.02em;
+  }
+
+  .cms2-sort-subtitle{
+    margin:4px 0 0;
+    font-size:13px;
+    font-weight:700;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  .cms2-sort-actions{
+    display:flex;
+    justify-content:flex-start;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .cms2-sort-btn{
+    min-height:48px;
+    padding:0 18px;
+    border:none;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:900;
+    color:#fff;
+    transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    box-shadow:0 10px 22px rgba(15,23,42,.14);
+    white-space:nowrap;
+  }
+
+  .cms2-sort-btn:hover{
+    transform:translateY(-1px);
+    filter:brightness(1.02);
+  }
+
+  .cms2-sort-btn:active{
+    transform:translateY(0);
+  }
+
+  .cms2-sort-btn-name{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  }
+
+  .cms2-sort-btn-gender{
+    background:linear-gradient(135deg,#0ea5e9,#06b6d4);
+  }
+
+  .cms2-btn-icon{
+    font-size:16px;
+    line-height:1;
+  }
+
+  .cms2-btn-text{
+    line-height:1;
+  }
+
+  /* Tablet */
+  @media (max-width: 900px){
+    .cms2-stats{
+      grid-template-columns:1fr;
     }
 
-    /* 📌 Sorting Buttons */
-    .sorting-buttons {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        width: 100%;
-        flex-wrap: nowrap; /* ✅ Ensure buttons remain in one row */
-        margin-top: 10px;
+    .cms2-stat-card{
+      padding:15px 16px;
+      border-radius:18px;
     }
 
-    /* 🎨 Button Styles */
-    .sorting-buttons button {
-        color: white;
-        border: none;
-        border-radius: 20px;
-        padding: 10px 15px;
-        font-size: 14px;
-        cursor: pointer;
-        font-weight: bold;
-        transition: 0.3s;
-        min-width: 140px; /* ✅ Ensures uniform button size */
-        text-align: center;
+    .cms2-stat-icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:22px;
     }
 
-    /* 🎨 Individual Button Colors */
-    .btn-blue { background: rgb(101, 101, 234); }
-    .btn-green { background: rgb(248, 172, 136); }
-
-    /* 🖱️ Hover Effects */
-    .btn-blue:hover { background: green; }
-    .btn-green:hover { background: #1e7e34; }
-
-    /* 📌 Ensure buttons stay in one row */
-    @media (max-width: 480px) {
-        .sorting-buttons {
-            justify-content: center;
-            flex-wrap: nowrap; /* ✅ Prevents buttons from stacking */
-            overflow-x: auto; /* ✅ Allows horizontal scrolling if necessary */
-        }
-
-        .sorting-buttons button {
-            flex: 1; /* ✅ Ensures equal width for small screens */
-        }
+    .cms2-stat-value{
+      font-size:24px;
     }
+  }
+
+  /* Mobile */
+  @media (max-width: 480px){
+    .cms2-wrap{
+      gap:14px;
+      margin:10px auto 14px;
+    }
+
+    .cms2-stat-card{
+      gap:12px;
+      padding:14px 14px;
+      border-radius:16px;
+    }
+
+    .cms2-stat-icon{
+      width:46px;
+      height:46px;
+      border-radius:15px;
+      font-size:20px;
+    }
+
+    .cms2-stat-label{
+      font-size:11px;
+    }
+
+    .cms2-stat-value{
+      font-size:22px;
+    }
+
+    .cms2-sort-panel{
+      padding:14px;
+      border-radius:16px;
+    }
+
+    .cms2-sort-title{
+      font-size:15px;
+    }
+
+    .cms2-sort-subtitle{
+      font-size:12px;
+    }
+
+    .cms2-sort-actions{
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .cms2-sort-btn{
+      width:100%;
+      min-height:50px;
+      font-size:13px;
+      padding:0 14px;
+      justify-content:center;
+    }
+  }
+
+  /* Slightly wider on phones */
+  @media (max-width: 380px){
+    .cms2-stat-card{
+      padding:13px 12px;
+    }
+
+    .cms2-sort-panel{
+      padding:13px 12px;
+    }
+  }
 </style>
 
 <script>
-    let nameSortAsc = true;
-    let genderSortAsc = true;
+  let nameSortAsc = true;
+  let genderSortAsc = true;
 
-    function toggleSortByName() {
-        let table = document.querySelector(".styled-table tbody");
-        let rows = Array.from(table.querySelectorAll(".church-member-row"));
+  function toggleSortByName() {
+    const table = document.querySelector(".styled-table tbody");
+    if (!table) return;
 
-        rows.forEach(row => row.classList.add("no-change")); // ✅ Prevents unwanted styling changes
+    const rows = Array.from(table.querySelectorAll(".church-member-row"));
 
-        rows.sort((a, b) => {
-            let nameA = a.getAttribute("data-name").toLowerCase();
-            let nameB = b.getAttribute("data-name").toLowerCase();
-            return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
-        });
+    rows.sort((a, b) => {
+      const nameA = (a.getAttribute("data-name") || "").toLowerCase();
+      const nameB = (b.getAttribute("data-name") || "").toLowerCase();
+      return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+    });
 
-        nameSortAsc = !nameSortAsc;
+    nameSortAsc = !nameSortAsc;
+    rows.forEach(row => table.appendChild(row));
+  }
 
-        rows.forEach(row => {
-            row.classList.remove("no-change"); // ✅ Ensures the styling remains intact
-            table.appendChild(row);
-        });
-    }
+  function toggleSortByGender() {
+    const table = document.querySelector(".styled-table tbody");
+    if (!table) return;
 
-    function toggleSortByGender() {
-        let table = document.querySelector(".styled-table tbody");
-        let rows = Array.from(table.querySelectorAll(".church-member-row"));
+    const rows = Array.from(table.querySelectorAll(".church-member-row"));
 
-        rows.forEach(row => row.classList.add("no-change")); // ✅ Prevents styling resets
+    rows.sort((a, b) => {
+      const genderA = (a.getAttribute("data-gender") || "").toLowerCase();
+      const genderB = (b.getAttribute("data-gender") || "").toLowerCase();
+      return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderA);
+    });
 
-        rows.sort((a, b) => {
-            let genderA = a.getAttribute("data-gender");
-            let genderB = b.getAttribute("data-gender");
-            return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderA);
-        });
-
-        genderSortAsc = !genderSortAsc;
-
-        rows.forEach(row => {
-            row.classList.remove("no-change"); // ✅ Ensures consistent styling
-            table.appendChild(row);
-        });
-    }
+    genderSortAsc = !genderSortAsc;
+    rows.forEach(row => table.appendChild(row));
+  }
 </script>

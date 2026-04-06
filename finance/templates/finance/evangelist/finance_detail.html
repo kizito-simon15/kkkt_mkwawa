@@ -1,0 +1,1008 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  .fd-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .fd-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .fd-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fd-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .fd-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .fd-badge-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .fd-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  .fd-badge-muted{
+    background:#f8fafc;
+    color:#334155;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .fd-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  html[data-theme="dark"] .fd-badge-muted{
+    background:#172033;
+    color:#e2e8f0;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .fd-emoji{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    font-style:normal;
+  }
+
+  .fd-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .fd-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .fd-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .fd-icon-btn .fd-emoji{
+    font-size:15px;
+  }
+
+  .fd-icon-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+    box-shadow:0 10px 18px rgba(29,78,216,.16);
+  }
+
+  .fd-icon-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .fd-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .fd-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .fd-icon-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .fd-copy{
+    max-width:760px;
+  }
+
+  .fd-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .fd-hero h1{
+    color:#f8fafc;
+  }
+
+  .fd-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .fd-hero p{
+    color:#cbd5e1;
+  }
+
+  .fd-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .fd-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#1d4ed8;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .fd-side-icon{
+    color:#93c5fd;
+  }
+
+  .fd-grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+  }
+
+  .fd-card{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .fd-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fd-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .fd-card-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .fd-card-head h3{
+    color:#f8fafc;
+  }
+
+  .fd-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .fd-chip-pledge{
+    background:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .fd-chip-special{
+    background:#f3e8ff;
+    color:#7c3aed;
+  }
+
+  .fd-chip-offering{
+    background:#dcfce7;
+    color:#059669;
+  }
+
+  .fd-detail-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .fd-row{
+    display:grid;
+    grid-template-columns:160px 1fr;
+    gap:14px;
+    align-items:start;
+    padding:13px 14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .fd-row{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .fd-key{
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .fd-key{
+    color:#cbd5e1;
+  }
+
+  .fd-value{
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  html[data-theme="dark"] .fd-value{
+    color:#f8fafc;
+  }
+
+  .fd-sub{
+    margin-top:4px;
+    font-size:12px;
+    font-weight:700;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .fd-sub{
+    color:#cbd5e1;
+  }
+
+  .fd-amount{
+    font-size:18px;
+    font-weight:900;
+    color:#1d4ed8;
+  }
+
+  html[data-theme="dark"] .fd-amount{
+    color:#93c5fd;
+  }
+
+  .fd-note-box{
+    padding:16px;
+    border-radius:18px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:14px;
+    line-height:1.75;
+    font-weight:600;
+  }
+
+  html[data-theme="dark"] .fd-note-box{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .fd-mini-stats{
+    display:grid;
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .fd-mini{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .fd-mini{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .fd-mini-ico{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+    flex:0 0 auto;
+  }
+
+  .bg-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+  .bg-green{background:linear-gradient(135deg,#059669,#10b981);}
+  .bg-orange{background:linear-gradient(135deg,#ea580c,#f97316);}
+  .bg-purple{background:linear-gradient(135deg,#7c3aed,#9333ea);}
+
+  .fd-mini-text{
+    min-width:0;
+  }
+
+  .fd-mini-text h4{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .fd-mini-text h4{
+    color:#f8fafc;
+  }
+
+  .fd-mini-text p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .fd-mini-text p{
+    color:#cbd5e1;
+  }
+
+  .fd-links{
+    display:grid;
+    gap:10px;
+    margin-top:14px;
+  }
+
+  .fd-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    padding:11px 14px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    font-size:13px;
+    font-weight:800;
+    transition:.15s ease;
+  }
+
+  .fd-link:hover{
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  .fd-link-primary{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border-color:#dbeafe;
+  }
+
+  .fd-link-secondary{
+    background:#f5f3ff;
+    color:#7c3aed;
+    border-color:#ddd6fe;
+  }
+
+  html[data-theme="dark"] .fd-link{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .fd-link:hover{
+    background:#172033;
+  }
+
+  html[data-theme="dark"] .fd-link-primary{
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  html[data-theme="dark"] .fd-link-secondary{
+    color:#c4b5fd;
+    border-color:rgba(196,181,253,.18);
+  }
+
+  .fd-empty{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .fd-empty{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fd-empty h3{
+    margin:0 0 8px;
+    color:#0f172a;
+    font-size:20px;
+    font-weight:900;
+  }
+
+  html[data-theme="dark"] .fd-empty h3{
+    color:#f8fafc;
+  }
+
+  .fd-empty p{
+    margin:0 0 16px;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.7;
+  }
+
+  html[data-theme="dark"] .fd-empty p{
+    color:#cbd5e1;
+  }
+
+  .fd-empty-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .fd-empty-btn{
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .fd-empty-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+  }
+
+  @media (max-width: 900px){
+    .fd-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .fd-copy{
+      max-width:100%;
+    }
+
+    .fd-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .fd-side-icon{
+      font-size:30px;
+    }
+
+    .fd-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .fd-wrap{
+      gap:14px;
+    }
+
+    .fd-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .fd-head-row{
+      align-items:flex-start;
+      flex-direction:column;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .fd-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .fd-icon-actions{
+      gap:6px;
+    }
+
+    .fd-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .fd-icon-btn .fd-emoji{
+      font-size:13px;
+    }
+
+    .fd-side-icon{
+      font-size:26px;
+    }
+
+    .fd-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .fd-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .fd-card{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .fd-row{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:12px;
+    }
+
+    .fd-key,
+    .fd-value,
+    .fd-note-box,
+    .fd-mini-text p{
+      font-size:13px;
+    }
+
+    .fd-amount{
+      font-size:16px;
+    }
+  }
+</style>
+
+<div class="fd-wrap">
+  <section class="fd-hero">
+    <div class="fd-hero-main">
+      <div class="fd-head-row">
+        <div class="fd-badge-row">
+          <span class="fd-badge">
+            <span class="fd-emoji">🧾</span> Record Detail
+          </span>
+          {% if record_type_label %}
+            <span class="fd-badge fd-badge-muted">
+              <span class="fd-emoji">🏷️</span> {{ record_type_label }}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="fd-icon-actions">
+          <a href="{% url 'finance_evangelist_records' %}" class="fd-icon-btn" title="Back to Records" aria-label="Back to Records">
+            <span class="fd-emoji">←</span>
+          </a>
+          <a href="{% url 'finance_general_report' %}" class="fd-icon-btn fd-icon-btn-primary" title="View Finance Report" aria-label="View Finance Report">
+            <span class="fd-emoji">📊</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="fd-copy">
+        <h1>Finance Detail</h1>
+        <p>
+          Review the full information for this finance entry, including type,
+          member or donor, amount, date, evangelist, street, and summary details,
+          while staying inside the finance panel.
+        </p>
+      </div>
+    </div>
+
+    <div class="fd-side">
+      <span class="fd-side-icon">📄</span>
+    </div>
+  </section>
+
+  {% if record %}
+    <section class="fd-grid">
+      <div class="fd-card">
+        <div class="fd-card-head">
+          <h3>Record Information</h3>
+
+          {% if record_type_label == "Pledge" %}
+            <span class="fd-chip fd-chip-pledge">
+              <span class="fd-emoji">🙏</span> {{ record_type_label }}
+            </span>
+          {% elif record_type_label == "Special Contribution" %}
+            <span class="fd-chip fd-chip-special">
+              <span class="fd-emoji">💎</span> {{ record_type_label }}
+            </span>
+          {% else %}
+            <span class="fd-chip fd-chip-offering">
+              <span class="fd-emoji">💵</span> {{ record_type_label }}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="fd-detail-list">
+          <div class="fd-row">
+            <div class="fd-key">Type</div>
+            <div class="fd-value">{{ record_type_label|default:"--" }}</div>
+          </div>
+
+          {% if record_type_label == "Pledge" %}
+            <div class="fd-row">
+              <div class="fd-key">Member</div>
+              <div class="fd-value">{{ record.member.full_name|default:record.member|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Envelope Number</div>
+              <div class="fd-value">{{ record.envelope_number|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Pledge Amount</div>
+              <div class="fd-value fd-amount">Tsh {{ record.pledge_amount|default:0|floatformat:0 }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Construction Amount</div>
+              <div class="fd-value">
+                {% if record.pledge_for_construction %}
+                  Tsh {{ record.pledge_for_construction|floatformat:0 }}
+                {% else %}
+                  --
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Reduced Amount</div>
+              <div class="fd-value">
+                {% if record.reduced_amount %}
+                  Tsh {{ record.reduced_amount|floatformat:0 }}
+                {% else %}
+                  Tsh 0
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Remaining Amount</div>
+              <div class="fd-value">
+                {% if record.remaining_amount is not None %}
+                  Tsh {{ record.remaining_amount|floatformat:0 }}
+                {% else %}
+                  --
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Month</div>
+              <div class="fd-value">{{ record.month|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Date Given</div>
+              <div class="fd-value">{{ record.date_given|date:"Y-m-d" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Year</div>
+              <div class="fd-value">{{ record.year|default:"--" }}</div>
+            </div>
+
+          {% elif record_type_label == "Special Contribution" %}
+            <div class="fd-row">
+              <div class="fd-key">Donor / Member</div>
+              <div class="fd-value">
+                {% if record.member %}
+                  {{ record.member.full_name|default:record.member }}
+                {% else %}
+                  {{ record.donor_name|default:"--" }}
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Contribution Type</div>
+              <div class="fd-value">{{ record.contribution_type.name|default:record.contribution_type|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Amount</div>
+              <div class="fd-value fd-amount">Tsh {{ record.amount|default:0|floatformat:0 }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Period</div>
+              <div class="fd-value">{{ record.period|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Mass / Event</div>
+              <div class="fd-value">{{ record.mass_name|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Date Given</div>
+              <div class="fd-value">{{ record.date_given|date:"Y-m-d" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Year</div>
+              <div class="fd-value">{{ record.year|default:"--" }}</div>
+            </div>
+
+          {% else %}
+            <div class="fd-row">
+              <div class="fd-key">Collected By</div>
+              <div class="fd-value">{{ record.collected_by.full_name|default:record.collected_by|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Recorded By</div>
+              <div class="fd-value">
+                {% if record.recorded_by %}
+                  {{ record.recorded_by.full_name|default:record.recorded_by }}
+                {% else %}
+                  --
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Amount</div>
+              <div class="fd-value fd-amount">Tsh {{ record.amount|default:0|floatformat:0 }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Service Time</div>
+              <div class="fd-value">{{ record.service_time|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Mass / Service Name</div>
+              <div class="fd-value">{{ record.mass_name|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Offering Category</div>
+              <div class="fd-value">{{ record.offering_category.name|default:record.offering_category|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Outstation</div>
+              <div class="fd-value">{{ record.outstation.name|default:record.outstation|default:"--" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Date Given</div>
+              <div class="fd-value">{{ record.date_given|date:"Y-m-d" }}</div>
+            </div>
+
+            <div class="fd-row">
+              <div class="fd-key">Year</div>
+              <div class="fd-value">{{ record.year|default:"--" }}</div>
+            </div>
+          {% endif %}
+
+          <div class="fd-row">
+            <div class="fd-key">Evangelist Name</div>
+            <div class="fd-value">{{ record.evangelist_name|default:"Not set" }}</div>
+          </div>
+
+          <div class="fd-row">
+            <div class="fd-key">Street Name</div>
+            <div class="fd-value">{{ record.street_name|default:"Not set" }}</div>
+          </div>
+
+          <div class="fd-row">
+            <div class="fd-key">Recorded By User</div>
+            <div class="fd-value">
+              {% if record.recorded_by_user %}
+                {{ record.recorded_by_user.get_full_name|default:record.recorded_by_user.username|default:record.recorded_by_user }}
+              {% else %}
+                --
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-card">
+        <div class="fd-card-head">
+          <h3>Notes & Summary</h3>
+        </div>
+
+        <div class="fd-note-box">
+          {% if record_type_label == "Special Contribution" and record.note %}
+            {{ record.note }}
+          {% elif record_type_label == "Offering" and record.notes %}
+            {{ record.notes }}
+          {% else %}
+            This finance record was saved successfully in the finance system and is
+            available for review according to the permissions set for finance users.
+          {% endif %}
+        </div>
+
+        <div class="fd-mini-stats">
+          <div class="fd-mini">
+            <span class="fd-mini-ico bg-blue">
+              <span class="fd-emoji">👤</span>
+            </span>
+            <div class="fd-mini-text">
+              <h4>Recorded For</h4>
+              <p>
+                {% if record_type_label == "Pledge" %}
+                  {{ record.member.full_name|default:record.member|default:"--" }}
+                {% elif record_type_label == "Special Contribution" %}
+                  {% if record.member %}
+                    {{ record.member.full_name|default:record.member }}
+                  {% else %}
+                    {{ record.donor_name|default:"--" }}
+                  {% endif %}
+                {% else %}
+                  {{ record.collected_by.full_name|default:record.collected_by|default:"--" }}
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="fd-mini">
+            <span class="fd-mini-ico bg-green">
+              <span class="fd-emoji">📅</span>
+            </span>
+            <div class="fd-mini-text">
+              <h4>Recorded Date</h4>
+              <p>{{ record.date_given|date:"Y-m-d" }}</p>
+            </div>
+          </div>
+
+          <div class="fd-mini">
+            <span class="fd-mini-ico bg-orange">
+              <span class="fd-emoji">📍</span>
+            </span>
+            <div class="fd-mini-text">
+              <h4>Street / Evangelist</h4>
+              <p>
+                {{ record.evangelist_name|default:"Not set" }}
+                <br>
+                {{ record.street_name|default:"Street not set" }}
+              </p>
+            </div>
+          </div>
+
+          <div class="fd-mini">
+            <span class="fd-mini-ico bg-purple">
+              <span class="fd-emoji">💰</span>
+            </span>
+            <div class="fd-mini-text">
+              <h4>Amount Summary</h4>
+              <p>
+                {% if record_type_label == "Pledge" %}
+                  Main pledge: Tsh {{ record.pledge_amount|default:0|floatformat:0 }}
+                  {% if record.pledge_for_construction %}
+                    <br>Construction: Tsh {{ record.pledge_for_construction|floatformat:0 }}
+                  {% endif %}
+                {% else %}
+                  Tsh {{ record.amount|default:0|floatformat:0 }}
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fd-links">
+          <a href="{% url 'finance_evangelist_records' %}" class="fd-link fd-link-primary">
+            <span class="fd-emoji">📑</span> Back to Records
+          </a>
+
+          {% if record.evangelist_name or record.street_name %}
+            <a
+              href="{% url 'finance_evangelist_street_detail' %}?name={{ record.evangelist_name|urlencode }}&street={{ record.street_name|urlencode }}"
+              class="fd-link fd-link-secondary"
+            >
+              <span class="fd-emoji">➡️</span> Open Breakdown
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <section class="fd-empty">
+      <h3>No finance record found</h3>
+      <p>
+        There is no finance record to display right now. Go back to the finance
+        list and choose another record.
+      </p>
+
+      <div class="fd-empty-actions">
+        <a href="{% url 'finance_evangelist_records' %}" class="fd-empty-btn fd-empty-btn-primary">
+          <span class="fd-emoji">←</span> Back to Records
+        </a>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

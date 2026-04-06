@@ -1,85 +1,259 @@
-<!-- 📊 Summary Table -->
-<div style="margin: 20px 0;">
-    <h3 style="font-size: 22px; font-weight: bold; color: #007bff; margin-bottom: 10px;">
-        📋 Contributions Summary
+<!-- 📊 Contributions Summary (Modern + responsive + no overflow) -->
+<div class="cs-wrap">
+  <div class="cs-head">
+    <h3 class="cs-title">
+      <i class="bi bi-clipboard-data"></i>
+      Contributions Summary
     </h3>
-
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: center;">
-            <thead style="background-color: #343a40; color: white;">
-                <tr>
-                    <th style="padding: 12px;">🎯 Contribution Name</th>
-                    <th style="padding: 12px;">📅 Date Created</th>
-                    <th style="padding: 12px;">💰 Total Amount (TZS)</th>
-                </tr>
-            </thead>
-            <tbody id="summary-table-body">
-                {% for contribution, donation_items in contribution_data.items %}
-                    <tr 
-                        data-contribution="{{ contribution.name }}" 
-                        data-date-created="{{ contribution.date_created|date:'Y-m-d' }}" 
-                        data-amounts="{% for item in donation_items %}{{ item.amount }}{% if not forloop.last %},{% endif %}{% endfor %}"
-                        style="border-bottom: 1px solid #ccc;"
-                    >
-                        <td style="padding: 10px;">{{ contribution.name }}</td>
-                        <td style="padding: 10px;">{{ contribution.date_created|date:"Y-m-d" }}</td>
-                        <td class="total-amount" style="padding: 10px; font-weight: bold;">0 TZS</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="cs-note">
+      <i class="bi bi-info-circle"></i>
+      Auto-updates with filters
     </div>
+  </div>
+
+  <div class="cs-table-scroll" role="region" aria-label="Contributions summary table" tabindex="0">
+    <table class="cs-table">
+      <thead>
+        <tr>
+          <th>🎯 Contribution Name</th>
+          <th class="cs-col-date">📅 Date Created</th>
+          <th class="cs-col-money">💰 Total Amount (TZS)</th>
+        </tr>
+      </thead>
+
+      <tbody id="summary-table-body">
+        {% for contribution, donation_items in contribution_data.items %}
+          <tr
+            class="cs-row"
+            data-contribution="{{ contribution.name|lower }}"
+            data-date-created="{{ contribution.date_created|date:'Y-m-d' }}"
+            data-amounts="{% for item in donation_items %}{{ item.amount|default:'0' }}{% if not forloop.last %},{% endif %}{% endfor %}"
+          >
+            <td class="cs-name" title="{{ contribution.name }}">
+              <span class="cs-name-text">{{ contribution.name }}</span>
+              <small class="cs-muted">items: {{ donation_items|length }}</small>
+            </td>
+
+            <td class="cs-date">
+              <span class="cs-date-main">
+                <i class="bi bi-calendar3"></i>
+                {{ contribution.date_created|date:"Y-m-d" }}
+              </span>
+            </td>
+
+            <td class="cs-money total-amount">0 TZS</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 
-<!-- JavaScript for Filtering & Totals -->
+<style>
+  /* ✅ Scoped styles (cs-*) */
+  .cs-wrap{
+    width: 100%;
+    margin: 16px 0 18px;
+    padding: 14px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgba(15,23,42,.10);
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+  }
+
+  .cs-head{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .cs-title{
+    margin: 0;
+    font-size: 18px;
+    font-weight: 1000;
+    color: #2563eb;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+
+  .cs-note{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    background: rgba(37,99,235,.08);
+    border: 1px solid rgba(37,99,235,.14);
+    font-weight: 800;
+    color: #1d4ed8;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .cs-table-scroll{
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+    border: 1px solid rgba(15,23,42,.10);
+  }
+
+  .cs-table{
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 780px;
+    font-size: 14px;
+  }
+
+  .cs-table thead th{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(135deg, #0f172a, #1f2937);
+    color: #fff;
+    text-align: left;
+    font-weight: 1000;
+    padding: 12px 14px;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+
+  .cs-table thead th:first-child{ border-top-left-radius: 14px; }
+  .cs-table thead th:last-child{ border-top-right-radius: 14px; }
+
+  .cs-table tbody td{
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    background: #fff;
+    vertical-align: middle;
+  }
+
+  .cs-table tbody tr:nth-child(even) td{ background: #f8fafc; }
+  .cs-table tbody tr:hover td{ background: rgba(37,99,235,.06); }
+  .cs-table tbody tr:last-child td{ border-bottom: 0; }
+
+  .cs-col-date{ width: 160px; }
+  .cs-col-money{ width: 190px; text-align: right; }
+
+  .cs-name{ min-width: 240px; }
+  .cs-name-text{
+    display:block;
+    font-weight: 1000;
+    color: #0f172a;
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cs-muted{
+    display:block;
+    margin-top: 2px;
+    color: #64748b;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .cs-date-main{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .cs-date-main i{ color: #2563eb; }
+
+  .cs-money{
+    text-align: right;
+    font-weight: 1100;
+    color: #166534;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px){
+    .cs-wrap{ padding: 12px; }
+    .cs-table{ min-width: 780px; font-size: 13px; }
+    .cs-table thead th, .cs-table tbody td{ padding: 10px 12px; }
+  }
+</style>
+
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const filters = {
-            year: document.getElementById('year-filter'),
-            contribution: document.getElementById('contribution-filter'),
-            period: document.getElementById('period-filter'),
-        };
+  document.addEventListener('DOMContentLoaded', function () {
+    const filters = {
+      year: document.getElementById('year-filter'),
+      contribution: document.getElementById('contribution-filter'),
+      period: document.getElementById('period-filter'),
+    };
 
-        const rows = document.querySelectorAll('#summary-table-body tr');
+    const rows = Array.from(document.querySelectorAll('#summary-table-body tr'));
 
-        function calculateTotals() {
-            rows.forEach(row => {
-                const amounts = row.dataset.amounts.split(',').map(Number);
-                const total = amounts.reduce((acc, val) => acc + val, 0);
-                row.querySelector('.total-amount').textContent = `${total.toLocaleString()} TZS`;
-            });
-        }
+    function parseAmounts(row){
+      const raw = (row.dataset.amounts || "").trim();
+      if(!raw) return [];
+      return raw.split(',')
+        .map(v => parseFloat(String(v).replace(/,/g,'')))
+        .map(v => (Number.isFinite(v) ? v : 0));
+    }
 
-        function filterSummary() {
-            rows.forEach(row => {
-                const contribution = row.dataset.contribution.toLowerCase();
-                const dateCreated = row.dataset.dateCreated;
-                const amounts = row.dataset.amounts.split(',').map(Number);
+    function setRowTotal(row, total){
+      const cell = row.querySelector('.total-amount');
+      if(cell) cell.textContent = `${total.toLocaleString()} TZS`;
+    }
 
-                const yearMatch = filters.year.value ? dateCreated.startsWith(filters.year.value) : true;
-                const contributionMatch = filters.contribution.value
-                    ? contribution.includes(filters.contribution.value.toLowerCase())
-                    : true;
-                const periodMatch = filters.period.value
-                    ? contribution.includes(filters.period.value.toLowerCase())
-                    : true;
+    function calculateAllTotals(){
+      rows.forEach(row => {
+        const amounts = parseAmounts(row);
+        const total = amounts.reduce((a,b)=>a+b,0);
+        setRowTotal(row, total);
+      });
+    }
 
-                const shouldDisplay = yearMatch && contributionMatch && periodMatch;
+    function filterSummary(){
+      const yearVal = (filters.year?.value || "").trim();
+      const contrVal = (filters.contribution?.value || "").toLowerCase().trim();
+      const periodVal = (filters.period?.value || "").toLowerCase().trim();
 
-                row.style.display = shouldDisplay ? '' : 'none';
+      rows.forEach(row => {
+        const contr = (row.dataset.contribution || "").toLowerCase();
+        const dateCreated = (row.dataset.dateCreated || "").trim(); // YYYY-MM-DD
+        const amounts = parseAmounts(row);
 
-                // Update totals dynamically based on filters
-                const total = shouldDisplay ? amounts.reduce((acc, val) => acc + val, 0) : 0;
-                row.querySelector('.total-amount').textContent = `${total.toLocaleString()} TZS`;
-            });
-        }
+        const yearMatch = yearVal ? dateCreated.startsWith(yearVal) : true;
 
-        // Apply filters when values change
-        ['year', 'contribution', 'period'].forEach(key => {
-            filters[key].addEventListener('input', filterSummary);
-        });
+        // Contribution filter: match by contains (friendly for partial)
+        const contributionMatch = contrVal ? contr.includes(contrVal) : true;
 
-        // Initial calculation
-        calculateTotals();
+        // Period filter in summary: there's no "period" field here; keep behavior but safe:
+        // We'll interpret it as text search on contribution name (like your old code)
+        const periodMatch = periodVal ? contr.includes(periodVal) : true;
+
+        const show = yearMatch && contributionMatch && periodMatch;
+
+        row.style.display = show ? '' : 'none';
+
+        const total = show ? amounts.reduce((a,b)=>a+b,0) : 0;
+        setRowTotal(row, total);
+      });
+
+      // let other widgets know filters changed
+      document.dispatchEvent(new CustomEvent('filterApplied'));
+    }
+
+    // listeners
+    ['year','contribution','period'].forEach(k=>{
+      if(!filters[k]) return;
+      filters[k].addEventListener('input', filterSummary);
+      filters[k].addEventListener('change', filterSummary);
     });
+
+    // initial
+    calculateAllTotals();
+    filterSummary();
+  });
 </script>

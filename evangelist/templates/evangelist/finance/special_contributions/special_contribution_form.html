@@ -1,0 +1,792 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Add / Edit Special Contribution - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .scf-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .scf-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .scf-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .scf-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .scf-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .scf-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .scf-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  .scf-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .scf-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .scf-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .scf-icon-btn i{
+    font-size:15px;
+  }
+
+  .scf-icon-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+    box-shadow:0 10px 18px rgba(29,78,216,.16);
+  }
+
+  .scf-icon-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .scf-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .scf-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .scf-icon-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .scf-copy{
+    max-width:760px;
+  }
+
+  .scf-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .scf-hero h1{
+    color:#f8fafc;
+  }
+
+  .scf-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .scf-hero p{
+    color:#cbd5e1;
+  }
+
+  .scf-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .scf-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#7c3aed;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .scf-side-icon{
+    color:#c4b5fd;
+  }
+
+  .scf-layout{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+  }
+
+  .scf-form-card,
+  .scf-side-panel{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:20px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .scf-form-card,
+  html[data-theme="dark"] .scf-side-panel{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .scf-form-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+
+  .scf-form-head h3,
+  .scf-side-panel h4{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .scf-form-head h3,
+  html[data-theme="dark"] .scf-side-panel h4{
+    color:#f8fafc;
+  }
+
+  .scf-form-note,
+  .scf-year-box{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .scf-form-note{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+  }
+
+  .scf-year-box{
+    background:#f3e8ff;
+    border:1px solid #e9d5ff;
+    color:#7c3aed;
+  }
+
+  html[data-theme="dark"] .scf-form-note{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  html[data-theme="dark"] .scf-year-box{
+    background:#0f172a;
+    border-color:rgba(196,181,253,.18);
+    color:#c4b5fd;
+  }
+
+  .scf-form{
+    display:grid;
+    gap:16px;
+  }
+
+  .scf-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px;
+  }
+
+  .scf-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .scf-field-full{
+    grid-column:1 / -1;
+  }
+
+  .scf-label{
+    font-size:13px;
+    font-weight:800;
+    color:#334155;
+  }
+
+  html[data-theme="dark"] .scf-label{
+    color:#e2e8f0;
+  }
+
+  .scf-field input,
+  .scf-field select,
+  .scf-field textarea,
+  .scf-field .form-control{
+    width:100%;
+    border:1px solid #dbe3ee;
+    background:#f8fafc;
+    color:#0f172a;
+    border-radius:16px;
+    padding:13px 14px;
+    font-size:14px;
+    outline:none;
+    transition:.18s ease;
+  }
+
+  .scf-field input:focus,
+  .scf-field select:focus,
+  .scf-field textarea:focus,
+  .scf-field .form-control:focus{
+    border-color:#c4b5fd;
+    background:#ffffff;
+    box-shadow:0 0 0 4px rgba(124,58,237,.10);
+  }
+
+  .scf-field textarea{
+    min-height:120px;
+    resize:vertical;
+  }
+
+  html[data-theme="dark"] .scf-field input,
+  html[data-theme="dark"] .scf-field select,
+  html[data-theme="dark"] .scf-field textarea,
+  html[data-theme="dark"] .scf-field .form-control{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .scf-field input:focus,
+  html[data-theme="dark"] .scf-field select:focus,
+  html[data-theme="dark"] .scf-field textarea:focus,
+  html[data-theme="dark"] .scf-field .form-control:focus{
+    background:#111827;
+    border-color:rgba(196,181,253,.38);
+    box-shadow:0 0 0 4px rgba(124,58,237,.12);
+  }
+
+  .scf-help{
+    font-size:12px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .scf-help{
+    color:#cbd5e1;
+  }
+
+  .scf-error-box{
+    padding:12px 14px;
+    border-radius:14px;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#b91c1c;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .scf-error-box{
+    background:rgba(127,29,29,.18);
+    border-color:rgba(248,113,113,.28);
+    color:#fecaca;
+  }
+
+  .scf-field-errors{
+    margin:0;
+    padding-left:18px;
+    color:#dc2626;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .scf-field-errors{
+    color:#fca5a5;
+  }
+
+  .scf-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:4px;
+    flex-wrap:wrap;
+  }
+
+  .scf-actions-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .scf-btn{
+    min-height:46px;
+    padding:12px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  .scf-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#ddd6fe;
+  }
+
+  .scf-btn-primary{
+    background:#7c3aed;
+    border-color:#7c3aed;
+    color:#fff;
+    box-shadow:0 12px 20px rgba(124,58,237,.16);
+  }
+
+  .scf-btn-primary:hover{
+    background:#6d28d9;
+    border-color:#6d28d9;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .scf-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .scf-btn:hover{
+    background:#172033;
+    border-color:rgba(196,181,253,.22);
+    color:#c4b5fd;
+  }
+
+  html[data-theme="dark"] .scf-btn-primary{
+    background:#7c3aed;
+    border-color:#7c3aed;
+    color:#fff;
+  }
+
+  .scf-info-list{
+    display:grid;
+    gap:10px;
+    margin-top:12px;
+  }
+
+  .scf-info-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:12px 14px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .scf-info-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .scf-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-top:5px;
+    flex:0 0 auto;
+    background:#7c3aed;
+  }
+
+  @media (max-width: 900px){
+    .scf-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .scf-copy{
+      max-width:100%;
+    }
+
+    .scf-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .scf-side-icon{
+      font-size:30px;
+    }
+
+    .scf-layout{
+      grid-template-columns:1fr;
+    }
+
+    .scf-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .scf-wrap{
+      gap:14px;
+    }
+
+    .scf-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .scf-head-row{
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .scf-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .scf-icon-actions{
+      gap:6px;
+    }
+
+    .scf-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .scf-icon-btn i{
+      font-size:13px;
+    }
+
+    .scf-side-icon{
+      font-size:26px;
+    }
+
+    .scf-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .scf-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .scf-form-card,
+    .scf-side-panel{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .scf-actions{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .scf-actions-left{
+      width:100%;
+      flex-direction:column;
+    }
+
+    .scf-btn{
+      width:100%;
+    }
+
+    .scf-field input,
+    .scf-field select,
+    .scf-field textarea,
+    .scf-field .form-control{
+      font-size:16px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="scf-wrap">
+  <section class="scf-hero">
+    <div class="scf-hero-main">
+      <div class="scf-head-row">
+        <span class="scf-badge">
+          <i class="bi bi-wallet2"></i> Special Contribution Form
+        </span>
+
+        <div class="scf-icon-actions">
+          <a href="{% url 'evangelist_special_contribution_list' %}" class="scf-icon-btn" title="Back to Contributions" aria-label="Back to Contributions">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <a href="{% url 'evangelist_finance_dashboard' %}" class="scf-icon-btn scf-icon-btn-primary" title="Finance Dashboard" aria-label="Finance Dashboard">
+            <i class="bi bi-grid"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="scf-copy">
+        <h1>Add / Edit Special Contribution</h1>
+        <p>
+          Record a new special contribution and save it directly into the finance
+          system so it becomes visible to the accountant and superuser.
+        </p>
+      </div>
+    </div>
+
+    <div class="scf-side">
+      <i class="bi bi-wallet-fill scf-side-icon"></i>
+    </div>
+  </section>
+
+  <section class="scf-layout">
+    <div class="scf-form-card">
+      <div class="scf-form-head">
+        <h3>Contribution Information</h3>
+
+        {% if current_year %}
+          <span class="scf-year-box">
+            <i class="bi bi-calendar-event"></i> Current Year: {{ current_year }}
+          </span>
+        {% else %}
+          <span class="scf-form-note">
+            <i class="bi bi-exclamation-triangle"></i> Current year not set
+          </span>
+        {% endif %}
+      </div>
+
+      <form method="post" class="scf-form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="scf-error-box">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="scf-grid">
+          <div class="scf-field">
+            <label for="{{ form.contribution_type.id_for_label }}" class="scf-label">Contribution Type</label>
+            {{ form.contribution_type }}
+            {% if form.contribution_type.help_text %}
+              <div class="scf-help">{{ form.contribution_type.help_text }}</div>
+            {% endif %}
+            {% if form.contribution_type.errors %}
+              <ul class="scf-field-errors">
+                {% for error in form.contribution_type.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="scf-field">
+            <label for="{{ form.amount.id_for_label }}" class="scf-label">Amount</label>
+            {{ form.amount }}
+            {% if form.amount.help_text %}
+              <div class="scf-help">{{ form.amount.help_text }}</div>
+            {% endif %}
+            {% if form.amount.errors %}
+              <ul class="scf-field-errors">
+                {% for error in form.amount.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="scf-field">
+            <label for="{{ form.member.id_for_label }}" class="scf-label">Member</label>
+            {{ form.member }}
+            <div class="scf-help">Choose member if donor is registered in the system.</div>
+            {% if form.member.errors %}
+              <ul class="scf-field-errors">
+                {% for error in form.member.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="scf-field">
+            <label for="{{ form.donor_name.id_for_label }}" class="scf-label">Donor Name</label>
+            {{ form.donor_name }}
+            <div class="scf-help">Use this when the donor is not selected from the member list.</div>
+            {% if form.donor_name.errors %}
+              <ul class="scf-field-errors">
+                {% for error in form.donor_name.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="scf-field">
+            <label for="{{ form.date_given.id_for_label }}" class="scf-label">Date Given</label>
+            {{ form.date_given }}
+            {% if form.date_given.help_text %}
+              <div class="scf-help">{{ form.date_given.help_text }}</div>
+            {% endif %}
+            {% if form.date_given.errors %}
+              <ul class="scf-field-errors">
+                {% for error in form.date_given.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="scf-field scf-field-full">
+            <label for="{{ form.note.id_for_label }}" class="scf-label">Note</label>
+            {{ form.note }}
+            {% if form.note.help_text %}
+              <div class="scf-help">{{ form.note.help_text }}</div>
+            {% endif %}
+            {% if form.note.errors %}
+              <ul class="scf-field-errors">
+                {% for error in form.note.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="scf-actions">
+          <div class="scf-actions-left">
+            <button type="submit" class="scf-btn scf-btn-primary">
+              <i class="bi bi-check2-circle"></i> Save Contribution
+            </button>
+
+            <button type="reset" class="scf-btn">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset Form
+            </button>
+          </div>
+
+          <a href="{% url 'evangelist_special_contribution_list' %}" class="scf-btn">
+            <i class="bi bi-x-circle"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="scf-side-panel">
+      <h4>Quick Guide</h4>
+
+      <div class="scf-info-list">
+        <div class="scf-info-item">
+          <span class="scf-dot"></span>
+          <span>Select the correct contribution type so it appears in the right finance category.</span>
+        </div>
+
+        <div class="scf-info-item">
+          <span class="scf-dot"></span>
+          <span>Choose a member when the donor exists in the system, otherwise fill donor name manually.</span>
+        </div>
+
+        <div class="scf-info-item">
+          <span class="scf-dot"></span>
+          <span>Do not leave both member and donor name empty, because one of them is required.</span>
+        </div>
+
+        <div class="scf-info-item">
+          <span class="scf-dot"></span>
+          <span>Once saved here, the record is stored in the finance system and can be seen by accountant and superuser.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

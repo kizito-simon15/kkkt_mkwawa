@@ -1,872 +1,117 @@
-# views.py
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+# evangelist/views.py
+from __future__ import annotations
 
+from datetime import date, timedelta
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.generic import ListView
+
+from members.forms import ChurchMemberForm
 from members.models import ChurchMember
 from leaders.models import Leader
+from settings.models import Cell, OutStation
+from notifications.models import Notification
+from news.forms import NewsForm
+from news.models import News, NewsMedia
+from finance.models import OfferingCategory
+from sms.models import SentSMS, IncomingSMS
+from sms.utils import send_sms
+
+from members.utils import get_membership_distribution_analysis
+from leaders.utils import get_leaders_distribution_trend
+from .forms import EvangelistReportForm, ElderDutyFormSet
 
 
-@login_required
-def evangelist_details(request):
+# -------------------------------------------------------------------
+# Helpers (DRY)
+# -------------------------------------------------------------------
+def _role(user) -> str:
+    return (getattr(user, "user_type", "") or "").strip().upper().replace(" ", "_")
+
+
+def _get_cm(user):
     """
-    Retrieve & display all details for a logged‑in Evangelist.
-    Access is granted **ONLY** when:
-      • user_type == 'CHURCH_MEMBER'
-      • related ChurchMember is Active
-      • that member has a Leader record
-      • occupation == 'Evangelist'
+    Jaribu kupata ChurchMember kwa relation tofauti.
+    """
+    for attr in ("church_member", "member", "churchmember", "church_member_user"):
+        cm = getattr(user, attr, None)
+        if cm:
+            return cm
+    return None
+
+
+def _require_evangelist(request):
+    """
+    Ruhusu Evangelist kwa njia mbili:
+
+    A) user_type == 'EVANGELIST'
+       - Hatumlazimishi kuwa na leader, lakini tukipata church_member tutairudisha.
+
+    B) user_type == 'CHURCH_MEMBER'/'MEMBER' + ana Leader occupation yenye "Evangelist"
+       - Hapa tunalazimisha awe linked na active + leader.
     """
     user = request.user
+    role = _role(user)
 
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
+    if user.is_superuser:
+        return user, None, None
 
-    # 2) Must have an Active ChurchMember
-    church_member = getattr(user, 'church_member', None)
-    if not church_member or church_member.status != 'Active':
+    if role == "EVANGELIST":
+        cm = _get_cm(user)
+        leader = None
+        if cm:
+            leader = getattr(cm, "leader", None) or Leader.objects.filter(church_member=cm).first()
+        return user, cm, leader
+
+    if role not in {"CHURCH_MEMBER", "MEMBER"}:
+        raise PermissionDenied("Access denied: Only Evangelists can access this area.")
+
+    cm = _get_cm(user)
+    if not cm:
+        raise PermissionDenied("Access denied: This account is not linked to a ChurchMember.")
+
+    status = (getattr(cm, "status", "") or "").strip().lower()
+    if status != "active":
         raise PermissionDenied("Access denied: ChurchMember must be active.")
 
-    # 3) Must be a Leader
-    leader = getattr(church_member, 'leader', None)
+    leader = getattr(cm, "leader", None) or Leader.objects.filter(church_member=cm).first()
     if not leader:
         raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
 
-    # 4) Must be an Evangelist
-    if leader.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access this page.")
+    occ = (getattr(leader, "occupation", "") or "").strip().lower()
+    if "evangelist" not in occ:
+        raise PermissionDenied("Access denied: Only Evangelists can access this area.")
 
-    # Helper to render ✔️ / ❌
-    format_boolean = lambda val: (
-        '<span style="color: green; font-size: 18px;">✔️</span>'
-        if val else
-        '<span style="color: red; font-size: 18px;">❌</span>'
-    )
+    return user, cm, leader
 
-    # ---------- Account Details ----------
-    account_details = {
-        "Username": user.username,
-        "Email": user.email or "Not provided",
-        "Phone Number": getattr(user, "phone_number", "Not provided"),
-        "Date Created": user.date_joined.strftime("%d %B %Y"),
-    }
 
-    # ---------- Membership Details ----------
-    outstation_name = (
-        church_member.cell.outstation.name
-        if church_member.cell and church_member.cell.outstation
-        else "Not Assigned"
-    )
+def _s(v, fallback="----"):
+    return v if v not in (None, "") else fallback
 
-    membership_details = {
-        "Full Name": church_member.full_name,
-        "Member ID": church_member.member_id,
-        "Date of Birth": church_member.date_of_birth.strftime("%d %B %Y"),
-        "Gender": church_member.gender,
-        "Phone Number": church_member.phone_number,
-        "Email": church_member.email or "Not provided",
-        "Address": church_member.address,
-        "Outstation": outstation_name,
-        "Cell": church_member.cell.name if church_member.cell else "Not Assigned",
-        "Baptized": format_boolean(church_member.is_baptised),
-        "Date of Baptism": (
-            church_member.date_of_baptism.strftime("%d %B %Y")
-            if church_member.date_of_baptism else "Not Available"
-        ),
-        "Confirmed": format_boolean(church_member.is_confirmed),
-        "Date Confirmed": (
-            church_member.date_confirmed.strftime("%d %B %Y")
-            if church_member.date_confirmed else "Not Available"
-        ),
-        "Marital Status": church_member.marital_status,
-        "Date of Marriage": (
-            church_member.date_of_marriage.strftime("%d %B %Y")
-            if church_member.date_of_marriage else "Not Available"
-        ),
-        "Emergency Contact Name": church_member.emergency_contact_name,
-        "Emergency Contact Phone": church_member.emergency_contact_phone,
-    }
 
-    # ---------- Leadership Details ----------
-    leadership_details = {
-        "Occupation": leader.occupation,
-        "Start Date": leader.start_date.strftime("%d %B %Y"),
-        "Responsibilities": leader.responsibilities,
-        "Time in Service": leader.time_in_service or "Not Provided",
-        "Outstation Assignment": leader.outstation.name if leader.outstation else "Not Assigned",
-    }
+def _fmt_bool(v):
+    return "✅" if bool(v) else "❌"
 
-    # ---------- Certificates ----------
-    certificates = {
-        "Baptism Certificate": (
-            church_member.baptism_certificate.url
-            if church_member.baptism_certificate else None
-        ),
-        "Confirmation Certificate": (
-            church_member.confirmation_certificate.url
-            if church_member.confirmation_certificate else None
-        ),
-    }
 
-    # ---------- Passport ----------
-    passport_url = church_member.passport.url if church_member.passport else None
-
-    return render(
-        request,
-        "evangelist/evangelist_details.html",
-        {
-            "passport_url": passport_url,
-            "account_details": account_details,
-            "membership_details": membership_details,
-            "leadership_details": leadership_details,
-            "certificates": certificates,
-        },
-    )
-
-
-from django.shortcuts import render
-from django.utils.timezone import now, localtime
-from django.db.models import Q
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-import pytz
-
-from members.models import ChurchMember
-from settings.models import Cell, OutStation  # Updated imports: Community → Cell, Zone → OutStation
-
-# 🌍 Set Tanzania timezone
-TZ_TZ = pytz.timezone('Africa/Dar_es_Salaam')
-
-def format_time_since(created_date):
-    """
-    Returns a user-friendly time format based on Tanzania timezone.
-    """
-    if not created_date:
-        return "N/A"
-
-    created_date = localtime(created_date, timezone=TZ_TZ)
-    current_time = localtime(now(), timezone=TZ_TZ)
-    time_difference = current_time - created_date
-    seconds = time_difference.total_seconds()
-
-    if seconds < 60:
-        return "Just now"
-    elif seconds < 3600:
-        minutes = int(seconds // 60)
-        return f"Since {minutes} minute{'s' if minutes > 1 else ''} ago"
-    elif seconds < 86400:
-        hours = int(seconds // 3600)
-        return f"Since {hours} hour{'s' if hours > 1 else ''} ago"
-    elif seconds < 604800:
-        days = int(seconds // 86400)
-        return f"Since {days} day{'s' if days > 1 else ''} ago"
-    elif seconds < 2419200:
-        weeks = int(seconds // 604800)
-        return f"Since {weeks} week{'s' if weeks > 1 else ''} ago"
-    elif seconds < 29030400:
-        months = int(seconds // 2419200)
-        return f"Since {months} month{'s' if months > 1 else ''} ago"
-    else:
-        years = int(seconds // 29030400)
-        return f"Since {years} year{'s' if years > 1 else ''} ago"
-
-@login_required
-def evangelist_church_member_list(request):
-    """
-    View to display and filter the list of church members, 
-    accessible only if the user is:
-      - logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    Members are sorted alphabetically by full name.
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access this view.")
-
-    # ✅ If checks pass, proceed with original logic
-    name_query = request.GET.get('name', '').strip()
-    gender_query = request.GET.get('gender', '').strip()
-    cell_query = request.GET.get('cell', '').strip()  # Updated from community to cell
-    outstation_query = request.GET.get('outstation', '').strip()  # Updated from zone to outstation
-
-    church_members = (
-        ChurchMember.objects
-        .select_related('cell__outstation')  # Updated relationship: community__zone → cell__outstation
-        .filter(status="Active")
-        .order_by('full_name')
-    )
-
-    # Apply filters
-    if name_query:
-        church_members = church_members.filter(
-            Q(full_name__icontains=name_query) | Q(member_id__icontains=name_query)
-        )
-    if gender_query:
-        church_members = church_members.filter(gender=gender_query)
-    if cell_query:
-        church_members = church_members.filter(cell_id=cell_query)  # Updated from community_id to cell_id
-    if outstation_query:
-        church_members = church_members.filter(cell__outstation_id=outstation_query)  # Updated from community__zone_id to cell__outstation_id
-
-    # Calculate "Since Created" for each member
-    for member in church_members:
-        member.time_since_created = format_time_since(member.date_created)
-
-    # Totals
-    total_members = church_members.count()
-    total_males = church_members.filter(gender='Male').count()
-    total_females = church_members.filter(gender='Female').count()
-
-    # Distinct cells and outstations
-    cells = Cell.objects.all()  # Updated from communities to cells
-    outstations = OutStation.objects.all()  # Updated from zones to outstations
-
-    context = {
-        'church_members': church_members,
-        'total_members': total_members,
-        'total_males': total_males,
-        'total_females': total_females,
-        'cells': cells,  # Updated from communities to cells
-        'outstations': outstations,  # Updated from zones to outstations
-        'name_query': name_query,
-        'gender_query': gender_query,
-        'cell_query': cell_query,  # Updated from community_query to cell_query
-        'outstation_query': outstation_query,  # Updated from zone_query to outstation_query
-    }
-
-    return render(request, 'evangelist/members/church_member_list.html', context)
-
-
-from django.shortcuts import render
-from django.utils.timezone import now, localtime
-from django.db.models import Q
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-import pytz
-
-from members.models import ChurchMember
-from settings.models import Cell, OutStation  # Updated imports: Community → Cell, Zone → OutStation
-
-# 🌍 Set Tanzania timezone
-TZ_TZ = pytz.timezone('Africa/Dar_es_Salaam')
-
-def format_time_since(created_date):
-    """
-    Returns a user-friendly time format based on Tanzania timezone.
-    """
-    if not created_date:
-        return "N/A"
-
-    created_date = localtime(created_date, timezone=TZ_TZ)
-    current_time = localtime(now(), timezone=TZ_TZ)
-    time_difference = current_time - created_date
-    seconds = time_difference.total_seconds()
-
-    if seconds < 60:
-        return "Just now"
-    elif seconds < 3600:
-        minutes = int(seconds // 60)
-        return f"Since {minutes} minute{'s' if minutes > 1 else ''} ago"
-    elif seconds < 86400:
-        hours = int(seconds // 3600)
-        return f"Since {hours} hour{'s' if hours > 1 else ''} ago"
-    elif seconds < 604800:
-        days = int(seconds // 86400)
-        return f"Since {days} day{'s' if days > 1 else ''} ago"
-    elif seconds < 2419200:
-        weeks = int(seconds // 604800)
-        return f"Since {weeks} week{'s' if weeks > 1 else ''} ago"
-    elif seconds < 29030400:
-        months = int(seconds // 2419200)
-        return f"Since {months} month{'s' if months > 1 else ''} ago"
-    else:
-        years = int(seconds // 29030400)
-        return f"Since {years} year{'s' if years > 1 else ''} ago"
-
-
-@login_required
-def evangelist_inactive_church_member_list(request):
-    """
-    Displays a list of Inactive church members, filtered and sorted alphabetically by full name.
-    Accessible only if:
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access this view.")
-
-    # ✅ If checks pass, proceed with original logic
-    name_query = request.GET.get('name', '').strip()
-    gender_query = request.GET.get('gender', '').strip()
-    cell_query = request.GET.get('cell', '').strip()  # Updated from community to cell
-    outstation_query = request.GET.get('outstation', '').strip()  # Updated from zone to outstation
-
-    # Retrieve only Inactive members, sorted by full name
-    church_members = (
-        ChurchMember.objects
-        .select_related('cell__outstation')  # Updated relationship: community__zone → cell__outstation
-        .filter(status="Inactive")
-        .order_by('full_name')
-    )
-
-    # Apply Filters
-    if name_query:
-        church_members = church_members.filter(
-            Q(full_name__icontains=name_query) | Q(member_id__icontains=name_query)
-        )
-    if gender_query:
-        church_members = church_members.filter(gender=gender_query)
-    if cell_query:
-        church_members = church_members.filter(cell_id=cell_query)  # Updated from community_id to cell_id
-    if outstation_query:
-        church_members = church_members.filter(cell__outstation_id=outstation_query)  # Updated from community__zone_id to cell__outstation_id
-
-    # Calculate "Since Created" for each member
-    for member in church_members:
-        member.time_since_created = format_time_since(member.date_created)
-
-    # Totals
-    total_members = church_members.count()
-    total_males = church_members.filter(gender='Male').count()
-    total_females = church_members.filter(gender='Female').count()
-
-    # Distinct cells & outstations for dropdowns
-    cells = Cell.objects.all()  # Updated from communities to cells
-    outstations = OutStation.objects.all()  # Updated from zones to outstations
-
-    context = {
-        'church_members': church_members,
-        'total_members': total_members,
-        'total_males': total_males,
-        'total_females': total_females,
-        'cells': cells,  # Updated from communities to cells
-        'outstations': outstations,  # Updated from zones to outstations
-        'name_query': name_query,
-        'gender_query': gender_query,
-        'cell_query': cell_query,  # Updated from community_query to cell_query
-        'outstation_query': outstation_query,  # Updated from zone_query to outstation_query
-    }
-
-    return render(request, 'evangelist/members/church_member_list.html', context)
-
-
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.contrib import messages
-
-from members.models import ChurchMember
-from members.utils import get_membership_distribution_analysis
-
-@login_required
-def evangelist_members_home(request):
-    """
-    Members Home Page:
-      - Displays total active & inactive members
-      - Fetches membership distribution data for graphs
-      - Only accessible if user is:
-        - logged in
-        - user_type == 'CHURCH_MEMBER'
-        - church_member.status == 'Active'
-        - is a leader
-        - leader.occupation == 'Evangelist'
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access this page.")
-
-    # ✅ If checks pass, proceed with original logic
-    total_active_members = ChurchMember.objects.filter(status='Active').count()
-    total_inactive_members = ChurchMember.objects.filter(status='Inactive').count()
-
-    membership_distribution_data = get_membership_distribution_analysis()
-
-    return render(
-        request,
-        'evangelist/members/members_home.html',
-        {
-            'total_active_members': total_active_members,
-            'total_inactive_members': total_inactive_members,
-            'membership_distribution_data': membership_distribution_data
-        }
-    )
-
-
-from django.shortcuts import render, get_object_or_404
-from django.utils.timezone import localtime, now
-from django.contrib.auth.decorators import login_required, user_passes_test
-from members.models import ChurchMember
-from datetime import date
-
-
-def calculate_age(date_of_birth):
-    """
-    Calculate the age of a ChurchMember based on their date of birth.
-    """
-    if date_of_birth:
-        today = date.today()
-        age = today.year - date_of_birth.year - (
-            (today.month, today.day) < (date_of_birth.month, date_of_birth.day)
-        )
-        return f"{age} years old"
-    return "----"  # Placeholder for missing DOB
-
-
-def calculate_since_created(date_created):
-    """
-    Calculate the time since the member's record was created.
-    Returns a human-readable string.
-    """
-    current_time = now()
-    delta = current_time - date_created
-
-    if delta.days < 1:
-        if delta.seconds < 60:
-            return "Just now"
-        elif delta.seconds < 3600:
-            return f"{delta.seconds // 60} minute(s) ago"
-        else:
-            return f"{delta.seconds // 3600} hour(s) ago"
-    elif delta.days == 1:
-        return "1 day ago"
-    elif delta.days < 7:
-        return f"{delta.days} day(s) ago"
-    elif delta.days < 30:
-        weeks = delta.days // 7
-        return f"{weeks} week(s) ago"
-    elif delta.days < 365:
-        months = delta.days // 30
-        return f"{months} month(s) ago"
-    else:
-        years = delta.days // 365
-        return f"{years} year(s) ago"
-
-from django.shortcuts import render, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.utils.timezone import localtime, now
-from datetime import date
-
-from members.models import ChurchMember
-
-@login_required
-def evangelist_church_member_detail(request, pk):
-    """
-    Display details for a single ChurchMember.
-    Access allowed only to logged‑in Evangelists (see checks below).
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != "CHURCH_MEMBER":
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, "church_member", None)
-    if not church_member_user or church_member_user.status != "Active":
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, "leader", None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must be an Evangelist
-    if leader_user.occupation != "Evangelist":
-        raise PermissionDenied("Access denied: Only Evangelists can view member detail.")
-
-    # ---------------------------------------------------------------------
-    church_member = get_object_or_404(ChurchMember, pk=pk)
-    since_created = calculate_since_created(church_member.date_created)
-    fmt_bool = lambda v: "✅" if v else "❌"
-
-    # Cell / Outstation names
-    cell_name = church_member.cell.name if church_member.cell else "----"
-    outstation_name = (
-        church_member.cell.outstation.name
-        if church_member.cell and church_member.cell.outstation
-        else "----"
-    )
-
-    # Documents available for download
-    documents = {
-        "📜 Baptism Certificate": church_member.baptism_certificate.url
-            if church_member.baptism_certificate else None,
-        "🕊️ Confirmation Certificate": church_member.confirmation_certificate.url
-            if church_member.confirmation_certificate else None,
-    }
-
-    # Details dictionary (keys appear as labels in template)
-    details = {
-        "👤 Full Name": church_member.full_name,
-        "🆔 Member ID": church_member.member_id,
-        "🎂 Date of Birth": (
-            church_member.date_of_birth.strftime("%d %B, %Y")
-            if church_member.date_of_birth else "----"
-        ),
-        "🔢 Age": calculate_age(church_member.date_of_birth),
-        "⚥ Gender": church_member.gender,
-        "📞 Phone Number": church_member.phone_number,
-        "📧 Email": church_member.email or "----",
-        "🏠 Address": church_member.address or "----",
-        "📍 Outstation": outstation_name,
-        "🏘️ Cell": cell_name,
-        "🔘 Status": "✅ Active" if church_member.status == "Active" else "❌ Inactive",
-        "📅 Date Created": (
-            f"{localtime(church_member.date_created).strftime('%d %B, %Y %I:%M %p')} "
-            f"({since_created})"
-        ),
-
-        # Sacraments
-        "🌊 Baptized": fmt_bool(church_member.is_baptised),
-        "🗓️ Date of Baptism": (
-            church_member.date_of_baptism.strftime("%d %B, %Y")
-            if church_member.date_of_baptism else "----"
-        ),
-        "🕊️ Confirmed": fmt_bool(church_member.is_confirmed),
-        "🗓️ Date of Confirmation": (
-            church_member.date_confirmed.strftime("%d %B, %Y")
-            if church_member.date_confirmed else "----"
-        ),
-
-        # Marriage
-        "💍 Marital Status": church_member.marital_status or "----",
-        "🗓️ Date of Marriage": (
-            church_member.date_of_marriage.strftime("%d %B, %Y")
-            if church_member.date_of_marriage else "----"
-        ),
-
-        # Emergency Contact
-        "📛 Emergency Contact Name": church_member.emergency_contact_name or "----",
-        "📞 Emergency Contact Phone": church_member.emergency_contact_phone or "----",
-    }
-
-    return render(
-        request,
-        "evangelist/members/church_member_detail.html",
-        {
-            "church_member": church_member,
-            "details": details,
-            "documents": documents,
-        },
-    )
-
-
-from django.shortcuts import render
-from datetime import date
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.db.models import Q
-
-from leaders.models import Leader
-from members.models import ChurchMember
-from settings.models import Cell, OutStation  # Updated imports: Community → Cell, Zone → OutStation
-
-def calculate_time_in_service(start_date):
-    """
-    Function to calculate the time in service (years, months, days).
-    """
-    if not start_date:
-        return ""
+def _calculate_age(dob):
+    if not dob:
+        return "----"
     today = date.today()
-    years = today.year - start_date.year
-    months = today.month - start_date.month
-    days = today.day - start_date.day
-
-    if days < 0:
-        months -= 1
-        days += 30  # approximate
-    if months < 0:
-        years -= 1
-        months += 12
-
-    return f"{years} years, {months} months, {days} days"
+    years = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+    return f"{years} years old"
 
 
-@login_required
-def evangelist_leader_list_view(request):
-    """
-    View to display a list of leaders with search and filtering options.
-    Accessible only to a user who is:
-      - logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    Leaders are sorted alphabetically by church_member.full_name.
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access this view.")
-
-    # ✅ If checks pass, proceed with the original logic
-    search_name = request.GET.get('search_name', '').strip()
-    search_gender = request.GET.get('search_gender', '')
-    search_occupation = request.GET.get('search_occupation', '')
-    search_cell = request.GET.get('search_cell', '')  # Updated from search_community to search_cell
-    search_outstation = request.GET.get('search_outstation', '')  # Updated from search_zone to search_outstation
-
-    # Retrieve Active Leaders sorted by name
-    leaders = Leader.objects.filter(
-        church_member__status="Active"
-    ).order_by('church_member__full_name')
-
-    # Update time in service for each leader
-    for leader in leaders:
-        if leader.start_date:
-            leader.time_in_service = calculate_time_in_service(leader.start_date)
-            leader.save(update_fields=['time_in_service'])
-
-    # Filtering
-    if search_name:
-        leaders = leaders.filter(
-            Q(church_member__full_name__icontains=search_name) |
-            Q(church_member__member_id__icontains=search_name)
-        )
-    if search_gender:
-        leaders = leaders.filter(church_member__gender=search_gender)
-    if search_occupation:
-        leaders = leaders.filter(occupation=search_occupation)
-    if search_cell:
-        leaders = leaders.filter(church_member__cell_id=search_cell)  # Updated from community_id to cell_id
-    if search_outstation:
-        leaders = leaders.filter(church_member__cell__outstation_id=search_outstation)  # Updated from community__zone_id to cell__outstation_id
-
-    # Totals
-    total_leaders = leaders.count()
-    total_male = leaders.filter(church_member__gender="Male").count()
-    total_female = leaders.filter(church_member__gender="Female").count()
-
-    # Distinct cells and outstations
-    all_cells = Cell.objects.all()  # Updated from all_communities to all_cells
-    all_outstations = OutStation.objects.all()  # Updated from all_zones to all_outstations
-
-    # Occupations from Leader model
-    all_occupations = [choice[0] for choice in Leader.OCCUPATION_CHOICES]
-
-    return render(request, 'evangelist/leaders/leader_list.html', {
-        'leaders': leaders,
-        'total_leaders': total_leaders,
-        'total_male': total_male,
-        'total_female': total_female,
-        'all_cells': all_cells,  # Updated from all_communities to all_cells
-        'all_outstations': all_outstations,  # Updated from all_zones to all_outstations
-        'all_occupations': all_occupations,
-        'search_name': search_name,
-        'search_gender': search_gender,
-        'search_occupation': search_occupation,
-        'search_cell': search_cell,  # Updated from search_community to search_cell
-        'search_outstation': search_outstation,  # Updated from search_zone to search_outstation
-    })
-
-
-from django.shortcuts import render
-from datetime import date
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.db.models import Q
-
-from leaders.models import Leader
-from members.models import ChurchMember
-from settings.models import Cell, OutStation  # Updated imports: Community → Cell, Zone → OutStation
-
-def calculate_time_in_service(start_date):
-    """
-    Function to calculate the time in service (years, months, days).
-    """
-    if not start_date:
-        return ""
-    today = date.today()
-    years = today.year - start_date.year
-    months = today.month - start_date.month
-    days = today.day - start_date.day
-
-    if days < 0:
-        months -= 1
-        days += 30  # approximate
-    if months < 0:
-        years -= 1
-        months += 12
-
-    return f"{years} years, {months} months, {days} days"
-
-
-@login_required
-def evangelist_inactive_leader_list_view(request):
-    """
-    View to display a list of inactive leaders with search and filtering options.
-    Only accessible if user:
-      - is logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - is a leader
-      - leader.occupation == 'Evangelist'
-    Leaders are sorted alphabetically by church_member.full_name.
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation-functions == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access this view.")
-
-    # ✅ If checks pass, proceed with original logic
-    search_name = request.GET.get('search_name', '').strip()
-    search_gender = request.GET.get('search_gender', '')
-    search_occupation = request.GET.get('search_occupation', '')
-    search_cell = request.GET.get('search_cell', '')  # Updated from search_community to search_cell
-    search_outstation = request.GET.get('search_outstation', '')  # Updated from search_zone to search_outstation
-
-    # Retrieve Inactive Leaders, sorted by full name
-    leaders = Leader.objects.filter(church_member__status="Inactive").order_by('church_member__full_name')
-
-    # Update time in service for each leader
-    for leader in leaders:
-        if leader.start_date:
-            leader.time_in_service = calculate_time_in_service(leader.start_date)
-            leader.save(update_fields=['time_in_service'])
-
-    # Apply filtering
-    if search_name:
-        leaders = leaders.filter(
-            Q(church_member__full_name__icontains=search_name) |
-            Q(church_member__member_id__icontains=search_name)
-        )
-    if search_gender:
-        leaders = leaders.filter(church_member__gender=search_gender)
-    if search_occupation:
-        leaders = leaders.filter(occupation=search_occupation)
-    if search_cell:
-        leaders = leaders.filter(church_member__cell_id=search_cell)  # Updated from community_id to cell_id
-    if search_outstation:
-        leaders = leaders.filter(church_member__cell__outstation_id=search_outstation)  # Updated from community__zone_id to cell__outstation_id
-
-    # Totals
-    total_leaders = leaders.count()
-    total_male = leaders.filter(church_member__gender="Male").count()
-    total_female = leaders.filter(church_member__gender="Female").count()
-
-    # Distinct cells & outstations
-    all_cells = Cell.objects.all()  # Updated from all_communities to all_cells
-    all_outstations = OutStation.objects.all()  # Updated from all_zones to all_outstations
-
-    # Occupations from Leader model
-    all_occupations = [choice[0] for choice in Leader.OCCUPATION_CHOICES]
-
-    return render(request, 'evangelist/leaders/inactive_leader_list.html', {
-        'leaders': leaders,
-        'total_leaders': total_leaders,
-        'total_male': total_male,
-        'total_female': total_female,
-        'all_cells': all_cells,  # Updated from all_communities to all_cells
-        'all_outstations': all_outstations,  # Updated from all_zones to all_outstations
-        'all_occupations': all_occupations,
-        'search_name': search_name,
-        'search_gender': search_gender,
-        'search_occupation': search_occupation,
-        'search_cell': search_cell,  # Updated from search_community to search_cell
-        'search_outstation': search_outstation,  # Updated from search_zone to search_outstation
-    })
-
-
-# views.py
-from datetime import date
-
-from django.shortcuts import render, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.utils.timezone import localtime, now
-
-from leaders.models import Leader
-
-
-def _calculate_since_created(date_created):
-    """Human‑readable time since an object was created."""
-    delta = now() - date_created
+def _since_created(dt):
+    if not dt:
+        return "N/A"
+    delta = timezone.now() - dt
     if delta.days < 1:
         if delta.seconds < 60:
             return "Just now"
@@ -884,19 +129,34 @@ def _calculate_since_created(date_created):
     return f"{delta.days // 365} year(s) ago"
 
 
-def _calculate_age(dob):
-    """Return age in full years, or placeholder if dob missing."""
-    if not dob:
-        return "----"
-    today = date.today()
-    years = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
-    return f"{years} years old"
+def _time_since(created_at):
+    if not created_at:
+        return "N/A"
+    delta = timezone.now() - created_at
+    if delta < timedelta(minutes=1):
+        return "Just now"
+    if delta < timedelta(hours=1):
+        m = delta.seconds // 60
+        return f"{m} minute{'s' if m > 1 else ''} ago"
+    if delta < timedelta(days=1):
+        h = delta.seconds // 3600
+        return f"{h} hour{'s' if h > 1 else ''} ago"
+    if delta < timedelta(weeks=1):
+        d = delta.days
+        return f"{d} day{'s' if d > 1 else ''} ago"
+    if delta < timedelta(days=30):
+        w = delta.days // 7
+        return f"{w} week{'s' if w > 1 else ''} ago"
+    if delta < timedelta(days=365):
+        mo = delta.days // 30
+        return f"{mo} month{'s' if mo > 1 else ''} ago"
+    y = delta.days // 365
+    return f"{y} year{'s' if y > 1 else ''} ago"
 
 
-def _calculate_time_in_service(start_date):
-    """Return service duration in years, months, days."""
+def _calc_time_in_service(start_date):
     if not start_date:
-        return ""
+        return "----"
     today = date.today()
     years = today.year - start_date.year
     months = today.month - start_date.month
@@ -910,637 +170,842 @@ def _calculate_time_in_service(start_date):
     return f"{years} years, {months} months, {days} days"
 
 
-@login_required
-def evangelist_leader_detail_view(request, pk):
-    """
-    Detail page for a Leader (Evangelist‑only access).
-    """
-    user = request.user
+def _get_evangelist_street(request):
+    user, church_member, leader = _require_evangelist(request)
+    if not church_member:
+        return ""
+    return (getattr(church_member, "address", "") or "").strip()
 
-    # --- permission checks -------------------------------------------------
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
 
-    church_member_user = getattr(user, "church_member", None)
-    if not church_member_user or church_member_user.status != "Active":
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
+def _get_evangelist_members_queryset(request):
+    street = _get_evangelist_street(request)
+    if not street:
+        return ChurchMember.objects.none()
+    return ChurchMember.objects.filter(address__iexact=street).order_by("full_name")
 
-    leader_user = getattr(church_member_user, "leader", None)
-    if not leader_user or leader_user.occupation != "Evangelist":
-        raise PermissionDenied("Access denied: Only Evangelists can view this leader detail.")
-    # ----------------------------------------------------------------------
 
-    # Leader we want to display
-    leader = get_object_or_404(Leader, pk=pk)
-    church_member = leader.church_member
+# -------------------------------------------------------------------
+# 1) Evangelist Profile / Details
+# -------------------------------------------------------------------
+@login_required(login_url="login")
+def evangelist_details(request):
+    user, church_member, leader = _require_evangelist(request)
 
-    # Update & persist time_in_service dynamically
-    if leader.start_date:
-        leader.time_in_service = _calculate_time_in_service(leader.start_date)
-        leader.save(update_fields=["time_in_service"])
+    outstation_name = "Not Assigned"
+    cell_name = "Not Assigned"
+    if church_member and getattr(church_member, "cell", None):
+        cell_name = church_member.cell.name
+        if getattr(church_member.cell, "outstation", None):
+            outstation_name = church_member.cell.outstation.name
 
-    since_created = _calculate_since_created(leader.date_created)
-    fmt_bool = lambda v: "✅" if v else "❌"
+    account_details = {
+        "Username": _s(getattr(user, "username", None), "Not provided"),
+        "Email": _s(getattr(user, "email", None), "Not provided"),
+        "Phone Number": _s(getattr(user, "phone_number", None), "Not provided"),
+        "User Type": _s(getattr(user, "user_type", None), "Not provided"),
+        "Date Created": user.date_joined.strftime("%d %B %Y") if getattr(user, "date_joined", None) else "----",
+    }
 
-    # Determine Outstation & Cell
-    outstation_name = (
-        leader.outstation.name
-        if leader.outstation
-        else (
-            church_member.cell.outstation.name
-            if church_member.cell and church_member.cell.outstation
-            else "Not Assigned"
-        )
-    )
-    cell_name = church_member.cell.name if church_member.cell else "Not Assigned"
+    if not church_member:
+        membership_details = {
+            "Info": "This Evangelist account is not linked to a Church Member profile. Contact admin to link it.",
+            "Outstation": outstation_name,
+            "Cell": cell_name,
+        }
+        leadership_details = {
+            "Occupation": "EVANGELIST",
+            "Start Date": "----",
+            "Responsibilities": "----",
+            "Time in Service": "----",
+            "Outstation Assignment": "----",
+        }
+        certificates = {"Baptism Certificate": None, "Confirmation Certificate": None}
+        passport_url = None
+    else:
+        membership_details = {
+            "Full Name": _s(getattr(church_member, "full_name", None), "Not provided"),
+            "Member ID": _s(getattr(church_member, "member_id", None), "Not provided"),
+            "Date of Birth": church_member.date_of_birth.strftime("%d %B %Y")
+            if getattr(church_member, "date_of_birth", None)
+            else "Not Available",
+            "Age": _calculate_age(getattr(church_member, "date_of_birth", None)),
+            "Gender": _s(getattr(church_member, "gender", None), "Not provided"),
+            "Phone Number": _s(getattr(church_member, "phone_number", None), "Not provided"),
+            "Email": _s(getattr(church_member, "email", None), "Not provided"),
+            "Address": _s(getattr(church_member, "address", None), "Not provided"),
+            "Outstation": outstation_name,
+            "Cell": cell_name,
+            "Baptized": _fmt_bool(getattr(church_member, "is_baptised", False)),
+            "Date of Baptism": church_member.date_of_baptism.strftime("%d %B %Y")
+            if getattr(church_member, "date_of_baptism", None)
+            else "Not Available",
+            "Confirmed": _fmt_bool(getattr(church_member, "is_confirmed", False)),
+            "Date Confirmed": church_member.date_confirmed.strftime("%d %B %Y")
+            if getattr(church_member, "date_confirmed", None)
+            else "Not Available",
+            "Marital Status": _s(getattr(church_member, "marital_status", None), "Not Available"),
+            "Date of Marriage": church_member.date_of_marriage.strftime("%d %B %Y")
+            if getattr(church_member, "date_of_marriage", None)
+            else "Not Available",
+            "Emergency Contact Name": _s(getattr(church_member, "emergency_contact_name", None), "Not provided"),
+            "Emergency Contact Phone": _s(getattr(church_member, "emergency_contact_phone", None), "Not provided"),
+        }
 
-    # -------------- details list (shown in template) -----------------------
-    leader_details = [
-        ("📛 Full Name", church_member.full_name),
-        ("🆔 Leader ID", leader.leader_id),
-        ("🆔 Member ID", church_member.member_id),
-        ("🎂 Date of Birth", church_member.date_of_birth.strftime("%d %B, %Y") if church_member.date_of_birth else "----"),
-        ("🔢 Age", _calculate_age(church_member.date_of_birth)),
-        ("⚥ Gender", church_member.gender),
-        ("📞 Phone Number", church_member.phone_number),
-        ("📧 Email", church_member.email or "----"),
-        ("🏠 Address", church_member.address or "----"),
-        ("📍 Outstation", outstation_name),
-        ("🏘️ Cell", cell_name),
-        ("📅 Date Created", f"{localtime(leader.date_created).strftime('%d %B, %Y %I:%M %p')} ({since_created})"),
-        ("📅 Start Date", leader.start_date.strftime("%d %B, %Y") if leader.start_date else "----"),
-        ("⏳ Time in Service", leader.time_in_service or "----"),
-        ("📋 Responsibilities", leader.responsibilities or "----"),
-        ("💍 Marital Status", church_member.marital_status or "----"),
-        ("📅 Date of Marriage", church_member.date_of_marriage.strftime("%d %B, %Y") if church_member.date_of_marriage else "----"),
-        ("🕊️ Baptized", fmt_bool(church_member.is_baptised)),
-        ("📅 Date of Baptism", church_member.date_of_baptism.strftime("%d %B, %Y") if church_member.date_of_baptism else "----"),
-        ("✅ Confirmed", fmt_bool(church_member.is_confirmed)),
-        ("📅 Date Confirmed", church_member.date_confirmed.strftime("%d %B, %Y") if church_member.date_confirmed else "----"),
-        ("📛 Emergency Contact Name", church_member.emergency_contact_name or "----"),
-        ("📞 Emergency Contact Phone", church_member.emergency_contact_phone or "----"),
-    ]
-    # ----------------------------------------------------------------------
+        leadership_details = {
+            "Occupation": _s(getattr(leader, "occupation", None), "Not provided") if leader else "Not Assigned",
+            "Start Date": leader.start_date.strftime("%d %B %Y") if (leader and getattr(leader, "start_date", None)) else "Not Available",
+            "Responsibilities": _s(getattr(leader, "responsibilities", None), "Not Provided") if leader else "----",
+            "Time in Service": _s(getattr(leader, "time_in_service", None), "Not Provided") if leader else "----",
+            "Outstation Assignment": leader.outstation.name if (leader and getattr(leader, "outstation", None)) else "Not Assigned",
+        }
+
+        certificates = {
+            "Baptism Certificate": church_member.baptism_certificate.url if getattr(church_member, "baptism_certificate", None) else None,
+            "Confirmation Certificate": church_member.confirmation_certificate.url if getattr(church_member, "confirmation_certificate", None) else None,
+        }
+        passport_url = church_member.passport.url if getattr(church_member, "passport", None) else None
 
     return render(
         request,
-        "evangelist/leaders/leader_detail.html",
+        "evangelist/evangelist_details.html",
         {
-            "leader": leader,
-            "leader_details": leader_details,
+            "passport_url": passport_url,
+            "account_details": account_details,
+            "membership_details": membership_details,
+            "leadership_details": leadership_details,
+            "certificates": certificates,
         },
     )
 
 
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+# -------------------------------------------------------------------
+# 2) Members Home + Lists + Detail + Create
+# -------------------------------------------------------------------
+@login_required(login_url="login")
+def evangelist_members_home(request):
+    user, my_church_member, my_leader = _require_evangelist(request)
 
-from leaders.utils import get_leaders_distribution_trend
-from leaders.models import Leader
+    if not my_church_member or not my_church_member.address:
+        member_qs = ChurchMember.objects.none()
+    else:
+        member_qs = ChurchMember.objects.filter(address__iexact=my_church_member.address)
 
-@login_required
-def evangelist_leaders_home(request):
-    """
-    Leaders Home Page:
-      - Displays total active/inactive leaders.
-      - Fetches distribution data for line charts (communities & zones).
-      - Accessible only if user:
-        - is logged in
-        - user_type == 'CHURCH_MEMBER'
-        - church_member.status == 'Active'
-        - is a Leader
-        - leader.occupation == 'Evangelist'
-    """
-    user = request.user
+    total_active_members = member_qs.filter(status="Active").count()
+    total_inactive_members = member_qs.filter(status="Inactive").count()
+    membership_distribution_data = get_membership_distribution_analysis()
 
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
+    return render(
+        request,
+        "evangelist/members/members_home.html",
+        {
+            "total_active_members": total_active_members,
+            "total_inactive_members": total_inactive_members,
+            "membership_distribution_data": membership_distribution_data,
+        },
+    )
 
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
 
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
+@login_required(login_url="login")
+def evangelist_create_church_member(request):
+    user, my_church_member, my_leader = _require_evangelist(request)
 
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can view Leaders Home.")
+    if not my_church_member:
+        messages.error(
+            request,
+            "❌ Evangelist account hii haijaunganishwa na Church Member profile. Wasiliana na admin."
+        )
+        return redirect("evangelist_church_member_list")
 
-    # ✅ If checks pass, proceed
-    total_active_leaders = Leader.objects.filter(church_member__status='Active').count()
-    total_inactive_leaders = Leader.objects.filter(church_member__status='Inactive').count()
-
-    leaders_distribution_data = get_leaders_distribution_trend()
-
-    return render(request, 'evangelist/leaders/leaders_home.html', {
-        'total_active_leaders': total_active_leaders,
-        'total_inactive_leaders': total_inactive_leaders,
-        'leaders_distribution_data': leaders_distribution_data,
-    })
-
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-
-@login_required
-def evangelist_chatbot_view(request):
-    """
-    Evangelist Chatbot View:
-      - Shows a list of predefined Q&A
-      - Accessible only if user is:
-        - logged in
-        - user_type == 'CHURCH_MEMBER'
-        - church_member.status == 'Active'
-        - is a leader
-        - leader.occupation == 'Evangelist'
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access the chatbot.")
-
-    # ✅ If checks pass, proceed with chatbot logic
-    faq = {
-        "How can I see my details?": (
-            "You can see your details by simply pressing the dashboard details box, "
-            "or using the sidebar by pressing the toggle button and then pressing the details button, "
-            "or using the arrow icon located at the bottom right-hand side of your viewport "
-            "by pressing it and then selecting the details button."
-        ),
-        "How can I see the posts?": (
-            "You can see and create the posts by just simply pressing the Posts box in your dashboard, "
-            "or pressing the toggle button of the sidebar located at the top-left-hand side then pressing the posts button, "
-            "or using the bottom bar by pressing the arrow icon located at the bottom right-hand side then pressing the posts button."
-        ),
-        "How can I see the notifications?": (
-            "You can see the notifications by pressing the notifications button on your dashboard, "
-            "the sidebar toggle button, or the bottom bar arrow icon."
-        ),
-        "How can I see my tithe history?": (
-            "You can see your tithe history by pressing the tithe history button on your dashboard, "
-            "the sidebar toggle button, or the bottom bar arrow icon."
-        ),
-        "How can I create my posts?": (
-            "You can create posts by going to the posts list and then pressing the create new post button. "
-            "You will visit the page for creating a post. Note that you cannot update or delete your post. "
-            "Make sure your posts are related to religious matters."
-        ),
-        "How can I get more support?": (
-            "You can get more support by contacting the church directly via email at "
-            "<a href='mailto:kigangomkwawa123@gmail.com'>kigangomkwawa123@gmail.com</a> or by calling "
-            "<a href='tel:+255767972343'>+255767972343</a>."
-        ),
-        "Where can I get services like this?": (
-            "You can get services like this by contacting Kizitasoft Company Limited at "
-            "<a href='tel:+255762023662'>+255762023662</a>, <a href='tel:+255741943155'>+255741943155</a>, "
-            "or <a href='tel:+255763968849'>+255763968849</a>. You can also reach them via email at "
-            "<a href='mailto:kizitasoft805@gmail.com'>kizitasoft805@gmail.com</a> or "
-            "<a href='mailto:kizitasoft@gmail.com'>kizitasoft@gmail.com</a>."
-        ),
-    }
-
-    context = {
-        "user": user,
-        "faq": faq
-    }
-    return render(request, "evangelist/churchmember/chatbot.html", context)
-
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-
-from news.forms import NewsForm, NewsMediaForm
-from news.models import News, NewsMedia
-from members.models import ChurchMember
-from leaders.models import Leader
-
-@login_required
-def evangelist_create_news_view(request, pk=None):
-    """
-    View to create or update a news post with multiple media uploads.
-    Accessible only to a user who:
-      - is logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can create or update news.")
-
-    # ✅ If checks pass, proceed with the original logic
-    news = None
-    if pk:
-        news = get_object_or_404(News, pk=pk)  # Retrieve existing news for updating
+    if not my_church_member.address:
+        messages.error(
+            request,
+            "❌ Evangelist huyu hana mtaa uliopangwa bado. Wasiliana na admin."
+        )
+        return redirect("evangelist_church_member_list")
 
     if request.method == "POST":
-        form = NewsForm(request.POST, instance=news)
-        media_types = request.POST.getlist('media_type')
-        media_files = request.FILES.getlist('file')
+        form = ChurchMemberForm(request.POST, request.FILES)
+        if "cell" in form.fields:
+            form.fields.pop("cell")
 
         if form.is_valid():
-            news = form.save()  # Create or update the news post
+            try:
+                member = form.save(commit=False)
+                member.address = my_church_member.address
+                member.cell = None
+                member.save()
+                form.save_m2m()
 
-            # If updating, remove old media
-            if pk:
-                news.media.all().delete()
+                messages.success(
+                    request,
+                    f"✅ Msharika {member.full_name} ameongezwa kwa mafanikio kwenye mtaa wako."
+                )
+                return redirect("evangelist_church_member_list")
 
-            # Save multiple media files
-            for media_type, media_file in zip(media_types, media_files):
-                if media_type and media_file:
-                    NewsMedia.objects.create(news=news, media_type=media_type, file=media_file)
-
-            if pk:
-                messages.success(request, "✅ News post updated successfully!")
-            else:
-                messages.success(request, "✅ News post created successfully!")
-
-            return redirect("evangelist_news_list")  # Redirect to the news list page
+            except ValidationError as e:
+                for msg in e.messages:
+                    messages.error(request, f"❌ {msg}")
         else:
-            messages.error(request, "❌ Please correct the errors in the form.")
+            messages.error(
+                request,
+                "❌ Imeshindwa kuhifadhi msharika. Tafadhali sahihisha makosa yaliyo hapa chini."
+            )
     else:
-        form = NewsForm(instance=news)  # Pre-fill form if updating
+        form = ChurchMemberForm()
+        if "cell" in form.fields:
+            form.fields.pop("cell")
 
-    return render(request, "evangelist/news/create_news.html", {"form": form, "news": news})
+    return render(
+        request,
+        "members/church_member_form.html",
+        {
+            "form": form,
+            "is_update": False,
+            "base_template": "evangelist_base.html",
+            "form_title": "➕ Register Member",
+            "cancel_url": "evangelist_church_member_list",
+        },
+    )
 
-from django.shortcuts import render
-from django.utils.timezone import now
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from datetime import timedelta
 
-from news.models import News
+@login_required(login_url="login")
+def evangelist_church_member_list(request):
+    user, church_member, leader = _require_evangelist(request)
 
-def calculate_time_since(created_at):
-    """
-    Function to calculate how much time has passed since news was created.
-    """
-    delta = now() - created_at
+    name_query = request.GET.get("name", "").strip()
+    gender_query = request.GET.get("gender", "").strip()
+    outstation_query = request.GET.get("outstation", "").strip()
 
-    if delta < timedelta(minutes=1):
-        return "Just now"
-    elif delta < timedelta(hours=1):
-        minutes = delta.seconds // 60
-        return f"{minutes} minute{'s' if minutes > 1 else ''} ago"
-    elif delta < timedelta(days=1):
-        hours = delta.seconds // 3600
-        return f"{hours} hour{'s' if hours > 1 else ''} ago"
-    elif delta < timedelta(weeks=1):
-        days = delta.days
-        return f"{days} day{'s' if days > 1 else ''} ago"
-    elif delta < timedelta(days=30):
-        weeks = delta.days // 7
-        return f"{weeks} week{'s' if weeks > 1 else ''} ago"
-    elif delta < timedelta(days=365):
-        months = delta.days // 30
-        return f"{months} month{'s' if months > 1 else ''} ago"
+    qs = (
+        ChurchMember.objects.select_related("cell__outstation")
+        .filter(status="Active")
+        .order_by("full_name")
+    )
+
+    if church_member and church_member.address:
+        qs = qs.filter(address__iexact=church_member.address)
     else:
-        years = delta.days // 365
-        return f"{years} year{'s' if years > 1 else ''} ago"
+        qs = ChurchMember.objects.none()
 
-@login_required
+    if name_query:
+        qs = qs.filter(
+            Q(full_name__icontains=name_query) |
+            Q(member_id__icontains=name_query)
+        )
+
+    if gender_query:
+        qs = qs.filter(gender=gender_query)
+
+    if outstation_query:
+        qs = qs.filter(cell__outstation_id=outstation_query)
+
+    for m in qs:
+        m.time_since_created = _since_created(getattr(m, "date_created", None))
+
+    context = {
+        "church_members": qs,
+        "total_members": qs.count(),
+        "total_males": qs.filter(gender="Male").count(),
+        "total_females": qs.filter(gender="Female").count(),
+        "cells": [],
+        "outstations": [],
+        "name_query": name_query,
+        "gender_query": gender_query,
+        "cell_query": "",
+        "outstation_query": outstation_query,
+        "can_add_member": True,
+    }
+
+    return render(request, "evangelist/members/church_member_list.html", context)
+
+
+@login_required(login_url="login")
+def evangelist_inactive_church_member_list(request):
+    user, church_member, leader = _require_evangelist(request)
+
+    name_query = request.GET.get("name", "").strip()
+    gender_query = request.GET.get("gender", "").strip()
+    outstation_query = request.GET.get("outstation", "").strip()
+
+    qs = (
+        ChurchMember.objects.select_related("cell__outstation")
+        .filter(status="Inactive")
+        .order_by("full_name")
+    )
+
+    if church_member and church_member.address:
+        qs = qs.filter(address__iexact=church_member.address)
+    else:
+        qs = ChurchMember.objects.none()
+
+    if name_query:
+        qs = qs.filter(Q(full_name__icontains=name_query) | Q(member_id__icontains=name_query))
+    if gender_query:
+        qs = qs.filter(gender=gender_query)
+    if outstation_query:
+        qs = qs.filter(cell__outstation_id=outstation_query)
+
+    for m in qs:
+        m.time_since_created = _since_created(getattr(m, "date_created", None))
+
+    context = {
+        "church_members": qs,
+        "total_members": qs.count(),
+        "total_males": qs.filter(gender="Male").count(),
+        "total_females": qs.filter(gender="Female").count(),
+        "cells": [],
+        "outstations": [],
+        "name_query": name_query,
+        "gender_query": gender_query,
+        "cell_query": "",
+        "outstation_query": outstation_query,
+        "can_add_member": False,
+    }
+    return render(request, "evangelist/members/church_member_list.html", context)
+
+
+@login_required(login_url="login")
+def evangelist_church_member_detail(request, pk):
+    user, my_church_member, leader = _require_evangelist(request)
+
+    if not my_church_member or not my_church_member.address:
+        raise PermissionDenied("Access denied: Evangelist has no assigned street.")
+
+    church_member = get_object_or_404(
+        ChurchMember.objects.select_related("cell__outstation"),
+        pk=pk,
+        address__iexact=my_church_member.address,
+    )
+
+    since_created = _since_created(getattr(church_member, "date_created", None))
+
+    cell_name = church_member.cell.name if getattr(church_member, "cell", None) else "----"
+    outstation_name = (
+        church_member.cell.outstation.name
+        if getattr(church_member, "cell", None) and getattr(church_member.cell, "outstation", None)
+        else "----"
+    )
+
+    documents = {
+        "📜 Baptism Certificate": church_member.baptism_certificate.url if getattr(church_member, "baptism_certificate", None) else None,
+        "🕊️ Confirmation Certificate": church_member.confirmation_certificate.url if getattr(church_member, "confirmation_certificate", None) else None,
+        "📸 Passport": church_member.passport.url if getattr(church_member, "passport", None) else None,
+    }
+
+    details = {
+        "👤 Full Name": _s(getattr(church_member, "full_name", None)),
+        "🆔 Member ID": _s(getattr(church_member, "member_id", None)),
+        "🎂 Date of Birth": church_member.date_of_birth.strftime("%d %B, %Y") if getattr(church_member, "date_of_birth", None) else "----",
+        "🔢 Age": _calculate_age(getattr(church_member, "date_of_birth", None)),
+        "⚥ Gender": _s(getattr(church_member, "gender", None)),
+        "📞 Phone Number": _s(getattr(church_member, "phone_number", None)),
+        "📧 Email": _s(getattr(church_member, "email", None)),
+        "🏠 Address": _s(getattr(church_member, "address", None)),
+        "📍 Outstation": outstation_name,
+        "🏘️ Cell": cell_name,
+        "🔘 Status": "✅ Active" if getattr(church_member, "status", "") == "Active" else "❌ Inactive",
+        "📅 Date Created": (
+            f"{timezone.localtime(church_member.date_created).strftime('%d %B, %Y %I:%M %p')} ({since_created})"
+            if getattr(church_member, "date_created", None)
+            else "----"
+        ),
+        "🌊 Baptized": _fmt_bool(getattr(church_member, "is_baptised", False)),
+        "🗓️ Date of Baptism": church_member.date_of_baptism.strftime("%d %B, %Y") if getattr(church_member, "date_of_baptism", None) else "----",
+        "🕊️ Confirmed": _fmt_bool(getattr(church_member, "is_confirmed", False)),
+        "🗓️ Date of Confirmation": church_member.date_confirmed.strftime("%d %B, %Y") if getattr(church_member, "date_confirmed", None) else "----",
+        "💍 Marital Status": _s(getattr(church_member, "marital_status", None)),
+        "🗓️ Date of Marriage": church_member.date_of_marriage.strftime("%d %B, %Y") if getattr(church_member, "date_of_marriage", None) else "----",
+        "📛 Emergency Contact Name": _s(getattr(church_member, "emergency_contact_name", None)),
+        "📞 Emergency Contact Phone": _s(getattr(church_member, "emergency_contact_phone", None)),
+    }
+
+    return render(
+        request,
+        "evangelist/members/church_member_detail.html",
+        {"church_member": church_member, "details": details, "documents": documents},
+    )
+
+
+# -------------------------------------------------------------------
+# 3) Leaders Home + Lists + Detail
+# -------------------------------------------------------------------
+@login_required(login_url="login")
+def evangelist_leaders_home(request):
+    user, my_church_member, my_leader = _require_evangelist(request)
+
+    if not my_church_member or not my_church_member.address:
+        leader_qs = Leader.objects.none()
+    else:
+        leader_qs = Leader.objects.filter(church_member__address__iexact=my_church_member.address)
+
+    total_active_leaders = leader_qs.filter(church_member__status="Active").count()
+    total_inactive_leaders = leader_qs.filter(church_member__status="Inactive").count()
+    leaders_distribution_data = get_leaders_distribution_trend()
+
+    return render(
+        request,
+        "evangelist/leaders/leaders_home.html",
+        {
+            "total_active_leaders": total_active_leaders,
+            "total_inactive_leaders": total_inactive_leaders,
+            "leaders_distribution_data": leaders_distribution_data,
+        },
+    )
+
+
+@login_required(login_url="login")
+def evangelist_leader_list_view(request):
+    user, my_church_member, my_leader = _require_evangelist(request)
+
+    if not my_church_member or not my_church_member.address:
+        raise PermissionDenied("Access denied: Evangelist has no assigned street.")
+
+    search_name = request.GET.get("search_name", "").strip()
+    search_gender = request.GET.get("search_gender", "")
+    search_occupation = request.GET.get("search_occupation", "")
+    search_outstation = request.GET.get("search_outstation", "")
+
+    leaders = (
+        Leader.objects.select_related("church_member__cell__outstation", "outstation")
+        .filter(
+            church_member__status="Active",
+            church_member__address__iexact=my_church_member.address,
+        )
+        .order_by("church_member__full_name")
+    )
+
+    if search_name:
+        leaders = leaders.filter(
+            Q(church_member__full_name__icontains=search_name)
+            | Q(church_member__member_id__icontains=search_name)
+        )
+    if search_gender:
+        leaders = leaders.filter(church_member__gender=search_gender)
+    if search_occupation:
+        leaders = leaders.filter(occupation=search_occupation)
+    if search_outstation:
+        leaders = leaders.filter(church_member__cell__outstation_id=search_outstation)
+
+    for l in leaders:
+        l.time_in_service_display = _calc_time_in_service(getattr(l, "start_date", None))
+
+    all_occupations = [c[0] for c in Leader.OCCUPATION_CHOICES]
+
+    return render(
+        request,
+        "evangelist/leaders/leader_list.html",
+        {
+            "leaders": leaders,
+            "total_leaders": leaders.count(),
+            "total_male": leaders.filter(church_member__gender="Male").count(),
+            "total_female": leaders.filter(church_member__gender="Female").count(),
+            "all_cells": [],
+            "all_outstations": [],
+            "all_occupations": all_occupations,
+            "search_name": search_name,
+            "search_gender": search_gender,
+            "search_occupation": search_occupation,
+            "search_cell": "",
+            "search_outstation": search_outstation,
+            "can_add_leader": False,
+        },
+    )
+
+
+@login_required(login_url="login")
+def evangelist_inactive_leader_list_view(request):
+    user, my_church_member, my_leader = _require_evangelist(request)
+
+    if not my_church_member or not my_church_member.address:
+        raise PermissionDenied("Access denied: Evangelist has no assigned street.")
+
+    search_name = request.GET.get("search_name", "").strip()
+    search_gender = request.GET.get("search_gender", "")
+    search_occupation = request.GET.get("search_occupation", "")
+    search_outstation = request.GET.get("search_outstation", "")
+
+    leaders = (
+        Leader.objects.select_related("church_member__cell__outstation", "outstation")
+        .filter(
+            church_member__status="Inactive",
+            church_member__address__iexact=my_church_member.address,
+        )
+        .order_by("church_member__full_name")
+    )
+
+    if search_name:
+        leaders = leaders.filter(
+            Q(church_member__full_name__icontains=search_name)
+            | Q(church_member__member_id__icontains=search_name)
+        )
+    if search_gender:
+        leaders = leaders.filter(church_member__gender=search_gender)
+    if search_occupation:
+        leaders = leaders.filter(occupation=search_occupation)
+    if search_outstation:
+        leaders = leaders.filter(church_member__cell__outstation_id=search_outstation)
+
+    for l in leaders:
+        l.time_in_service_display = _calc_time_in_service(getattr(l, "start_date", None))
+
+    all_occupations = [c[0] for c in Leader.OCCUPATION_CHOICES]
+
+    return render(
+        request,
+        "evangelist/leaders/inactive_leader_list.html",
+        {
+            "leaders": leaders,
+            "total_leaders": leaders.count(),
+            "total_male": leaders.filter(church_member__gender="Male").count(),
+            "total_female": leaders.filter(church_member__gender="Female").count(),
+            "all_cells": [],
+            "all_outstations": [],
+            "all_occupations": all_occupations,
+            "search_name": search_name,
+            "search_gender": search_gender,
+            "search_occupation": search_occupation,
+            "search_cell": "",
+            "search_outstation": search_outstation,
+            "can_add_leader": False,
+        },
+    )
+
+
+@login_required(login_url="login")
+def evangelist_leader_detail_view(request, pk):
+    user, my_church_member, my_leader = _require_evangelist(request)
+
+    if not my_church_member or not my_church_member.address:
+        raise PermissionDenied("Access denied: Evangelist has no assigned street.")
+
+    leader = get_object_or_404(
+        Leader.objects.select_related("church_member__cell__outstation", "outstation"),
+        pk=pk,
+        church_member__address__iexact=my_church_member.address,
+    )
+    church_member = leader.church_member
+
+    since_created = _since_created(getattr(leader, "date_created", None))
+    outstation_name = (
+        leader.outstation.name
+        if getattr(leader, "outstation", None)
+        else (
+            church_member.cell.outstation.name
+            if getattr(church_member, "cell", None) and getattr(church_member.cell, "outstation", None)
+            else "Not Assigned"
+        )
+    )
+    cell_name = church_member.cell.name if getattr(church_member, "cell", None) else "Not Assigned"
+
+    leader_details = [
+        ("📛 Full Name", _s(getattr(church_member, "full_name", None))),
+        ("🆔 Leader ID", _s(getattr(leader, "leader_id", None))),
+        ("🆔 Member ID", _s(getattr(church_member, "member_id", None))),
+        ("🎂 Date of Birth", church_member.date_of_birth.strftime("%d %B, %Y") if getattr(church_member, "date_of_birth", None) else "----"),
+        ("🔢 Age", _calculate_age(getattr(church_member, "date_of_birth", None))),
+        ("⚥ Gender", _s(getattr(church_member, "gender", None))),
+        ("📞 Phone Number", _s(getattr(church_member, "phone_number", None))),
+        ("📧 Email", _s(getattr(church_member, "email", None))),
+        ("🏠 Address", _s(getattr(church_member, "address", None))),
+        ("📍 Outstation", outstation_name),
+        ("🏘️ Cell", cell_name),
+        ("📅 Date Created", f"{timezone.localtime(leader.date_created).strftime('%d %B, %Y %I:%M %p')} ({since_created})" if getattr(leader, "date_created", None) else "----"),
+        ("📅 Start Date", leader.start_date.strftime("%d %B, %Y") if getattr(leader, "start_date", None) else "----"),
+        ("⏳ Time in Service", _calc_time_in_service(getattr(leader, "start_date", None))),
+        ("📋 Responsibilities", _s(getattr(leader, "responsibilities", None))),
+        ("💍 Marital Status", _s(getattr(church_member, "marital_status", None))),
+        ("📅 Date of Marriage", church_member.date_of_marriage.strftime("%d %B, %Y") if getattr(church_member, "date_of_marriage", None) else "----"),
+        ("🕊️ Baptized", _fmt_bool(getattr(church_member, "is_baptised", False))),
+        ("📅 Date of Baptism", church_member.date_of_baptism.strftime("%d %B, %Y") if getattr(church_member, "date_of_baptism", None) else "----"),
+        ("✅ Confirmed", _fmt_bool(getattr(church_member, "is_confirmed", False))),
+        ("📅 Date Confirmed", church_member.date_confirmed.strftime("%d %B, %Y") if getattr(church_member, "date_confirmed", None) else "----"),
+        ("📛 Emergency Contact Name", _s(getattr(church_member, "emergency_contact_name", None))),
+        ("📞 Emergency Contact Phone", _s(getattr(church_member, "emergency_contact_phone", None))),
+    ]
+
+    return render(
+        request,
+        "evangelist/leaders/leader_detail.html",
+        {"leader": leader, "leader_details": leader_details},
+    )
+
+
+# -------------------------------------------------------------------
+# 4) Evangelist SMS Center
+# -------------------------------------------------------------------
+@login_required(login_url="login")
+def evangelist_sms_home(request):
+    user, church_member, leader = _require_evangelist(request)
+
+    street = (getattr(church_member, "address", "") or "").strip() if church_member else ""
+
+    sent_count = SentSMS.objects.filter(sender_user=request.user).count()
+
+    inbox_count = IncomingSMS.objects.filter(
+        street_name__iexact=street
+    ).count() if street else 0
+
+    unread_inbox_count = IncomingSMS.objects.filter(
+        street_name__iexact=street,
+        is_read=False
+    ).count() if street else 0
+
+    context = {
+        "street_name": street,
+        "sent_count": sent_count,
+        "inbox_count": inbox_count,
+        "unread_inbox_count": unread_inbox_count,
+    }
+    return render(request, "evangelist/sms/sms_home.html", context)
+
+
+@login_required(login_url="login")
+def evangelist_sms_compose(request):
+    user, church_member, leader = _require_evangelist(request)
+
+    if not church_member or not church_member.address:
+        messages.error(request, "❌ Evangelist hana mtaa uliopangwa.")
+        return redirect("evangelist_sms_home")
+
+    street = church_member.address.strip()
+    members = ChurchMember.objects.filter(address__iexact=street).order_by("full_name")
+
+    if request.method == "POST":
+        recipient_ids = request.POST.getlist("recipients")
+        message = (request.POST.get("message") or "").strip()
+
+        if not recipient_ids:
+            messages.error(request, "❌ Chagua recipient angalau mmoja.")
+        elif not message:
+            messages.error(request, "❌ Andika ujumbe kwanza.")
+        else:
+            selected_members = members.filter(id__in=recipient_ids)
+            success_count = 0
+            failed_count = 0
+            sender_name = getattr(church_member, "full_name", "") or request.user.username
+
+            for member in selected_members:
+                result = send_sms(
+                    to=member.phone_number,
+                    message=message,
+                    member=member,
+                    reference="evangelist-sms",
+                    sender_user=request.user,
+                    sender_name=sender_name,
+                    street_name=street,
+                )
+                if result.get("success"):
+                    success_count += 1
+                else:
+                    failed_count += 1
+
+            if success_count:
+                messages.success(request, f"✅ SMS zimetumwa kwa recipients {success_count}.")
+            if failed_count:
+                messages.warning(request, f"⚠️ SMS {failed_count} zimeshindwa kutumwa.")
+
+            return redirect("evangelist_sms_sent")
+
+    context = {
+        "members": members,
+        "street_name": street,
+    }
+    return render(request, "evangelist/sms/sms_compose.html", context)
+
+
+@login_required(login_url="login")
+def evangelist_sms_sent(request):
+    _require_evangelist(request)
+
+    sent_messages = SentSMS.objects.filter(
+        sender_user=request.user
+    ).select_related("recipient").order_by("-sent_at")
+
+    return render(
+        request,
+        "evangelist/sms/sms_sent.html",
+        {"sent_messages": sent_messages},
+    )
+
+
+@login_required(login_url="login")
+def evangelist_sms_inbox(request):
+    user, church_member, leader = _require_evangelist(request)
+
+    street = (getattr(church_member, "address", "") or "").strip() if church_member else ""
+    inbox_messages = IncomingSMS.objects.none()
+
+    if street:
+        inbox_messages = IncomingSMS.objects.filter(
+            street_name__iexact=street
+        ).select_related("member").order_by("-received_at")
+
+        inbox_messages.filter(is_read=False).update(is_read=True)
+
+    return render(
+        request,
+        "evangelist/sms/sms_inbox.html",
+        {
+            "inbox_messages": inbox_messages,
+            "street_name": street,
+        },
+    )
+
+
+# -------------------------------------------------------------------
+# 5) Evangelist Chatbot + Notifications
+# -------------------------------------------------------------------
+@login_required(login_url="login")
+def evangelist_chatbot_view(request):
+    _require_evangelist(request)
+
+    faq = {
+        "How can I see my details?": "Open your dashboard then click Details.",
+        "How can I see the posts?": "Go to Posts from your dashboard or sidebar.",
+        "How can I see the notifications?": "Open Notifications from your dashboard.",
+        "How can I get more support?": "Email: kigangomkwawa123@gmail.com / Call: +255767972343",
+    }
+
+    return render(request, "evangelist/churchmember/chatbot.html", {"faq": faq})
+
+
+@login_required(login_url="login")
+def evangelist_notifications_view(request):
+    user, church_member, leader = _require_evangelist(request)
+
+    if not church_member:
+        messages.info(request, "This Evangelist account has no linked ChurchMember profile, so there are no personal notifications.")
+        notifications = Notification.objects.none()
+    else:
+        notifications = Notification.objects.filter(church_member=church_member).order_by("-created_at")
+        notifications.filter(is_read=False).update(is_read=True)
+
+    return render(
+        request,
+        "evangelist/churchmember/member_notifications.html",
+        {"notifications": notifications},
+    )
+
+
+# -------------------------------------------------------------------
+# 6) Evangelist News (create/list/detail/delete/home)
+# -------------------------------------------------------------------
+@login_required(login_url="login")
+def evangelist_news_home(request):
+    _require_evangelist(request)
+    return render(request, "evangelist/news/news_home.html", {"news_count": News.objects.count()})
+
+
+@login_required(login_url="login")
 def evangelist_news_list_view(request):
-    """
-    View to display a list of news articles with the time since creation,
-    accessible only to a user who is:
-      - logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    """
-    # 1) Must be CHURCH_MEMBER
-    user = request.user
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
+    _require_evangelist(request)
 
-    # 2) Must have an Active ChurchMember
-    church_member = getattr(user, 'church_member', None)
-    if not church_member or church_member.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader = getattr(church_member, 'leader', None)
-    if not leader:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can access the news list.")
-
-    # ✅ If checks pass, proceed
-    news_list = News.objects.all()
-
-    # Calculate "time since created" for each news
-    for news in news_list:
-        news.time_since_created = calculate_time_since(news.created_at)
+    news_list = News.objects.all().order_by("-created_at")
+    for n in news_list:
+        n.time_since_created = _time_since(getattr(n, "created_at", None))
 
     return render(request, "evangelist/news/news_list.html", {"news_list": news_list})
 
-from django.shortcuts import render, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.utils.timezone import now
-from datetime import timedelta
 
-from news.models import News
-from members.models import ChurchMember
-from leaders.models import Leader
-
-def calculate_time_since(created_at):
-    """
-    Function to calculate how much time has passed since news was created.
-    """
-    delta = now() - created_at
-
-    if delta < timedelta(minutes=1):
-        return "Just now"
-    elif delta < timedelta(hours=1):
-        minutes = delta.seconds // 60
-        return f"{minutes} minute{'s' if minutes > 1 else ''} ago"
-    elif delta < timedelta(days=1):
-        hours = delta.seconds // 3600
-        return f"{hours} hour{'s' if hours > 1 else ''} ago"
-    elif delta < timedelta(weeks=1):
-        days = delta.days
-        return f"{days} day{'s' if days > 1 else ''} ago"
-    elif delta < timedelta(days=30):
-        weeks = delta.days // 7
-        return f"{weeks} week{'s' if weeks > 1 else ''} ago"
-    elif delta < timedelta(days=365):
-        months = delta.days // 30
-        return f"{months} month{'s' if months > 1 else ''} ago"
-    else:
-        years = delta.days // 365
-        return f"{years} year{'s' if years > 1 else ''} ago"
-
-@login_required
+@login_required(login_url="login")
 def evangelist_news_detail_view(request, pk):
-    """
-    View to display full details of a specific news article,
-    accessible only to a user who is:
-      - logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    """
-    # 1) Must be CHURCH_MEMBER
-    user = request.user
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
+    _require_evangelist(request)
 
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can view news details.")
-
-    # ✅ If checks pass, proceed with original logic
     news = get_object_or_404(News, pk=pk)
-    news.time_since_created = calculate_time_since(news.created_at)
+    news.time_since_created = _time_since(getattr(news, "created_at", None))
 
-    # Separate media by type
-    images = news.media.filter(media_type='image')
-    videos = news.media.filter(media_type='video')
-    documents = news.media.filter(media_type='document')
+    images = news.media.filter(media_type="image")
+    videos = news.media.filter(media_type="video")
+    documents = news.media.filter(media_type="document")
 
-    return render(request, "evangelist/news/news_detail.html", {
-        "news": news,
-        "images": images,
-        "videos": videos,
-        "documents": documents,
-    })
+    return render(
+        request,
+        "evangelist/news/news_detail.html",
+        {"news": news, "images": images, "videos": videos, "documents": documents},
+    )
 
 
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.contrib import messages
-from news.models import News, NewsMedia
+@login_required(login_url="login")
+def evangelist_create_news_view(request, pk=None):
+    _require_evangelist(request)
 
-@login_required
+    news = get_object_or_404(News, pk=pk) if pk else None
+
+    if request.method == "POST":
+        form = NewsForm(request.POST, instance=news)
+        media_types = request.POST.getlist("media_type")
+        media_files = request.FILES.getlist("file")
+
+        if form.is_valid():
+            saved_news = form.save()
+
+            if pk:
+                saved_news.media.all().delete()
+
+            for media_type, media_file in zip(media_types, media_files):
+                if media_type and media_file:
+                    NewsMedia.objects.create(
+                        news=saved_news, media_type=media_type, file=media_file
+                    )
+
+            messages.success(request, "✅ News saved successfully!")
+            return redirect("evangelist_news_list")
+        else:
+            messages.error(request, "❌ Please correct the errors in the form.")
+    else:
+        form = NewsForm(instance=news)
+
+    return render(request, "evangelist/news/create_news.html", {"form": form, "news": news})
+
+
+@login_required(login_url="login")
 def evangelist_delete_news_view(request, pk):
-    """
-    View to delete a news article and all associated media.
-    Accessible only if user is:
-      - logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    """
-    # 1) Must be CHURCH_MEMBER
-    user = request.user
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
+    _require_evangelist(request)
 
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can delete news.")
-
-    # ✅ If checks pass, proceed to delete
     news = get_object_or_404(News, pk=pk)
 
     if request.method == "POST":
-        # Delete all associated media files
         news.media.all().delete()
-        
-        # Delete the news post itself
         news.delete()
-
-        messages.success(request, "News post and all associated media deleted successfully!")
+        messages.success(request, "🗑️ News deleted successfully!")
         return redirect("evangelist_news_list")
 
     return render(request, "evangelist/news/delete_news.html", {"news": news})
 
 
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from news.models import News
-
-@login_required(login_url='login')
-def evangelist_news_home(request):
-    """
-    View for the News Home Page.
-    Accessible only if user:
-      - is logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member_user = getattr(user, 'church_member', None)
-    if not church_member_user or church_member_user.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader_user = getattr(church_member_user, 'leader', None)
-    if not leader_user:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader_user.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can view the news home.")
-
-    # ✅ If checks pass, proceed with original logic
-    news_count = News.objects.count()
-
-    return render(request, 'evangelist/news/news_home.html', {
-        'news_count': news_count
-    })
-
-
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from notifications.models import Notification
-
-@login_required
-def evangelist_notifications_view(request):
-    """
-    View to retrieve all notifications for the logged-in church member.
-    Only accessible if the user:
-      - is logged in
-      - user_type == 'CHURCH_MEMBER'
-      - church_member.status == 'Active'
-      - church_member is a leader
-      - leader.occupation == 'Evangelist'
-
-    Automatically marks all unread notifications as read when accessed.
-    """
-    user = request.user
-
-    # 1) Must be CHURCH_MEMBER
-    if user.user_type != 'CHURCH_MEMBER':
-        raise PermissionDenied("Access denied: user type must be CHURCH_MEMBER.")
-
-    # 2) Must have an Active ChurchMember
-    church_member = getattr(user, 'church_member', None)
-    if not church_member or church_member.status != 'Active':
-        raise PermissionDenied("Access denied: ChurchMember must be active.")
-
-    # 3) Must be a Leader
-    leader = getattr(church_member, 'leader', None)
-    if not leader:
-        raise PermissionDenied("Access denied: ChurchMember is not a Leader.")
-
-    # 4) Must have occupation == 'Evangelist'
-    if leader.occupation != 'Evangelist':
-        raise PermissionDenied("Access denied: Only Evangelists can view notifications.")
-
-    # ✅ If checks pass, proceed with original logic
-    notifications = Notification.objects.filter(church_member=church_member).order_by('-created_at')
-    # Mark unread notifications as read
-    notifications.filter(is_read=False).update(is_read=True)
-
-    return render(
-        request,
-        "evangelist/churchmember/member_notifications.html",
-        {"notifications": notifications}
-    )
-
-
-
-# finance/views.py
-from django.views.generic import ListView
-from finance.models import OfferingCategory
-
-
-class EvangelistOfferingCategoryListView(ListView):
-    """
-    Shows all offering categories in a clean, card‑style layout.
-    """
+# -------------------------------------------------------------------
+# 7) Offering Categories (ListView)
+# -------------------------------------------------------------------
+class EvangelistOfferingCategoryListView(LoginRequiredMixin, ListView):
     model = OfferingCategory
     template_name = "evangelist/evangelist_offering_category_list.html"
     context_object_name = "categories"
-    paginate_by = None               # pagination disabled
+    paginate_by = None
 
-# evangelist/views.py
-from django.shortcuts import render, redirect
-from django.urls import reverse
-from .forms import EvangelistReportForm, ElderDutyFormSet
+    def dispatch(self, request, *args, **kwargs):
+        _require_evangelist(request)
+        return super().dispatch(request, *args, **kwargs)
 
 
+# -------------------------------------------------------------------
+# 8) Reports
+# -------------------------------------------------------------------
+@login_required(login_url="login")
 def evangelist_report_create(request):
-    """Create a report + any number of elders on duty."""
+    _require_evangelist(request)
+
     if request.method == "POST":
         report_form = EvangelistReportForm(request.POST)
-        formset     = ElderDutyFormSet(request.POST)
+        formset = ElderDutyFormSet(request.POST)
 
         if report_form.is_valid() and formset.is_valid():
             report = report_form.save()
-            formset.instance = report   # link children to parent
+            formset.instance = report
             formset.save()
             return redirect(reverse("evangelist_report_detail", args=[report.pk]))
     else:
         report_form = EvangelistReportForm()
-        formset     = ElderDutyFormSet()
+        formset = ElderDutyFormSet()
 
     return render(
         request,

@@ -1,0 +1,1183 @@
+{% extends "website/base.html" %}
+{% load static %}
+{% block title %}Karibu · KKKT Usharika wa Mkwawa{% endblock %}
+{% block content %}
+
+<style>
+  .hero{
+    position: relative;
+    padding-top: 0;
+  }
+
+  .hero-swiper,
+  .hero-swiper .swiper-wrapper,
+  .hero-swiper .swiper-slide{
+    min-height: 100vh;
+  }
+
+  .hero-swiper .swiper-slide{
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .slide-bg{
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    transform: scale(1.03);
+  }
+
+  .slide-bg--1{
+    background-image: url("{% static 'theme/assets/img/hero-1.jpg' %}");
+  }
+
+  .slide-bg--2{
+    background-image: url("{% static 'theme/assets/img/hero-2.jpg' %}");
+  }
+
+  .slide-bg--3{
+    background-image: url("{% static 'theme/assets/img/hero-3.jpg' %}");
+  }
+
+  .slide-cover{
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(7, 15, 35, .72) 0%, rgba(12, 26, 56, .46) 40%, rgba(14, 20, 34, .18) 100%),
+      linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.22));
+    z-index: 1;
+  }
+
+  .slide-panel{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .hero-layout{
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 132px 0 84px;
+  }
+
+  .hero-card{
+    max-width: 760px;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 0 !important;
+    text-align: left !important;
+  }
+
+  .hero-chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    text-shadow: 0 4px 18px rgba(0,0,0,.28);
+  }
+
+  .hero-chip .dot{
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #facc15;
+    box-shadow: 0 0 0 5px rgba(250,204,21,.18);
+  }
+
+  .hero-title{
+    font-size: clamp(1.7rem, 3.1vw, 3.3rem);
+    line-height: 1.08;
+    color: #fff;
+    font-weight: 900;
+    letter-spacing: -.03em;
+    margin-bottom: 16px;
+    max-width: 12ch;
+    text-shadow: 0 8px 28px rgba(0,0,0,.30);
+  }
+
+  .hero-lede{
+    color: rgba(255,255,255,.96);
+    font-size: 1rem;
+    line-height: 1.85;
+    font-weight: 500;
+    max-width: 620px;
+    margin-bottom: 0;
+    text-shadow: 0 6px 18px rgba(0,0,0,.24);
+  }
+
+  .cta{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: .18s ease;
+  }
+
+  .cta-primary{
+    background: #ffffff;
+    color: #10213f;
+    box-shadow: 0 12px 28px rgba(0,0,0,.16);
+  }
+
+  .cta-primary:hover{
+    color: #10213f;
+    transform: translateY(-1px);
+    background: #f8fafc;
+  }
+
+  .cta-secondary{
+    background: rgba(255,255,255,.10);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(8px);
+  }
+
+  .cta-secondary:hover{
+    color: #fff;
+    transform: translateY(-1px);
+    background: rgba(255,255,255,.16);
+  }
+
+  .hero-points{
+    margin-top: 26px;
+    display: grid;
+    gap: 10px;
+    max-width: 620px;
+  }
+
+  .hero-point{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: rgba(255,255,255,.94);
+    font-size: 15px;
+    line-height: 1.7;
+    font-weight: 600;
+    text-shadow: 0 6px 18px rgba(0,0,0,.24);
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .hero-point i{
+    color: #facc15;
+    margin-top: 3px;
+    flex: 0 0 auto;
+  }
+
+  .hero-swiper .swiper-pagination{
+    bottom: 26px !important;
+  }
+
+  .hero-swiper .swiper-pagination-bullet{
+    width: 12px;
+    height: 12px;
+    background: rgba(255,255,255,.5);
+    opacity: 1;
+  }
+
+  .hero-swiper .swiper-pagination-bullet-active{
+    background: #fff;
+  }
+
+  .navwrap{
+    position: relative;
+  }
+
+  .brand{
+    display:flex !important;
+    align-items:center !important;
+    gap:12px;
+    min-width:0;
+    flex:0 1 auto;
+    max-width:calc(100% - 132px);
+  }
+
+  .brand img,
+  .brand-mark{
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+
+  .brand-mark{
+    width:58px !important;
+    height:58px !important;
+    min-width:58px !important;
+    max-width:58px !important;
+    flex:0 0 58px !important;
+    object-fit:contain;
+    background:#fff;
+    border-radius:50%;
+    padding:3px;
+    border:2px solid rgba(255,255,255,.16);
+    box-shadow:0 10px 22px rgba(0,0,0,.18);
+    filter:none !important;
+  }
+
+  .brand-stack{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  .brand-name{
+    line-height:1.08;
+    font-size:1rem;
+    font-weight:900;
+    color:#fff;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .brand-sub{
+    line-height:1.2;
+    font-size:.76rem;
+    color:rgba(255,255,255,.74);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .nav-actions{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .nav-login-desktop,
+  .nav-login-mobile,
+  .mobile-login-link{
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 900;
+    letter-spacing: .01em;
+    transition: .18s ease;
+  }
+
+  .nav-login-desktop::before,
+  .nav-login-mobile::before,
+  .mobile-login-link::before{
+    content:"";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.04));
+    pointer-events: none;
+  }
+
+  .nav-login-desktop,
+  .nav-login-mobile{
+    background: #ffffff;
+    color: #0f172a !important;
+    border: 1px solid rgba(255,255,255,.78);
+    box-shadow: 0 12px 26px rgba(0,0,0,.14);
+  }
+
+  .nav-login-desktop:hover,
+  .nav-login-mobile:hover{
+    transform: translateY(-1px);
+    background: #f8fafc;
+    color: #0f172a !important;
+  }
+
+  .nav-login-desktop i,
+  .nav-login-mobile i,
+  .mobile-login-link i{
+    font-size: 1rem;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-login-desktop span,
+  .nav-login-mobile span,
+  .mobile-login-link span{
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-login-mobile{
+    display: none;
+  }
+
+  .mobile-nav-toggle{
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 14px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.10) !important;
+    border: 1px solid rgba(255,255,255,.14) !important;
+    box-shadow: 0 10px 24px rgba(0,0,0,.10);
+    transition: .18s ease;
+  }
+
+  .mobile-nav-toggle:hover{
+    background: rgba(255,255,255,.16) !important;
+    transform: translateY(-1px);
+  }
+
+  .mobile-nav-toggle i{
+    font-size: 1.6rem !important;
+  }
+
+  .mobile-login-link{
+    margin: 12px 14px 14px;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #0f172a !important;
+    box-shadow: 0 14px 30px rgba(0,0,0,.12);
+    border: 1px solid rgba(255,255,255,.9);
+  }
+
+  .mobile-login-link:hover{
+    background: #f8fafc;
+    color: #0f172a !important;
+  }
+
+  .about-visual{
+    position: relative;
+    min-height: 100%;
+  }
+
+  .about-stack{
+    position: relative;
+    min-height: 560px;
+  }
+
+  .about-photo{
+    position: absolute;
+    overflow: hidden;
+    border-radius: 26px;
+    box-shadow: 0 24px 48px rgba(15,23,42,.16);
+    border: 6px solid #fff;
+    background: #fff;
+  }
+
+  .about-photo img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .about-photo--main{
+    left: 0;
+    top: 0;
+    width: 74%;
+    height: 360px;
+  }
+
+  .about-photo--top{
+    right: 0;
+    top: 38px;
+    width: 42%;
+    height: 190px;
+  }
+
+  .about-photo--bottom{
+    right: 24px;
+    bottom: 0;
+    width: 48%;
+    height: 220px;
+  }
+
+  .about-badge-card{
+    position: absolute;
+    left: 28px;
+    bottom: 26px;
+    z-index: 3;
+    background: rgba(15,23,42,.92);
+    color: #fff;
+    border-radius: 22px;
+    padding: 16px 18px;
+    max-width: 260px;
+    box-shadow: 0 20px 45px rgba(0,0,0,.18);
+  }
+
+  .about-badge-card strong{
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .about-badge-card span{
+    display: block;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255,255,255,.85);
+  }
+
+  .footer-brand img{
+    width:52px !important;
+    height:52px !important;
+    object-fit:contain;
+    background:#fff;
+    border-radius:50%;
+    padding:3px;
+    box-shadow:0 10px 22px rgba(0,0,0,.16);
+  }
+
+  @media (max-width: 1199.98px){
+    .nav-login-desktop{
+      display: none;
+    }
+
+    .nav-login-mobile{
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 991.98px){
+    .hero-swiper,
+    .hero-swiper .swiper-wrapper,
+    .hero-swiper .swiper-slide{
+      min-height: auto;
+    }
+
+    .hero-layout{
+      min-height: auto;
+      padding: 118px 0 72px;
+    }
+
+    .hero-title{
+      max-width: 100%;
+    }
+
+    .brand{
+      max-width:calc(100% - 118px);
+    }
+
+    .brand-mark{
+      width: 52px !important;
+      height: 52px !important;
+      min-width: 52px !important;
+      max-width: 52px !important;
+      flex: 0 0 52px !important;
+    }
+
+    .about-stack{
+      min-height: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .about-photo,
+    .about-photo--main,
+    .about-photo--top,
+    .about-photo--bottom{
+      position: relative;
+      width: 100%;
+      height: 220px;
+      left: auto;
+      right: auto;
+      top: auto;
+      bottom: auto;
+      border-width: 4px;
+    }
+
+    .about-badge-card{
+      position: relative;
+      left: auto;
+      bottom: auto;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+  }
+
+  @media (max-width: 575.98px){
+    .hero-layout{
+      padding: 108px 0 58px;
+    }
+
+    .hero-chip{
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title{
+      font-size: 1.65rem;
+      line-height: 1.14;
+      max-width: 100%;
+    }
+
+    .hero-lede{
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .hero-point{
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .brand{
+      gap: 8px;
+      max-width: calc(100% - 98px);
+    }
+
+    .brand-mark{
+      width: 46px !important;
+      height: 46px !important;
+      min-width: 46px !important;
+      max-width: 46px !important;
+      flex: 0 0 46px !important;
+      padding: 2px;
+      border-radius: 50%;
+    }
+
+    .brand-name{
+      font-size: 13px !important;
+      line-height: 1.08 !important;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .brand-sub{
+      display: none !important;
+    }
+
+    .nav-actions{
+      gap: 8px;
+    }
+
+    .nav-login-mobile{
+      min-height: 42px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .mobile-nav-toggle{
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+    }
+
+    .mobile-login-link{
+      margin: 10px 12px 14px;
+      min-height: 44px;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+
+    .footer-brand img{
+      width:46px !important;
+      height:46px !important;
+      padding:2px;
+    }
+  }
+</style>
+
+<a class="visually-hidden-focusable" href="#main">Nenda kwenye maudhui</a>
+
+<header id="header" class="header fixed-top" role="banner">
+  <div class="topbar">
+    <div class="container-xl topbar-inner d-flex align-items-center justify-content-between gap-3 flex-nowrap py-1">
+      <div class="d-none d-lg-flex align-items-center gap-2 flex-nowrap text-nowrap">
+        <i class="bi bi-bell-fill" aria-hidden="true"></i>
+        <div class="ticker">
+          <div class="ticker-track">
+            {% if ticker_announcements %}
+              {% for item in ticker_announcements %}
+                {{ item.title }}{% if item.event_time_text %} • {{ item.event_time_text }}{% endif %}{% if not forloop.last %} • {% endif %}
+              {% endfor %}
+            {% else %}
+              Karibu KKKT Usharika wa Mkwawa • Jumapili: Ibada ya kwanza saa 1:00–3:00 asubuhi • Ibada ya pili saa 3:00–5:00 asubuhi • Fellowship saa 8:00 mchana–10:00 jioni • Jumatatu hadi Ijumaa: Morning Glory saa 11:30 asubuhi–12:30 asubuhi • Evening Glory saa 12:00 jioni–1:00 jioni.
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-nowrap small text-nowrap">
+        <a href="tel:+255756554389" class="contact-pill"><i class="bi bi-telephone-inbound" aria-hidden="true"></i> Ofisi: 0756 554 389</a>
+        <span class="d-none d-md-inline text-white-50">•</span>
+        <a href="tel:+255677975417" class="contact-pill d-none d-sm-inline-flex"><i class="bi bi-telephone-inbound" aria-hidden="true"></i> Huduma: 0677 975 417</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-nowrap">
+        <a href="mailto:info@kkktmkwawa.org" class="contact-pill d-none d-md-inline-flex"><i class="bi bi-envelope" aria-hidden="true"></i> info@kkktmkwawa.org</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mainbar">
+    <div class="container-xl navwrap d-flex align-items-center justify-content-between gap-3 py-2">
+      <a href="#hero" class="brand d-flex align-items-center text-decoration-none" aria-label="Rudi juu">
+        <img src="{% static 'theme/assets/img/kkkt-mark.png' %}" class="brand-mark" alt="Nembo ya KKKT Mkwawa" loading="lazy">
+        <span class="brand-stack">
+          <span class="brand-name d-block">KKKT Usharika wa Mkwawa</span>
+          <span class="brand-sub d-block">Tovuti rasmi ya usharika</span>
+        </span>
+      </a>
+
+      <nav id="navmenu" class="navmenu d-none d-xl-block" aria-label="Menyu kuu">
+        <ul class="nav gap-2 align-items-center">
+          <li class="nav-item"><a class="nav-link active" href="#hero">Nyumbani</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">Kuhusu Sisi</a></li>
+          <li class="nav-item"><a class="nav-link" href="#schedule">Ratiba za Ibada</a></li>
+          <li class="nav-item"><a class="nav-link" href="#services">Huduma</a></li>
+          <li class="nav-item"><a class="nav-link" href="#departments">Idara</a></li>
+          <li class="nav-item"><a class="nav-link" href="#events">Matukio</a></li>
+          <li class="nav-item"><a class="nav-link" href="#leadership">Uongozi</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Wasiliana Nasi</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-login-desktop" href="/accounts/login/">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Ingia Kwenye Mfumo</span>
+        </a>
+
+        <a class="nav-login-mobile d-xl-none" href="/accounts/login/">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Ingia</span>
+        </a>
+
+        <button class="mobile-nav-toggle d-xl-none btn btn-link p-0 text-white" aria-label="Fungua menyu" aria-controls="mobileDrawer" aria-expanded="false">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-drawer d-xl-none" id="mobileDrawer">
+    <a href="/accounts/login/" class="mobile-login-link">
+      <i class="bi bi-box-arrow-in-right"></i>
+      <span>Ingia Kwenye Mfumo</span>
+    </a>
+
+    <ul class="list-unstyled m-0">
+      <li class="px-3 py-2 small text-white-50">Menyu ya haraka</li>
+      <li><a href="#hero">Nyumbani</a></li>
+      <li><a href="#about">Kuhusu Sisi</a></li>
+      <li><a href="#schedule">Ratiba za Ibada</a></li>
+      <li><a href="#services">Huduma</a></li>
+      <li><a href="#departments">Idara</a></li>
+      <li><a href="#events">Matukio</a></li>
+      <li><a href="#leadership">Uongozi</a></li>
+      <li><a href="#contact">Wasiliana Nasi</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" class="main" role="main">
+  <section id="hero" class="hero section" aria-label="Karibu KKKT Mkwawa">
+    <div class="swiper hero-swiper" data-aos="fade-in">
+      <div class="swiper-wrapper">
+
+        <div class="swiper-slide">
+          <div class="slide-bg slide-bg--1"></div>
+          <div class="slide-cover"></div>
+          <div class="slide-panel">
+            <div class="container-xl">
+              <div class="hero-layout">
+                <div class="hero-card">
+                  <div class="hero-chip"><span class="dot"></span> Karibu KKKT Usharika wa Mkwawa</div>
+                  <h1 class="hero-title">Mahali pa ibada, ushirika na neno la Mungu</h1>
+                  <p class="hero-lede">
+                    Tunakukaribisha kushiriki nasi katika ibada, maombi, mafundisho na huduma za kiroho kwa upendo, umoja na uaminifu.
+                  </p>
+
+                  <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="cta cta-primary" href="/accounts/login/">
+                      <i class="bi bi-box-arrow-in-right"></i> Ingia Kwenye Mfumo
+                    </a>
+                    <a class="cta cta-secondary" href="#schedule">
+                      <i class="bi bi-calendar-week"></i> Tazama Ratiba
+                    </a>
+                    <a class="cta cta-secondary" href="#contact">
+                      <i class="bi bi-geo-alt"></i> Wasiliana Nasi
+                    </a>
+                  </div>
+
+                  <div class="hero-points">
+                    <div class="hero-point">
+                      <i class="bi bi-check-circle-fill"></i>
+                      <span>Ibada za kila wiki kwa usharika mzima.</span>
+                    </div>
+                    <div class="hero-point">
+                      <i class="bi bi-check-circle-fill"></i>
+                      <span>Huduma za ubatizo, kipaimara, ndoa na maombezi.</span>
+                    </div>
+                    <div class="hero-point">
+                      <i class="bi bi-check-circle-fill"></i>
+                      <span>Umoja wa vijana, wanawake, wanaume na watoto.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="slide-bg slide-bg--2"></div>
+          <div class="slide-cover"></div>
+          <div class="slide-panel">
+            <div class="container-xl">
+              <div class="hero-layout">
+                <div class="hero-card">
+                  <div class="hero-chip"><span class="dot"></span> Neno • Maombi • Huduma</div>
+                  <h2 class="hero-title">Tunakusanyika kumwabudu Kristo kwa upendo</h2>
+                  <p class="hero-lede">
+                    Usharika wetu unaweka mbele ibada ya kweli, ufundishaji wa neno, ushirika wa waamini, na huduma inayoleta faraja kwa jamii.
+                  </p>
+
+                  <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="cta cta-primary" href="#about"><i class="bi bi-book-half"></i> Soma Kuhusu Sisi</a>
+                    <a class="cta cta-secondary" href="#services"><i class="bi bi-hearts"></i> Angalia Huduma</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="slide-bg slide-bg--3"></div>
+          <div class="slide-cover"></div>
+          <div class="slide-panel">
+            <div class="container-xl">
+              <div class="hero-layout">
+                <div class="hero-card">
+                  <div class="hero-chip"><span class="dot"></span> Umoja wa Waamini</div>
+                  <h2 class="hero-title">Kila kizazi kina nafasi katika usharika</h2>
+                  <p class="hero-lede">
+                    Kutoka watoto hadi wazee, tunajenga kizazi kinachomcha Mungu kupitia maombi, malezi ya kiroho, huduma na ushuhuda wa maisha.
+                  </p>
+
+                  <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="cta cta-primary" href="#departments"><i class="bi bi-people"></i> Tazama Idara</a>
+                    <a class="cta cta-secondary" href="#events"><i class="bi bi-calendar-event"></i> Matukio Yetu</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </section>
+
+  <section id="about" class="section" aria-labelledby="about-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="about-title">Kuhusu KKKT Usharika wa Mkwawa</h2>
+      <p>Usharika unaoishi katika neno, ibada na huduma kwa jamii</p>
+    </div>
+
+    <div class="container">
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-6" data-aos="fade-right">
+          <div class="surface-card p-4 p-lg-5 h-100">
+            <span class="value-chip mb-3"><i class="bi bi-crosshair2"></i> Karibu nyumbani katika Kristo</span>
+            <h3 class="fw-bold mb-3" style="color:var(--brand-primary)">Usharika wa imani, maombi, na huduma ya kweli</h3>
+            <p class="text-secondary-emphasis" style="line-height:1.9; font-weight:600;">
+              KKKT Usharika wa Mkwawa ni mahali pa kukutana na Mungu kwa ibada ya kweli, kusikia neno lake, kuishi katika upendo wa Kristo, na kushiriki huduma zinazojenga mwili wa Kristo na kuleta tumaini kwa jamii.
+            </p>
+            <p class="text-secondary-emphasis mb-0" style="line-height:1.9; font-weight:600;">
+              Tunathamini mafundisho sahihi ya injili, ushirika wa waamini, maombezi, malezi ya watoto katika imani, huduma kwa familia, na kuwajenga vijana kuwa mashuhuda wa Kristo katika kizazi chao.
+            </p>
+
+            <ul class="feature-list ps-0">
+              <li><i class="bi bi-check-circle-fill"></i><span>Ibada za kiroho zinazojenga imani na ushirika wa waamini.</span></li>
+              <li><i class="bi bi-check-circle-fill"></i><span>Huduma za kichungaji kwa familia, vijana, watoto na wazee.</span></li>
+              <li><i class="bi bi-check-circle-fill"></i><span>Ushuhuda wa kanisa kupitia maombi, uinjilisti na upendo kwa jamii.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-lg-6" data-aos="fade-left">
+          <div class="about-visual surface-card p-3 p-lg-4 h-100">
+            <div class="about-stack">
+              <div class="about-photo about-photo--main">
+                <img src="{% static 'theme/assets/img/hero-2.jpg' %}" alt="Ibada ya KKKT Mkwawa">
+              </div>
+
+              <div class="about-photo about-photo--top">
+                <img src="{% static 'theme/assets/img/hero-3.jpg' %}" alt="Waamini katika usharika">
+              </div>
+
+              <div class="about-photo about-photo--bottom">
+                <img src="{% static 'theme/assets/img/hero-1.jpg' %}" alt="Huduma ya kanisa">
+              </div>
+
+              <div class="about-badge-card">
+                <strong>KKKT Usharika wa Mkwawa</strong>
+                <span>Mahali pa ibada, neno, malezi ya kiroho, ushirika wa waamini, na huduma inayogusa jamii kwa upendo wa Kristo.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule" class="section" aria-labelledby="schedule-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="schedule-title">Ratiba za Ibada</h2>
+      <p>Ratiba rasmi za ibada za Jumapili, fellowship ya Jumapili, Morning Glory na Evening Glory</p>
+    </div>
+    <div class="container">
+      <div class="row g-4">
+
+        <div class="col-lg-4 col-md-6" data-aos="fade-up">
+          <div class="surface-card schedule-card h-100">
+            <div class="schedule-time">Jumapili • 1:00 Asubuhi - 3:00 Asubuhi</div>
+            <h3 class="schedule-title">Ibada ya Kwanza</h3>
+            <p class="schedule-copy">
+              Ibada ya kwanza ya Jumapili kwa waumini wanaoanza mapema siku yao katika usharika.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="80">
+          <div class="surface-card schedule-card h-100">
+            <div class="schedule-time">Jumapili • 3:00 Asubuhi - 5:00 Asubuhi</div>
+            <h3 class="schedule-title">Ibada ya Pili</h3>
+            <p class="schedule-copy">
+              Ibada ya pili ya Jumapili yenye ushirika wa waamini, sifa, maombi na neno la Mungu.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="160">
+          <div class="surface-card schedule-card h-100">
+            <div class="schedule-time">Jumapili • 8:00 Mchana - 10:00 Jioni</div>
+            <h3 class="schedule-title">Fellowship</h3>
+            <p class="schedule-copy">
+              Kipindi cha fellowship ya Jumapili kwa ushirika, kujengana kiroho, kushirikishana neno la Mungu na kuombeana.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="240">
+          <div class="surface-card schedule-card h-100">
+            <div class="schedule-time">Jumatatu - Ijumaa • 11:30 Asubuhi - 12:30 Asubuhi</div>
+            <h3 class="schedule-title">Morning Glory</h3>
+            <p class="schedule-copy">
+              Mwanzo wa siku kwa maombi, ibada fupi, kutafakari neno la Mungu na kuikabidhi siku mbele za Bwana.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="320">
+          <div class="surface-card schedule-card h-100">
+            <div class="schedule-time">Jumatatu - Ijumaa • 12:00 Jioni - 1:00 Jioni</div>
+            <h3 class="schedule-title">Evening Glory</h3>
+            <p class="schedule-copy">
+              Kipindi cha jioni cha maombi na utulivu mbele za Mungu kwa shukrani, maombezi na kutafakari neno.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="section" aria-labelledby="services-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="services-title">Huduma za Usharika</h2>
+      <p>Huduma muhimu zinazowahudumia waamini na jamii</p>
+    </div>
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-lg-3 col-md-6" data-aos="fade-up">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-droplet-half"></i></div>
+            <h3>Ubatizo</h3>
+            <p>Huduma ya ubatizo kwa mujibu wa mafundisho ya kanisa na malezi ya waamini katika agano la Bwana.</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="80">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-shield-check"></i></div>
+            <h3>Kipaimara</h3>
+            <p>Malezi ya vijana na waumini wanaoendelea kuthibitishwa katika imani yao mbele za Mungu na usharika.</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="160">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-heart-fill"></i></div>
+            <h3>Ndoa na Familia</h3>
+            <p>Ushauri wa kichungaji, maandalizi ya ndoa, na huduma ya kuimarisha maisha ya familia katika msingi wa Kristo.</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="240">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-people-fill"></i></div>
+            <h3>Maombezi na Ushauri</h3>
+            <p>Huduma ya kusikiliza, kuombea, na kuwatia moyo waamini katika nyakati mbalimbali za maisha yao.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="departments" class="section" aria-labelledby="departments-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="departments-title">Idara na Vikundi</h2>
+      <p>Kila kundi lina nafasi ya kukua na kutumikia</p>
+    </div>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-person-hearts"></i></div>
+            <h3>Umoja wa Wanawake</h3>
+            <p>Kuimarisha wanawake katika imani, maombi, huduma na ushuhuda wa maisha ya kikristo.</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="80">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <h3>Umoja wa Wanaume</h3>
+            <p>Kukuza uwajibikaji wa kiroho, uongozi wa familia, na huduma ya kanisa kwa wanaume wa usharika.</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="160">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-stars"></i></div>
+            <h3>Vijana na Wanafunzi</h3>
+            <p>Malezi ya kizazi kinachomjua Kristo, kinachoishi kwa maadili mema, na kinachotumika kwa bidii.</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="240">
+          <div class="service-item h-100">
+            <div class="icon"><i class="bi bi-music-note-beamed"></i></div>
+            <h3>Kwaya na Uinjilisti</h3>
+            <p>Kumtukuza Mungu kwa nyimbo na kufikisha injili kwa jamii kwa upendo na ushuhuda wa kweli.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="events" class="section" aria-labelledby="events-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="events-title">Matukio na Matangazo</h2>
+      <p>Habari muhimu za usharika na vipindi vijavyo</p>
+    </div>
+
+    <div class="container">
+      <div class="row g-4">
+        {% if homepage_announcements %}
+          {% for item in homepage_announcements %}
+            <div class="col-lg-4" data-aos="fade-up">
+              <article class="blog-card h-100">
+                {% if item.image %}
+                  <img
+                    src="{{ item.image.url }}"
+                    alt="{{ item.title }}"
+                    style="width:100%; height:220px; object-fit:cover; border-radius:18px; margin-bottom:16px;"
+                  >
+                {% endif %}
+
+                <div class="value-chip mb-3">
+                  <i class="bi bi-megaphone"></i> {{ item.badge_text }}
+                </div>
+
+                <h3 class="h5 mb-2">{{ item.title }}</h3>
+
+                {% if item.event_time_text %}
+                  <p class="meta mb-2">{{ item.event_time_text }}</p>
+                {% endif %}
+
+                <p class="mb-0">{{ item.summary }}</p>
+
+                {% if item.button_text and item.button_url %}
+                  <div class="mt-3">
+                    <a href="{{ item.button_url }}" class="cta cta-secondary">
+                      {{ item.button_text }}
+                    </a>
+                  </div>
+                {% endif %}
+              </article>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="col-12">
+            <article class="blog-card h-100">
+              <div class="value-chip mb-3"><i class="bi bi-megaphone"></i> Tangazo</div>
+              <h3 class="h5 mb-2">Karibu KKKT Usharika wa Mkwawa</h3>
+              <p class="meta mb-2">Taarifa za usharika zitaonekana hapa</p>
+              <p class="mb-0">
+                Matangazo mapya yakiongezwa kwenye mfumo yataanza kuonekana hapa moja kwa moja.
+              </p>
+            </article>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section id="leadership" class="section" aria-labelledby="leadership-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="leadership-title">Uongozi wa Usharika</h2>
+      <p>Viongozi wanaotumika kwa unyenyekevu na uaminifu</p>
+    </div>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4 col-md-6" data-aos="fade-up">
+          <div class="member h-100">
+            <div class="member-info text-center">
+              <div class="icon mx-auto mb-3"><i class="bi bi-person-badge"></i></div>
+              <h4>Mchungaji wa Usharika</h4>
+              <div class="leadership-role">Uongozi wa Kiroho</div>
+              <p class="mb-0 mt-2" style="color:var(--muted); font-weight:600; line-height:1.7;">Kuongoza ibada, kutoa neno la Mungu, kusimamia mafundisho, na kulinda afya ya kiroho ya usharika.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="80">
+          <div class="member h-100">
+            <div class="member-info text-center">
+              <div class="icon mx-auto mb-3"><i class="bi bi-diagram-3"></i></div>
+              <h4>Wazee wa Kanisa</h4>
+              <div class="leadership-role">Malezi na Ushauri</div>
+              <p class="mb-0 mt-2" style="color:var(--muted); font-weight:600; line-height:1.7;">Kusaidia kusimamia maisha ya usharika, kutembelea waamini, na kushiriki katika maamuzi ya huduma za kanisa.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="160">
+          <div class="member h-100">
+            <div class="member-info text-center">
+              <div class="icon mx-auto mb-3"><i class="bi bi-journal-check"></i></div>
+              <h4>Katibu na Watendaji</h4>
+              <div class="leadership-role">Mipango na Uratibu</div>
+              <p class="mb-0 mt-2" style="color:var(--muted); font-weight:600; line-height:1.7;">Kuratibu ratiba, taarifa za usharika, kumbukumbu za kanisa, na mawasiliano kati ya viongozi na waamini.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section" aria-labelledby="contact-title">
+    <div class="container section-title" data-aos="fade-up">
+      <h2 id="contact-title">Wasiliana Nasi</h2>
+      <p>Tuko tayari kukupokea na kukuelekeza</p>
+    </div>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4" data-aos="fade-up">
+          <div class="contact-card h-100">
+            <h4><i class="bi bi-geo-alt-fill me-2"></i>Mahali</h4>
+            <p class="mb-0">KKKT Usharika wa Mkwawa<br>Iringa, Tanzania</p>
+          </div>
+        </div>
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="80">
+          <div class="contact-card h-100">
+            <h4><i class="bi bi-telephone-fill me-2"></i>Simu na Mawasiliano</h4>
+            <p class="mb-1"><a href="tel:+255756554389">0756 554 389</a></p>
+            <p class="mb-1"><a href="tel:+255677975417">0677 975 417</a></p>
+            <p class="mb-0"><a href="mailto:info@kkktmkwawa.org">info@kkktmkwawa.org</a></p>
+          </div>
+        </div>
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="160">
+          <div class="contact-card h-100">
+            <h4><i class="bi bi-clock-fill me-2"></i>Muda wa Ofisi</h4>
+            <p class="mb-1">Jumatatu - Ijumaa: 2:00 Asubuhi - 10:00 Jioni</p>
+            <p class="mb-0">Jumapili: Ofisi hufunguliwa kwa huduma baada ya ibada</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer" class="footer section" role="contentinfo">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="footer-brand">
+          <img src="{% static 'theme/assets/img/kkkt-mark.png' %}" alt="KKKT Mkwawa logo">
+          <div>
+            <h4 class="mb-2 text-white fw-bold">KKKT Usharika wa Mkwawa</h4>
+            <p class="footer-note mb-0">Mahali pa ibada, neno la Mungu, ushirika wa waamini, na huduma kwa jamii. Karibu uungane nasi katika kumwabudu Kristo na kutembea pamoja katika imani.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h5 class="text-white fw-bold mb-3">Viungo Muhimu</h5>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          <li><a href="#about">Kuhusu Sisi</a></li>
+          <li><a href="#schedule">Ratiba za Ibada</a></li>
+          <li><a href="#services">Huduma za Usharika</a></li>
+          <li><a href="#departments">Idara na Vikundi</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h5 class="text-white fw-bold mb-3">Mawasiliano</h5>
+        <ul class="list-unstyled d-grid gap-2 mb-0 footer-note">
+          <li>KKKT Usharika wa Mkwawa, Iringa, Tanzania</li>
+          <li><a href="tel:+255756554389">0756 554 389</a></li>
+          <li><a href="tel:+255677975417">0677 975 417</a></li>
+          <li><a href="mailto:info@kkktmkwawa.org">info@kkktmkwawa.org</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-light opacity-25 my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 footer-note">
+      <div>&copy; <span id="year"></span> KKKT Usharika wa Mkwawa. Haki zote zimehifadhiwa.</div>
+      <div>“Heshimuni Bwana kwa mali zenu...” Mithali 3:9</div>
+    </div>
+  </div>
+</footer>
+
+<div class="floating-contact">
+  <a class="fab" href="tel:+255756554389" aria-label="Piga simu"><i class="bi bi-telephone-fill"></i></a>
+  <a class="fab" href="mailto:info@kkktmkwawa.org" aria-label="Tuma barua pepe"><i class="bi bi-envelope-fill"></i></a>
+</div>
+
+<a href="#hero" id="scroll-top" class="scroll-top" aria-label="Rudi juu"><i class="bi bi-arrow-up"></i></a>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var yearEl = document.getElementById('year');
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+  });
+</script>
+
+{% endblock %}

@@ -3,60 +3,452 @@
 {% load static %}
 
 {% block content %}
-<div class="container">
-    
-    <!-- 🔹 Header Section -->
-    {% include 'evangelist/leaders/partials/_leader_header.html' %}
+<div class="evpage">
 
-    <!-- 🔍 Search & Filter Section -->
-    {% include 'evangelist/leaders/partials/_leader_filter.html' %}
+  <!-- HERO -->
+  <section class="evhero">
+    <div class="evhero-inner">
+      {% include 'evangelist/leaders/partials/_leader_header.html' %}
+    </div>
+  </section>
 
-    <!-- 📊 Leader Statistics -->
-    {% include 'evangelist/leaders/partials/_leader_summary.html' %}
+  <!-- GRID -->
+  <section class="evgrid">
 
-    <!-- 📋 Leaders Table -->
-    {% include 'evangelist/leaders/partials/_leader_table.html' %}
+    <!-- FILTER CARD -->
+    <div class="evcard evcard-filter">
+      <div class="evcard-body">
+        {% include 'evangelist/leaders/partials/_leader_filter.html' %}
+      </div>
+    </div>
 
+    <!-- SUMMARY CARD -->
+    <div class="evcard evcard-summary">
+      <div class="evcard-body">
+        {% include 'evangelist/leaders/partials/_leader_summary.html' %}
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="evcard evcard-table">
+      <div class="evcard-body">
+        {% include 'evangelist/leaders/partials/_leader_table.html' %}
+      </div>
+    </div>
+
+  </section>
 </div>
 
 <style>
-    /* 📌 Ensure Content is Closer to the Topbar */
-    .container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-        width: 100%;
-        max-width: 100vw;
-        margin: 0 auto;
-        padding-top: 30px; /* ✅ Default for Larger Screens */
-        padding-bottom: 20px;
-        box-sizing: border-box;
+  .evpage{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:rgba(15,23,42,.08);
+
+    /* color ya heading layer */
+    --hero-main:#31abc8;
+    --hero-dark:#2597b3;
+    --hero-light:#58bfd6;
+
+    --shadow:0 10px 30px rgba(15,23,42,.07);
+    --shadow2:0 16px 42px rgba(2,6,23,.12);
+    --r:20px;
+
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 12px 42px;
+    color:var(--ink);
+  }
+
+  /* HERO */
+  .evhero{
+    margin:8px auto 14px;
+    border-radius:calc(var(--r) + 8px);
+    background:linear-gradient(135deg, var(--hero-main) 0%, var(--hero-dark) 100%);
+    box-shadow:var(--shadow2);
+    overflow:hidden;
+    position:relative;
+    border:1px solid rgba(255,255,255,.12);
+  }
+
+  .evhero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(900px 240px at 10% 0%, rgba(255,255,255,.16) 0%, transparent 55%),
+      radial-gradient(900px 240px at 90% 0%, rgba(255,255,255,.10) 0%, transparent 60%);
+    pointer-events:none;
+    opacity:.95;
+  }
+
+  .evhero-inner{
+    position:relative;
+    padding:18px 18px;
+  }
+
+  /* ✅ ibaki layer kubwa tu, ile ndogo iondoke */
+  .evhero .header-section,
+  .evhero .cmhead{
+    margin:0 !important;
+    padding:0 !important;
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    border-radius:0 !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+  }
+
+  /* heading texts */
+  .evhero .header-section h1,
+  .evhero .header-section h2,
+  .evhero .header-section h3,
+  .evhero .cmhead h1,
+  .evhero .cmhead h2,
+  .evhero .cmhead h3{
+    color:#ffffff !important;
+    font-weight:1000 !important;
+    letter-spacing:-.03em !important;
+  }
+
+  .evhero .header-section p,
+  .evhero .header-section .subtitle,
+  .evhero .cmhead p,
+  .evhero .cmhead .subtitle{
+    color:rgba(255,255,255,.92) !important;
+    font-weight:700 !important;
+  }
+
+  .evhero .header-section .badge,
+  .evhero .cmhead .badge{
+    background:rgba(255,255,255,.16) !important;
+    color:#ffffff !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+    box-shadow:none !important;
+  }
+
+  .evhero .header-section a,
+  .evhero .cmhead a{
+    color:#ffffff !important;
+  }
+
+  /* GRID */
+  .evgrid{
+    display:grid;
+    grid-template-columns:repeat(12, 1fr);
+    gap:14px;
+    align-items:start;
+  }
+
+  /* CARD */
+  .evcard{
+    grid-column:span 12;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:calc(var(--r) + 4px);
+    box-shadow:0 10px 30px rgba(15,23,42,.07);
+    overflow:hidden;
+    position:relative;
+  }
+
+  .evcard-body{
+    padding:15px;
+  }
+
+  .evcard-body :where(h1,h2,h3,h4){
+    color:var(--ink);
+    letter-spacing:-.2px;
+  }
+
+  .evcard-body :where(p,small,label,span){
+    color:var(--mut);
+  }
+
+  /* FILTER UI */
+  .evcard-filter :where(input[type="text"], input[type="search"], input[type="date"], select){
+    width:100%;
+    min-height:44px;
+    border-radius:14px;
+    border:1px solid rgba(15,23,42,.10);
+    background:#fbfdff;
+    padding:0 12px;
+    font-weight:800;
+    font-size:13px;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .14s ease, box-shadow .14s ease, background .14s ease;
+  }
+
+  .evcard-filter :where(textarea){
+    width:100%;
+    border-radius:14px;
+    border:1px solid rgba(15,23,42,.10);
+    background:#fbfdff;
+    padding:10px 12px;
+    font-weight:700;
+    font-size:13px;
+    color:var(--ink);
+    outline:none;
+    min-height:100px;
+  }
+
+  .evcard-filter :where(input,select,textarea):focus{
+    border-color:rgba(49,171,200,.45);
+    box-shadow:0 0 0 4px rgba(49,171,200,.10);
+    background:#fff;
+  }
+
+  .evcard-filter :where(button, .btn, a.btn, input[type="submit"]){
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:10px 14px;
+    border-radius:999px;
+    border:1px solid rgba(49,171,200,.18);
+    background:rgba(49,171,200,.10);
+    color:var(--ink);
+    font-weight:900;
+    font-size:13px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .12s ease, background .12s ease, box-shadow .12s ease;
+    white-space:nowrap;
+  }
+
+  .evcard-filter :where(button, .btn, a.btn, input[type="submit"]):hover{
+    transform:translateY(-1px);
+    background:rgba(49,171,200,.14);
+    box-shadow:0 10px 18px rgba(15,23,42,.07);
+  }
+
+  /* SUMMARY */
+  .evcard-summary{
+    background:linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  }
+
+  /* TABLE */
+  .evcard-table{
+    background:#ffffff;
+  }
+
+  .evcard-table :where(.table-container, .table-scroll, .table-responsive){
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    border-radius:16px;
+  }
+
+  .evcard-table :where(.table-container, .table-scroll, .table-responsive)::-webkit-scrollbar{
+    height:8px;
+  }
+
+  .evcard-table :where(.table-container, .table-scroll, .table-responsive)::-webkit-scrollbar-thumb{
+    background:rgba(15,23,42,.16);
+    border-radius:999px;
+  }
+
+  .evcard-table table{
+    min-width:920px;
+  }
+
+  .evcard-table :where(table){
+    border-collapse:separate;
+    border-spacing:0;
+  }
+
+  .evcard-table :where(th){
+    background:#f8fafc;
+    color:#475569;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.03em;
+  }
+
+  .evcard-table :where(td){
+    font-size:13px;
+    color:var(--ink);
+    font-weight:700;
+  }
+
+  .evcard-table :where(th, td){
+    padding:12px 12px;
+    vertical-align:middle;
+  }
+
+  /* DESKTOP */
+  @media (min-width: 992px){
+    .evpage{
+      padding:0 14px 48px;
     }
 
-    /* 📌 Reduce Margins & Spacing */
-    .header-section, .filter-form, .summary-section, .table-container {
-        margin-top: 5px; /* ✅ Less gap between elements */
-        padding: 0; /* ✅ Remove excessive padding */
+    .evhero-inner{
+      padding:22px 22px;
     }
 
-    /* 📌 Prevent Unnecessary Gaps */
-    .header-section h2 {
-        margin-bottom: 5px; /* ✅ Closer to the next section */
+    .evgrid{
+      gap:16px;
     }
 
-    /* 📌 Fix Padding Issue on Small Screens */
-    @media only screen and (max-width: 768px) {
-        .container {
-            padding-top: 30px !important; /* ✅ Force Override on Mobile */
-        }
+    .evcard-body{
+      padding:16px;
+    }
+  }
+
+  /* TABLET */
+  @media (max-width: 991px){
+    .evpage{
+      padding:0 10px 34px;
     }
 
-    /* 📌 Extra Fix for Smaller Phones */
-    @media only screen and (max-width: 480px) {
-        .container {
-            padding-top: 30px !important; /* ✅ Ensure Padding Stays */
-        }
+    .evhero{
+      margin:6px auto 12px;
+      border-radius:22px;
     }
+
+    .evhero-inner{
+      padding:16px 16px;
+    }
+
+    .evgrid{
+      gap:12px;
+    }
+
+    .evcard{
+      border-radius:20px;
+    }
+
+    .evcard-body{
+      padding:14px;
+    }
+  }
+
+  /* PHONE */
+  @media (max-width: 640px){
+    .evpage{
+      padding:0 8px 26px;
+    }
+
+    .evhero{
+      margin:4px auto 10px;
+      border-radius:18px;
+      box-shadow:0 12px 28px rgba(2,6,23,.12);
+    }
+
+    .evhero-inner{
+      padding:14px 12px;
+    }
+
+    .evhero .header-section h1,
+    .evhero .header-section h2,
+    .evhero .header-section h3,
+    .evhero .cmhead h1,
+    .evhero .cmhead h2,
+    .evhero .cmhead h3{
+      font-size:1.25rem !important;
+      line-height:1.2 !important;
+    }
+
+    .evgrid{
+      gap:10px;
+    }
+
+    .evcard{
+      border-radius:18px;
+      box-shadow:0 8px 22px rgba(15,23,42,.06);
+    }
+
+    .evcard-body{
+      padding:12px;
+    }
+
+    .evcard-filter :where(input[type="text"], input[type="search"], input[type="date"], select){
+      min-height:42px;
+      font-size:12.5px;
+      border-radius:12px;
+      padding:0 11px;
+    }
+
+    .evcard-filter :where(textarea){
+      border-radius:12px;
+      font-size:12.5px;
+      padding:10px 11px;
+    }
+
+    .evcard-filter :where(button, .btn, a.btn, input[type="submit"]){
+      width:100%;
+      min-height:42px;
+      font-size:12.5px;
+      padding:10px 12px;
+    }
+
+    .evcard-table :where(th, td){
+      padding:11px 10px;
+    }
+
+    .evcard-table table{
+      min-width:840px;
+    }
+  }
+
+  /* EXTRA SMALL PHONE */
+  @media (max-width: 420px){
+    .evpage{
+      padding:0 6px 22px;
+    }
+
+    .evhero{
+      border-radius:16px;
+    }
+
+    .evhero-inner{
+      padding:12px 10px;
+    }
+
+    .evcard{
+      border-radius:16px;
+    }
+
+    .evcard-body{
+      padding:11px;
+    }
+
+    .evcard-filter :where(input[type="text"], input[type="search"], input[type="date"], select){
+      min-height:40px;
+      font-size:12px;
+    }
+
+    .evcard-filter :where(button, .btn, a.btn, input[type="submit"]){
+      min-height:40px;
+      font-size:12px;
+    }
+
+    .evcard-table table{
+      min-width:780px;
+    }
+  }
 </style>
+
+<script>
+  (function(){
+    const root = document.querySelector('.evpage');
+    if(!root) return;
+
+    const ink = getComputedStyle(root).getPropertyValue('--ink').trim() || '#0f172a';
+    const grid = 'rgba(15,23,42,.10)';
+
+    if (window.Chart && window.Chart.defaults){
+      try{
+        Chart.defaults.color = ink;
+        if (Chart.defaults.scale && Chart.defaults.scale.grid){
+          Chart.defaults.scale.grid.color = grid;
+        }
+      }catch(e){}
+    }
+  })();
+</script>
 {% endblock %}

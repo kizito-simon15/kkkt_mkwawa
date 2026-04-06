@@ -1,104 +1,257 @@
 {% extends 'accountant_base.html' %}
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tithe List</title>
-</head>
-<body>
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-    <!-- Include Header (Title + Create Button) -->
-    {% include 'accountant/finance/tithe/tithe_header.html' %}
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
 
-    <!-- Include Filter Partial -->
-    {% include 'accountant/finance/tithe/_tithe_filters.html' with years=years %}
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
 
-    <!-- Tithe Table -->
-    <div class="table-container" id="tithe-table-container">
-        {% include 'accountant/finance/tithe/tithe_table.html' %}
+  .tlist-wrap{
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .tlist-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px;
+    color:#fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tlist-hero .title{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+  }
+  .tlist-hero .sub{
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    opacity: .92;
+    font-weight: 700;
+  }
+
+  .tlist-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .cardx{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+  .cardx::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+    pointer-events:none;
+  }
+  .cardx .inner{
+    padding: 14px;
+    padding-left: 16px;
+  }
+
+  /* Make included partials consistent without editing them */
+  .cardx .inner :is(h1,h2,h3,h4){ color: var(--ink); }
+  .cardx .inner :is(p,small,span,label){ color: inherit; }
+
+  /* Inputs/selects inside partials */
+  .cardx .inner input[type="text"],
+  .cardx .inner input[type="number"],
+  .cardx .inner input[type="date"],
+  .cardx .inner select,
+  .cardx .inner textarea{
+    border-radius: 14px !important;
+    border: 1px solid var(--line) !important;
+    min-height: 42px;
+    padding: 10px 12px !important;
+    font-weight: 800;
+    color: var(--ink);
+    outline: none;
+    background: #fbfdff;
+    transition: border-color .15s ease, box-shadow .15s ease;
+    max-width: 100%;
+  }
+  .cardx .inner input:focus,
+  .cardx .inner select:focus,
+  .cardx .inner textarea:focus{
+    border-color: rgba(37,99,235,.55) !important;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12) !important;
+  }
+
+  /* Buttons/links inside partials */
+  .cardx .inner a,
+  .cardx .inner button{
+    border-radius: 999px !important;
+  }
+
+  /* Table polish (even if partial uses plain table) */
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .table-scroll::-webkit-scrollbar{ height: 10px; }
+  .table-scroll::-webkit-scrollbar-thumb{ background: rgba(15,23,42,.18); border-radius: 999px; }
+
+  .cardx .inner table{
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .cardx .inner thead tr{
+    background: #eff6ff;
+  }
+  .cardx .inner th, .cardx .inner td{
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    font-size: 13px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .cardx .inner tbody tr:hover{
+    background: rgba(37,99,235,.06);
+  }
+</style>
+
+<div class="tlist-wrap">
+
+  <div class="tlist-hero">
+    <div>
+      <h2 class="title">Tithe List</h2>
+      <div class="sub">Filter by year, member, and date range to see totals and records.</div>
+    </div>
+  </div>
+
+  <div class="tlist-grid">
+
+    <!-- Header (Title + Create Button) -->
+    <div class="cardx">
+      <div class="inner">
+        {% include 'accountant/finance/tithe/tithe_header.html' %}
+      </div>
     </div>
 
-    <!-- 🚀 JavaScript for Filtering -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const yearFilter = document.getElementById('year-filter');
-            const memberFilter = document.getElementById('member-filter');
-            const fromDate = document.getElementById('from-date');
-            const toDate = document.getElementById('to-date');
-            const rows = document.querySelectorAll('#tithe-table-body tr');
-            const totalAmountDisplay = document.getElementById('total-amount');
+    <!-- Filters -->
+    <div class="cardx">
+      <div class="inner">
+        {% include 'accountant/finance/tithe/_tithe_filters.html' with years=years %}
+      </div>
+    </div>
 
-            // ✅ Set Default Year to Current Year
-            const currentYear = new Date().getFullYear();
-            yearFilter.value = currentYear; // Set current year as the default
-            console.log(`Default year filter set to: ${currentYear}`);
+    <!-- Table -->
+    <div class="cardx">
+      <div class="inner">
+        <div class="table-scroll" id="tithe-table-container">
+          {% include 'accountant/finance/tithe/tithe_table.html' %}
+        </div>
+      </div>
+    </div>
 
-            function filterTithes() {
-                const year = yearFilter.value;
-                const member = memberFilter.value.toLowerCase();
-                const from = fromDate.value ? new Date(fromDate.value) : null;
-                const to = toDate.value ? new Date(toDate.value) : null;
-                let totalAmount = 0;
-                let visibleRows = 0;
+  </div>
+</div>
 
-                rows.forEach(row => {
-                    const rowYear = row.getAttribute('data-year');
-                    const rowMember = row.getAttribute('data-member').toLowerCase();
-                    const rowDate = new Date(row.getAttribute('data-date'));
-                    const amount = parseFloat(row.getAttribute('data-amount'));
+<!-- 🚀 JavaScript for Filtering (unchanged logic) -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const yearFilter = document.getElementById('year-filter');
+      const memberFilter = document.getElementById('member-filter');
+      const fromDate = document.getElementById('from-date');
+      const toDate = document.getElementById('to-date');
+      const rows = document.querySelectorAll('#tithe-table-body tr');
+      const totalAmountDisplay = document.getElementById('total-amount');
 
-                    let showRow = true;
+      // ✅ Set Default Year to Current Year
+      const currentYear = new Date().getFullYear();
+      yearFilter.value = currentYear; // Set current year as the default
+      console.log(`Default year filter set to: ${currentYear}`);
 
-                    if (year && rowYear !== year) showRow = false;
-                    if (member && !rowMember.includes(member)) showRow = false;
-                    if (from && rowDate < from) showRow = false;
-                    if (to && rowDate > to) showRow = false;
+      function filterTithes() {
+          const year = yearFilter.value;
+          const member = memberFilter.value.toLowerCase();
+          const from = fromDate.value ? new Date(fromDate.value) : null;
+          const to = toDate.value ? new Date(toDate.value) : null;
+          let totalAmount = 0;
+          let visibleRows = 0;
 
-                    row.style.display = showRow ? '' : 'none';
+          rows.forEach(row => {
+              const rowYear = row.getAttribute('data-year');
+              const rowMember = row.getAttribute('data-member').toLowerCase();
+              const rowDate = new Date(row.getAttribute('data-date'));
+              const amount = parseFloat(row.getAttribute('data-amount'));
 
-                    if (showRow) {
-                        totalAmount += amount;
-                        visibleRows++;
-                    }
-                });
+              let showRow = true;
 
-                totalAmountDisplay.textContent = `${totalAmount.toLocaleString()} TZS`;
+              if (year && rowYear !== year) showRow = false;
+              if (member && !rowMember.includes(member)) showRow = false;
+              if (from && rowDate < from) showRow = false;
+              if (to && rowDate > to) showRow = false;
 
-                const noResultsMessage = document.getElementById('no-results-message');
-                const table = document.querySelector('#tithe-table-container table');
+              row.style.display = showRow ? '' : 'none';
 
-                if (visibleRows === 0) {
-                    if (!noResultsMessage) {
-                        const message = document.createElement('p');
-                        message.id = 'no-results-message';
-                        message.textContent = 'No results present in the current filtering.';
-                        message.style.textAlign = 'center';
-                        message.style.padding = '20px';
-                        message.style.fontWeight = 'bold';
-                        document.getElementById('tithe-table-container').appendChild(message);
-                    }
-                    table.style.display = 'none';
-                } else {
-                    if (noResultsMessage) noResultsMessage.remove();
-                    table.style.display = 'table';
-                }
-            }
+              if (showRow) {
+                  totalAmount += amount;
+                  visibleRows++;
+              }
+          });
 
-            // ✅ Event Listeners for Filters
-            yearFilter.addEventListener('change', filterTithes);
-            memberFilter.addEventListener('input', filterTithes);
-            fromDate.addEventListener('change', filterTithes);
-            toDate.addEventListener('change', filterTithes);
+          totalAmountDisplay.textContent = `${totalAmount.toLocaleString()} TZS`;
 
-            // ✅ Initial Calculation with Default Year Filter
-            filterTithes();
-        });
-    </script>
+          const noResultsMessage = document.getElementById('no-results-message');
+          const table = document.querySelector('#tithe-table-container table');
 
-</body>
-</html>
+          if (visibleRows === 0) {
+              if (!noResultsMessage) {
+                  const message = document.createElement('p');
+                  message.id = 'no-results-message';
+                  message.textContent = 'No results present in the current filtering.';
+                  message.style.textAlign = 'center';
+                  message.style.padding = '20px';
+                  message.style.fontWeight = 'bold';
+                  document.getElementById('tithe-table-container').appendChild(message);
+              }
+              table.style.display = 'none';
+          } else {
+              if (noResultsMessage) noResultsMessage.remove();
+              table.style.display = 'table';
+          }
+      }
+
+      // ✅ Event Listeners for Filters
+      yearFilter.addEventListener('change', filterTithes);
+      memberFilter.addEventListener('input', filterTithes);
+      fromDate.addEventListener('change', filterTithes);
+      toDate.addEventListener('change', filterTithes);
+
+      // ✅ Initial Calculation with Default Year Filter
+      filterTithes();
+  });
+</script>
 
 {% endblock %}

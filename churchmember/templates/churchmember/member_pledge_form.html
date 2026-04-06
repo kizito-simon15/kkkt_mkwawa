@@ -6,164 +6,722 @@ Member Pledge Form
 
 {% block styles %}
 <style>
-  .pledge-form-wrapper {
-    max-width: 600px;
-    margin: 2rem auto;
+  :root{
+    --pf-bg:#f8fafc;
+    --pf-card:#ffffff;
+    --pf-line:#e5e7eb;
+    --pf-line-strong:#d1d5db;
+    --pf-text:#0f172a;
+    --pf-muted:#64748b;
+    --pf-primary:#2563eb;
+    --pf-primary-dark:#1d4ed8;
+    --pf-soft-primary:#eff6ff;
+    --pf-success:#16a34a;
+    --pf-success-dark:#15803d;
+    --pf-secondary:#334155;
+    --pf-secondary-dark:#1e293b;
+    --pf-warning-bg:#fff7ed;
+    --pf-warning-line:#fdba74;
+    --pf-warning-text:#9a3412;
+    --pf-danger-bg:#fef2f2;
+    --pf-danger-line:#fca5a5;
+    --pf-danger-text:#b91c1c;
+    --pf-success-bg:#f0fdf4;
+    --pf-success-line:#86efac;
+    --pf-success-text:#166534;
+    --pf-shadow:0 20px 50px rgba(15, 23, 42, .08);
+    --pf-shadow-sm:0 10px 25px rgba(15, 23, 42, .06);
+    --pf-radius:24px;
+    --pf-radius-md:16px;
+    --pf-radius-sm:12px;
   }
-  .pledge-form-wrapper h2 {
-    text-align: center;
+
+  *{
+    box-sizing:border-box;
   }
-  .pledge-form-wrapper p {
-    margin: 1rem 0;
+
+  .pledge-page{
+    max-width: 980px;
+    margin: 24px auto;
+    padding: 0 14px 28px;
+    color: var(--pf-text);
   }
-  .form-group {
-    margin-bottom: 1rem;
+
+  .pledge-hero{
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.18), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(255,255,255,.10), transparent 30%),
+      linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
+    border-radius: calc(var(--pf-radius) + 4px);
+    padding: 24px 22px;
+    color: #fff;
+    box-shadow: 0 22px 48px rgba(37, 99, 235, .18);
+    margin-bottom: 18px;
   }
-  label {
-    font-weight: bold;
+
+  .pledge-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    pointer-events:none;
   }
+
+  .pledge-hero > *{
+    position: relative;
+    z-index: 1;
+  }
+
+  .pledge-hero__badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    backdrop-filter: blur(8px);
+  }
+
+  .pledge-hero__dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#93c5fd;
+    box-shadow:0 0 0 5px rgba(147,197,253,.18);
+  }
+
+  .pledge-hero__head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .pledge-hero__title{
+    margin:0;
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    line-height:1.15;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
+
+  .pledge-hero__sub{
+    margin:8px 0 0;
+    max-width:720px;
+    font-size:14px;
+    line-height:1.7;
+    color:rgba(255,255,255,.9);
+    font-weight:600;
+  }
+
+  .pledge-shell{
+    background: var(--pf-card);
+    border: 1px solid var(--pf-line);
+    border-radius: var(--pf-radius);
+    box-shadow: var(--pf-shadow);
+    overflow: hidden;
+  }
+
+  .pledge-shell__top{
+    padding: 20px 20px 0;
+  }
+
+  .notice-card{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    background: var(--pf-warning-bg);
+    border: 1px solid var(--pf-warning-line);
+    color: var(--pf-warning-text);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .notice-card__icon{
+    width:36px;
+    height:36px;
+    min-width:36px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(251,146,60,.14);
+    font-size:18px;
+  }
+
+  .notice-card__text{
+    margin:0;
+    font-size:14px;
+    line-height:1.65;
+    font-weight:700;
+  }
+
+  .alert-stack{
+    display:grid;
+    gap:10px;
+    margin-bottom:18px;
+  }
+
+  .pf-alert{
+    border-radius:16px;
+    padding:12px 14px;
+    font-size:14px;
+    line-height:1.6;
+    font-weight:700;
+    border:1px solid transparent;
+  }
+
+  .pf-alert--success{
+    background: var(--pf-success-bg);
+    color: var(--pf-success-text);
+    border-color: var(--pf-success-line);
+  }
+
+  .pf-alert--danger{
+    background: var(--pf-danger-bg);
+    color: var(--pf-danger-text);
+    border-color: var(--pf-danger-line);
+  }
+
+  .field-errors{
+    margin-top:8px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:var(--pf-danger-bg);
+    border:1px solid var(--pf-danger-line);
+    color:var(--pf-danger-text);
+    font-size:12px;
+    line-height:1.55;
+    font-weight:800;
+  }
+
+  .field-errors ul{
+    margin:0;
+    padding-left:16px;
+  }
+
+  .field-errors li{
+    margin:0;
+  }
+
+  .member-card{
+    margin-bottom: 18px;
+    border:1px solid var(--pf-line);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    box-shadow: var(--pf-shadow-sm);
+    overflow:hidden;
+  }
+
+  .member-card__head{
+    padding:16px 18px;
+    border-bottom:1px solid var(--pf-line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .member-card__title{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--pf-text);
+  }
+
+  .member-card__sub{
+    margin:4px 0 0;
+    font-size:12px;
+    color:var(--pf-muted);
+    font-weight:700;
+  }
+
+  .member-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 12px;
+    border-radius:999px;
+    background:var(--pf-soft-primary);
+    border:1px solid #bfdbfe;
+    color:var(--pf-primary-dark);
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+  }
+
+  .member-grid{
+    padding:18px;
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:14px;
+  }
+
+  .member-field{
+    min-width:0;
+  }
+
+  .member-field label{
+    display:block;
+    font-size:12px;
+    line-height:1.4;
+    font-weight:900;
+    color:var(--pf-muted);
+    margin-bottom:6px;
+  }
+
+  .member-field__value{
+    min-height:48px;
+    display:flex;
+    align-items:center;
+    border:1px solid var(--pf-line);
+    background:#f8fafc;
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:14px;
+    font-weight:800;
+    color:var(--pf-text);
+    word-break:break-word;
+  }
+
+  .pledge-form{
+    padding: 0 20px 20px;
+  }
+
+  .form-card{
+    border:1px solid var(--pf-line);
+    border-radius:20px;
+    background:#fff;
+    box-shadow: var(--pf-shadow-sm);
+    overflow:hidden;
+  }
+
+  .form-card__head{
+    padding:16px 18px;
+    border-bottom:1px solid var(--pf-line);
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  }
+
+  .form-card__title{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    color:var(--pf-text);
+  }
+
+  .form-card__sub{
+    margin:5px 0 0;
+    font-size:12px;
+    color:var(--pf-muted);
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  .form-grid{
+    padding:18px;
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px;
+  }
+
+  .form-group{
+    margin:0;
+    min-width:0;
+  }
+
+  .form-group--full{
+    grid-column:1 / -1;
+  }
+
+  .form-group label{
+    display:block;
+    margin-bottom:7px;
+    font-size:13px;
+    line-height:1.4;
+    font-weight:900;
+    color:var(--pf-text);
+  }
+
+  .form-hint{
+    display:block;
+    margin-top:6px;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--pf-muted);
+    font-weight:700;
+  }
+
   input[type="text"],
   input[type="number"],
   input[type="date"],
-  select {
-    width: 100%;
-    padding: 8px;
-    margin-top: 5px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
+  select{
+    width:100%;
+    height:50px;
+    padding:0 14px;
+    border:1px solid var(--pf-line-strong);
+    border-radius:14px;
+    background:#fff;
+    color:var(--pf-text);
+    font-size:14px;
+    font-weight:800;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    box-sizing:border-box;
+    -webkit-appearance:none;
+    appearance:none;
   }
-  .btn-row {
-    margin-top: 1rem;
-    display: flex;
-    gap: 1rem;
+
+  input::placeholder{
+    color:#94a3b8;
+    font-weight:700;
   }
-  .save-btn {
-    background-color: #28a745;
-    color: #fff;
-    padding: 10px 20px;
-    border-radius: 4px;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    font-size: 14px;
+
+  input:focus,
+  select:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+    background:#fff;
   }
-  .save-btn:hover {
-    background-color: #218838;
+
+  input:disabled{
+    background:#f8fafc;
+    color:#475569;
+    cursor:not-allowed;
   }
-  .back-btn {
-    background-color: #6c757d;
-    color: #fff;
-    padding: 10px 20px;
-    border-radius: 4px;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    font-size: 14px;
+
+  .btn-row{
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
   }
-  .back-btn:hover {
-    background-color: #5a6268;
+
+  .save-btn,
+  .back-btn{
+    min-height:48px;
+    padding:12px 18px;
+    border-radius:14px;
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:900;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
   }
-  .footer-note {
-    margin-top: 2rem;
-    font-size: 0.95rem;
-    line-height: 1.4;
+
+  .save-btn{
+    background: linear-gradient(135deg, var(--pf-success) 0%, var(--pf-success-dark) 100%);
+    color:#fff;
+    box-shadow:0 12px 24px rgba(22,163,74,.18);
+  }
+
+  .save-btn:hover{
+    transform:translateY(-1px);
+    color:#fff;
+  }
+
+  .back-btn{
+    background:#fff;
+    color:var(--pf-secondary);
+    border:1px solid var(--pf-line-strong);
+  }
+
+  .back-btn:hover{
+    background:#f8fafc;
+    color:var(--pf-secondary-dark);
+  }
+
+  .footer-note{
+    margin-top:18px;
+    background:#fff;
+    border:1px solid var(--pf-line);
+    border-radius:18px;
+    padding:16px;
+    font-size:14px;
+    line-height:1.75;
+    color:var(--pf-muted);
+    font-weight:700;
+    text-align:center;
+  }
+
+  .footer-note strong{
+    color:var(--pf-text);
+  }
+
+  @media (max-width: 768px){
+    .pledge-page{
+      margin: 14px auto;
+      padding: 0 10px 22px;
+    }
+
+    .pledge-hero{
+      padding:18px 16px;
+      border-radius:22px;
+      margin-bottom:14px;
+    }
+
+    .pledge-hero__badge{
+      font-size:11px;
+      padding:7px 10px;
+      margin-bottom:12px;
+    }
+
+    .pledge-hero__sub{
+      font-size:13px;
+      line-height:1.65;
+    }
+
+    .pledge-shell{
+      border-radius:22px;
+    }
+
+    .pledge-shell__top{
+      padding:14px 14px 0;
+    }
+
+    .notice-card{
+      padding:12px 13px;
+      border-radius:16px;
+      margin-bottom:14px;
+    }
+
+    .notice-card__text{
+      font-size:13px;
+    }
+
+    .member-card__head,
+    .form-card__head{
+      padding:14px;
+    }
+
+    .member-grid,
+    .form-grid{
+      grid-template-columns:1fr;
+      padding:14px;
+      gap:14px;
+    }
+
+    .pledge-form{
+      padding:0 14px 14px;
+    }
+
+    .btn-row{
+      flex-direction:column;
+    }
+
+    .save-btn,
+    .back-btn{
+      width:100%;
+    }
+
+    .footer-note{
+      font-size:13px;
+      padding:14px;
+      margin-top:14px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .pledge-hero__title{
+      font-size:1.18rem;
+    }
+
+    .member-card__title,
+    .form-card__title{
+      font-size:15px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select{
+      height:48px;
+      font-size:13px;
+      border-radius:12px;
+    }
+
+    .member-field__value{
+      min-height:46px;
+      font-size:13px;
+      border-radius:12px;
+    }
+
+    .save-btn,
+    .back-btn{
+      font-size:13px;
+      border-radius:12px;
+    }
   }
 </style>
 {% endblock styles %}
 
 {% block content %}
-<div class="pledge-form-wrapper">
-  <h2>EVANGELICAL LUTHERAN CHURCH OF TANZANIA - MKWAWA FELLOWSHIP<br>
-  PLEDGE FORM</h2>
-  
-  <p><strong>Be careful when saving the form because this action is not editable until you contact the chairman/secretary/accountant.</strong></p>
-  
-  <!-- Display Django messages if any -->
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}">
-        {{ message }}
+<div class="pledge-page">
+  <section class="pledge-hero">
+    <div class="pledge-hero__badge">
+      <span class="pledge-hero__dot"></span>
+      Member Pledge Form
+    </div>
+
+    <div class="pledge-hero__head">
+      <div>
+        <h2 class="pledge-hero__title">
+          EVANGELICAL LUTHERAN CHURCH OF TANZANIA - MKWAWA FELLOWSHIP
+        </h2>
+        <p class="pledge-hero__sub">
+          Create your pledge in a clean and secure way. Please review your information carefully before saving.
+        </p>
       </div>
-    {% endfor %}
-  {% endif %}
+    </div>
+  </section>
 
-  <!-- The Member's details (read-only) -->
-  <div class="form-group">
-    <label>Name</label>
-    <input type="text" value="{{ church_member.full_name }}" disabled />
+  <div class="pledge-shell">
+    <div class="pledge-shell__top">
+      <div class="notice-card">
+        <div class="notice-card__icon">⚠️</div>
+        <p class="notice-card__text">
+          Be careful when saving the form because this action is not editable until you contact the chairman, secretary, or accountant.
+        </p>
+      </div>
+
+      {% if messages %}
+        <div class="alert-stack">
+          {% for message in messages %}
+            <div class="pf-alert {% if message.tags == 'success' %}pf-alert--success{% else %}pf-alert--danger{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert-stack">
+          <div class="pf-alert pf-alert--danger">
+            {{ form.non_field_errors }}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="member-card">
+        <div class="member-card__head">
+          <div>
+            <h3 class="member-card__title">Member Information</h3>
+            <p class="member-card__sub">These details are read-only and are taken from your member profile.</p>
+          </div>
+          <span class="member-chip">Verified Member</span>
+        </div>
+
+        <div class="member-grid">
+          <div class="member-field">
+            <label>Name</label>
+            <div class="member-field__value">{{ church_member.full_name|default:"----" }}</div>
+          </div>
+
+          <div class="member-field">
+            <label>Phone Number</label>
+            <div class="member-field__value">{{ church_member.phone_number|default:"----" }}</div>
+          </div>
+
+          <div class="member-field">
+            <label>Current Living Place</label>
+            <div class="member-field__value">{{ church_member.address|default:"----" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form method="POST" novalidate class="pledge-form">
+      {% csrf_token %}
+
+      <div class="form-card">
+        <div class="form-card__head">
+          <h3 class="form-card__title">Pledge Details</h3>
+          <p class="form-card__sub">
+            Fill in the fields below carefully. Required details should be entered exactly as needed.
+          </p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ form.envelope_number.id_for_label }}">Envelope Number</label>
+            {{ form.envelope_number }}
+            {% if form.envelope_number.errors %}
+              <div class="field-errors">{{ form.envelope_number.errors }}</div>
+            {% endif %}
+            <span class="form-hint">Use the envelope number assigned to you.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.pledge_amount.id_for_label }}">Pledge Amount</label>
+            {{ form.pledge_amount }}
+            {% if form.pledge_amount.errors %}
+              <div class="field-errors">{{ form.pledge_amount.errors }}</div>
+            {% endif %}
+            <span class="form-hint">Enter the full amount you want to pledge.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.pledge_for_construction.id_for_label }}">Pledge for Construction</label>
+            {{ form.pledge_for_construction }}
+            {% if form.pledge_for_construction.errors %}
+              <div class="field-errors">{{ form.pledge_for_construction.errors }}</div>
+            {% endif %}
+            <span class="form-hint">Optional. Enter amount only if part of this pledge is for construction.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.year.id_for_label }}">Year</label>
+            {{ form.year }}
+            {% if form.year.errors %}
+              <div class="field-errors">{{ form.year.errors }}</div>
+            {% endif %}
+            <span class="form-hint">Select the correct year for this pledge.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.month.id_for_label }}">Month</label>
+            {{ form.month }}
+            {% if form.month.errors %}
+              <div class="field-errors">{{ form.month.errors }}</div>
+            {% endif %}
+            <span class="form-hint">Select the month related to this pledge.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.date_given.id_for_label }}">Date Given</label>
+            {{ form.date_given }}
+            {% if form.date_given.errors %}
+              <div class="field-errors">{{ form.date_given.errors }}</div>
+            {% endif %}
+            <span class="form-hint">Choose the date when the pledge was made or recorded.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="save-btn">💾 Save Pledge</button>
+        <button type="button" class="back-btn" onclick="window.history.back()">← Back</button>
+      </div>
+    </form>
   </div>
-  <div class="form-group">
-    <label>Phone Number</label>
-    <input type="text" value="{{ church_member.phone_number }}" disabled />
-  </div>
-  <div class="form-group">
-    <label>Current Living Place</label>
-    <input type="text" value="{{ church_member.address }}" disabled />
-  </div>
 
-  <!-- Actual Pledge Form Fields -->
-  <form method="POST" novalidate>
-    {% csrf_token %}
-    
-    <div class="form-group">
-      {{ form.envelope_number.label_tag }}
-      {{ form.envelope_number }}
-      {% if form.envelope_number.errors %}
-        <div class="text-danger">{{ form.envelope_number.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="form-group">
-      {{ form.pledge_amount.label_tag }}
-      {{ form.pledge_amount }}
-      {% if form.pledge_amount.errors %}
-        <div class="text-danger">{{ form.pledge_amount.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="form-group">
-      {{ form.pledge_for_construction.label_tag }}
-      {{ form.pledge_for_construction }}
-      {% if form.pledge_for_construction.errors %}
-        <div class="text-danger">{{ form.pledge_for_construction.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="form-group">
-      {{ form.year.label_tag }}
-      {{ form.year }}
-      {% if form.year.errors %}
-        <div class="text-danger">{{ form.year.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="form-group">
-      {{ form.month.label_tag }}
-      {{ form.month }}
-      {% if form.month.errors %}
-        <div class="text-danger">{{ form.month.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="form-group">
-      {{ form.date_given.label_tag }}
-      {{ form.date_given }}
-      {% if form.date_given.errors %}
-        <div class="text-danger">{{ form.date_given.errors }}</div>
-      {% endif %}
-    </div>
-
-    <!-- Buttons Row -->
-    <div class="btn-row">
-      <button type="submit" class="save-btn">Save</button>
-      <button type="button" class="back-btn" onclick="window.history.back()">Back</button>
-    </div>
-  </form>
-
-  <!-- Footer Note -->
   <div class="footer-note">
-    <strong>Proverbs 3:9</strong> Honor the LORD with your wealth and with the firstfruits of all your produce,<br>
+    <strong>Proverbs 3:9</strong> Honor the LORD with your wealth and with the firstfruits of all your produce.<br>
     For more information, call 0756554389 or 0677975417
   </div>
 </div>

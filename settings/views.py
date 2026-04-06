@@ -199,7 +199,7 @@ from django.utils.timezone import now
 from .models import Year, OutStation, Cell  # Updated imports
 from .forms import OutStationForm  # Updated import
 from .utils import get_settings_distribution_analysis  # Utility for bar chart data
-from accounts.decorators import admin_required  # Assuming this is still valid
+from church_management_system.accounts.decorators import admin_required  # Assuming this is still valid
 
 def is_admin_or_superuser(user):
     return user.is_authenticated and (user.is_superuser or user.user_type == 'ADMIN')
@@ -373,7 +373,7 @@ from .models import Cell, OutStation  # Updated imports
 from .forms import CellForm  # Updated import
 from datetime import datetime, timezone
 from django.db.models import Q
-from accounts.decorators import admin_required  # Assuming this is still valid
+from church_management_system.accounts.decorators import admin_required  # Assuming this is still valid
 
 @login_required
 @admin_required

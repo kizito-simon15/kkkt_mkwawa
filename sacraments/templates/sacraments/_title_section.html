@@ -1,160 +1,326 @@
-<!-- Header Row with Back Button, Title, and Menu Button -->
-<div style="
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 100vw;
-    padding: 0 10px;
-    box-sizing: border-box;
+{% load static %}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:rgba(2,6,23,.10);
+    --card:#ffffff;
+
+    --blue:#2563eb;
+    --green:#16a34a;
+    --pink:#ec4899;
+
+    --shadow:0 12px 30px rgba(2,8,23,.08);
+    --r:18px;
+  }
+
+  .bm-page{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 12px 28px;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  /* ===== Header row ===== */
+  .bm-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
     gap: 10px;
-    margin-top: 20px;
-    margin-bottom: 20px;
-">
-    <!-- Back Button -->
-    <button onclick="window.history.back()" style="
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(12px, 2.5vw, 14px);
-        font-weight: bold;
-        color: #007bff;
-        padding: 8px 12px;
-        border-radius: 20px;
-        background: linear-gradient(130deg, #e3f2fd, #bbdefb);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border: none;
-        cursor: pointer;
-        transition: background 0.3s ease, transform 0.2s ease;
-        white-space: nowrap;
-        flex-shrink: 0;
-    " onmouseover="this.style.background='linear-gradient(130deg, #bbdefb, #bbdefb)'; this.style.transform='scale(1.05)'" 
-      onmouseout="this.style.background='linear-gradient(130deg, #e3f2fd, #bbdefb)'; this.style.transform='scale(1)'">
-        <span style="font-size: clamp(16px, 3vw, 20px);">⬅️</span>
-    </button>
+    margin: 10px 0 14px;
+  }
 
-    <!-- Page Header -->
-    <h2 style="
-        font-size: clamp(18px, 4vw, 24px);
-        font-weight: bold;
-        color: #333;
-        margin: 0;
-        text-align: center;
-        flex-grow: 1;
-        white-space: normal;
-    ">
-        🛐 Baptized Members
-    </h2>
+  .bm-back{
+    width:44px; height:44px;
+    border-radius: 14px;
+    border: 1px solid rgba(37,99,235,.22);
+    background: rgba(37,99,235,.08);
+    color: var(--blue);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow: 0 10px 20px rgba(2,8,23,.08);
+    transition: .15s ease;
+    flex: 0 0 auto;
+  }
+  .bm-back:hover{ transform: translateY(-1px); background: rgba(37,99,235,.12); }
 
-    <!-- Menu Button Partial -->
+  .bm-title{
+    margin: 0;
+    font-weight: 950;
+    letter-spacing: .2px;
+    font-size: clamp(18px, 3.6vw, 24px);
+    text-align:center;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* ===== Totals (DOT badge only) ===== */
+  .bm-totals{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin: 6px 0 16px;
+  }
+
+  .bm-total-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+  }
+
+  .bm-dot-badge{
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid rgba(2,6,23,.10);
+    background:#f8fafc;
+    flex:0 0 auto;
+  }
+
+  .bm-dot{
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    display:inline-block;
+  }
+
+  .bm-dot-badge.is-total{ background:rgba(37,99,235,.08); border-color:rgba(37,99,235,.18); }
+  .bm-dot-badge.is-total .bm-dot{ background:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.10); }
+
+  .bm-dot-badge.is-male{ background:rgba(22,163,74,.08); border-color:rgba(22,163,74,.18); }
+  .bm-dot-badge.is-male .bm-dot{ background:var(--green); box-shadow:0 0 0 4px rgba(22,163,74,.10); }
+
+  .bm-dot-badge.is-female{ background:rgba(236,72,153,.10); border-color:rgba(236,72,153,.22); }
+  .bm-dot-badge.is-female .bm-dot{ background:var(--pink); box-shadow:0 0 0 4px rgba(236,72,153,.12); }
+
+  .bm-total-text{
+    font-weight: 850;
+    color: var(--ink);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .bm-total-num{ font-weight: 950; margin-left: 6px; }
+  .bm-total-num.is-total{ color: var(--blue); }
+  .bm-total-num.is-male{ color: var(--green); }
+  .bm-total-num.is-female{ color: var(--pink); }
+
+  /* ===== Filters (equal width) ===== */
+  .bm-filters{
+    border: 1px solid rgba(2,6,23,.06);
+    background: var(--card);
+    border-radius: calc(var(--r) + 2px);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin: 0 0 16px;
+  }
+
+  .bm-grid{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items:end;
+  }
+
+  .bm-field{
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .bm-label{
+    font-size: 12px;
+    font-weight: 900;
+    color: rgba(15,23,42,.72);
+  }
+
+  .bm-input,
+  .bm-select{
+    box-sizing: border-box;
+    height: 44px;
+    width: 100%;
+    min-width: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(2,6,23,.10);
+    background: #fbfdff;
+    padding: 0 12px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    box-shadow: 0 8px 16px rgba(2,8,23,.06);
+  }
+
+  input[type="date"].bm-input{ padding-right: 44px; }
+  input[type="date"].bm-input::-webkit-calendar-picker-indicator{
+    opacity: .75;
+    cursor: pointer;
+    margin-right: 8px;
+  }
+
+  .bm-input:focus,
+  .bm-select:focus{
+    border-color: rgba(37,99,235,.45);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12), 0 8px 16px rgba(2,8,23,.06);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px){
+    .bm-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px){
+    .bm-page{ padding: 12px 10px 24px; }
+    .bm-totals{ justify-content: stretch; }
+    .bm-total-chip{ width:100%; justify-content: space-between; }
+    .bm-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="bm-page">
+
+  <!-- ===== Header ===== -->
+  <div class="bm-head">
+    <button class="bm-back" type="button" onclick="window.history.back()" aria-label="Back">←</button>
+
+    <h2 class="bm-title">Baptized Members</h2>
+
     {% include 'accounts/partials/menu_button_partial.html' %}
-</div>
+  </div>
 
-<!-- Total Baptized Members -->
-<div style="text-align: center; margin-bottom: 20px; font-size: 18px; font-weight: bold;">
-    <p>👥 Total Baptized Members: <span id="totalMembers">{{ baptized_members|length }}</span></p>
-    <p>👨‍🦰 Male: <span id="totalMale">{{ total_male }}</span> | 👩 Female: <span id="totalFemale">{{ total_female }}</span></p>
-</div>
-
-<!-- Filter Section -->
-<div style="text-align: center; margin: 20px;">
-    
-    <!-- Name Filter -->
-    <div style="margin-bottom: 15px;">
-        <input type="text" id="searchName" placeholder="🔍 Search by Name..." 
-               style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                      border-radius: 25px; font-size: 16px; outline: none; 
-                      box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);">
+  <!-- ===== Totals ===== -->
+  <div class="bm-totals">
+    <div class="bm-total-chip">
+      <span class="bm-dot-badge is-total" aria-hidden="true"><span class="bm-dot"></span></span>
+      <span class="bm-total-text">
+        Total Baptized Members:
+        <span id="totalMembers" class="bm-total-num is-total">{{ baptized_members|length }}</span>
+      </span>
     </div>
 
-    <!-- Status Filter -->
-    <div style="margin-bottom: 15px;">
-        <label for="statusFilter" style="display: block; font-size: 16px; margin-bottom: 5px;">📌 Filter by Status:</label>
-        <select id="statusFilter"
-                style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                       border-radius: 25px; font-size: 16px; outline: none; 
-                       box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);">
-            <option value="all">All</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
+    <div class="bm-total-chip">
+      <span class="bm-dot-badge is-male" aria-hidden="true"><span class="bm-dot"></span></span>
+      <span class="bm-total-text">
+        Male:
+        <span id="totalMale" class="bm-total-num is-male">{{ total_male }}</span>
+      </span>
+    </div>
+
+    <div class="bm-total-chip">
+      <span class="bm-dot-badge is-female" aria-hidden="true"><span class="bm-dot"></span></span>
+      <span class="bm-total-text">
+        Female:
+        <span id="totalFemale" class="bm-total-num is-female">{{ total_female }}</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ===== Filters ===== -->
+  <div class="bm-filters">
+    <div class="bm-grid">
+
+      <div class="bm-field">
+        <label class="bm-label" for="searchName">Search by Name</label>
+        <input type="text" id="searchName" class="bm-input" placeholder="Type name...">
+      </div>
+
+      <div class="bm-field">
+        <label class="bm-label" for="statusFilter">Filter by Status</label>
+        <select id="statusFilter" class="bm-select">
+          <option value="all">All</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
         </select>
-    </div>
+      </div>
 
-    <!-- Date Range Filter -->
-    <div style="margin-bottom: 15px;">
-        <label for="fromDate" style="display: block; font-size: 16px; margin-bottom: 5px;">📅 From Date:</label>
-        <input type="date" id="fromDate" 
-               style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                      border-radius: 25px; font-size: 16px; outline: none; 
-                      box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);">
-    </div>
+      <div class="bm-field">
+        <label class="bm-label" for="fromDate">From Date</label>
+        <input type="date" id="fromDate" class="bm-input">
+      </div>
 
-    <div style="margin-bottom: 15px;">
-        <label for="toDate" style="display: block; font-size: 16px; margin-bottom: 5px;">📅 To Date:</label>
-        <input type="date" id="toDate" 
-               style="width: 90%; max-width: 500px; padding: 12px; border: 1px solid #ddd; 
-                      border-radius: 25px; font-size: 16px; outline: none; 
-                      box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);">
+      <div class="bm-field">
+        <label class="bm-label" for="toDate">To Date</label>
+        <input type="date" id="toDate" class="bm-input">
+      </div>
+
     </div>
+  </div>
+
+  <!-- ===== LIST YAKO YA MEMBERS ===== -->
+  {# hapa weka list include yako kama ulivyo nayo #}
+  {# {% include 'sacraments/_baptized_members_list.html' %} #}
+
 </div>
 
 <script>
-    function filterMembers() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let fromDate = document.getElementById("fromDate").value;
-        let toDate = document.getElementById("toDate").value;
-        let statusFilter = document.getElementById("statusFilter").value; // Get selected status
+  function filterMembers() {
+    const nameFilter   = document.getElementById("searchName").value.toLowerCase();
+    const fromDate     = document.getElementById("fromDate").value;
+    const toDate       = document.getElementById("toDate").value;
+    const statusFilter = document.getElementById("statusFilter").value;
 
-        let members = document.querySelectorAll(".member-item");
-        let total = 0;
-        let maleCount = 0;
-        let femaleCount = 0;
+    const members = document.querySelectorAll(".member-item");
 
-        members.forEach(member => {
-            let name = member.querySelector(".member-name").textContent.toLowerCase();
-            let baptismDate = member.getAttribute("data-baptism-date");
-            let gender = member.getAttribute("data-gender");
-            let status = member.querySelector(".status-indicator").getAttribute("data-status");
+    let total = 0, maleCount = 0, femaleCount = 0;
 
-            let showByName = name.includes(nameFilter);
-            let showByDate = true;
-            let showByStatus = statusFilter === "all" || status === statusFilter;
+    members.forEach(member => {
+      const nameEl = member.querySelector(".member-name");
+      const name = nameEl ? nameEl.textContent.toLowerCase() : "";
 
-            if (fromDate || toDate) {
-                if (baptismDate) {
-                    let baptismTimestamp = new Date(baptismDate).getTime();
-                    let fromTimestamp = fromDate ? new Date(fromDate).getTime() : null;
-                    let toTimestamp = toDate ? new Date(toDate).getTime() : null;
+      const baptismDate = member.getAttribute("data-baptism-date");
+      const gender      = member.getAttribute("data-gender");
+      const status      = member.getAttribute("data-status"); // ✅ stable
 
-                    showByDate = (!fromTimestamp || baptismTimestamp >= fromTimestamp) &&
-                                 (!toTimestamp || baptismTimestamp <= toTimestamp);
-                } else {
-                    showByDate = false;
-                }
-            }
+      const showByName   = name.includes(nameFilter);
+      const showByStatus = (statusFilter === "all") || (status === statusFilter);
 
-            if (showByName && showByDate && showByStatus) {
-                member.style.display = "flex";
-                total++;
-                if (gender === "Male") {
-                    maleCount++;
-                } else if (gender === "Female") {
-                    femaleCount++;
-                }
-            } else {
-                member.style.display = "none";
-            }
-        });
+      let showByDate = true;
+      if (fromDate || toDate) {
+        if (baptismDate) {
+          const baptismTimestamp = new Date(baptismDate).getTime();
+          const fromTimestamp = fromDate ? new Date(fromDate).getTime() : null;
+          const toTimestamp   = toDate   ? new Date(toDate).getTime()   : null;
 
-        // Update total counts dynamically
-        document.getElementById("totalMembers").textContent = total;
-        document.getElementById("totalMale").textContent = maleCount;
-        document.getElementById("totalFemale").textContent = femaleCount;
-    }
+          showByDate = (!fromTimestamp || baptismTimestamp >= fromTimestamp) &&
+                       (!toTimestamp   || baptismTimestamp <= toTimestamp);
+        } else {
+          showByDate = false;
+        }
+      }
 
-    // Automatically filter when any input field is changed
-    document.getElementById("searchName").addEventListener("input", filterMembers);
-    document.getElementById("fromDate").addEventListener("change", filterMembers);
-    document.getElementById("toDate").addEventListener("change", filterMembers);
-    document.getElementById("statusFilter").addEventListener("change", filterMembers);
+      if (showByName && showByDate && showByStatus) {
+        member.style.display = "flex";
+        total++;
+        if (gender === "Male") maleCount++;
+        else if (gender === "Female") femaleCount++;
+      } else {
+        member.style.display = "none";
+      }
+    });
+
+    document.getElementById("totalMembers").textContent = total;
+    document.getElementById("totalMale").textContent = maleCount;
+    document.getElementById("totalFemale").textContent = femaleCount;
+  }
+
+  document.getElementById("searchName").addEventListener("input", filterMembers);
+  document.getElementById("fromDate").addEventListener("change", filterMembers);
+  document.getElementById("toDate").addEventListener("change", filterMembers);
+  document.getElementById("statusFilter").addEventListener("change", filterMembers);
 </script>

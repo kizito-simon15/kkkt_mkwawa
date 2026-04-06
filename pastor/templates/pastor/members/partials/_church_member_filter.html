@@ -1,126 +1,278 @@
-<!-- Filter Section -->
-<div class="filter-form">
+<!-- Filter Section (Modern) -->
+<div class="pm-filters" role="search" aria-label="Member filters">
+  <div class="pm-filters-head">
+    <div class="pm-filters-title">
+      <span class="pm-filters-badge"><span class="pm-dot"></span> FILTERS</span>
+      <div class="pm-filters-sub">Search and filter members in real-time.</div>
+    </div>
+
+    <button type="button" class="pm-btn-reset" id="resetFiltersBtn">
+      <i class="bi bi-arrow-counterclockwise"></i> Reset
+    </button>
+  </div>
+
+  <div class="pm-filters-grid">
     <!-- Name Filter -->
-    <input type="text" id="searchName" placeholder="🔍 Search by Name">
+    <div class="pm-field pm-field-search">
+      <label class="pm-label" for="searchName">Search by Name</label>
+      <div class="pm-control">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchName" placeholder="Type a name..." autocomplete="off">
+      </div>
+    </div>
 
     <!-- Gender Filter -->
-    <select id="genderFilter">
-        <option value="all">⚥ Filter by Gender</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-    </select>
+    <div class="pm-field">
+      <label class="pm-label" for="genderFilter">Gender</label>
+      <div class="pm-control">
+        <i class="bi bi-gender-ambiguous"></i>
+        <select id="genderFilter">
+          <option value="all">All</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+    </div>
 
     <!-- Community Filter -->
-    <select id="communityFilter">
-        <option value="all">🏡 Filter by Community</option>
-        {% for community in communities %}
+    <div class="pm-field">
+      <label class="pm-label" for="communityFilter">Community</label>
+      <div class="pm-control">
+        <i class="bi bi-house-door"></i>
+        <select id="communityFilter">
+          <option value="all">All</option>
+          {% for community in communities %}
             <option value="{{ community.name }}">{{ community.name }}</option>
-        {% endfor %}
-    </select>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
 
     <!-- Zone Filter -->
-    <select id="zoneFilter">
-        <option value="all">📍 Filter by Zone</option>
-        {% for zone in zones %}
+    <div class="pm-field">
+      <label class="pm-label" for="zoneFilter">Zone</label>
+      <div class="pm-control">
+        <i class="bi bi-geo-alt"></i>
+        <select id="zoneFilter">
+          <option value="all">All</option>
+          {% for zone in zones %}
             <option value="{{ zone.name }}">{{ zone.name }}</option>
-        {% endfor %}
-    </select>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- JavaScript for Real-Time Filtering -->
 <script>
-    function filterChurchMembers() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let genderFilter = document.getElementById("genderFilter").value;
-        let communityFilter = document.getElementById("communityFilter").value;
-        let zoneFilter = document.getElementById("zoneFilter").value;
+  function filterChurchMembers() {
+    const nameFilter = (document.getElementById("searchName").value || "").toLowerCase().trim();
+    const genderFilter = document.getElementById("genderFilter").value;
+    const communityFilter = document.getElementById("communityFilter").value;
+    const zoneFilter = document.getElementById("zoneFilter").value;
 
-        let members = document.querySelectorAll(".church-member-row");
+    const members = document.querySelectorAll(".church-member-row");
 
-        let totalMales = 0;
-        let totalFemales = 0;
-        let totalMembers = 0;
+    let totalMales = 0;
+    let totalFemales = 0;
+    let totalMembers = 0;
 
-        members.forEach(member => {
-            let name = member.getAttribute("data-name").toLowerCase();
-            let gender = member.getAttribute("data-gender");
-            let community = member.getAttribute("data-community");
-            let zone = member.getAttribute("data-zone");
+    members.forEach(member => {
+      const name = (member.getAttribute("data-name") || "").toLowerCase();
+      const gender = member.getAttribute("data-gender") || "";
+      const community = member.getAttribute("data-community") || "";
+      const zone = member.getAttribute("data-zone") || "";
 
-            let showByName = name.includes(nameFilter);
-            let showByGender = (genderFilter === "all" || gender === genderFilter);
-            let showByCommunity = (communityFilter === "all" || community === communityFilter);
-            let showByZone = (zoneFilter === "all" || zone === zoneFilter);
+      const showByName = name.includes(nameFilter);
+      const showByGender = (genderFilter === "all" || gender === genderFilter);
+      const showByCommunity = (communityFilter === "all" || community === communityFilter);
+      const showByZone = (zoneFilter === "all" || zone === zoneFilter);
 
-            if (showByName && showByGender && showByCommunity && showByZone) {
-                member.style.display = "table-row";
-                totalMembers++;
+      if (showByName && showByGender && showByCommunity && showByZone) {
+        member.style.display = "table-row";
+        totalMembers++;
 
-                if (gender === "Male") {
-                    totalMales++;
-                } else if (gender === "Female") {
-                    totalFemales++;
-                }
-            } else {
-                member.style.display = "none";
-            }
-        });
+        if (gender === "Male") totalMales++;
+        else if (gender === "Female") totalFemales++;
+      } else {
+        member.style.display = "none";
+      }
+    });
 
-        // Update the summary section
-        document.getElementById("totalMales").textContent = totalMales;
-        document.getElementById("totalFemales").textContent = totalFemales;
-        document.getElementById("totalMembers").textContent = totalMembers;
-    }
+    // Update the summary section (if present)
+    const malesEl = document.getElementById("totalMales");
+    const femalesEl = document.getElementById("totalFemales");
+    const totalEl = document.getElementById("totalMembers");
 
-    // Attach event listeners for real-time filtering
-    document.getElementById("searchName").addEventListener("input", filterChurchMembers);
-    document.getElementById("genderFilter").addEventListener("change", filterChurchMembers);
-    document.getElementById("communityFilter").addEventListener("change", filterChurchMembers);
-    document.getElementById("zoneFilter").addEventListener("change", filterChurchMembers);
+    if (malesEl) malesEl.textContent = totalMales;
+    if (femalesEl) femalesEl.textContent = totalFemales;
+    if (totalEl) totalEl.textContent = totalMembers;
+  }
+
+  // Attach event listeners
+  document.getElementById("searchName").addEventListener("input", filterChurchMembers);
+  document.getElementById("genderFilter").addEventListener("change", filterChurchMembers);
+  document.getElementById("communityFilter").addEventListener("change", filterChurchMembers);
+  document.getElementById("zoneFilter").addEventListener("change", filterChurchMembers);
+
+  // Reset button
+  (function(){
+    const btn = document.getElementById("resetFiltersBtn");
+    if(!btn) return;
+
+    btn.addEventListener("click", function(){
+      document.getElementById("searchName").value = "";
+      document.getElementById("genderFilter").value = "all";
+      document.getElementById("communityFilter").value = "all";
+      document.getElementById("zoneFilter").value = "all";
+      filterChurchMembers();
+    });
+  })();
+
+  // Initial run (optional)
+  filterChurchMembers();
 </script>
 
 <!-- CSS for Styling -->
 <style>
-    /* 🌟 Centered Filter Section */
-    .filter-form {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        max-width: 600px;
-        margin: 20px auto;
-        padding: 10px;
-    }
+  /* =========================
+     Filters — Modern, Mobile-first
+     ========================= */
+  .pm-filters{
+    width: 100%;
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(226,232,240,.95);
+    background:
+      radial-gradient(900px 260px at 10% 0%, rgba(37,99,235,.10), transparent 55%),
+      radial-gradient(900px 260px at 90% 0%, rgba(34,197,94,.08), transparent 55%),
+      linear-gradient(180deg,#ffffff,#f8fbff);
+    box-shadow: 0 12px 26px rgba(15,23,42,.08);
+  }
 
-    /* 🔍 Input Fields */
-    .filter-form input,
-    .filter-form select {
-        width: 100%;
-        max-width: 400px;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 25px;
-        font-size: 16px;
-        outline: none;
-        text-align: center;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        transition: all 0.2s ease-in-out;
-    }
+  .pm-filters-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
 
-    /* 🎨 Input Focus Effect */
-    .filter-form input:focus,
-    .filter-form select:focus {
-        border-color: #007bff;
-        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
-    }
+  .pm-filters-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-weight: 950;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #0b3b9c;
+    background: #eef5ff;
+    border: 1px solid #dbeafe;
+  }
 
-    /* 📱 Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 14px;
-            padding: 10px;
-        }
-    }
+  .pm-dot{
+    width: 8px;height:8px;border-radius:50%;
+    background:#22c55e;
+    box-shadow: 0 0 0 4px rgba(34,197,94,.16);
+  }
+
+  .pm-filters-sub{
+    margin-top: 6px;
+    color: #64748b;
+    font-weight: 650;
+    font-size: 0.95rem;
+  }
+
+  .pm-btn-reset{
+    border: 1px solid rgba(37,99,235,.22);
+    background: rgba(37,99,235,.08);
+    color: #0f172a;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 13px;
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    cursor: pointer;
+    transition: .14s ease;
+    white-space: nowrap;
+  }
+  .pm-btn-reset:hover{
+    background: rgba(37,99,235,.12);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(15,23,42,.08);
+  }
+
+  .pm-filters-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+  }
+
+  /* fields */
+  .pm-field{ grid-column: span 6; min-width: 0; }
+  .pm-field-search{ grid-column: span 12; }
+
+  .pm-label{
+    display:block;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(100,116,139,.95);
+    margin: 0 0 6px 2px;
+  }
+
+  .pm-control{
+    position: relative;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+
+    border-radius: 16px;
+    border: 1px solid rgba(226,232,240,.95);
+    background: #fff;
+    padding: 10px 12px;
+
+    transition: .12s ease;
+  }
+
+  .pm-control i{
+    color: rgba(100,116,139,.85);
+    font-size: 16px;
+    flex: 0 0 auto;
+  }
+
+  .pm-control input,
+  .pm-control select{
+    width:100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #0f172a;
+    font-weight: 650;
+    font-size: 14px;
+    min-width: 0;
+  }
+  .pm-control input::placeholder{ color: rgba(100,116,139,.65); font-weight: 650; }
+
+  .pm-control:focus-within{
+    border-color: rgba(37,99,235,.35);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+
+  /* Mobile */
+  @media (max-width: 900px){
+    .pm-field{ grid-column: span 12; }
+  }
+  @media (max-width: 520px){
+    .pm-filters{ padding: 10px; }
+    .pm-btn-reset{ width: 100%; justify-content:center; }
+  }
 </style>

@@ -1,48 +1,217 @@
 <!-- Summary Section -->
-<div class="summary-section"
-     style="display: flex; justify-content: center; gap: 15px; width: 100%; max-width: 800px; margin-bottom: 15px; flex-wrap: wrap; font-size: 16px; font-weight: bold;">
-    📊 Leaders: <strong id="totalLeaders">{{ total_leaders }}</strong> | 
-    👨‍💼 Males: <strong id="totalMales">{{ total_male }}</strong> | 
-    👩‍💼 Females: <strong id="totalFemales">{{ total_female }}</strong>
+<div class="ldr-summary-wrap">
+    <div class="ldr-summary-card">
+        <div class="ldr-summary-icon">👥</div>
+        <div class="ldr-summary-text">
+            <span class="ldr-summary-label">Leaders</span>
+            <strong id="totalLeaders">{{ total_leaders }}</strong>
+        </div>
+    </div>
+
+    <div class="ldr-summary-card">
+        <div class="ldr-summary-icon">👨‍💼</div>
+        <div class="ldr-summary-text">
+            <span class="ldr-summary-label">Males</span>
+            <strong id="totalMales">{{ total_male }}</strong>
+        </div>
+    </div>
+
+    <div class="ldr-summary-card ldr-summary-card-accent">
+        <div class="ldr-summary-icon">👩‍💼</div>
+        <div class="ldr-summary-text">
+            <span class="ldr-summary-label">Females</span>
+            <strong id="totalFemales">{{ total_female }}</strong>
+        </div>
+    </div>
 </div>
 
-<!-- Sorting Buttons (iPhone-Like) -->
-<div class="sorting-buttons"
-     style="display: flex; justify-content: center; gap: 15px; margin-top: 10px; flex-wrap: nowrap;">
-    
-    <!-- Sort by Name (A-Z / Z-A) -->
-    <button id="sortByName" onclick="toggleSortByName()" 
-            style="width: 120px; height: 50px; font-size: 16px; font-weight: bold; 
-                   background: linear-gradient(130deg, #007bff, #0056b3); color: white;
-                   border: none; border-radius: 30px; cursor: pointer; 
-                   display: flex; align-items: center; justify-content: center;
-                   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2); transition: all 0.2s;">
-        🔤 Sort Name
+<!-- Sorting Buttons -->
+<div class="ldr-sorting-toolbar">
+    <button id="sortByName" onclick="toggleSortByName()" class="ldr-sort-btn ldr-sort-btn-primary" type="button">
+        <span class="ldr-sort-icon">🔤</span>
+        <span>Sort Name</span>
     </button>
 
-    <!-- Sort by Gender (Males First / Females First) -->
-    <button id="sortByGender" onclick="toggleSortByGender()" 
-            style="width: 140px; height: 50px; font-size: 16px; font-weight: bold;
-                   background: linear-gradient(130deg, #28a745, #1e7e34); color: white;
-                   border: none; border-radius: 30px; cursor: pointer;
-                   display: flex; align-items: center; justify-content: center;
-                   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2); transition: all 0.2s;">
-        ⚤ Sort Gender
+    <button id="sortByGender" onclick="toggleSortByGender()" class="ldr-sort-btn ldr-sort-btn-secondary" type="button">
+        <span class="ldr-sort-icon">⚤</span>
+        <span>Sort Gender</span>
     </button>
 </div>
+
+<style>
+    .ldr-summary-wrap{
+        width:100%;
+        max-width:900px;
+        margin:12px auto 16px;
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        gap:14px;
+        box-sizing:border-box;
+    }
+
+    .ldr-summary-card{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:15px 16px;
+        border-radius:18px;
+        background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+        border:1px solid #e5e7eb;
+        box-shadow:0 10px 24px rgba(15,23,42,.06);
+        min-width:0;
+    }
+
+    .ldr-summary-card-accent{
+        background:linear-gradient(135deg,#f8fbff 0%, #eef6ff 100%);
+        border-color:#dbeafe;
+    }
+
+    .ldr-summary-icon{
+        width:42px;
+        height:42px;
+        border-radius:14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#f8fafc;
+        border:1px solid #e2e8f0;
+        font-size:20px;
+        flex:0 0 auto;
+    }
+
+    .ldr-summary-text{
+        display:flex;
+        flex-direction:column;
+        gap:2px;
+        min-width:0;
+    }
+
+    .ldr-summary-label{
+        font-size:12px;
+        font-weight:700;
+        color:#64748b;
+        letter-spacing:.03em;
+        text-transform:uppercase;
+    }
+
+    .ldr-summary-text strong{
+        font-size:24px;
+        line-height:1.1;
+        font-weight:900;
+        color:#0f172a;
+    }
+
+    .ldr-sorting-toolbar{
+        width:100%;
+        max-width:900px;
+        margin:0 auto 14px;
+        display:flex;
+        justify-content:center;
+        gap:12px;
+        flex-wrap:wrap;
+    }
+
+    .ldr-sort-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        min-height:46px;
+        padding:0 18px;
+        border:none;
+        border-radius:999px;
+        font-size:14px;
+        font-weight:800;
+        cursor:pointer;
+        transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    .ldr-sort-btn:hover{
+        transform:translateY(-1px);
+    }
+
+    .ldr-sort-btn-primary{
+        background:linear-gradient(135deg,#2563eb,#1d4ed8);
+        color:#fff;
+        box-shadow:0 10px 18px rgba(37,99,235,.18);
+    }
+
+    .ldr-sort-btn-secondary{
+        background:linear-gradient(135deg,#0f172a,#1e293b);
+        color:#fff;
+        box-shadow:0 10px 18px rgba(15,23,42,.14);
+    }
+
+    .ldr-sort-icon{
+        font-size:15px;
+        line-height:1;
+        flex:0 0 auto;
+    }
+
+    @media (max-width: 768px){
+        .ldr-summary-wrap{
+            grid-template-columns:1fr;
+            gap:10px;
+            margin:10px auto 14px;
+        }
+
+        .ldr-summary-card{
+            padding:13px 14px;
+            border-radius:16px;
+        }
+
+        .ldr-summary-icon{
+            width:38px;
+            height:38px;
+            border-radius:12px;
+            font-size:18px;
+        }
+
+        .ldr-summary-text strong{
+            font-size:21px;
+        }
+
+        .ldr-sorting-toolbar{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+        }
+
+        .ldr-sort-btn{
+            width:100%;
+            min-height:44px;
+            padding:0 14px;
+            font-size:13px;
+        }
+    }
+
+    @media (max-width: 480px){
+        .ldr-sorting-toolbar{
+            grid-template-columns:1fr;
+        }
+
+        .ldr-summary-text strong{
+            font-size:19px;
+        }
+
+        .ldr-summary-label{
+            font-size:11px;
+        }
+    }
+</style>
 
 <!-- JavaScript for Sorting -->
 <script>
-    let nameSortAsc = true;  // Toggle for sorting names
-    let genderSortAsc = true;  // Toggle for sorting gender
+    let nameSortAsc = true;
+    let genderSortAsc = true;
 
     function toggleSortByName() {
         let list = document.querySelector("tbody");
         let items = Array.from(list.getElementsByClassName("leader-row"));
 
         items.sort((a, b) => {
-            let nameA = a.getAttribute("data-name").toLowerCase();
-            let nameB = b.getAttribute("data-name").toLowerCase();
+            let nameA = (a.getAttribute("data-name") || "").toLowerCase();
+            let nameB = (b.getAttribute("data-name") || "").toLowerCase();
             return nameSortAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
         });
 
@@ -55,8 +224,8 @@
         let items = Array.from(list.getElementsByClassName("leader-row"));
 
         items.sort((a, b) => {
-            let genderA = a.getAttribute("data-gender");
-            let genderB = b.getAttribute("data-gender");
+            let genderA = a.getAttribute("data-gender") || "";
+            let genderB = b.getAttribute("data-gender") || "";
             return genderSortAsc ? genderA.localeCompare(genderB) : genderB.localeCompare(genderA);
         });
 
@@ -64,36 +233,3 @@
         items.forEach(item => list.appendChild(item));
     }
 </script>
-
-<!-- ✅ Inline Styling for Buttons -->
-<style>
-    /* 📌 Button Hover Effect */
-    .sorting-buttons button:hover {
-        transform: scale(1.05);
-    }
-
-    /* 📱 Mobile Optimization */
-    @media (max-width: 768px) {
-        .sorting-buttons {
-            flex-wrap: wrap; /* Ensures buttons remain side-by-side */
-        }
-
-        .sorting-buttons button {
-            width: 130px;
-            height: 45px;
-            font-size: 14px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .sorting-buttons {
-            gap: 10px; /* Less gap for small screens */
-        }
-
-        .sorting-buttons button {
-            width: 120px;
-            height: 40px;
-            font-size: 14px;
-        }
-    }
-</style>

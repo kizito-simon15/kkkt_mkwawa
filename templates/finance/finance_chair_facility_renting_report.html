@@ -1,0 +1,597 @@
+{# finance/templates/finance/finance_chair_facility_renting_report.html #}
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}
+
+{% block title %}Facility Renting Report{% endblock %}
+
+{% block fc_content %}
+<div class="fcfr-page-wrapper">
+
+  <!-- Top actions -->
+  <div class="fcfr-topbar">
+    <a href="{% url 'finance_chair_dashboard' %}" class="fcfr-back">
+      <span class="fcfr-back-icon">←</span>
+      <span>Back to Dashboard</span>
+    </a>
+  </div>
+
+  <!-- Header -->
+  <header class="fcfr-header">
+    <div class="fcfr-header-main">
+      <div class="fcfr-header-icon">🏢</div>
+      <div class="fcfr-header-text">
+        <div class="fcfr-header-kicker">Finance Chair Report</div>
+        <h2 class="fcfr-header-title">Facility Renting Report</h2>
+        <p class="fcfr-header-sub">
+          Overview of all facility renting records and income — view only.
+        </p>
+      </div>
+    </div>
+
+    <div class="fcfr-header-badge">
+      <span class="fcfr-badge-dot"></span>
+      <span>Chair View Only</span>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <section class="fcfr-summary-grid">
+
+    <article class="fcfr-stat-card">
+      <div class="fcfr-stat-top">
+        <div class="fcfr-stat-icon">📁</div>
+        <div class="fcfr-stat-chip">REC</div>
+      </div>
+      <div class="fcfr-stat-body">
+        <h3>Total Records</h3>
+        <p class="fcfr-stat-amount">
+          {{ total_records|default:"0"|intcomma }}
+        </p>
+        <p class="fcfr-stat-note">
+          Number of facility renting entries stored in the system.
+        </p>
+      </div>
+    </article>
+
+    <article class="fcfr-stat-card">
+      <div class="fcfr-stat-top">
+        <div class="fcfr-stat-icon">💵</div>
+        <div class="fcfr-stat-chip">TZS</div>
+      </div>
+      <div class="fcfr-stat-body">
+        <h3>Total Income</h3>
+        <p class="fcfr-stat-amount">
+          TZS {{ total_income|default:"0"|floatformat:0|intcomma }}
+        </p>
+        <p class="fcfr-stat-note">
+          Sum of all amounts received from facility renting.
+        </p>
+      </div>
+    </article>
+
+    <article class="fcfr-stat-card">
+      <div class="fcfr-stat-top">
+        <div class="fcfr-stat-icon">📄</div>
+        <div class="fcfr-stat-chip">ACT</div>
+      </div>
+      <div class="fcfr-stat-body">
+        <h3>Active Contracts</h3>
+        <p class="fcfr-stat-amount">
+          {{ active_contracts|default:"0"|intcomma }}
+        </p>
+        <p class="fcfr-stat-note">
+          Facility renting contracts currently marked as active.
+        </p>
+      </div>
+    </article>
+
+    <article class="fcfr-stat-card">
+      <div class="fcfr-stat-top">
+        <div class="fcfr-stat-icon">🏡</div>
+        <div class="fcfr-stat-chip">AST</div>
+      </div>
+      <div class="fcfr-stat-body">
+        <h3>Assets Used</h3>
+        <p class="fcfr-stat-amount">
+          {{ assets_used|default:"0"|intcomma }}
+        </p>
+        <p class="fcfr-stat-note">
+          Number of church assets that appear in renting records.
+        </p>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Table -->
+  <section class="fcfr-table-card">
+    <div class="fcfr-table-head">
+      <div>
+        <h4 class="fcfr-table-title">Facility Renting Table</h4>
+        <p class="fcfr-table-sub">
+          List of all facility renting records, including the related renting entries.
+        </p>
+      </div>
+
+      <div class="fcfr-table-pill">
+        Records: <strong>{{ total_records|default:"0"|intcomma }}</strong>
+      </div>
+    </div>
+
+    <div class="fcfr-table-wrap">
+      <table class="fcfr-table">
+        <thead>
+          <tr>
+            <th style="width:70px;">#</th>
+            <th>Record</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rentals %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td class="fcfr-record-cell">{{ r }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="2" class="fcfr-empty-row">
+                There are no facility renting records at the moment.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<style>
+  .fcfr-page-wrapper{
+    max-width:1200px;
+    margin:0 auto 32px;
+    padding:12px 12px 24px;
+    --fcfr-primary:#6f8fdd;
+    --fcfr-primary-dark:#5f7fd0;
+    --fcfr-primary-soft:#edf3ff;
+    --fcfr-text:#0f172a;
+    --fcfr-muted:#64748b;
+    --fcfr-line:#e2e8f0;
+    --fcfr-card:#ffffff;
+    --fcfr-shadow:0 16px 34px rgba(15,23,42,.08);
+    --fcfr-radius:22px;
+  }
+
+  .fcfr-topbar{
+    display:flex;
+    justify-content:flex-start;
+    margin-bottom:12px;
+  }
+
+  .fcfr-back{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:13px;
+    color:#1e3a8a;
+    background:#eef4ff;
+    border:1px solid #cddcff;
+    padding:8px 14px;
+    border-radius:999px;
+    transition:.18s ease;
+  }
+
+  .fcfr-back:hover{
+    background:#dde9ff;
+    color:#1e3a8a;
+    text-decoration:none;
+    transform:translateY(-1px);
+  }
+
+  .fcfr-back-icon{
+    font-size:15px;
+    line-height:1;
+  }
+
+  .fcfr-header{
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    padding:22px;
+    border-radius:28px;
+    background:linear-gradient(135deg,#8fcfd1 0%, #84c7c9 100%);
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:0 20px 42px rgba(15,23,42,.10);
+    margin-bottom:18px;
+  }
+
+  .fcfr-header::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(700px 240px at 10% 0%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(500px 220px at 100% 0%, rgba(255,255,255,.10), transparent 60%);
+    pointer-events:none;
+  }
+
+  .fcfr-header-main,
+  .fcfr-header-badge{
+    position:relative;
+    z-index:1;
+  }
+
+  .fcfr-header-main{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    min-width:0;
+    flex:1;
+  }
+
+  .fcfr-header-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    background:rgba(255,255,255,.45);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 10px 20px rgba(15,23,42,.06);
+    flex:0 0 58px;
+  }
+
+  .fcfr-header-kicker{
+    display:inline-flex;
+    align-items:center;
+    padding:7px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.56);
+    border:1px solid rgba(255,255,255,.72);
+    color:#0f172a;
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    margin-bottom:10px;
+  }
+
+  .fcfr-header-title{
+    margin:0;
+    font-size:clamp(1.45rem,3vw,2.15rem);
+    font-weight:900;
+    line-height:1.08;
+    letter-spacing:-.02em;
+    color:#0f172a;
+  }
+
+  .fcfr-header-sub{
+    margin:8px 0 0;
+    font-size:14px;
+    line-height:1.6;
+    color:#1f2937;
+    font-weight:600;
+    max-width:760px;
+  }
+
+  .fcfr-header-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 16px;
+    border-radius:999px;
+    background:#ffffffd4;
+    border:1px solid rgba(255,255,255,.7);
+    color:#0f172a;
+    font-size:13px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .fcfr-badge-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#16a34a;
+    box-shadow:0 0 0 5px rgba(22,163,74,.15);
+    flex:0 0 10px;
+  }
+
+  .fcfr-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+    margin-bottom:18px;
+  }
+
+  .fcfr-stat-card{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    padding:18px;
+    border-radius:22px;
+    background:linear-gradient(135deg,var(--fcfr-primary) 0%, var(--fcfr-primary-dark) 100%);
+    color:#ffffff;
+    box-shadow:0 16px 28px rgba(95,127,208,.22);
+    min-width:0;
+    transition:.18s ease;
+  }
+
+  .fcfr-stat-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 20px 34px rgba(95,127,208,.28);
+  }
+
+  .fcfr-stat-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .fcfr-stat-icon{
+    width:44px;
+    height:44px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .fcfr-stat-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:46px;
+    height:32px;
+    padding:0 10px;
+    border-radius:999px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+  }
+
+  .fcfr-stat-body h3{
+    margin:0 0 6px;
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:rgba(255,255,255,.95);
+  }
+
+  .fcfr-stat-amount{
+    margin:0;
+    font-size:24px;
+    line-height:1.15;
+    font-weight:900;
+    color:#ffffff;
+    word-break:break-word;
+  }
+
+  .fcfr-stat-note{
+    margin:7px 0 0;
+    font-size:12px;
+    line-height:1.55;
+    color:rgba(255,255,255,.88);
+  }
+
+  .fcfr-table-card{
+    background:#fff;
+    border-radius:22px;
+    padding:18px 18px 12px;
+    border:1px solid rgba(148,163,184,.35);
+    box-shadow:0 14px 30px rgba(15,23,42,.08);
+  }
+
+  .fcfr-table-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding-bottom:12px;
+    border-bottom:1px solid #e5e7eb;
+    margin-bottom:12px;
+  }
+
+  .fcfr-table-title{
+    margin:0 0 4px;
+    font-size:17px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fcfr-table-sub{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.6;
+  }
+
+  .fcfr-table-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:var(--fcfr-primary-soft);
+    border:1px solid #d7e4ff;
+    color:#334155;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .fcfr-table-pill strong{
+    color:#0f172a;
+    font-weight:900;
+  }
+
+  .fcfr-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    background:#fff;
+  }
+
+  .fcfr-table{
+    width:100%;
+    min-width:760px;
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:13px;
+  }
+
+  .fcfr-table thead th{
+    background:#f8fafc;
+    color:#334155;
+    font-size:12px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    padding:14px 14px;
+    border-bottom:1px solid #e5e7eb;
+    white-space:nowrap;
+    text-align:left;
+  }
+
+  .fcfr-table tbody td{
+    padding:14px 14px;
+    border-bottom:1px solid #eef2f7;
+    vertical-align:middle;
+    color:#0f172a;
+    font-size:13px;
+  }
+
+  .fcfr-table tbody tr:nth-child(even) td{
+    background:#fcfcfd;
+  }
+
+  .fcfr-table tbody tr:hover td{
+    background:#f8fafc;
+  }
+
+  .fcfr-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .fcfr-record-cell{
+    font-weight:700;
+    line-height:1.6;
+    color:#1f2937;
+  }
+
+  .fcfr-empty-row{
+    text-align:center;
+    color:#64748b;
+    padding:20px 14px !important;
+    font-size:13px;
+  }
+
+  @media (max-width: 1100px){
+    .fcfr-summary-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+
+  @media (max-width:768px){
+    .fcfr-page-wrapper{
+      padding:8px 8px 20px;
+    }
+
+    .fcfr-header{
+      padding:18px 16px;
+      border-radius:22px;
+    }
+
+    .fcfr-header-icon{
+      width:50px;
+      height:50px;
+      flex-basis:50px;
+      border-radius:16px;
+      font-size:24px;
+    }
+
+    .fcfr-header-title{
+      font-size:1.55rem;
+    }
+
+    .fcfr-header-sub{
+      font-size:13px;
+    }
+
+    .fcfr-header-badge{
+      width:100%;
+      justify-content:center;
+    }
+
+    .fcfr-summary-grid{
+      grid-template-columns:1fr;
+      gap:14px;
+    }
+
+    .fcfr-stat-card{
+      padding:16px;
+      border-radius:18px;
+    }
+
+    .fcfr-stat-amount{
+      font-size:22px;
+    }
+
+    .fcfr-table-card{
+      padding:16px 16px 10px;
+      border-radius:18px;
+    }
+
+    .fcfr-table-head{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+
+    .fcfr-table-pill{
+      width:100%;
+      justify-content:center;
+    }
+  }
+
+  @media (max-width:480px){
+    .fcfr-back{
+      width:100%;
+      justify-content:center;
+    }
+
+    .fcfr-header-title{
+      font-size:1.35rem;
+    }
+
+    .fcfr-header-kicker{
+      font-size:10px;
+    }
+
+    .fcfr-stat-amount{
+      font-size:20px;
+    }
+
+    .fcfr-table{
+      min-width:640px;
+    }
+  }
+</style>
+{% endblock %}

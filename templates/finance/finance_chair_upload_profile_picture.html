@@ -1,0 +1,592 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load static %}
+
+{% block title %}Upload Profile Picture{% endblock %}
+
+{% block fc_content %}
+<div class="fc-upload-page">
+
+  <!-- HERO -->
+  <section class="fc-upload-hero">
+    <div class="fc-upload-hero-left">
+      <div class="fc-upload-badge">
+        <i class="bi bi-cloud-arrow-up"></i>
+        Profile Picture Upload
+      </div>
+
+      <div class="fc-upload-hero-main">
+        <div class="fc-upload-hero-icon">
+          <i class="bi bi-person-circle"></i>
+        </div>
+
+        <div class="fc-upload-hero-copy">
+          <h1 class="fc-upload-title">Upload Profile Picture</h1>
+          <p class="fc-upload-sub">
+            Choose a clear image for your Finance Chair account profile.
+            This picture will appear in your details page and account sections.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-upload-hero-right">
+      <a href="{% url 'finance_chair_details' %}" class="fc-back-btn">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Details</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- CARD -->
+  <section class="fc-upload-card">
+    <div class="fc-upload-grid">
+
+      <!-- PREVIEW -->
+      <div class="fc-preview-panel">
+        <div class="fc-preview-head">
+          <div class="fc-preview-icon">
+            <i class="bi bi-image-fill"></i>
+          </div>
+          <div>
+            <h3>Current Preview</h3>
+            <p>Selected image will appear here</p>
+          </div>
+        </div>
+
+        <div class="fc-preview-ring">
+          {% if user_obj.profile_picture %}
+            <img
+              id="imagePreview"
+              src="{{ user_obj.profile_picture.url }}"
+              alt="Current Profile Picture"
+              class="fc-preview-img"
+            >
+          {% else %}
+            <img
+              id="imagePreview"
+              src="{% static 'images/user.png' %}"
+              alt="Default Profile Picture"
+              class="fc-preview-img"
+            >
+          {% endif %}
+        </div>
+
+        <div class="fc-preview-note">
+          Use a square or portrait image for best results.
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="fc-form-panel">
+        <div class="fc-form-head">
+          <div class="fc-form-head-icon">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <div>
+            <h3>Choose New Picture</h3>
+            <p>Select image and save changes</p>
+          </div>
+        </div>
+
+        {% if messages %}
+          <div class="fc-messages">
+            {% for message in messages %}
+              <div class="fc-alert
+                  {% if 'success' in message.tags %}fc-alert-success
+                  {% elif 'error' in message.tags %}fc-alert-danger
+                  {% elif 'warning' in message.tags %}fc-alert-warning
+                  {% else %}fc-alert-info{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="fc-upload-form">
+          {% csrf_token %}
+
+          <label class="fc-file-label" for="profile_picture">
+            <span class="fc-file-label-top">
+              <i class="bi bi-folder2-open"></i>
+              Select image file
+            </span>
+            <span class="fc-file-label-sub">
+              JPG, JPEG, PNG or WEBP image recommended
+            </span>
+          </label>
+
+          <input
+            type="file"
+            name="profile_picture"
+            id="profile_picture"
+            accept="image/*"
+            required
+            class="fc-file-input"
+          >
+
+          <div class="fc-form-actions">
+            <button type="submit" class="fc-save-btn">
+              <i class="bi bi-check2-circle"></i>
+              <span>Save Picture</span>
+            </button>
+
+            <a href="{% url 'finance_chair_details' %}" class="fc-cancel-btn">
+              <i class="bi bi-x-circle"></i>
+              <span>Cancel</span>
+            </a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<style>
+  .fc-upload-page{
+    max-width:1100px;
+    margin:0 auto;
+    padding:18px 16px 28px;
+  }
+
+  .fc-upload-hero{
+    display:grid;
+    grid-template-columns:1.35fr auto;
+    gap:18px;
+    align-items:center;
+    padding:24px;
+    border-radius:26px;
+    background:
+      radial-gradient(900px 300px at 15% 0%, rgba(37,99,235,.10), transparent 55%),
+      radial-gradient(700px 260px at 90% 0%, rgba(22,163,74,.10), transparent 55%),
+      linear-gradient(180deg,#ffffff,#fbfdff);
+    border:1px solid rgba(148,163,184,.22);
+    box-shadow:0 14px 30px rgba(15,23,42,.08);
+    margin-bottom:18px;
+  }
+
+  .fc-upload-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:16px;
+  }
+
+  .fc-upload-hero-main{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+  }
+
+  .fc-upload-hero-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    font-size:25px;
+    box-shadow:0 16px 28px rgba(37,99,235,.24);
+    flex:0 0 auto;
+  }
+
+  .fc-upload-title{
+    margin:0 0 8px;
+    font-size:clamp(1.5rem,2.6vw,2rem);
+    font-weight:900;
+    line-height:1.15;
+    color:#0f172a;
+  }
+
+  .fc-upload-sub{
+    margin:0;
+    color:#64748b;
+    font-size:15px;
+    line-height:1.7;
+    max-width:760px;
+  }
+
+  .fc-upload-hero-right{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+  }
+
+  .fc-back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 16px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    text-decoration:none;
+    font-weight:800;
+    box-shadow:0 14px 24px rgba(37,99,235,.20);
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+
+  .fc-back-btn:hover{
+    transform:translateY(-1px);
+    color:#fff;
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+  }
+
+  .fc-upload-card{
+    background:#fff;
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:24px;
+    box-shadow:0 14px 30px rgba(15,23,42,.07);
+    padding:22px;
+  }
+
+  .fc-upload-grid{
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:22px;
+    align-items:stretch;
+  }
+
+  .fc-preview-panel,
+  .fc-form-panel{
+    background:#fff;
+    border:1px solid #e8eef6;
+    border-radius:22px;
+    padding:20px;
+  }
+
+  .fc-preview-head,
+  .fc-form-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+
+  .fc-preview-icon,
+  .fc-form-head-icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+
+  .fc-preview-icon{
+    background:#eff6ff;
+    color:#2563eb;
+    border:1px solid #bfdbfe;
+  }
+
+  .fc-form-head-icon{
+    background:#f0fdf4;
+    color:#16a34a;
+    border:1px solid #bbf7d0;
+  }
+
+  .fc-preview-head h3,
+  .fc-form-head h3{
+    margin:0;
+    font-size:1.08rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .fc-preview-head p,
+  .fc-form-head p{
+    margin:4px 0 0;
+    font-size:13px;
+    color:#64748b;
+  }
+
+  .fc-preview-ring{
+    width:220px;
+    height:220px;
+    margin:0 auto 14px;
+    padding:8px;
+    border-radius:999px;
+    background:linear-gradient(180deg,#ffffff,#f8fbff);
+    border:1px solid rgba(148,163,184,.22);
+    box-shadow:0 14px 30px rgba(15,23,42,.08);
+  }
+
+  .fc-preview-img{
+    width:100%;
+    height:100%;
+    border-radius:999px;
+    object-fit:cover;
+    display:block;
+    border:3px solid #e2e8f0;
+  }
+
+  .fc-preview-note{
+    text-align:center;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  .fc-messages{
+    margin-bottom:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .fc-alert{
+    padding:12px 14px;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:700;
+    border:1px solid transparent;
+  }
+
+  .fc-alert-success{
+    background:#f0fdf4;
+    color:#166534;
+    border-color:#bbf7d0;
+  }
+
+  .fc-alert-danger{
+    background:#fef2f2;
+    color:#991b1b;
+    border-color:#fecaca;
+  }
+
+  .fc-alert-warning{
+    background:#fff7ed;
+    color:#9a3412;
+    border-color:#fdba74;
+  }
+
+  .fc-alert-info{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  .fc-upload-form{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .fc-file-label{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:14px 16px;
+    border-radius:18px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  .fc-file-label-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:900;
+    color:#0f172a;
+    font-size:14px;
+  }
+
+  .fc-file-label-sub{
+    color:#64748b;
+    font-size:12px;
+    line-height:1.5;
+  }
+
+  .fc-file-input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:16px;
+    border:1px solid #dbe3ef;
+    background:#fff;
+    font-size:14px;
+    color:#0f172a;
+  }
+
+  .fc-file-input:focus{
+    outline:none;
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+  }
+
+  .fc-form-actions{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:4px;
+  }
+
+  .fc-save-btn{
+    border:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 18px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    color:#fff;
+    font-weight:800;
+    box-shadow:0 12px 22px rgba(21,128,61,.20);
+    transition:.16s ease;
+  }
+
+  .fc-save-btn:hover{
+    transform:translateY(-1px);
+    background:linear-gradient(135deg,#15803d,#166534);
+  }
+
+  .fc-cancel-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 18px;
+    border-radius:999px;
+    background:#f8fafc;
+    color:#0f172a;
+    text-decoration:none;
+    font-weight:800;
+    border:1px solid #e2e8f0;
+    transition:.16s ease;
+  }
+
+  .fc-cancel-btn:hover{
+    background:#eef5ff;
+    color:#1d4ed8;
+    border-color:#bfdbfe;
+  }
+
+  @media (max-width: 992px){
+    .fc-upload-hero{
+      grid-template-columns:1fr;
+      padding:20px;
+    }
+
+    .fc-upload-hero-right{
+      justify-content:flex-start;
+    }
+
+    .fc-upload-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 768px){
+    .fc-upload-page{
+      padding:12px 10px 22px;
+    }
+
+    .fc-upload-hero{
+      padding:18px 14px;
+      border-radius:20px;
+      gap:14px;
+    }
+
+    .fc-upload-badge{
+      font-size:11px;
+      padding:7px 10px;
+      margin-bottom:12px;
+    }
+
+    .fc-upload-hero-main{
+      gap:12px;
+    }
+
+    .fc-upload-hero-icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:20px;
+    }
+
+    .fc-upload-title{
+      font-size:1.3rem;
+    }
+
+    .fc-upload-sub{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .fc-back-btn{
+      width:100%;
+      justify-content:center;
+      padding:11px 14px;
+    }
+
+    .fc-upload-card{
+      padding:16px 14px;
+      border-radius:20px;
+    }
+
+    .fc-preview-panel,
+    .fc-form-panel{
+      border-radius:18px;
+      padding:16px 14px;
+    }
+
+    .fc-preview-ring{
+      width:170px;
+      height:170px;
+    }
+
+    .fc-preview-head h3,
+    .fc-form-head h3{
+      font-size:1rem;
+    }
+
+    .fc-preview-head p,
+    .fc-form-head p{
+      font-size:12px;
+    }
+
+    .fc-form-actions{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .fc-save-btn,
+    .fc-cancel-btn{
+      width:100%;
+    }
+  }
+</style>
+
+<script>
+  (function(){
+    const input = document.getElementById("profile_picture");
+    const preview = document.getElementById("imagePreview");
+
+    if (!input || !preview) return;
+
+    input.addEventListener("change", function(e){
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        preview.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  })();
+</script>
+{% endblock %}

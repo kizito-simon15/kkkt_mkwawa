@@ -1,60 +1,225 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 50px auto; padding: 20px; text-align: center;">
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-    <!-- ⚠️ Confirmation Heading -->
-    <h2 style="color: red; font-weight: bold; font-size: 26px; margin-bottom: 10px;">
-        ⚠️ Confirm Deletion
-    </h2>
+    --red:#dc2626;
+    --red2:#b91c1c;
 
-    <!-- 🚨 Confirmation Message -->
-    <p style="font-size: 16px; margin-bottom: 20px;">
-        Are you sure you want to delete the renting record for:
-    </p>
+    --blue:#2563eb;
+    --blue2:#1d4ed8;
 
-    <!-- 📄 Renting Details (Organized Text Only) -->
-    <div style="margin: 20px 0; line-height: 1.6; font-size: 16px;">
-        <p><strong>🏠 Property:</strong> {{ renting.property_rented.name }}</p>
-        <p><strong>👤 Rentor:</strong> {{ renting.rentor_name }}</p>
-        <p><strong>💰 Amount:</strong> {{ renting.amount }} TZS</p>
-        <p><strong>📅 Date Rented:</strong> {{ renting.date_rented }}</p>
-        <p><strong>🧾 Receipt ID:</strong> {{ renting.receipt_id }}</p>
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
+
+  .del-wrap{
+    max-width: 980px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* keep the same 500px width but modern */
+  .del-shell{
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .del-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #7f1d1d 40%, #dc2626 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px;
+    color:#fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .del-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 950;
+    letter-spacing:.2px;
+  }
+  .del-hero .sub{
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    opacity: .92;
+    font-weight: 700;
+  }
+
+  .del-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .del-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--red) 0%, #fb7185 100%);
+  }
+  .del-inner{
+    padding: 16px;
+    padding-left: 18px;
+    text-align: center;
+  }
+
+  .warn-title{
+    color: var(--red);
+    font-weight: 950;
+    font-size: 22px;
+    margin: 0 0 8px 0;
+  }
+  .warn-text{
+    font-size: 14px;
+    color: rgba(15,23,42,.75);
+    font-weight: 700;
+    margin: 0 0 14px 0;
+  }
+
+  .details{
+    margin: 14px 0 0;
+    text-align: left;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(15,23,42,.10);
+    background: #fbfdff;
+  }
+  .item{
+    grid-column: span 12;
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: #fff;
+  }
+  .k{
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+  .v{
+    font-size: 14px;
+    font-weight: 950;
+    color: var(--ink);
+  }
+
+  .actions{
+    margin-top: 14px;
+    display:flex;
+    gap: 10px;
+    justify-content:center;
+    flex-wrap: wrap;
+  }
+
+  .btnx{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 950;
+    font-size: 14px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .12s ease, opacity .12s ease, background .12s ease, box-shadow .12s ease;
+    box-shadow: 0 10px 22px rgba(2,8,23,.12);
+    white-space: nowrap;
+  }
+  .btnx:hover{ transform: translateY(-1px); opacity:.96; }
+
+  .btn-danger{
+    background: linear-gradient(135deg, var(--red) 0%, #ef4444 100%);
+    color:#fff;
+  }
+  .btn-danger:hover{ background: linear-gradient(135deg, var(--red2) 0%, #dc2626 100%); color:#fff; }
+
+  .btn-cancel{
+    background: #6c757d;
+    color:#fff;
+  }
+  .btn-cancel:hover{ background: #5a6268; color:#fff; }
+
+  @media (max-width: 520px){
+    .del-shell{ max-width: 100%; }
+    .actions{ justify-content: stretch; }
+    .btnx{ flex: 1; }
+  }
+</style>
+
+<div class="del-wrap">
+  <div class="del-shell">
+
+    <div class="del-hero">
+      <div>
+        <h2>⚠️ Confirm Deletion</h2>
+        <div class="sub">This action cannot be undone.</div>
+      </div>
     </div>
 
-    <!-- 🗑️ Confirmation Form -->
-    <form method="POST" style="display: flex; justify-content: center; gap: 15px; margin-top: 20px;">
-        {% csrf_token %}
-        
-        <!-- ✅ Confirm Delete Button -->
-        <button type="submit" style="
-            background-color: #dc3545;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: transform 0.2s ease;
-        " onmouseover="this.style.transform='scale(1.05)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            ✅ Yes, Delete
-        </button>
+    <div class="del-card">
+      <div class="del-inner">
 
-        <!-- ❌ Cancel Button -->
-        <a href="{% url 'accountant_facility_renting_list' %}" style="
-            background-color: #6c757d;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: transform 0.2s ease;
-        " onmouseover="this.style.transform='scale(1.05)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            ❌ Cancel
-        </a>
-    </form>
+        <h2 class="warn-title">⚠️ Confirm Deletion</h2>
+        <p class="warn-text">
+          Are you sure you want to delete the renting record for:
+        </p>
 
+        <div class="details">
+          <div class="item">
+            <div class="k">🏠 Property</div>
+            <div class="v">{{ renting.property_rented.name }}</div>
+          </div>
+          <div class="item">
+            <div class="k">👤 Rentor</div>
+            <div class="v">{{ renting.rentor_name }}</div>
+          </div>
+          <div class="item">
+            <div class="k">💰 Amount</div>
+            <div class="v">{{ renting.amount }} TZS</div>
+          </div>
+          <div class="item">
+            <div class="k">📅 Date Rented</div>
+            <div class="v">{{ renting.date_rented }}</div>
+          </div>
+          <div class="item">
+            <div class="k">🧾 Receipt ID</div>
+            <div class="v">{{ renting.receipt_id }}</div>
+          </div>
+        </div>
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="actions">
+            <button type="submit" class="btnx btn-danger">✅ Yes, Delete</button>
+            <a href="{% url 'accountant_facility_renting_list' %}" class="btnx btn-cancel">❌ Cancel</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
 </div>
 {% endblock %}

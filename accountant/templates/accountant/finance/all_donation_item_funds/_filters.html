@@ -1,98 +1,190 @@
-<!-- 🔍 Filter Section -->
-<div style="margin: 20px 0; padding: 10px 0;">
+<!-- 🔍 Filter Section (Modern + responsive + no overflow) -->
+<div class="dfilters">
+  <div class="dfilters-row">
 
-    <!-- Filters Row -->
-    <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: space-between;">
-
-        <!-- 📅 Filter by Year -->
-        <div style="flex: 1; min-width: 150px;">
-            <label for="year-filter" style="font-weight: bold;">📅 Year:</label>
-            <select id="year-filter" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
-                <option value="">All Years</option>
-                {% for year in years %}
-                    <option value="{{ year.year }}">{{ year.year }}</option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <!-- 🎯 Filter by Contribution -->
-        <div style="flex: 1; min-width: 150px;">
-            <label for="contribution-filter" style="font-weight: bold;">🎯 Contribution:</label>
-            <select id="contribution-filter" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
-                <option value="">All Contributions</option>
-                {% for contribution in contributions %}
-                    <option value="{{ contribution.name }}">{{ contribution.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <!-- 📆 Filter by Period -->
-        <div style="flex: 1; min-width: 150px;">
-            <label for="period-filter" style="font-weight: bold;">📆 Period:</label>
-            <input type="text" id="period-filter" placeholder="Enter Period" 
-                   style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
-        </div>
+    <!-- 📅 Year -->
+    <div class="dfilter">
+      <label for="year-filter" class="df-label">
+        <i class="bi bi-calendar3"></i> Year
+      </label>
+      <select id="year-filter" class="df-input">
+        <option value="">All Years</option>
+        {% for year in years %}
+          <option value="{{ year.year }}">{{ year.year }}</option>
+        {% endfor %}
+      </select>
     </div>
+
+    <!-- 🎯 Contribution -->
+    <div class="dfilter">
+      <label for="contribution-filter" class="df-label">
+        <i class="bi bi-bullseye"></i> Contribution
+      </label>
+      <select id="contribution-filter" class="df-input">
+        <option value="">All Contributions</option>
+        {% for contribution in contributions %}
+          <option value="{{ contribution.name }}">{{ contribution.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- 📆 Period -->
+    <div class="dfilter">
+      <label for="period-filter" class="df-label">
+        <i class="bi bi-clock-history"></i> Period
+      </label>
+      <input type="text" id="period-filter" class="df-input" placeholder="Enter period...">
+    </div>
+
+  </div>
+
+  <!-- 🧮 Total Amount -->
+  <div class="df-total">
+    <span class="df-total-label">
+      <i class="bi bi-cash-coin"></i> Total Amount
+    </span>
+    <span id="total-amount" class="df-total-value">0 TZS</span>
+  </div>
 </div>
 
-<!-- 🧮 Total Amount -->
-<h4 style="font-weight: bold; margin-top: 10px;">💰 Total Amount: <span id="total-amount">0 TZS</span></h4>
+<style>
+  /* ✅ Scoped styles (df-*) */
+  .dfilters{
+    width: 100%;
+    margin: 14px 0 18px;
+    padding: 14px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgba(15,23,42,.10);
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+  }
 
-<!-- JavaScript for Filtering Logic -->
+  .dfilters-row{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+
+  .dfilter{ min-width: 0; }
+
+  .df-label{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .df-label i{ color: #2563eb; }
+
+  .df-input{
+    width: 100%;
+    padding: 12px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(15,23,42,.12);
+    background: #f8fafc;
+    outline: none;
+    font-size: 14px;
+    transition: box-shadow .12s ease, border-color .12s ease, background .12s ease;
+    box-sizing: border-box;
+  }
+  .df-input:focus{
+    border-color: rgba(37,99,235,.55);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.14);
+  }
+
+  /* Total pill */
+  .df-total{
+    margin-top: 12px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(34,197,94,.10);
+    border: 1px solid rgba(34,197,94,.18);
+  }
+  .df-total-label{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 900;
+    color: #166534;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .df-total-value{
+    font-weight: 1000;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px){
+    .dfilters-row{ grid-template-columns: 1fr; }
+  }
+</style>
+
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const filters = {
-            year: document.getElementById('year-filter'),
-            contribution: document.getElementById('contribution-filter'),
-            period: document.getElementById('period-filter'),
-            totalAmount: document.getElementById('total-amount')
-        };
+  document.addEventListener('DOMContentLoaded', function () {
+    const filters = {
+      year: document.getElementById('year-filter'),
+      contribution: document.getElementById('contribution-filter'),
+      period: document.getElementById('period-filter'),
+      totalAmount: document.getElementById('total-amount')
+    };
 
-        const tables = document.querySelectorAll('table'); 
+    // ✅ Only donation tables that belong to contributions
+    // Add data-contribution="CONTRIBUTION_NAME" on each table (recommended).
+    // If you already have it, this will work perfectly.
+    const tables = document.querySelectorAll('table[data-contribution]');
 
-        function filterDonations() {
-            let totalAmount = 0;
+    function filterDonations() {
+      let grandTotal = 0;
 
-            tables.forEach(table => {
-                const rows = table.querySelectorAll('tbody tr');
-                const contributionName = table.previousElementSibling.textContent.trim();
+      tables.forEach(table => {
+        const contributionName = (table.dataset.contribution || "").toLowerCase().trim();
+        const rows = table.querySelectorAll('tbody tr');
 
-                let visibleRows = 0;
+        let visibleRows = 0;
+        let tableTotal = 0;
 
-                rows.forEach(row => {
-                    const year = row.dataset.year;
-                    const period = row.dataset.period.toLowerCase();
-                    const contribution = contributionName.toLowerCase();
-                    const amount = parseFloat(row.dataset.amount);
+        rows.forEach(row => {
+          const year = (row.dataset.year || "").trim();
+          const period = (row.dataset.period || "").toLowerCase();
+          const amount = parseFloat(row.dataset.amount || "0") || 0;
 
-                    const filtersApplied = {
-                        year: filters.year.value && year !== filters.year.value,
-                        contribution: filters.contribution.value && contribution !== filters.contribution.value.toLowerCase(),
-                        period: filters.period.value && !period.includes(filters.period.value.toLowerCase())
-                    };
+          const hide =
+            (filters.year.value && year !== filters.year.value) ||
+            (filters.contribution.value && contributionName !== filters.contribution.value.toLowerCase().trim()) ||
+            (filters.period.value && !period.includes(filters.period.value.toLowerCase().trim()));
 
-                    const shouldHide = Object.values(filtersApplied).some(Boolean);
-
-                    row.style.display = shouldHide ? 'none' : '';
-                    if (!shouldHide) {
-                        totalAmount += amount;
-                        visibleRows++;
-                    }
-                });
-
-                // Hide table if no visible rows
-                table.style.display = visibleRows ? '' : 'none';
-            });
-
-            filters.totalAmount.textContent = `${totalAmount.toLocaleString()} TZS`;
-        }
-
-        // Event Listeners for Filters
-        ['year', 'contribution', 'period'].forEach(key => {
-            filters[key].addEventListener('input', filterDonations);
+          row.style.display = hide ? 'none' : '';
+          if (!hide) {
+            visibleRows++;
+            tableTotal += amount;
+          }
         });
 
-        // Initial Calculation
-        filterDonations();
+        table.style.display = visibleRows ? '' : 'none';
+        grandTotal += tableTotal;
+      });
+
+      filters.totalAmount.textContent = `${grandTotal.toLocaleString()} TZS`;
+
+      // ✅ Notify other widgets (like your per-contribution header totals)
+      document.dispatchEvent(new CustomEvent('filterApplied'));
+    }
+
+    ['year', 'contribution', 'period'].forEach(key => {
+      filters[key].addEventListener('input', filterDonations);
+      filters[key].addEventListener('change', filterDonations);
     });
+
+    filterDonations();
+  });
 </script>

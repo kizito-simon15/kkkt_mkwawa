@@ -1,29 +1,112 @@
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-    <!-- Title -->
-    <h2 style="
-        font-size: 22px;
-        font-weight: bold;
-        color: #007bff;
-        margin: 0;
-        text-align: center;
-    ">
-        💰 Church Offerings
-    </h2>
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+    --green:#16a34a;
+    --green-2:#22c55e;
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
 
-    <!-- Create Offering Button -->
-    <a href="{% url 'accountant_offerings_create' %}" style="
-        display: flex;
-        align-items: center;
-        background: #28a745;
-        color: white;
-        padding: 8px 15px;
-        font-size: 14px;
-        font-weight: bold;
-        border-radius: 8px;
-        text-decoration: none;
-        transition: 0.3s;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    ">
-        ➕ Create Offering
+  .of-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 16px 18px;
+    color: #fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+
+  .of-title{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: .2px;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+
+  .of-sub{
+    margin:4px 0 0;
+    font-size: 12px;
+    opacity: .92;
+    font-weight: 700;
+  }
+
+  .of-actions{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items:center;
+  }
+
+  .btn-green{
+    display:inline-flex;
+    align-items:center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-2) 100%);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 10px 22px rgba(34,197,94,.22);
+    transition: transform .12s ease, opacity .12s ease;
+    white-space: nowrap;
+  }
+  .btn-green:hover{
+    transform: translateY(-1px);
+    opacity: .98;
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .btn-soft{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    background: rgba(255,255,255,.14);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease;
+    white-space: nowrap;
+  }
+  .btn-soft:hover{
+    background: rgba(255,255,255,.20);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  @media (max-width: 720px){
+    .of-hero{ padding: 14px 14px; }
+  }
+</style>
+
+<div class="of-hero">
+  <div>
+    <h2 class="of-title">💰 Church Offerings</h2>
+    <div class="of-sub">Manage, review, and record church offerings.</div>
+  </div>
+
+  <div class="of-actions">
+    <a class="btn-green" href="{% url 'accountant_offerings_create' %}">
+      <i class="bi bi-plus-circle"></i> Create Offering
     </a>
+  </div>
 </div>

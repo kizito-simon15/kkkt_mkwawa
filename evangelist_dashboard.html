@@ -1,0 +1,172 @@
+{% extends "evangelist_base.html" %}
+
+{% block title %}Evangelist Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-3 evangelist-dashboard">
+
+    <!-- HEADER -->
+    <div class="text-center mb-4">
+        <h3 class="fw-bold mb-1">
+            🙌 {{ request.user.get_full_name|default:request.user.username }},
+            welcome to your evangelist dashboard!
+        </h3>
+        <p class="text-muted small mb-0">
+            Quick access to the main evangelism tools of your parish.
+        </p>
+    </div>
+
+    {# ===== Resolve URLs for the evangelist tools ===== #}
+    {% url 'evangelist_dashboard' as evangelist_dashboard_url %}
+    {% url 'evangelist_upload_profile_picture' as evangelist_details_url %}
+    {% url 'leaders_home' as leaders_home_url %}
+    {% url 'members_home' as members_home_url %}
+    {% url 'news_home' as posts_home_url %}
+
+    <!-- GRID YA CARDS (muonekano kama admin) -->
+    <section class="admin-cards-grid">
+
+        <!-- Home -->
+        <a class="admin-card admin-card--blue"
+           href="{{ evangelist_dashboard_url|default:'/accounts/evangelist_dashboard/' }}">
+            <div class="admin-card__icon">🏠</div>
+            <div class="admin-card__text">
+                <h3>Home</h3>
+                <p>Your main spot for evangelist tools.</p>
+            </div>
+            <div class="admin-card__chev">➜</div>
+        </a>
+
+        <!-- Details -->
+        <a class="admin-card admin-card--purple"
+           href="{{ evangelist_details_url|default:'/accounts/evangelist_upload_profile_picture/' }}">
+            <div class="admin-card__icon">ℹ️</div>
+            <div class="admin-card__text">
+                <h3>Details</h3>
+                <p>Update your personal evangelist information.</p>
+            </div>
+            <div class="admin-card__chev">➜</div>
+        </a>
+
+        <!-- Leaders -->
+        <a class="admin-card admin-card--orange"
+           href="{{ leaders_home_url|default:'/leaders/' }}">
+            <div class="admin-card__icon">👥</div>
+            <div class="admin-card__text">
+                <h3>Leaders</h3>
+                <p>Manage and view church leaders.</p>
+            </div>
+            <div class="admin-card__chev">➜</div>
+        </a>
+
+        <!-- Members -->
+        <a class="admin-card admin-card--green"
+           href="{{ members_home_url|default:'/members/' }}">
+            <div class="admin-card__icon">🧑</div>
+            <div class="admin-card__text">
+                <h3>Members</h3>
+                <p>Browse church members directory.</p>
+            </div>
+            <div class="admin-card__chev">➜</div>
+        </a>
+
+        <!-- Posts (News) -->
+        <a class="admin-card admin-card--amber"
+           href="{{ posts_home_url|default:'/news/' }}">
+            <div class="admin-card__icon">📰</div>
+            <div class="admin-card__text">
+                <h3>Posts</h3>
+                <p>Handle news posts and announcements.</p>
+            </div>
+            <div class="admin-card__chev">➜</div>
+        </a>
+
+    </section>
+</div>
+
+<style>
+/* ===== GRID YA CARDS (muundo ule ule wa admin) ===== */
+.evangelist-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    width: 100%;
+    margin: 10px auto 8px;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+.admin-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+    padding: 18px 18px;
+    border-radius: 18px;
+    text-decoration: none;
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(0,0,0,.08),
+                inset 0 0 0 1px rgba(255,255,255,.08);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.admin-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px rgba(0,0,0,.12);
+}
+
+.admin-card__icon {
+    font-size: 22px;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.25));
+}
+
+.admin-card__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-card__text h3 {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .2px;
+}
+
+.admin-card__text p {
+    margin: 0;
+    font-size: 14px;
+    opacity: .95;
+    font-weight: 600;
+}
+
+.admin-card__chev {
+    background: rgba(255,255,255,.28);
+    border-radius: 10px;
+    min-width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+/* Rangi za tiles – sawa na zile za admin */
+.admin-card--blue   { background: linear-gradient(135deg,#1e88e5,#1565c0); }
+.admin-card--purple { background: linear-gradient(135deg,#7c4dff,#5e35b1); }
+.admin-card--orange { background: linear-gradient(135deg,#ff8a00,#ff5e00); }
+.admin-card--green  { background: linear-gradient(135deg,#43a047,#2e7d32); }
+.admin-card--amber  { background: linear-gradient(135deg,#ffb300,#fb8c00); }
+
+@media (max-width: 768px) {
+    .admin-card {
+        padding: 16px 16px;
+    }
+}
+</style>
+{% endblock %}
+

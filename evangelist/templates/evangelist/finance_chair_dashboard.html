@@ -1,0 +1,263 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}  {# kwa intcomma n.k. #}
+
+{% block title %}Finance Chair Dashboard{% endblock %}
+
+{% block fc_content %}
+<div class="container mt-4 fc-page-wrapper">
+
+    {# ========== HEADER YA KISASA ========= #}
+    <header class="fc-header-card">
+        <div class="fc-header-main">
+            <div class="fc-header-icon">💼</div>
+            <div>
+                <h2 class="fc-header-title">Finance Chair Dashboard</h2>
+                <p class="fc-header-sub">
+                    Hapa Mwenyekiti wa Fedha anaona maombi ya matumizi na hali zake
+                    (<strong>Pending</strong>, <strong>Approved</strong>, <strong>Rejected</strong>, <strong>Released</strong>).
+                </p>
+            </div>
+        </div>
+    </header>
+
+    {# ========== STAT CARDS ========= #}
+    <section class="fc-summary-grid mb-4">
+
+        <!-- Pending -->
+        <article class="fc-stat-card fc-stat--amber">
+            <div class="fc-stat-icon">⏳</div>
+            <div class="fc-stat-body">
+                <h3>Pending Requests</h3>
+                <p class="fc-stat-amount">
+                    {{ stats.pending|default:0|intcomma }}
+                </p>
+                <p class="fc-stat-note">
+                    Jumla: TZS {{ stats.sum_pending|default:0|intcomma }}
+                </p>
+            </div>
+        </article>
+
+        <!-- Approved -->
+        <article class="fc-stat-card fc-stat--green">
+            <div class="fc-stat-icon">✅</div>
+            <div class="fc-stat-body">
+                <h3>Approved</h3>
+                <p class="fc-stat-amount">
+                    {{ stats.approved|default:0|intcomma }}
+                </p>
+                <p class="fc-stat-note">
+                    Jumla: TZS {{ stats.sum_approved|default:0|intcomma }}
+                </p>
+            </div>
+        </article>
+
+        <!-- Rejected -->
+        <article class="fc-stat-card fc-stat--red">
+            <div class="fc-stat-icon">❌</div>
+            <div class="fc-stat-body">
+                <h3>Rejected</h3>
+                <p class="fc-stat-amount">
+                    {{ stats.rejected|default:0|intcomma }}
+                </p>
+                <p class="fc-stat-note">
+                    Maombi yaliyokataliwa
+                </p>
+            </div>
+        </article>
+
+        <!-- Funds Released -->
+        <article class="fc-stat-card fc-stat--blue">
+            <div class="fc-stat-icon">💸</div>
+            <div class="fc-stat-body">
+                <h3>Funds Released</h3>
+                <p class="fc-stat-amount">
+                    TZS {{ stats.sum_released|default:0|intcomma }}
+                </p>
+                <p class="fc-stat-note">
+                    Jumla ya fedha tayari zimetolewa
+                </p>
+            </div>
+        </article>
+
+    </section>
+
+    {# ========== REQUESTS TABLE ========= #}
+    <div class="card border-0 shadow-sm" style="border-radius: 18px;">
+        <div class="card-header bg-white border-0">
+            <strong>Ombi la Matumizi (Expenditure Requests)</strong>
+        </div>
+        <div class="card-body p-0">
+            {% if requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Purpose</th>
+                                <th class="text-end">Amount (TZS)</th>
+                                <th class="text-center">Status</th>
+                                <th>Requested By</th>
+                                <th>Requested At</th>
+                                <th class="text-center">Funds Released?</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ req.purpose }}</td>
+                                    <td class="text-end">
+                                        {{ req.amount|default:0|intcomma }}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if req.status == "PENDING" %}
+                                            <span class="badge rounded-pill bg-warning text-dark">Pending</span>
+                                        {% elif req.status == "APPROVED" %}
+                                            <span class="badge rounded-pill bg-success">Approved</span>
+                                        {% elif req.status == "REJECTED" %}
+                                            <span class="badge rounded-pill bg-danger">Rejected</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill bg-secondary">
+                                                {{ req.get_status_display|default:req.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if req.requested_by %}
+                                            {{ req.requested_by.get_full_name|default:req.requested_by.username }}
+                                        {% else %}
+                                            <em>—</em>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ req.created_at|date:"d M Y H:i" }}</td>
+                                    <td class="text-center">
+                                        {% if req.funds_released %}
+                                            <span class="badge bg-success">Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'finance_chair_request_detail' req.pk %}"
+                                           class="btn btn-sm btn-outline-primary rounded-pill">
+                                            Details / Approve
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    Hakuna maombi ya matumizi yaliyosajiliwa kwa sasa.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# ========== STYLES ZA MUONEKANO MPYA ========== #}
+<style>
+  .fc-page-wrapper{
+      max-width: 1200px;
+      margin-bottom: 24px;
+  }
+
+  /* Header card */
+  .fc-header-card{
+      background:#ffffff;
+      border-radius:18px;
+      padding:14px 16px 12px;
+      margin-bottom:18px;
+      box-shadow:0 12px 24px rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.25);
+  }
+  .fc-header-main{
+      display:flex;
+      align-items:center;
+      gap:10px;
+  }
+  .fc-header-icon{
+      width:38px;
+      height:38px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,#f97316,#ea580c);
+      color:#fff;
+      font-size:20px;
+      box-shadow:0 10px 20px rgba(248,113,113,.45);
+  }
+  .fc-header-title{
+      margin:0;
+      font-size:20px;
+      font-weight:800;
+      letter-spacing:.02em;
+      color:#111827;
+  }
+  .fc-header-sub{
+      margin:2px 0 0 0;
+      font-size:13px;
+      color:#6b7280;
+  }
+
+  /* Summary cards */
+  .fc-summary-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:16px;
+  }
+  .fc-stat-card{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:16px 18px;
+      border-radius:18px;
+      color:#fff;
+      box-shadow:0 12px 24px rgba(15,23,42,.18);
+  }
+  .fc-stat-body h3{
+      margin:0 0 4px;
+      font-size:13px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-weight:700;
+  }
+  .fc-stat-amount{
+      margin:0;
+      font-size:20px;
+      font-weight:800;
+  }
+  .fc-stat-note{
+      margin:3px 0 0;
+      font-size:11px;
+      opacity:.95;
+  }
+  .fc-stat-icon{
+      font-size:24px;
+  }
+
+  .fc-stat--amber{
+      background:linear-gradient(135deg,#fbbf24,#f97316);
+  }
+  .fc-stat--green{
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+  }
+  .fc-stat--red{
+      background:linear-gradient(135deg,#fb7185,#ef4444);
+  }
+  .fc-stat--blue{
+      background:linear-gradient(135deg,#3b82f6,#2563eb);
+  }
+
+  @media (max-width:768px){
+      .fc-page-wrapper{padding:0 4px;}
+      .fc-header-card{padding:12px 12px 10px;}
+      .fc-summary-grid{grid-template-columns:1fr;}
+  }
+</style>
+{% endblock %}
+

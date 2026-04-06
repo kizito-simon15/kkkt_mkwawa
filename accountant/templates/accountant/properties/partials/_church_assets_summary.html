@@ -1,5 +1,56 @@
-<!-- 📊 Summary Section -->
-<div class="totals" style="display: flex; justify-content: center; gap: 15px; width: 100%; flex-wrap: wrap; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-    🔢 Total Quantity: <strong id="totalQuantity">{{ total_quantity }}</strong> | 
-    💰 Total Value: <strong id="totalValue">TZS {{ total_value }}</strong>
+<!-- 📊 Summary Section (Improved) -->
+<div id="assetsSummary" style="
+  width: 100%;
+  margin: 10px 0 16px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(15,23,42,.10);
+  background: #ffffff;
+  box-shadow: 0 10px 22px rgba(2,8,23,.06);
+">
+
+  <div style="
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+    flex-wrap: wrap;
+    text-align: center;
+  ">
+    <!-- Total Quantity -->
+    <div style="
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(96,165,250,.10));
+      border: 1px solid rgba(37,99,235,.18);
+    ">
+      <div style="font-size: 12px; font-weight: 900; letter-spacing: .3px; color: #475569;">
+        🔢 TOTAL QUANTITY
+      </div>
+      <div style="margin-top: 4px; font-size: 18px; font-weight: 1000; color: #0f172a;">
+        <span id="totalQuantity">{{ total_quantity }}</span>
+      </div>
+    </div>
+
+    <!-- Total Value -->
+    <div style="
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(22,163,74,.10), rgba(16,185,129,.10));
+      border: 1px solid rgba(22,163,74,.18);
+    ">
+      <div style="font-size: 12px; font-weight: 900; letter-spacing: .3px; color: #475569;">
+        💰 TOTAL VALUE
+      </div>
+      <div style="margin-top: 4px; font-size: 18px; font-weight: 1000; color: #0f172a;">
+        <span style="opacity:.85;">TZS</span>
+        <span id="totalValue">{{ total_value }}</span>
+      </div>
+    </div>
+  </div>
+
 </div>

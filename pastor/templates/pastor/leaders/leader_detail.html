@@ -2,192 +2,332 @@
 {% load static %}
 
 {% block content %}
-<!-- Profile Section -->
-<div class="profile-header">
-    <!-- Profile Picture (Click to Upload/Update) -->
-    <div class="profile-picture">
-            <!-- Remove direct src; store in data-passport-url -->
-            <img 
+<div class="leader-detail-wrap">
+
+    <!-- Profile Header -->
+    <div class="leader-profile-card">
+        <div class="leader-profile-avatar">
+            <img
                 id="leader-passport-{{ leader.pk }}"
                 alt="Profile Picture"
-                style="display: none; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; cursor: pointer; transition: transform 0.3s ease;"
+                class="leader-avatar-img"
+                src="{% static 'images/user.png' %}"
                 data-passport-url="{% if leader.church_member.passport %}{{ leader.church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
             >
+        </div>
+
+        <div class="leader-profile-text">
+            <h1 class="leader-name">{{ leader.church_member.full_name }}</h1>
+            <p class="leader-subtitle">
+                Leader ID: <strong>{{ leader.leader_id }}</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="leader-nav-row">
+        <a href="{% url 'pastor_leader_list' %}" class="leader-nav-btn">
+            <span>⬅️</span>
+            <span>Back</span>
         </a>
     </div>
-    <!-- Leader Name -->
-    <h2 class="leader-name">{{ leader.church_member.full_name }}</h2>
+
+    <!-- Details Card -->
+    <div class="leader-details-card">
+        <div class="leader-details-head">
+            <h2>Leader Details</h2>
+            <p>Complete profile information for this leader.</p>
+        </div>
+
+        <div class="leader-table-wrap">
+            <table class="leader-details-table">
+                <tbody>
+                    {% for label, value in leader_details %}
+                    <tr>
+                        <td class="field-name">{{ label }}</td>
+                        <td class="field-value">{{ value }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>
 
-<!-- Navigation Buttons -->
-<div class="nav-buttons">
-    <a href="{% url 'pastor_leader_list' %}" class="nav-btn back-btn">⬅️ Back</a>
-</div>
-
-<!-- Details Section -->
-<div class="details-container">
-    <table class="details-table">
-        <tbody>
-            {% for label, value in leader_details %}
-            <tr>
-                <td class="field-name">{{ label }}</td>
-                <td class="field-value">{{ value }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-
-<!-- 🌙 Dark Mode Friendly CSS -->
 <style>
-    /* 🌍 Light Mode Colors */
-    :root {
-        --text-color: #333333;
-        --highlight-color: #007bff;
-        --status-active: #28a745;
-        --status-inactive: #dc3545;
-        --button-bg: #007bff;
-        --button-hover-bg: #0056b3;
-        --document-button-bg: #28a745;
-        --document-button-hover: #1e7e34;
+    .leader-detail-wrap{
+        max-width: 980px;
+        margin: 20px auto;
+        padding: 0 12px 30px;
     }
 
-    /* 🌙 Dark Mode Colors */
-    [data-theme="dark"] {
-        --text-color: #e0e0e0;
-        --highlight-color: #4fa3ff;
-        --status-active: #34d058;
-        --status-inactive: #ff6b6b;
-        --button-bg: #4fa3ff;
-        --button-hover-bg: #2a6ebc;
-        --document-button-bg: #34d058;
-        --document-button-hover: #24923f;
+    .leader-profile-card{
+        display:flex;
+        align-items:center;
+        gap:18px;
+        padding:20px;
+        border-radius:22px;
+        background: linear-gradient(135deg, #8fcfd1 0%, #84c7c9 100%);
+        border: 1px solid rgba(255,255,255,.35);
+        box-shadow: 0 12px 28px rgba(15,23,42,.08);
+        margin-bottom:16px;
+        flex-wrap:wrap;
     }
 
-    /* 📸 Profile Section */
-    .profile-header {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-bottom: 20px;
-        text-align: center;
+    .leader-profile-avatar{
+        flex:0 0 auto;
     }
 
-    .leader-name {
-        font-size: 22px;
-        font-weight: bold;
-        margin-top: 10px;
-        color: var(--highlight-color);
+    .leader-avatar-img{
+        width:110px;
+        height:110px;
+        border-radius:50%;
+        object-fit:cover;
+        border:4px solid rgba(255,255,255,.75);
+        background:#fff;
+        box-shadow:0 10px 24px rgba(15,23,42,.14);
+        display:block;
     }
 
-    /* 🔄 Navigation Buttons */
-    .nav-buttons {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 15px;
+    .leader-profile-text{
+        min-width:0;
+        flex:1;
     }
 
-    .nav-btn {
-        text-decoration: none;
-        padding: 6px 10px;
-        border-radius: 15px;
-        font-size: 13px;
-        font-weight: bold;
-        background: var(--button-bg);
-        color: white;
-        transition: transform 0.2s ease, background 0.3s ease;
+    .leader-name{
+        margin:0 0 6px;
+        font-size:32px;
+        font-weight:900;
+        line-height:1.15;
+        color:#0f172a;
+        letter-spacing:-0.02em;
+        word-break:break-word;
     }
 
-    .nav-btn:hover {
-        transform: scale(1.05);
-        background: var(--button-hover-bg);
+    .leader-subtitle{
+        margin:0;
+        font-size:15px;
+        font-weight:600;
+        color:#1f2937;
     }
 
-    .back-btn { background: #6c757d; }
-    .edit-btn { background: #28a745; }
-    .delete-btn { background: #dc3545; }
-
-    /* 📋 Details Section */
-    .details-container {
-        display: flex;
-        justify-content: center;
-        width: 100%;
+    .leader-subtitle strong{
+        color:#0f172a;
+        font-weight:900;
     }
 
-    .details-table {
-        width: 90%;
-        max-width: 600px;
-        border-collapse: collapse;
-        text-align: center;
+    .leader-nav-row{
+        display:flex;
+        justify-content:flex-start;
+        margin-bottom:16px;
     }
 
-    .details-table tbody tr {
-        border-bottom: 1px solid #ddd;
+    .leader-nav-btn{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        padding:10px 16px;
+        border-radius:999px;
+        text-decoration:none;
+        background:#ffffff;
+        border:1px solid #e5e7eb;
+        color:#0f172a;
+        font-size:14px;
+        font-weight:800;
+        box-shadow:0 8px 18px rgba(15,23,42,.05);
+        transition:all .18s ease;
     }
 
-    .field-name {
-        padding: 10px;
-        font-weight: bold;
-        color: var(--highlight-color);
-        text-align: left;
-        width: 50%;
+    .leader-nav-btn:hover{
+        transform:translateY(-1px);
+        text-decoration:none;
+        color:#0f172a;
+        background:#f8fafc;
     }
 
-    .field-value {
-        padding: 10px;
-        text-align: left;
-        width: 50%;
-        word-break: break-word;
-        color: var(--text-color);
+    .leader-details-card{
+        background:#ffffff;
+        border:1px solid #e5e7eb;
+        border-radius:22px;
+        box-shadow:0 12px 28px rgba(15,23,42,.06);
+        overflow:hidden;
     }
 
-    /* 📱 Responsive Design */
-    @media (max-width: 768px) {
-        .profile-picture img {
-            width: 90px;
-            height: 90px;
+    .leader-details-head{
+        padding:18px 18px 12px;
+        border-bottom:1px solid #eef2f7;
+        background:#ffffff;
+    }
+
+    .leader-details-head h2{
+        margin:0 0 4px;
+        font-size:20px;
+        font-weight:900;
+        color:#0f172a;
+        letter-spacing:-0.01em;
+    }
+
+    .leader-details-head p{
+        margin:0;
+        font-size:13px;
+        color:#64748b;
+        font-weight:600;
+    }
+
+    .leader-table-wrap{
+        width:100%;
+        overflow-x:auto;
+    }
+
+    .leader-details-table{
+        width:100%;
+        border-collapse:separate;
+        border-spacing:0;
+    }
+
+    .leader-details-table tr:nth-child(even){
+        background:#fafcff;
+    }
+
+    .leader-details-table tr:hover{
+        background:#f4f8fb;
+    }
+
+    .field-name{
+        width:38%;
+        padding:14px 16px;
+        font-weight:800;
+        color:#2563eb;
+        border-bottom:1px solid #eef2f7;
+        vertical-align:top;
+        background:rgba(248,250,252,.7);
+    }
+
+    .field-value{
+        width:62%;
+        padding:14px 16px;
+        color:#0f172a;
+        font-weight:600;
+        border-bottom:1px solid #eef2f7;
+        word-break:break-word;
+        line-height:1.55;
+        background:#ffffff;
+    }
+
+    .leader-details-table tr:last-child .field-name,
+    .leader-details-table tr:last-child .field-value{
+        border-bottom:none;
+    }
+
+    @media (max-width: 768px){
+        .leader-detail-wrap{
+            padding:0 10px 24px;
         }
 
-        .leader-name {
-            font-size: 18px;
+        .leader-profile-card{
+            padding:16px;
+            border-radius:18px;
+            gap:14px;
+            justify-content:center;
+            text-align:center;
         }
 
-        .nav-buttons {
-            gap: 5px;
+        .leader-avatar-img{
+            width:90px;
+            height:90px;
         }
 
-        .nav-btn {
-            font-size: 11px;
-            padding: 5px 8px;
+        .leader-name{
+            font-size:24px;
         }
 
-        .details-table {
-            width: 100%;
+        .leader-subtitle{
+            font-size:14px;
+        }
+
+        .leader-details-card{
+            border-radius:18px;
+        }
+
+        .leader-details-head{
+            padding:14px 14px 10px;
+        }
+
+        .leader-details-head h2{
+            font-size:18px;
+        }
+
+        .field-name,
+        .field-value{
+            padding:12px 12px;
+            font-size:13px;
+        }
+
+        .field-name{
+            width:42%;
+        }
+
+        .field-value{
+            width:58%;
+        }
+    }
+
+    @media (max-width: 480px){
+        .leader-profile-card{
+            padding:14px;
+        }
+
+        .leader-avatar-img{
+            width:78px;
+            height:78px;
+        }
+
+        .leader-name{
+            font-size:20px;
+        }
+
+        .leader-subtitle{
+            font-size:13px;
+        }
+
+        .leader-nav-btn{
+            width:100%;
+            justify-content:center;
+        }
+
+        .leader-details-head h2{
+            font-size:17px;
+        }
+
+        .leader-details-head p{
+            font-size:12px;
+        }
+
+        .field-name,
+        .field-value{
+            padding:11px 10px;
+            font-size:12.5px;
         }
     }
 </style>
 
-<!-- Preload Script for Leader Profile Picture -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Identify the leader passport <img> by its unique ID
     const picEl = document.getElementById('leader-passport-{{ leader.pk }}');
     if (picEl) {
-        // Get the data-passport-url from the element
         const passportUrl = picEl.dataset.passportUrl;
-        
-        // Create an offscreen image to preload
         const hiddenImage = new Image();
         hiddenImage.src = passportUrl;
 
         hiddenImage.onload = function() {
-            // Once fully loaded, apply the source and reveal the actual <img>
             picEl.src = passportUrl;
-            picEl.style.display = 'block';
+        };
+
+        hiddenImage.onerror = function() {
+            picEl.src = "{% static 'images/user.png' %}";
         };
     }
 });
 </script>
 {% endblock %}
-

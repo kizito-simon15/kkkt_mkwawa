@@ -1,62 +1,186 @@
-<div id="tithe-filters" style="padding: 15px; border-bottom: 1px solid #ccc; margin-bottom: 20px; text-align: left;">
-    
-    <!-- Common styles for filter containers -->
-    <style>
-        .filter-label {
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 5px;
-            display: block;
-        }
-        .filter-input {
-            padding: 12px;
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
-            margin-bottom: 10px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            border-radius: 16px; /* More rounded corners */
-            outline: none;
-            font-size: 14px;
-            background: #f8f9fa;
-            transition: all 0.3s ease;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-        .filter-input:focus {
-            border-color: #007bff;
-            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-            background: #ffffff;
-        }
-    </style>
+<div id="tithe-filters" class="tf-card">
+  <div class="tf-head">
+    <h4 class="tf-title">
+      <span class="tf-ico" aria-hidden="true"><i class="bi bi-funnel"></i></span>
+      <span>Filter Tithes</span>
+    </h4>
 
+    <div class="tf-total" aria-live="polite">
+      <i class="bi bi-cash-coin" aria-hidden="true"></i>
+      <span>Total:</span>
+      <strong id="total-amount">0 TZS</strong>
+    </div>
+  </div>
+
+  <div class="tf-grid">
     <!-- 📅 Year Filter -->
-    <label for="year-filter" class="filter-label">📅 Filter by Year:</label>
-    <select id="year-filter" class="filter-input">
+    <div class="tf-field">
+      <label for="year-filter" class="tf-label">
+        <i class="bi bi-calendar3"></i> Year
+      </label>
+      <select id="year-filter" class="tf-input">
         <option value="">All Years</option>
         {% for year in years %}
-            <option value="{{ year.year }}">{{ year.year }}</option>
+          <option value="{{ year.year }}">{{ year.year }}</option>
         {% endfor %}
-    </select>
-
-    <!-- 👤 Member Name Filter -->
-    <label for="member-filter" class="filter-label">👤 Filter by Member Name:</label>
-    <input type="text" id="member-filter" placeholder="Search Member Name..." class="filter-input">
-
-    <!-- 📆 Date Range Filter -->
-    <label class="filter-label">📆 Filter by Date Range:</label>
-    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-        <div style="flex: 1;">
-            <label class="filter-label" style="font-size: 13px; margin-bottom: 3px;">From Date:</label>
-            <input type="date" id="from-date" class="filter-input">
-        </div>
-        <div style="flex: 1;">
-            <label class="filter-label" style="font-size: 13px; margin-bottom: 3px;">To Date:</label>
-            <input type="date" id="to-date" class="filter-input">
-        </div>
+      </select>
     </div>
 
-    <!-- 💰 Total Amount Display -->
-    <h4 style="font-weight: bold; text-align: center; margin-top: 15px; color: #28a745;">
-        💰 Total Amount: <span id="total-amount">0 TZS</span>
-    </h4>
+    <!-- 👤 Member Name Filter -->
+    <div class="tf-field">
+      <label for="member-filter" class="tf-label">
+        <i class="bi bi-person"></i> Member
+      </label>
+      <input type="text" id="member-filter" class="tf-input" placeholder="Search member name...">
+    </div>
+
+    <!-- 📆 Date Range Filter -->
+    <div class="tf-field tf-span-2">
+      <label class="tf-label">
+        <i class="bi bi-calendar-range"></i> Date Range
+      </label>
+
+      <div class="tf-range">
+        <div class="tf-range-col">
+          <span class="tf-hint">From</span>
+          <input type="date" id="from-date" class="tf-input">
+        </div>
+
+        <div class="tf-range-col">
+          <span class="tf-hint">To</span>
+          <input type="date" id="to-date" class="tf-input">
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<style>
+  /* ✅ Scoped styles: Tithe Filters */
+  .tf-card{
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(15,23,42,.10);
+    background: #fff;
+    box-shadow: 0 12px 26px rgba(2,8,23,.06);
+  }
+
+  .tf-head{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .tf-title{
+    margin: 0;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 1000;
+    color: #0b5ed7;
+    letter-spacing: .2px;
+  }
+
+  .tf-ico{
+    width: 34px; height: 34px;
+    border-radius: 14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(37,99,235,.12);
+    border: 1px solid rgba(37,99,235,.18);
+  }
+  .tf-ico i{ font-size: 16px; color:#1d4ed8; }
+
+  .tf-total{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(34,197,94,.12);
+    border: 1px solid rgba(34,197,94,.18);
+    color: #166534;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .tf-total i{ font-size: 16px; }
+  .tf-total strong{ font-weight: 1000; }
+
+  .tf-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .tf-span-2{ grid-column: span 2; }
+
+  .tf-field{ min-width: 0; }
+
+  .tf-label{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-weight: 900;
+    color: rgba(15,23,42,.78);
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .tf-label i{ color: rgba(37,99,235,.85); }
+
+  .tf-input{
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(15,23,42,.12);
+    background: #f8fafc;
+    outline: none;
+    font-size: 14px;
+    transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.05);
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .tf-input:focus{
+    border-color: rgba(37,99,235,.65);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.15), inset 0 2px 4px rgba(0,0,0,.05);
+  }
+
+  /* nicer select chevron */
+  select.tf-input{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364758b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+  }
+
+  .tf-range{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tf-range-col{
+    flex: 1;
+    min-width: 160px;
+  }
+  .tf-hint{
+    display:block;
+    font-size: 12px;
+    font-weight: 800;
+    color: rgba(15,23,42,.55);
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 700px){
+    .tf-grid{ grid-template-columns: 1fr; }
+    .tf-span-2{ grid-column: span 1; }
+    .tf-total{ width: 100%; justify-content: center; }
+  }
+</style>

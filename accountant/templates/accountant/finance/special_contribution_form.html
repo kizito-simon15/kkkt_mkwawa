@@ -1,70 +1,339 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 0 auto; padding: 20px;">
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-    <!-- 🏆 Dynamic Title -->
-    <h2 style="text-align: center; font-size: 28px; font-weight: bold; margin-bottom: 20px;">
-        {{ title }}
-    </h2>
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
 
-    <!-- 📝 Form Starts Here -->
-    <form method="post" novalidate style="display: flex; flex-direction: column; gap: 15px;">
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --shadow-soft: 0 8px 20px rgba(15, 23, 42, .06);
+    --r: 18px;
+  }
+
+  .sf-wrap{
+    max-width: 980px;
+    margin: 1.25rem auto 2rem;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+
+  .sf-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px 18px;
+    color: #fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sf-hero::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    top:-40px;
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    background: rgba(255,255,255,.10);
+    pointer-events:none;
+  }
+
+  .sf-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sf-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+
+  .sf-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+  }
+
+  .sf-inner{
+    padding: 18px;
+  }
+
+  .sf-form{
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+  }
+
+  .sf-field{
+    display:flex;
+    flex-direction:column;
+    gap: 7px;
+  }
+
+  .sf-field label{
+    font-weight: 800;
+    color: #334155;
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .sf-field input,
+  .sf-field select,
+  .sf-field textarea{
+    width: 100%;
+    min-height: 46px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: #fbfdff;
+    padding: 11px 13px;
+    font-weight: 700;
+    color: var(--ink);
+    outline: none;
+    box-sizing: border-box;
+    transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .sf-field textarea{
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .sf-field input:focus,
+  .sf-field select:focus,
+  .sf-field textarea:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    background:#fff;
+  }
+
+  .sf-help{
+    color: #6b7280;
+    font-style: italic;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .sf-error{
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .sf-actions{
+    margin-top: 8px;
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content:flex-end;
+  }
+
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    background: var(--blue);
+    color:#fff;
+    padding: 11px 16px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease, box-shadow .12s ease, opacity .12s ease;
+    box-shadow: 0 10px 22px rgba(37,99,235,.22);
+    cursor:pointer;
+    min-width: 160px;
+  }
+
+  .btn-blue:hover{
+    background: var(--blue-2);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 13px;
+    text-decoration:none;
+    transition: transform .12s ease, background .12s ease, opacity .12s ease;
+    min-width: 160px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .btn-ghost:hover{
+    background: #f8fafc;
+    transform: translateY(-1px);
+    color: var(--ink);
+    text-decoration:none;
+  }
+
+  @media (max-width: 768px){
+    .sf-wrap{
+      margin: 1rem auto 1.5rem;
+      padding: 0 10px;
+    }
+
+    .sf-hero{
+      padding: 16px 14px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+
+    .sf-hero h2{
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .sf-inner{
+      padding: 14px;
+    }
+
+    .sf-form{
+      gap: 12px;
+    }
+
+    .sf-field label{
+      font-size: 12.5px;
+    }
+
+    .sf-field input,
+    .sf-field select,
+    .sf-field textarea{
+      min-height: 44px;
+      font-size: 14px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: none;
+    }
+
+    .sf-field textarea{
+      min-height: 100px;
+    }
+
+    .sf-actions{
+      margin-top: 6px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-blue,
+    .btn-ghost{
+      width: 100%;
+      min-width: unset;
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .sf-wrap{
+      padding: 0 8px;
+    }
+
+    .sf-hero{
+      padding: 14px 12px;
+      border-radius: 16px;
+    }
+
+    .sf-hero h2{
+      font-size: 15px;
+    }
+
+    .sf-inner{
+      padding: 12px;
+    }
+
+    .sf-field input,
+    .sf-field select,
+    .sf-field textarea{
+      font-size: 13.5px;
+      min-height: 42px;
+      border-radius: 13px;
+    }
+
+    .sf-actions{
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="sf-wrap">
+
+  <div class="sf-hero">
+    <h2>{{ title }}</h2>
+  </div>
+
+  <div class="sf-card">
+    <div class="sf-inner">
+      <form method="post" novalidate class="sf-form">
         {% csrf_token %}
 
-        <!-- Loop through form fields -->
         {% for field in form %}
-            <div style="display: flex; flex-direction: column;">
-                <label for="{{ field.id_for_label }}" style="font-weight: bold; margin-bottom: 5px;">
-                    {{ field.label }}
-                </label>
+          <div class="sf-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
 
-                {{ field }}
+            {{ field }}
 
-                {% if field.help_text %}
-                    <small style="color: gray; font-style: italic;">{{ field.help_text }}</small>
-                {% endif %}
+            {% if field.help_text %}
+              <small class="sf-help">{{ field.help_text }}</small>
+            {% endif %}
 
-                {% if field.errors %}
-                    <div style="color: red; font-size: 14px; margin-top: 5px;">
-                        {{ field.errors }}
-                    </div>
-                {% endif %}
-            </div>
+            {% if field.errors %}
+              <div class="sf-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
         {% endfor %}
 
-        <!-- 🚀 Submit & Cancel Buttons -->
-        <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 20px;">
-            <button type="submit" style="
-                flex: 1;
-                padding: 12px;
-                background: linear-gradient(130deg, #007bff, #0056b3);
-                color: white;
-                font-size: 16px;
-                font-weight: bold;
-                border: none;
-                border-radius: 15px;
-                cursor: pointer;
-                transition: transform 0.2s ease;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                ✅ {% if is_update %}Update{% else %}Save{% endif %}
-            </button>
+        <div class="sf-actions">
+          <button type="submit" class="btn-blue">
+            ✅ {% if is_update %}Update{% else %}Save{% endif %}
+          </button>
 
-            <a href="{% url 'accountant_special_contribution_list' %}" style="
-                flex: 1;
-                padding: 12px;
-                background: #6c757d;
-                color: white;
-                text-align: center;
-                font-size: 16px;
-                font-weight: bold;
-                border-radius: 15px;
-                text-decoration: none;
-                transition: transform 0.2s ease;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                ❌ Cancel
-            </a>
+          <a href="{% url 'accountant_special_contribution_list' %}" class="btn-ghost">
+            ❌ Cancel
+          </a>
         </div>
-    </form>
+      </form>
+    </div>
+  </div>
+
 </div>
 {% endblock %}

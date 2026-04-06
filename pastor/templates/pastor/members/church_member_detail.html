@@ -2,268 +2,289 @@
 {% load static %}
 
 {% block content %}
-<!-- Profile Section -->
-<div class="profile-header">
-    <!-- Profile Picture (Click to Upload/Update) -->
+<div class="pmdetail">
+
+  <!-- Profile Section -->
+  <div class="profile-header">
     <div class="profile-picture">
-        <a href="#" title="Click to upload or update passport">
-            <!-- Remove src, use data-passport-url -->
-            <img 
-                 id="member-passport-{{ church_member.pk }}"
-                 alt="Profile Picture"
-                 style="display: none;"
-                 data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
-            >
-        </a>
+      <a href="#" title="Click to upload or update passport">
+        <img
+          id="member-passport-{{ church_member.pk }}"
+          alt="Profile Picture"
+          class="profile-img"
+          style="display:none;"
+          data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+        >
+      </a>
     </div>
-    <!-- Member Name -->
+
     <h2 class="member-name">{{ church_member.full_name }}</h2>
-    <!-- Member Status -->
+
     <p class="member-status {% if church_member.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
-        {% if church_member.status == "Active" %}
-            ✅ Active Member
-        {% else %}
-            ❌ Inactive Member
-        {% endif %}
+      {% if church_member.status == "Active" %}
+        ✅ Active Member
+      {% else %}
+        ❌ Inactive Member
+      {% endif %}
     </p>
-</div>
 
-<!-- Navigation Buttons -->
-<div class="nav-buttons">
-    <a href="{% url 'pastor_church_member_list' %}" class="nav-btn back-btn">⬅️ Back</a>
-</div>
+    <div class="nav-buttons">
+      <a href="{% url 'pastor_church_member_list' %}" class="nav-btn back-btn">⬅️ Back</a>
+    </div>
+  </div>
 
-<!-- Details Section -->
-<div class="details-container">
-    <table class="details-table">
+  <!-- Details Section -->
+  <div class="details-container">
+    <div class="details-card">
+      <table class="details-table">
         <tbody>
-            {% for field, value in details.items %}
+          {% for field, value in details.items %}
             <tr>
-                <td class="field-name">{{ field }}</td>
-                <td class="field-value">{{ value }}</td>
+              <td class="field-name">{{ field }}</td>
+              <td class="field-value">{{ value }}</td>
             </tr>
-            {% endfor %}
+          {% endfor %}
         </tbody>
-    </table>
-</div>
+      </table>
+    </div>
+  </div>
 
-<!-- Uploaded Documents Section -->
-{% if documents %}
-<h3 class="documents-header">📂 Uploaded Documents</h3>
-<div class="documents-container">
-    {% for doc_name, doc_url in documents.items %}
+  <!-- Uploaded Documents -->
+  {% if documents %}
+    <h3 class="documents-header">📂 Uploaded Documents</h3>
+    <div class="documents-container">
+      {% for doc_name, doc_url in documents.items %}
         {% if doc_url %}
-        <a href="{{ doc_url }}" target="_blank" class="document-button">{{ doc_name }}</a>
+          <a href="{{ doc_url }}" target="_blank" class="document-button">{{ doc_name }}</a>
         {% endif %}
-    {% endfor %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
 </div>
-{% endif %}
 
-<!-- 🌙 Dark Mode Friendly CSS -->
 <style>
-    /* 🌍 Light Mode Colors */
-    :root {
-        --text-color: #333333;
-        --highlight-color: #007bff;
-        --status-active: #28a745;
-        --status-inactive: #dc3545;
-        --button-bg: #007bff;
-        --button-hover-bg: #0056b3;
-        --document-button-bg: #28a745;
-        --document-button-hover: #1e7e34;
-    }
+  /* =========================
+     Scoped ONLY to this page
+     ========================= */
+  .pmdetail{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:#e5e7eb;
+    --brand:#2563eb;
+    --ok:#16a34a;
+    --bad:#dc2626;
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
 
-    /* 🌙 Dark Mode Colors */
-    [data-theme="dark"] {
-        --text-color: #e0e0e0;
-        --highlight-color: #4fa3ff;
-        --status-active: #34d058;
-        --status-inactive: #ff6b6b;
-        --button-bg: #4fa3ff;
-        --button-hover-bg: #2a6ebc;
-        --document-button-bg: #34d058;
-        --document-button-hover: #24923f;
-    }
+    width:100%;
+    padding: 12px 14px 18px;
+    box-sizing: border-box;
+  }
 
-    /* 📸 Profile Section */
-    .profile-header {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-bottom: 20px;
-        text-align: center;
-    }
+  [data-theme="dark"] .pmdetail{
+    --ink:#e5e7eb;
+    --mut:#94a3b8;
+    --card:#0b1220;
+    --line: rgba(255,255,255,.12);
+    --brand:#4fa3ff;
+    --ok:#34d058;
+    --bad:#ff6b6b;
+    --shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
 
-    .profile-picture img {
-        width: 120px;
-        height: 120px;
-        border-radius: 50%;
-        object-fit: cover;
-        cursor: pointer;
-        transition: transform 0.3s ease;
-    }
+  /* Header */
+  .pmdetail .profile-header{
+    max-width: 980px;
+    margin: 0 auto 12px;
+    text-align:center;
+  }
 
-    .profile-picture img:hover {
-        transform: scale(1.1);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    }
+  .pmdetail .profile-img{
+    width: 110px;
+    height: 110px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 3px solid rgba(37,99,235,.22);
+    background: rgba(2,6,23,.05);
+    box-shadow: 0 14px 26px rgba(15,23,42,.10);
+  }
 
-    .member-name {
-        font-size: 22px;
-        font-weight: bold;
-        margin-top: 10px;
-        color: var(--highlight-color);
-    }
+  .pmdetail .member-name{
+    margin: 10px 0 0;
+    font-size: 22px;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    color: var(--brand);
+  }
 
-    .member-status {
-        font-size: 14px;
-        font-weight: bold;
-        padding: 4px 10px;
-        border-radius: 15px;
-        margin-top: 5px;
-    }
+  .pmdetail .member-status{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 950;
+    border: 1px solid rgba(15,23,42,.10);
+    background: rgba(2,6,23,.03);
+    color: var(--ink);
+  }
+  .pmdetail .status-active{
+    color: var(--ok);
+    border-color: rgba(22,163,74,.22);
+    background: rgba(22,163,74,.10);
+  }
+  .pmdetail .status-inactive{
+    color: var(--bad);
+    border-color: rgba(220,38,38,.22);
+    background: rgba(220,38,38,.10);
+  }
 
-    .status-active {
-        color: var(--status-active);
-    }
+  .pmdetail .nav-buttons{
+    margin-top: 10px;
+    display:flex;
+    justify-content:center;
+  }
+  .pmdetail .nav-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 950;
+    font-size: 13px;
+    border: 1px solid rgba(15,23,42,.12);
+    background: rgba(100,116,139,.10);
+    color: var(--ink);
+    box-shadow: 0 10px 22px rgba(15,23,42,.06);
+  }
 
-    .status-inactive {
-        color: var(--status-inactive);
-    }
+  /* Details card */
+  .pmdetail .details-container{
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .pmdetail .details-card{
+    width:100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
 
-    /* 🔄 Navigation Buttons */
-    .nav-buttons {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 15px;
-    }
+  .pmdetail .details-table{
+    width:100%;
+    border-collapse: collapse;
+  }
+  .pmdetail .details-table tr{
+    border-bottom: 1px solid rgba(15,23,42,.08);
+  }
+  [data-theme="dark"] .pmdetail .details-table tr{
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
 
-    .nav-btn {
-        text-decoration: none;
-        padding: 6px 10px;
-        border-radius: 15px;
-        font-size: 13px;
-        font-weight: bold;
-        background: var(--button-bg);
-        color: white;
-        transition: transform 0.2s ease, background 0.3s ease;
-    }
+  .pmdetail .details-table td{
+    padding: 12px 14px;
+    vertical-align: top;
+    text-align: left !important;
+  }
 
-    .nav-btn:hover {
-        transform: scale(1.05);
-        background: var(--button-hover-bg);
-    }
+  /* FIELD NAME */
+  .pmdetail .field-name{
+    width: 38%;
+    font-weight: 950 !important;
+    color: rgba(37,99,235,.95) !important;
+    background: rgba(37,99,235,.04);
+    font-size: 13px !important;
+  }
+  [data-theme="dark"] .pmdetail .field-name{
+    background: rgba(79,163,255,.10);
+    color: rgba(79,163,255,.95) !important;
+  }
 
-    .back-btn { background: #6c757d; }
-    .edit-btn { background: #28a745; }
-    .delete-btn { background: #dc3545; }
+  /* ✅ VALUE (THIS FIXES YOUR FADED LOOK) */
+  .pmdetail .field-value,
+  .pmdetail .details-table td:last-child{
+    width: 62%;
+    color: var(--ink) !important;
+    font-weight: 900 !important;
+    font-size: 13.5px !important;
+    opacity: 1 !important;
+    filter: none !important;
+    text-shadow: none !important;
+    letter-spacing: .01em;
+    line-height: 1.45;
+    word-break: break-word;
+  }
 
-    /* 📋 Details Section */
-    .details-container {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-    }
+  /* Documents */
+  .pmdetail .documents-header{
+    max-width: 980px;
+    margin: 18px auto 8px;
+    font-size: 15px;
+    font-weight: 950;
+    color: var(--ink);
+    text-align:left;
+  }
+  .pmdetail .documents-container{
+    max-width: 980px;
+    margin: 0 auto;
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pmdetail .document-button{
+    display:inline-flex;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 950;
+    font-size: 13px;
+    text-decoration:none;
+    color:#fff;
+    background: linear-gradient(135deg, var(--ok), #22c55e);
+    box-shadow: 0 10px 22px rgba(22,163,74,.16);
+  }
 
-    .details-table {
-        width: 90%;
-        max-width: 600px;
-        border-collapse: collapse;
-        text-align: center;
-    }
+  /* Mobile */
+  @media (max-width: 768px){
+    .pmdetail{ padding: 10px 12px 16px; }
+    .pmdetail .profile-img{ width: 92px; height: 92px; }
+    .pmdetail .member-name{ font-size: 18px; }
 
-    .details-table tbody tr {
-        border-bottom: 1px solid #ddd;
-    }
+    .pmdetail .nav-btn{ width: 100%; }
 
-    .field-name {
-        padding: 10px;
-        font-weight: bold;
-        color: var(--highlight-color);
-        text-align: left;
-        width: 50%;
-    }
-
-    .field-value {
-        padding: 10px;
-        text-align: left;
-        width: 50%;
-        word-break: break-word;
-        color: var(--text-color);
-    }
-
-    /* 📂 Uploaded Documents Section */
-    .documents-header {
-        text-align: center;
-        font-size: 20px;
-        font-weight: bold;
-        color: var(--document-button-bg);
-        margin-top: 30px;
-    }
-
-    .documents-container {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-        margin-top: 10px;
-    }
-
-    .document-button {
-        text-decoration: none;
-        background: var(--document-button-bg);
-        color: white;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-weight: bold;
-        transition: 0.3s;
-    }
-
-    .document-button:hover {
-        background: var(--document-button-hover);
-    }
-
-    /* 📱 Responsive Design */
-    @media (max-width: 768px) {
-        .profile-picture img {
-            width: 90px;
-            height: 90px;
-        }
-
-        .member-name {
-            font-size: 18px;
-        }
-
-        .nav-buttons {
-            gap: 5px;
-        }
-
-        .nav-btn {
-            font-size: 11px;
-            padding: 5px 8px;
-        }
-
-        .details-table {
-            width: 100%;
-        }
-    }
+    /* make rows more readable on phone */
+    .pmdetail .details-table td{ padding: 11px 12px; }
+    .pmdetail .field-name{ width: 45%; font-size: 12px !important; }
+    .pmdetail .field-value{ width: 55%; font-size: 13px !important; }
+    .pmdetail .document-button{ width: 100%; justify-content:center; }
+  }
 </style>
 
-<!-- Preload Script for Profile Picture -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const picEl = document.getElementById('member-passport-{{ church_member.pk }}');
-    if (picEl) {
-        const passportUrl = picEl.dataset.passportUrl;
-        const hiddenImage = new Image();
-        hiddenImage.src = passportUrl;
-        hiddenImage.onload = function() {
-            // Once loaded, set <img> src and show it
-            picEl.src = passportUrl;
-            picEl.style.display = 'block';
-        };
-    }
+  const picEl = document.getElementById('member-passport-{{ church_member.pk }}');
+  if (!picEl) return;
+
+  const passportUrl = picEl.dataset.passportUrl;
+  const hiddenImage = new Image();
+  hiddenImage.src = passportUrl;
+
+  hiddenImage.onload = function() {
+    picEl.src = passportUrl;
+    picEl.style.display = 'block';
+  };
+
+  hiddenImage.onerror = function(){
+    picEl.src = "{% static 'images/user.png' %}";
+    picEl.style.display = 'block';
+  };
 });
 </script>
 {% endblock %}

@@ -1,24 +1,80 @@
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+<div class="tr-head">
+  <!-- Title -->
+  <h2 class="tr-title">
+    <span class="tr-badge" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+    <span> Tithe Records</span>
+  </h2>
 
-    <!-- Title -->
-    <h2 style="font-size: 28px; font-weight: bold; margin: 0;">💰 Tithe Records</h2>
-
-    <!-- Create New Button -->
-    <a href="{% url 'accountant_create_tithe' %}" style="
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 16px;
-        background: linear-gradient(130deg, #007bff, #0056b3);
-        color: white;
-        font-size: 16px;
-        font-weight: bold;
-        text-decoration: none;
-        border-radius: 8px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    " onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.2)';" 
-       onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
-        ➕ Create New
-    </a>
-
+  <!-- Create New Button -->
+  <a href="{% url 'accountant_create_tithe' %}" class="tr-btn">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    <span>Create New</span>
+  </a>
 </div>
+
+<style>
+  /* ✅ Scoped: Tithe Records header */
+  .tr-head{
+    width: 100%;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 18px;
+    flex-wrap: wrap;
+  }
+
+  .tr-title{
+    margin: 0;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 1000;
+    color: #0b5ed7;
+    letter-spacing: .2px;
+  }
+
+  .tr-badge{
+    width: 40px;
+    height: 40px;
+    border-radius: 16px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(37,99,235,.12);
+    border: 1px solid rgba(37,99,235,.18);
+    box-shadow: 0 10px 20px rgba(2,8,23,.06);
+  }
+  .tr-badge i{ font-size: 18px; color:#1d4ed8; }
+
+  .tr-btn{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 14px;
+    color: #fff;
+    background: linear-gradient(130deg, #2563eb, #1d4ed8);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 12px 22px rgba(2,8,23,.12);
+    transition: transform .14s ease, box-shadow .14s ease, opacity .14s ease;
+    white-space: nowrap;
+  }
+  .tr-btn i{ font-size: 16px; }
+
+  .tr-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px rgba(2,8,23,.18);
+    opacity: .98;
+  }
+  .tr-btn:active{ transform: translateY(0); }
+
+  @media (max-width: 520px){
+    .tr-title{ font-size: 20px; }
+    .tr-btn{ width: 100%; justify-content:center; }
+  }
+</style>

@@ -3,190 +3,543 @@
 
 {% block content %}
 <style>
-/* Container style */
-.container {
-  max-width: 800px;
-  margin: 1rem auto;
-  padding: 1rem;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f8fbff;
+    --card:#ffffff;
+    --line:#e5e7eb;
+    --soft:#f8fafc;
 
-/* Fieldset + Legend styling */
-fieldset {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-fieldset legend {
-  font-weight: bold;
-  font-size: 1.1rem;
-}
+    --brand:#8fcfd1;
+    --brand-2:#84c7c9;
+    --brand-deep:#2563eb;
+    --brand-deep-2:#1d4ed8;
+    --green:#22c55e;
 
-/* iPhone-like input styling */
-.ios-input,
-.ios-select,
-.ios-textarea,
-.ios-date {
-  display: block;
-  width: 100%;
-  padding: 0.75rem;
-  font-size: 16px;
-  border-radius: 12px;
-  border: 1px solid #ccc;
-  margin-bottom: 0.5rem;
-  outline: none;
-  box-sizing: border-box;
-}
+    --shadow:0 12px 28px rgba(15,23,42,.08);
+    --shadow-sm:0 8px 18px rgba(15,23,42,.05);
+    --r:20px;
+  }
 
-/* For text areas: */
-.ios-textarea {
-  resize: vertical;
-}
+  .pr-wrap{
+    max-width:1040px;
+    margin:1rem auto 2rem;
+    padding:0 14px 28px;
+    color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+  }
 
-/* Buttons (Add More, Submit, etc.) */
-.ios-submit {
-  background-color: #007AFF; /* iOS-like blue */
-  color: #fff;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 12px;
-  font-size: 16px;
-  cursor: pointer;
-  margin-bottom: 1rem;
-  display: inline-block;
-}
-.ios-submit:hover {
-  background-color: #005BB5;
-}
+  .pr-hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:24px;
+    padding:20px 20px;
+    background:linear-gradient(135deg, #8fcfd1 0%, #84c7c9 100%);
+    border:1px solid rgba(255,255,255,.4);
+    box-shadow:var(--shadow);
+    margin-bottom:16px;
+  }
 
-/* Each form block for child forms */
-.ios-form-block {
-  border: 1px solid #eee;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
+  .pr-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(700px 220px at 10% 0%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(500px 220px at 100% 0%, rgba(255,255,255,.14), transparent 60%);
+    pointer-events:none;
+  }
 
-/* Error styling */
-.error {
-  color: #b94a48;
-  padding: 0.5em;
-  margin-top: 0.5em;
-  border-radius: 5px;
-}
+  .pr-hero-in{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+
+  .pr-title{
+    margin:0;
+    font-size:24px;
+    line-height:1.15;
+    font-weight:900;
+    letter-spacing:-.02em;
+    color:#0f172a;
+  }
+
+  .pr-sub{
+    margin:8px 0 0;
+    max-width:62ch;
+    font-size:14px;
+    line-height:1.6;
+    color:#1f2937;
+    font-weight:600;
+  }
+
+  .pr-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.55);
+    border:1px solid rgba(255,255,255,.65);
+    color:#0f172a;
+    font-weight:800;
+    font-size:13px;
+    white-space:nowrap;
+    box-shadow:var(--shadow-sm);
+  }
+
+  .pr-grid{
+    display:grid;
+    grid-template-columns:repeat(12, 1fr);
+    gap:16px;
+  }
+
+  .pr-card{
+    grid-column:span 12;
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+
+  .pr-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:6px;
+    background:linear-gradient(180deg, var(--brand-deep) 0%, #60a5fa 100%);
+  }
+
+  .pr-card.pr-card-green::before{
+    background:linear-gradient(180deg, var(--green) 0%, #86efac 100%);
+  }
+
+  .pr-card-hd{
+    padding:16px 16px 12px 22px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    border-bottom:1px solid #eef2f7;
+    background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+  }
+
+  .pr-card-hd h3{
+    margin:0;
+    font-size:16px;
+    font-weight:900;
+    letter-spacing:-.01em;
+    color:#0f172a;
+  }
+
+  .pr-card-hd p{
+    margin:4px 0 0;
+    font-size:13px;
+    color:#64748b;
+    font-weight:600;
+    line-height:1.55;
+  }
+
+  .pr-card-bd{
+    padding:16px 16px 18px 22px;
+  }
+
+  .pr-card-bd p{
+    margin:0 0 12px;
+  }
+
+  .pr-card-bd label{
+    display:block;
+    margin:0 0 7px;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:#64748b;
+  }
+
+  .pr-card-bd input,
+  .pr-card-bd select,
+  .pr-card-bd textarea{
+    width:100%;
+    min-height:46px;
+    padding:0 14px;
+    border-radius:16px;
+    border:1px solid #dbe3ee;
+    background:#ffffff;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:700;
+    outline:none;
+    box-sizing:border-box;
+    transition:border-color .15s ease, box-shadow .15s ease, transform .12s ease;
+  }
+
+  .pr-card-bd textarea{
+    min-height:120px;
+    padding:12px 14px;
+    resize:vertical;
+  }
+
+  .pr-card-bd input:focus,
+  .pr-card-bd select:focus,
+  .pr-card-bd textarea:focus{
+    border-color:rgba(37,99,235,.5);
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    background:#fff;
+  }
+
+  .errorlist{
+    margin:0 0 12px;
+    padding:10px 12px;
+    list-style:none;
+    border-radius:14px;
+    border:1px solid rgba(239,68,68,.18);
+    background:rgba(239,68,68,.08);
+    color:#991b1b;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .errorlist li{
+    margin:0;
+  }
+
+  .pr-block{
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    padding:14px;
+    background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);
+    box-shadow:0 6px 16px rgba(15,23,42,.04);
+    margin-bottom:12px;
+  }
+
+  .pr-block:last-child{
+    margin-bottom:0;
+  }
+
+  .pr-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    margin-top:6px;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:46px;
+    padding:0 16px;
+    border-radius:999px;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    color:#0f172a;
+    font-weight:800;
+    font-size:14px;
+    cursor:pointer;
+    text-decoration:none;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease, opacity .16s ease;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    box-shadow:0 8px 18px rgba(15,23,42,.05);
+  }
+
+  .btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 12px 22px rgba(15,23,42,.08);
+    text-decoration:none;
+  }
+
+  .btn-primary{
+    background:#ffffff;
+    color:#1d4ed8;
+    border-color:#dbeafe;
+  }
+
+  .btn-primary:hover{
+    background:#f8fbff;
+    color:#1d4ed8;
+  }
+
+  .btn-solid{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 10px 22px rgba(37,99,235,.18);
+  }
+
+  .btn-solid:hover{
+    background:linear-gradient(135deg,#1d4ed8,#1e40af);
+    color:#fff;
+  }
+
+  @media (max-width: 768px){
+    .pr-wrap{
+      padding:0 10px 22px;
+      margin:.85rem auto 1.4rem;
+    }
+
+    .pr-hero{
+      padding:16px 14px;
+      border-radius:20px;
+    }
+
+    .pr-title{
+      font-size:20px;
+    }
+
+    .pr-sub{
+      font-size:13px;
+      line-height:1.55;
+    }
+
+    .pr-chip{
+      width:100%;
+      justify-content:center;
+      font-size:12px;
+    }
+
+    .pr-card{
+      border-radius:18px;
+    }
+
+    .pr-card-hd{
+      padding:14px 14px 10px 18px;
+    }
+
+    .pr-card-bd{
+      padding:14px 14px 16px 18px;
+    }
+
+    .pr-card-hd h3{
+      font-size:15px;
+    }
+
+    .pr-card-hd p{
+      font-size:12.5px;
+    }
+
+    .pr-card-bd input,
+    .pr-card-bd select,
+    .pr-card-bd textarea{
+      min-height:44px;
+      font-size:13px;
+    }
+
+    .pr-block{
+      padding:12px;
+      border-radius:16px;
+    }
+
+    .pr-actions{
+      justify-content:stretch;
+    }
+
+    .btn{
+      width:100%;
+      min-height:44px;
+      font-size:13px;
+    }
+  }
+
+  @media (max-width: 480px){
+    .pr-title{
+      font-size:18px;
+    }
+
+    .pr-sub{
+      font-size:12.5px;
+    }
+
+    .pr-card-hd,
+    .pr-card-bd{
+      padding-left:16px;
+    }
+
+    .pr-card-bd label{
+      font-size:11px;
+    }
+  }
 </style>
 
-<div class="container">
-  <h1>Create/Update Pastor Report</h1>
+<div class="pr-wrap">
+
+  <div class="pr-hero">
+    <div class="pr-hero-in">
+      <div>
+        <h1 class="pr-title">Create/Update Pastor Report</h1>
+        <p class="pr-sub">
+          Jaza taarifa za ripoti, ongeza dates za huduma, na makusanyiko yaliyotembelewa. Muonekano huu umeboreshwa kwa simu na desktop.
+        </p>
+      </div>
+
+      <div class="pr-chip">📝 Pastor Report Form</div>
+    </div>
+  </div>
 
   <form method="POST" novalidate>
     {% csrf_token %}
 
-    <!-- PastorReport Form -->
-    {{ report_form.non_field_errors }}
-    <fieldset>
-      <legend>Pastor Report Details</legend>
-      {{ report_form.as_p }}
-    </fieldset>
+    <div class="pr-grid">
 
-    <hr>
-
-    <!-- =============== DATES OF SERVICES =============== -->
-    <h3>Dates of Services</h3>
-    {{ dates_formset.management_form }}
-    <div id="dates-forms">
-      {% for form in dates_formset %}
-        <div class="ios-form-block date-form">
-          {{ form.non_field_errors }}
-          {{ form.as_p }}
+      <section class="pr-card">
+        <div class="pr-card-hd">
+          <div>
+            <h3>Pastor Report Details</h3>
+            <p>Jaza taarifa kuu za ripoti.</p>
+          </div>
         </div>
-      {% endfor %}
-    </div>
-
-    <!-- Hidden empty form template for new Date forms -->
-    <div id="empty-date-form" style="display:none;">
-      <div class="ios-form-block date-form">
-        {{ dates_formset.empty_form.as_p }}
-      </div>
-    </div>
-
-    <button type="button" class="ios-submit" onclick="addMoreDates()">
-      Add More Dates
-    </button>
-
-    <hr>
-
-    <!-- =============== VISITED LOCAL CONGREGATIONS =============== -->
-    <h3>Visited Local Congregations</h3>
-    {{ congregations_formset.management_form }}
-    <div id="congregations-forms">
-      {% for form in congregations_formset %}
-        <div class="ios-form-block congregation-form">
-          {{ form.non_field_errors }}
-          {{ form.as_p }}
+        <div class="pr-card-bd">
+          {{ report_form.non_field_errors }}
+          {{ report_form.as_p }}
         </div>
-      {% endfor %}
+      </section>
+
+      <section class="pr-card pr-card-green">
+        <div class="pr-card-hd">
+          <div>
+            <h3>Dates of Services</h3>
+            <p>Ongeza tarehe za huduma. Unaweza kuongeza zaidi ya moja.</p>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="addMoreDates()">
+            ➕ Add More Dates
+          </button>
+        </div>
+
+        <div class="pr-card-bd">
+          {{ dates_formset.management_form }}
+
+          <div id="dates-forms">
+            {% for form in dates_formset %}
+              <div class="pr-block date-form">
+                {{ form.non_field_errors }}
+                {{ form.as_p }}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div id="empty-date-form" style="display:none;">
+            <div class="pr-block date-form">
+              {{ dates_formset.empty_form.as_p }}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pr-card">
+        <div class="pr-card-hd">
+          <div>
+            <h3>Visited Local Congregations</h3>
+            <p>Ongeza makusanyiko uliyotembelea. Unaweza kuongeza zaidi ya moja.</p>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="addMoreCongregations()">
+            ➕ Add More Congregations
+          </button>
+        </div>
+
+        <div class="pr-card-bd">
+          {{ congregations_formset.management_form }}
+
+          <div id="congregations-forms">
+            {% for form in congregations_formset %}
+              <div class="pr-block congregation-form">
+                {{ form.non_field_errors }}
+                {{ form.as_p }}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div id="empty-congregation-form" style="display:none;">
+            <div class="pr-block congregation-form">
+              {{ congregations_formset.empty_form.as_p }}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pr-card">
+        <div class="pr-card-hd">
+          <div>
+            <h3>Submit</h3>
+            <p>Hakikisha taarifa zote ziko sawa kisha tuma ripoti.</p>
+          </div>
+        </div>
+        <div class="pr-card-bd">
+          <div class="pr-actions">
+            <button type="submit" class="btn btn-solid">
+              ✅ Submit Report
+            </button>
+          </div>
+        </div>
+      </section>
+
     </div>
-
-    <!-- Hidden empty form template for new Congregation forms -->
-    <div id="empty-congregation-form" style="display:none;">
-      <div class="ios-form-block congregation-form">
-        {{ congregations_formset.empty_form.as_p }}
-      </div>
-    </div>
-
-    <button type="button" class="ios-submit" onclick="addMoreCongregations()">
-      Add More Congregations
-    </button>
-
-    <hr>
-
-    <button type="submit" class="ios-submit">
-      Submit Report
-    </button>
   </form>
 </div>
 
 <script>
-function addMoreDates() {
-  // 1) Locate the hidden input tracking total forms: "dates-TOTAL_FORMS"
-  const totalFormsInput = document.getElementById('id_dates-TOTAL_FORMS');
-  const formCount = parseInt(totalFormsInput.value);
+  function addMoreDates() {
+    const totalFormsInput = document.getElementById('id_dates-TOTAL_FORMS');
+    const formCount = parseInt(totalFormsInput.value);
 
-  // 2) Clone the hidden empty form template
-  const emptyFormDiv = document.getElementById('empty-date-form').cloneNode(true);
-  emptyFormDiv.style.display = 'block';
+    const emptyWrap = document.getElementById('empty-date-form');
+    const clone = emptyWrap.cloneNode(true);
+    clone.style.display = 'block';
 
-  // 3) Replace all occurrences of __prefix__ with the new index
-  const regex = new RegExp('__prefix__', 'g');
-  emptyFormDiv.innerHTML = emptyFormDiv.innerHTML.replace(regex, formCount);
+    const regex = new RegExp('__prefix__', 'g');
+    clone.innerHTML = clone.innerHTML.replace(regex, formCount);
 
-  // 4) Append the form to the main container
-  document.getElementById('dates-forms').appendChild(emptyFormDiv);
+    const block = clone.querySelector('.date-form') || clone;
+    document.getElementById('dates-forms').appendChild(block);
 
-  // 5) Increment the TOTAL_FORMS
-  totalFormsInput.value = formCount + 1;
-}
+    totalFormsInput.value = formCount + 1;
+    enhanceDjangoAsP(block);
+  }
 
-function addMoreCongregations() {
-  // 1) "congregations-TOTAL_FORMS"
-  const totalFormsInput = document.getElementById('id_congregations-TOTAL_FORMS');
-  const formCount = parseInt(totalFormsInput.value);
+  function addMoreCongregations() {
+    const totalFormsInput = document.getElementById('id_congregations-TOTAL_FORMS');
+    const formCount = parseInt(totalFormsInput.value);
 
-  // 2) Clone the empty form
-  const emptyFormDiv = document.getElementById('empty-congregation-form').cloneNode(true);
-  emptyFormDiv.style.display = 'block';
+    const emptyWrap = document.getElementById('empty-congregation-form');
+    const clone = emptyWrap.cloneNode(true);
+    clone.style.display = 'block';
 
-  // 3) Replace __prefix__
-  const regex = new RegExp('__prefix__', 'g');
-  emptyFormDiv.innerHTML = emptyFormDiv.innerHTML.replace(regex, formCount);
+    const regex = new RegExp('__prefix__', 'g');
+    clone.innerHTML = clone.innerHTML.replace(regex, formCount);
 
-  // 4) Append
-  document.getElementById('congregations-forms').appendChild(emptyFormDiv);
+    const block = clone.querySelector('.congregation-form') || clone;
+    document.getElementById('congregations-forms').appendChild(block);
 
-  // 5) Increment
-  totalFormsInput.value = formCount + 1;
-}
+    totalFormsInput.value = formCount + 1;
+    enhanceDjangoAsP(block);
+  }
+
+  function enhanceDjangoAsP(root){
+    const scope = root || document;
+    const ps = scope.querySelectorAll('p');
+    ps.forEach(p => {
+      p.style.marginBottom = '12px';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    enhanceDjangoAsP(document);
+  });
 </script>
 {% endblock %}

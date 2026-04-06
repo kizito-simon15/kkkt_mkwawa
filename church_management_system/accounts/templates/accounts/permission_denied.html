@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; text-align: center;">
+    <h2>🚫 Hakuna Ruhusa</h2>
+    <p>
+        Samahani, hauna ruhusa ya kufungua ukurasa huu.<br>
+        Kama unadhani hili ni kosa, wasiliana na admin wa mfumo.
+    </p>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'member_dashboard' %}">⬅️ Rudi kwenye ukurasa wako</a>
+    {% else %}
+        <a href="{% url 'login' %}">🔐 Nenda kwenye ukurasa wa kuingia</a>
+    {% endif %}
+</div>
+{% endblock %}
+

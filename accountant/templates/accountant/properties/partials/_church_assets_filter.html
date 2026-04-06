@@ -1,47 +1,148 @@
-<!-- 🔍 Search Form -->
-<div class="search-form" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
-    <input type="text" id="searchName" placeholder="🔍 Search by name..." 
-           style="width: 100%; padding: 12px; border-radius: 25px; border: 1px solid #ccc; font-size: 14px; text-align: center;">
+<!-- 🔍 Search + Filter (Improved) -->
+<div class="search-form" style="
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(15,23,42,.10);
+  background: #fff;
+  box-shadow: 0 10px 22px rgba(2,8,23,.06);
+">
+  <div style="
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+  ">
 
-    <select id="typeFilter"
-            style="width: 100%; padding: 12px; border-radius: 25px; border: 1px solid #ccc; font-size: 14px; text-align: center;">
-        <option value="all">📂 Filter by Type</option>
+    <!-- Search by name -->
+    <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+      <label for="searchName" style="font-size: 12px; font-weight: 900; color:#64748b;">
+        🔎 Search by name
+      </label>
+      <input
+        type="text"
+        id="searchName"
+        placeholder="Type asset name..."
+        autocomplete="off"
+        style="
+          width: 100%;
+          padding: 12px 12px;
+          border-radius: 999px;
+          border: 1px solid rgba(15,23,42,.12);
+          background: #fbfdff;
+          font-size: 14px;
+          font-weight: 700;
+          color:#0f172a;
+          outline: none;
+          box-sizing: border-box;
+        "
+        onfocus="this.style.boxShadow='0 0 0 4px rgba(37,99,235,.12)'; this.style.borderColor='rgba(37,99,235,.45)';"
+        onblur="this.style.boxShadow='none'; this.style.borderColor='rgba(15,23,42,.12)';"
+      />
+    </div>
+
+    <!-- Type filter -->
+    <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+      <label for="typeFilter" style="font-size: 12px; font-weight: 900; color:#64748b;">
+        🗂️ Filter by type
+      </label>
+      <select
+        id="typeFilter"
+        style="
+          width: 100%;
+          padding: 12px 40px 12px 12px;
+          border-radius: 999px;
+          border: 1px solid rgba(15,23,42,.12);
+          background: #fbfdff;
+          font-size: 14px;
+          font-weight: 800;
+          color:#0f172a;
+          outline: none;
+          box-sizing: border-box;
+          appearance: none;
+          -webkit-appearance: none;
+          background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%2264756b%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E');
+          background-repeat: no-repeat;
+          background-position: right 14px center;
+        "
+        onfocus="this.style.boxShadow='0 0 0 4px rgba(37,99,235,.12)'; this.style.borderColor='rgba(37,99,235,.45)';"
+        onblur="this.style.boxShadow='none'; this.style.borderColor='rgba(15,23,42,.12)';"
+      >
+        <option value="all">All Types</option>
         {% for type, label in church_assets.model.ASSET_TYPE_CHOICES %}
-            <option value="{{ type }}">{{ label }}</option>
+          <option value="{{ type }}">{{ label }}</option>
         {% endfor %}
-    </select>
+      </select>
+    </div>
+
+  </div>
 </div>
 
-<!-- JavaScript for Real-Time Filtering -->
+<!-- ✅ JavaScript for Real-Time Filtering (Improved & Safe) -->
 <script>
-    function filterChurchAssets() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let typeFilter = document.getElementById("typeFilter").value;
-        let assets = document.querySelectorAll(".church-asset-row");
-
-        let totalQuantity = 0;
-        let totalValue = 0;
-
-        assets.forEach(asset => {
-            let name = asset.getAttribute("data-name").toLowerCase();
-            let type = asset.getAttribute("data-type");
-
-            let showByName = name.includes(nameFilter);
-            let showByType = (typeFilter === "all" || type === typeFilter);
-
-            if (showByName && showByType) {
-                asset.style.display = "table-row";
-                totalQuantity += parseInt(asset.getAttribute("data-quantity"));
-                totalValue += parseInt(asset.getAttribute("data-value"));
-            } else {
-                asset.style.display = "none";
-            }
-        });
-
-        document.getElementById("totalQuantity").textContent = totalQuantity;
-        document.getElementById("totalValue").textContent = "TZS " + totalValue.toLocaleString();
+  (function () {
+    function toNumber(v) {
+      // Handles "1,200,000", "1200000.50", "", null
+      if (v === null || v === undefined) return 0;
+      const s = String(v).replace(/,/g, "").trim();
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
     }
 
-    document.getElementById("searchName").addEventListener("input", filterChurchAssets);
-    document.getElementById("typeFilter").addEventListener("change", filterChurchAssets);
+    function filterChurchAssets() {
+      const nameEl = document.getElementById("searchName");
+      const typeEl = document.getElementById("typeFilter");
+      if (!nameEl || !typeEl) return;
+
+      const nameFilter = (nameEl.value || "").toLowerCase().trim();
+      const typeFilter = typeEl.value || "all";
+
+      const assets = document.querySelectorAll(".church-asset-row");
+
+      let totalQuantity = 0;
+      let totalValue = 0;
+
+      assets.forEach(asset => {
+        const name = (asset.getAttribute("data-name") || "").toLowerCase();
+        const type = asset.getAttribute("data-type") || "";
+
+        const showByName = name.includes(nameFilter);
+        const showByType = (typeFilter === "all" || type === typeFilter);
+
+        const show = showByName && showByType;
+
+        asset.style.display = show ? "table-row" : "none";
+
+        if (show) {
+          totalQuantity += toNumber(asset.getAttribute("data-quantity"));
+          totalValue += toNumber(asset.getAttribute("data-value"));
+        }
+      });
+
+      const qtyEl = document.getElementById("totalQuantity");
+      const valEl = document.getElementById("totalValue");
+
+      if (qtyEl) qtyEl.textContent = totalQuantity.toLocaleString();
+      if (valEl) valEl.textContent = totalValue.toLocaleString(); // Summary already shows "TZS"
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const nameEl = document.getElementById("searchName");
+      const typeEl = document.getElementById("typeFilter");
+
+      if (nameEl) nameEl.addEventListener("input", filterChurchAssets);
+      if (typeEl) typeEl.addEventListener("change", filterChurchAssets);
+
+      // Run once on load
+      filterChurchAssets();
+    });
+  })();
 </script>
+
+<!-- 📱 Small screens: stack nicely -->
+<style>
+  @media (max-width: 680px){
+    .search-form > div{ grid-template-columns: 1fr !important; }
+  }
+</style>

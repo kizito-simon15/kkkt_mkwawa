@@ -1,218 +1,577 @@
 {% load static %}
 
-<!-- Bottombar -->
-<footer class="bottombar" style="
-    /* 10px above a 50px-high bottom-fixed topbar */
-    position: fixed;
-    bottom: 60px;
-    right: 10px;
-    z-index: 1000;
-">
-    <!-- Arrow Icon (⬆️ by default) -->
-    <div id="bottombarToggle" style="
-        font-size: 20px;         /* Reduced from 24px */
-        cursor: pointer;
-        color: var(--arrow-color, #007bff);
-        background-color: var(--button-background, white);
-        width: 30px;             /* Reduced from 35px */
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    "
-    onmouseover="this.style.backgroundColor='var(--button-hover-background, #e9ecef)'"
-    onmouseout="this.style.backgroundColor='var(--button-background, white)'">
-        <span id="arrowIcon">⬆️</span>
-    </div>
-</footer>
+<div id="evangelistQuickBackdrop" class="evangelist-quick-backdrop" aria-hidden="true"></div>
 
-<!-- Floating Buttons -->
-<div class="floating-buttons" id="floatingButtons" style="
-    position: fixed;
-    bottom: 50px; /* exactly topbar height => toggles upward */
-    right: 10px;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;              /* Reduced gap if desired */
-    z-index: 1001;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    opacity: 0;
-    transform: translateY(20px);
-">
-    <!-- Close Icon (❌) -->
-    <div id="closeFloatingButtons" style="
-        font-size: 16px;       /* Reduced from 20px */
-        cursor: pointer;
-        color: white;
-        background-color: #f44336;
-        width: 30px;           /* Reduced from 35px */
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    "
-    onmouseover="this.style.backgroundColor='#d32f2f'"
-    onmouseout="this.style.backgroundColor='#f44336'">
-        ❌
-    </div>
+<div class="evangelist-quick-dock">
+    <button
+        id="evangelistQuickTrigger"
+        class="evangelist-quick-trigger"
+        type="button"
+        aria-label="Fungua quick menu"
+        aria-expanded="false"
+        aria-controls="evangelistQuickPanel"
+    >
+        <span class="evangelist-quick-trigger-icon">☰</span>
+    </button>
 
-    <!-- User Profile Picture (slightly smaller) -->
-    <a href="{% url 'evangelist_upload_profile_picture' %}" style="text-decoration: none;">
-        {% if user.profile_picture %}
-            <img
-                src="{{ user.profile_picture.url }}"
-                alt="User Profile Picture"
-                style="
-                    width: 40px;   /* Reduced from 50px */
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--image-border-color);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-bottom: 8px; /* Reduced from 10px */
-                "
-            />
-        {% else %}
-            <img
-                src="{% static 'images/user.png' %}"
-                alt="Default User Icon"
-                style="
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--image-border-color);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-bottom: 8px;
-                "
-            />
-        {% endif %}
-    </a>
+    <aside id="evangelistQuickPanel" class="evangelist-quick-panel" aria-hidden="true">
+        <div class="evangelist-quick-card">
+            <div class="evangelist-quick-header">
+                <div class="evangelist-quick-brand">
+                    <div class="evangelist-quick-brand-icon">✝️</div>
+                    <div class="evangelist-quick-brand-text">
+                        <h6>Evangelist Menu</h6>
+                        <small>Quick access</small>
+                    </div>
+                </div>
 
-    <!-- Adjust floating-button size/style for smaller screens -->
-    <style>
-        .floating-button {
-            display: flex;
-            align-items: center;
-            gap: 6px;            /* Reduced from 8px */
-            text-decoration: none;
-            color: white;
-            padding: 6px 10px;   /* Reduced from 8px 12px */
-            width: 140px;        /* Reduced from 160px */
-            border-radius: 16px;
-            box-shadow: 0px 3px 6px rgba(0,0,0,0.2);
-            transition: background-color 0.3s ease, transform 0.3s ease;
-            font-size: 14px;     /* Label text size */
-        }
-        .floating-button:hover {
-            transform: scale(1.05);
-        }
-    </style>
+                <button
+                    id="evangelistQuickClose"
+                    class="evangelist-quick-close"
+                    type="button"
+                    aria-label="Funga menu"
+                >
+                    ✕
+                </button>
+            </div>
 
-    <!-- Floating Buttons with Emojis -->
-    <a href="{% url 'evangelist_dashboard' %}" class="floating-button" style="background-color: #007bff;"
-       onmouseover="this.style.backgroundColor='#0056b3'"
-       onmouseout="this.style.backgroundColor='#007bff'">
-        <span style="font-size: 16px;">🏠</span>
-        <span>Home</span>
-    </a>
+            <a href="{% url 'evangelist_upload_profile_picture' %}" class="evangelist-quick-profile">
+                {% if user.profile_picture %}
+                    <img
+                        src="{{ user.profile_picture.url }}"
+                        alt="User Profile Picture"
+                        class="evangelist-quick-avatar"
+                    />
+                {% else %}
+                    <img
+                        src="{% static 'images/user.png' %}"
+                        alt="Default User Icon"
+                        class="evangelist-quick-avatar"
+                    />
+                {% endif %}
 
-    <a href="{% url 'evangelist_details' %}" class="floating-button" style="background-color: #28a745;"
-       onmouseover="this.style.backgroundColor='#1c7430'"
-       onmouseout="this.style.backgroundColor='#28a745'">
-        <span style="font-size: 16px;">ℹ️</span>
-        <span>Details</span>
-    </a>
+                <div class="evangelist-quick-profile-text">
+                    <strong>{{ user.username|default:"Evangelist" }}</strong>
+                    <small>Bofya kufungua profile</small>
+                </div>
+            </a>
 
-    <a href="{% url 'evangelist_members_home' %}" class="floating-button" style="background-color: #17a2b8;"
-       onmouseover="this.style.backgroundColor='#117a8b'"
-       onmouseout="this.style.backgroundColor='#17a2b8'">
-        <span style="font-size: 16px;">👥</span>
-        <span>Members</span>
-    </a>
+            <div class="evangelist-quick-links">
+                <a href="{% url 'evangelist_dashboard' %}" class="evangelist-quick-link is-blue">
+                    <span class="evangelist-quick-link-icon">🏠</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>Home</strong>
+                        <small>Dashboard kuu</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'evangelist_leaders_home' %}" class="floating-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">🧑‍💼</span>
-        <span>Leaders</span>
-    </a>
+                <a href="{% url 'evangelist_details' %}" class="evangelist-quick-link is-green">
+                    <span class="evangelist-quick-link-icon">ℹ️</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>Details</strong>
+                        <small>Maelezo ya mtumishi</small>
+                    </span>
+                </a>
 
-    <!-- New Buttons -->
-    <a href="{% url 'evangelist_news_home' %}" class="floating-button" style="background-color: #20c997;"
-       onmouseover="this.style.backgroundColor='#198754'"
-       onmouseout="this.style.backgroundColor='#20c997'">
-        <span style="font-size: 16px;">📝</span>
-        <span>News</span>
-    </a>
+                <a href="{% url 'evangelist_members_home' %}" class="evangelist-quick-link is-cyan">
+                    <span class="evangelist-quick-link-icon">👥</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>Members</strong>
+                        <small>Usimamizi wa waumini</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'evangelist_notifications' %}" class="floating-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">🔔</span>
-        <span>Notifications</span>
-    </a>
+                <a href="{% url 'evangelist_leaders_home' %}" class="evangelist-quick-link is-purple">
+                    <span class="evangelist-quick-link-icon">🧑‍💼</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>Leaders</strong>
+                        <small>Viongozi wa huduma</small>
+                    </span>
+                </a>
 
-    <!-- Offerings Button (💰) -->
-    <a href="#" class="floating-button" style="background-color: #dc3545;"
-       onmouseover="this.style.backgroundColor='#b02a37'"
-       onmouseout="this.style.backgroundColor='#dc3545'">
-        <span style="font-size: 16px;">💰</span>
-        <span>Offerings</span>
-    </a>
+                <a href="{% url 'evangelist_news_home' %}" class="evangelist-quick-link is-teal">
+                    <span class="evangelist-quick-link-icon">📰</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>News</strong>
+                        <small>Habari na matangazo</small>
+                    </span>
+                </a>
 
+                <a href="{% url 'evangelist_notifications' %}" class="evangelist-quick-link is-indigo">
+                    <span class="evangelist-quick-link-icon">🔔</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>Notifications</strong>
+                        <small>Taarifa muhimu</small>
+                    </span>
+                </a>
+
+                <a href="#" class="evangelist-quick-link is-red">
+                    <span class="evangelist-quick-link-icon">💰</span>
+                    <span class="evangelist-quick-link-text">
+                        <strong>Offerings</strong>
+                        <small>Sadaka na michango</small>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </aside>
 </div>
 
-<!-- Styles for Light/Dark Mode -->
 <style>
     :root {
-        --arrow-color: #007bff;
-        --button-background: white;
-        --button-hover-background: #e9ecef;
-        --image-border-color: #007bff;
+        --evg-dock-right: 16px;
+        --evg-dock-bottom: 76px;
+        --evg-panel-width: 360px;
+        --evg-bg: rgba(15, 23, 42, 0.86);
+        --evg-border: rgba(255, 255, 255, 0.12);
+        --evg-text: #ffffff;
+        --evg-muted: rgba(255, 255, 255, 0.74);
     }
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --arrow-color: #90caf9;
-            --button-background: #1e1e1e;
-            --button-hover-background: #333333;
-            --image-border-color: #90caf9;
+
+    .evangelist-quick-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 8, 23, 0.38);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.28s ease;
+        z-index: 3998;
+    }
+
+    .evangelist-quick-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .evangelist-quick-dock {
+        position: fixed;
+        right: var(--evg-dock-right);
+        bottom: var(--evg-dock-bottom);
+        z-index: 4002;
+    }
+
+    .evangelist-quick-trigger {
+        width: 52px;
+        height: 52px;
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0d6efd, #00b4ff);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 16px 32px rgba(13, 110, 253, 0.28);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .evangelist-quick-trigger:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 18px 36px rgba(13, 110, 253, 0.36);
+    }
+
+    .evangelist-quick-trigger:active {
+        transform: scale(0.98);
+    }
+
+    .evangelist-quick-trigger:focus-visible,
+    .evangelist-quick-close:focus-visible,
+    .evangelist-quick-link:focus-visible,
+    .evangelist-quick-profile:focus-visible {
+        outline: 3px solid rgba(59, 130, 246, 0.45);
+        outline-offset: 3px;
+    }
+
+    .evangelist-quick-trigger-icon {
+        font-size: 20px;
+        line-height: 1;
+        font-weight: 700;
+    }
+
+    .evangelist-quick-panel {
+        position: absolute;
+        right: 0;
+        bottom: 66px;
+        width: min(var(--evg-panel-width), calc(100vw - 24px));
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(16px) scale(0.97);
+        transform-origin: bottom right;
+        transition: all 0.28s ease;
+        pointer-events: none;
+    }
+
+    .evangelist-quick-panel.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    .evangelist-quick-card {
+        background: var(--evg-bg);
+        color: var(--evg-text);
+        border: 1px solid var(--evg-border);
+        border-radius: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 16px;
+        max-height: min(76vh, 680px);
+        overflow: auto;
+    }
+
+    .evangelist-quick-card::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .evangelist-quick-card::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.14);
+        border-radius: 999px;
+    }
+
+    .evangelist-quick-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .evangelist-quick-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .evangelist-quick-brand-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0d6efd, #00b4ff);
+        font-size: 18px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .evangelist-quick-brand-text h6 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+    }
+
+    .evangelist-quick-brand-text small {
+        color: var(--evg-muted);
+        font-size: 0.76rem;
+    }
+
+    .evangelist-quick-close {
+        width: 38px;
+        height: 38px;
+        border: none;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.10);
+        color: #fff;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.25s ease, transform 0.25s ease;
+        flex-shrink: 0;
+    }
+
+    .evangelist-quick-close:hover {
+        background: rgba(255, 93, 93, 0.95);
+        transform: rotate(90deg);
+    }
+
+    .evangelist-quick-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: #fff;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.08);
+        transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .evangelist-quick-profile:hover {
+        transform: translateY(-1px);
+        background: rgba(255,255,255,0.11);
+        color: #fff;
+    }
+
+    .evangelist-quick-avatar {
+        width: 56px;
+        height: 56px;
+        min-width: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255,255,255,0.16);
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(0,0,0,0.16);
+    }
+
+    .evangelist-quick-profile-text strong {
+        display: block;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        color: #fff;
+    }
+
+    .evangelist-quick-profile-text small {
+        display: block;
+        font-size: 0.76rem;
+        color: var(--evg-muted);
+        margin-top: 3px;
+    }
+
+    .evangelist-quick-links {
+        display: grid;
+        gap: 10px;
+    }
+
+    .evangelist-quick-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: #fff;
+        padding: 13px 14px;
+        border-radius: 18px;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .evangelist-quick-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 30px rgba(0,0,0,0.22);
+        filter: brightness(1.03);
+        color: #fff;
+    }
+
+    .evangelist-quick-link-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.14);
+        font-size: 17px;
+    }
+
+    .evangelist-quick-link-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+
+    .evangelist-quick-link-text strong {
+        font-size: 0.92rem;
+        font-weight: 700;
+    }
+
+    .evangelist-quick-link-text small {
+        margin-top: 3px;
+        font-size: 0.74rem;
+        color: rgba(255,255,255,0.84);
+    }
+
+    .is-blue   { background: linear-gradient(135deg, #0d6efd, #3d8bfd); }
+    .is-green  { background: linear-gradient(135deg, #22c55e, #169c46); }
+    .is-cyan   { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .is-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .is-teal   { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .is-indigo { background: linear-gradient(135deg, #6366f1, #4338ca); }
+    .is-red    { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    @media (max-width: 767.98px) {
+        .evangelist-quick-dock {
+            right: 12px;
+            left: 12px;
+            bottom: 72px;
+        }
+
+        .evangelist-quick-trigger {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            margin-left: auto;
+        }
+
+        .evangelist-quick-trigger-icon {
+            font-size: 18px;
+        }
+
+        .evangelist-quick-panel {
+            right: 0;
+            left: 0;
+            width: auto;
+            bottom: 58px;
+            transform-origin: bottom center;
+        }
+
+        .evangelist-quick-card {
+            padding: 14px;
+            border-radius: 22px;
+            max-height: min(72vh, 620px);
+        }
+
+        .evangelist-quick-header {
+            margin-bottom: 12px;
+        }
+
+        .evangelist-quick-brand {
+            gap: 10px;
+        }
+
+        .evangelist-quick-brand-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .evangelist-quick-brand-text h6 {
+            font-size: 0.95rem;
+        }
+
+        .evangelist-quick-brand-text small {
+            font-size: 0.7rem;
+        }
+
+        .evangelist-quick-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .evangelist-quick-profile {
+            padding: 10px;
+            border-radius: 16px;
+            gap: 10px;
+        }
+
+        .evangelist-quick-avatar {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+        }
+
+        .evangelist-quick-profile-text strong {
+            font-size: 0.88rem;
+        }
+
+        .evangelist-quick-profile-text small {
+            font-size: 0.72rem;
+        }
+
+        .evangelist-quick-links {
+            gap: 8px;
+        }
+
+        .evangelist-quick-link {
+            padding: 11px 12px;
+            gap: 10px;
+            border-radius: 16px;
+        }
+
+        .evangelist-quick-link-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+        .evangelist-quick-link-text strong {
+            font-size: 0.86rem;
+        }
+
+        .evangelist-quick-link-text small {
+            font-size: 0.7rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .evangelist-quick-backdrop,
+        .evangelist-quick-trigger,
+        .evangelist-quick-panel,
+        .evangelist-quick-close,
+        .evangelist-quick-profile,
+        .evangelist-quick-link {
+            transition: none !important;
         }
     }
 </style>
 
 <script>
-    const bottombarToggle = document.getElementById('bottombarToggle');
-    const floatingButtons = document.getElementById('floatingButtons');
-    const closeFloatingButtons = document.getElementById('closeFloatingButtons');
-    const arrowIcon = document.getElementById('arrowIcon');
-    let menuVisible = false;
+    document.addEventListener('DOMContentLoaded', function () {
+        const trigger = document.getElementById('evangelistQuickTrigger');
+        const panel = document.getElementById('evangelistQuickPanel');
+        const closeBtn = document.getElementById('evangelistQuickClose');
+        const backdrop = document.getElementById('evangelistQuickBackdrop');
 
-    const toggleFloatingButtons = () => {
-        menuVisible = !menuVisible;
+        if (!trigger || !panel || !closeBtn || !backdrop) return;
 
-        if (menuVisible) {
-            floatingButtons.style.display = 'flex';
-            floatingButtons.style.opacity = '1';
-            floatingButtons.style.transform = 'translateY(0)';
-            arrowIcon.textContent = '⬇️'; /* expanded => down arrow */
-        } else {
-            floatingButtons.style.opacity = '0';
-            floatingButtons.style.transform = 'translateY(20px)';
-            setTimeout(() => {
-                floatingButtons.style.display = 'none';
-            }, 300);
-            arrowIcon.textContent = '⬆️'; /* collapsed => up arrow */
+        function openMenu() {
+            panel.classList.add('show');
+            backdrop.classList.add('show');
+            panel.setAttribute('aria-hidden', 'false');
+            backdrop.setAttribute('aria-hidden', 'false');
+            trigger.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
         }
-    };
 
-    bottombarToggle.addEventListener('click', toggleFloatingButtons);
-    closeFloatingButtons.addEventListener('click', toggleFloatingButtons);
+        function closeMenu() {
+            panel.classList.remove('show');
+            backdrop.classList.remove('show');
+            panel.setAttribute('aria-hidden', 'true');
+            backdrop.setAttribute('aria-hidden', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        function toggleMenu() {
+            if (panel.classList.contains('show')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        }
+
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        closeBtn.addEventListener('click', closeMenu);
+        backdrop.addEventListener('click', closeMenu);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!panel.classList.contains('show')) return;
+            if (!panel.contains(e.target) && !trigger.contains(e.target)) {
+                closeMenu();
+            }
+        });
+    });
 </script>

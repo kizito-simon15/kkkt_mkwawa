@@ -1,178 +1,803 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    {% load static %}
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <!-- PWA Manifest & Theme -->
     <link rel="manifest" href="{% static 'manifest.json' %}">
     <link rel="icon" href="{% static 'images/church.png' %}" type="image/png">
-    <meta name="theme-color" content="#007bff">
+    <meta name="theme-color" content="#2c3a66">
 
     <title>{% block title %}KKKT Mkwawa - Member{% endblock title %}</title>
 
-    <!-- Include global styles -->
     {% include 'partials/member_styles.html' %}
     {% block styles %}{% endblock styles %}
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
     <style>
-        body {
-            margin: 0 !important;
-            padding-top: 5px !important;   /* minimal top padding for Google Translate */
-            padding-bottom: 50px !important; /* space for bottom bar if any */
+        :root{
+            --tb-h: 56px;
+            --bb-h: 56px;
+            --sb-w: 268px;
+
+            --mem-bg:#f5f7fb;
+            --mem-brand-1:#2c3a66;
+            --mem-brand-2:#2b2f57;
+            --mem-brand-3:#1d2b5f;
+            --mem-sb-1:#0b1730;
+            --mem-sb-2:#0a1326;
         }
 
-        .container,
-        .main-content {
-            display: block !important;
-            min-height: auto !important;
-            margin: 0 auto !important;
+        html,body{height:100%}
+        *{box-sizing:border-box}
+
+        body{
+            margin:0 !important;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: var(--mem-bg);
+            color:#0f172a;
+            padding-top: var(--tb-h) !important;
+            padding-bottom: calc(var(--bb-h) + 10px) !important;
+            overflow-x:hidden;
         }
 
-        /*
-         * Hide all member_base.html elements from printing:
-         * Google Translate, topbar, bottombar, sidebar, add-to-home-screen button,
-         * plus the Google Translate iframes/classes.
-         */
-        @media print {
-            #google_translate_element,
+        .mem-topbar.topbar{
+            position: fixed !important;
+            top: 0 !important;
+            left: 0;
+            right: 0;
+            z-index: 10000;
+            min-height: calc(56px + env(safe-area-inset-top));
+            padding-top: calc(8px + env(safe-area-inset-top));
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-bottom: 8px;
+            background: linear-gradient(90deg, var(--mem-brand-1) 0%, var(--mem-brand-2) 42%, var(--mem-brand-3) 100%);
+            border-bottom: 1px solid rgba(255,255,255,.14);
+            box-shadow: 0 18px 36px rgba(0,0,0,.18);
+            display:flex;
+            align-items:center;
+        }
+
+        .mem-topbar-inner{
+            width:100%;
+            max-width:1320px;
+            margin:0 auto;
+            display:flex;
+            align-items:center;
+            gap:12px;
+            flex-wrap:nowrap;
+            min-width:0;
+        }
+
+        .mem-topbar-spacer{
+            height: var(--tb-h);
+            display:block;
+        }
+
+        .mem-tb-left{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            flex:1;
+            min-width:0;
+        }
+
+        .mem-icon-btn{
+            width:38px;
+            height:38px;
+            border-radius:999px;
+            border:1px solid rgba(255,255,255,.18);
+            background:rgba(255,255,255,.10);
+            color:#fff;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            cursor:pointer;
+            transition:.15s ease;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            flex:0 0 auto;
+            text-decoration:none;
+        }
+
+        .mem-icon-btn:hover{
+            background:rgba(255,255,255,.16);
+            transform:translateY(-1px);
+            color:#fff;
+        }
+
+        .mem-icon-btn i{ font-size:18px; }
+
+        .mem-app{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            text-decoration:none;
+            color:#fff;
+            padding:6px 10px;
+            border-radius:999px;
+            background:rgba(10,17,36,.55);
+            border:1px solid rgba(255,255,255,.16);
+            backdrop-filter: blur(10px);
+            min-width:0;
+            flex:1;
+            overflow:hidden;
+        }
+
+        .mem-app:hover{ color:#fff; }
+
+        .mem-app-logo{
+            width:34px;
+            height:34px;
+            border-radius:999px;
+            background:rgba(255,255,255,.12);
+            border:1px solid rgba(255,255,255,.18);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+            flex:0 0 auto;
+        }
+
+        .mem-app-logo img{
+            width:24px;
+            height:24px;
+            object-fit:contain;
+        }
+
+        .mem-app-txt{
+            line-height:1.05;
+            min-width:0;
+            overflow:hidden;
+        }
+
+        .mem-app-name{
+            font-weight:900;
+            font-size:12.5px;
+            display:flex;
+            align-items:center;
+            gap:8px;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+
+        .mem-role-pill{
+            font-size:10px;
+            font-weight:900;
+            padding:3px 8px;
+            border-radius:999px;
+            background:rgba(255,255,255,.12);
+            border:1px solid rgba(255,255,255,.18);
+            letter-spacing:.6px;
+            flex:0 0 auto;
+        }
+
+        .mem-app-sub{
+            font-size:11px;
+            color:rgba(255,255,255,.70);
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            max-width:360px;
+        }
+
+        .mem-search{
+            flex:1;
+            max-width:560px;
+            height:38px;
+            display:flex;
+            align-items:center;
+            gap:8px;
+            background:rgba(10,17,36,.55);
+            border:1px solid rgba(255,255,255,.16);
+            border-radius:999px;
+            padding:0 12px;
+            backdrop-filter: blur(10px);
+            min-width:0;
+        }
+
+        .mem-search i{ color:rgba(255,255,255,.70); }
+
+        .mem-search input{
+            flex:1;
+            border:0;
+            outline:0;
+            background:transparent;
+            color:#fff;
+            font-size:12.5px;
+            padding:0 6px;
+            min-width:0;
+        }
+
+        .mem-search input::placeholder{
+            color:rgba(255,255,255,.55);
+        }
+
+        .mem-tb-right{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            flex:0 0 auto;
+            position:relative;
+        }
+
+        .mem-meta{
+            background:rgba(10,17,36,.55);
+            border:1px solid rgba(255,255,255,.16);
+            color:rgba(255,255,255,.82);
+            font-size:11px;
+            padding:8px 10px;
+            border-radius:999px;
+            white-space:nowrap;
+            backdrop-filter: blur(10px);
+        }
+
+        .mem-translate-wrap{
+            position:relative;
+            flex:0 0 auto;
+        }
+
+        .mem-translate-panel{
+            position:absolute;
+            top:48px;
+            right:0;
+            width:220px;
+            background:#ffffff;
+            border:1px solid rgba(15,23,42,.10);
+            border-radius:16px;
+            box-shadow:0 18px 40px rgba(15,23,42,.16);
+            padding:12px;
+            display:none;
+            z-index:10050;
+        }
+
+        .mem-translate-panel.show{
+            display:block;
+        }
+
+        .mem-translate-title{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            margin-bottom:10px;
+        }
+
+        .mem-translate-title strong{
+            font-size:13px;
+            color:#0f172a;
+        }
+
+        .mem-translate-close{
+            border:none;
+            background:#f1f5f9;
+            color:#334155;
+            width:28px;
+            height:28px;
+            border-radius:999px;
+            cursor:pointer;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .mem-translate-actions{
+            display:grid;
+            gap:8px;
+        }
+
+        .mem-lang-btn{
+            width:100%;
+            border:none;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            justify-content:flex-start;
+            gap:10px;
+            padding:11px 12px;
+            border-radius:12px;
+            background:#f8fafc;
+            color:#0f172a;
+            font-weight:700;
+            transition:.15s ease;
+            border:1px solid #e2e8f0;
+        }
+
+        .mem-lang-btn:hover{
+            background:#eef5ff;
+            border-color:#bfdbfe;
+            color:#1d4ed8;
+        }
+
+        .mem-lang-dot{
+            width:9px;
+            height:9px;
+            border-radius:999px;
+            background:#2563eb;
+            flex:0 0 auto;
+        }
+
+        .mem-translate-note{
+            margin-top:10px;
+            font-size:11px;
+            color:#64748b;
+            line-height:1.5;
+        }
+
+        #google_translate_element{
+            position:fixed;
+            left:-9999px;
+            top:-9999px;
+            opacity:0;
+            pointer-events:none;
+        }
+
+        .goog-te-banner-frame.skiptranslate{display:none !important;}
+        body{top:0 !important;}
+
+        .mem-shell{
+            display:flex;
+            width:100%;
+            min-height: calc(100vh - (var(--tb-h) + var(--bb-h)));
+        }
+
+        .mem-sidebar.sidebar{
+            width: var(--sb-w);
+            position: fixed;
+            left: 0;
+            top: var(--tb-h);
+            height: calc(100vh - (var(--tb-h) + var(--bb-h)));
+            z-index: 9998;
+            background:
+                radial-gradient(1200px 800px at 0% 0%, rgba(76,90,160,.35) 0%, transparent 55%),
+                linear-gradient(180deg, var(--mem-sb-1) 0%, var(--mem-sb-2) 100%);
+            border-right: 1px solid rgba(255,255,255,.10);
+            box-shadow: 0 16px 40px rgba(0,0,0,.18);
+            overflow: hidden;
+            transition: transform .22s ease;
+        }
+
+        .mem-sidebar-inner{
+            height:100%;
+            overflow-y:auto;
+            padding:0;
+        }
+
+        .mem-main{
+            margin-left: var(--sb-w);
+            width:100%;
+            min-width:0;
+            padding:16px 16px 24px;
+            transition: margin-left .22s ease;
+        }
+
+        @media (min-width: 992px){
+            body.mem-collapsed .mem-sidebar{
+                transform: translateX(-102%);
+            }
+            body.mem-collapsed .mem-main{
+                margin-left:0;
+            }
+        }
+
+        .mem-overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,.45);
+            z-index:9997;
+            display:none;
+        }
+
+        .mem-overlay.show{display:block;}
+
+        @media (max-width: 991px){
+            .mem-search{ display:none; }
+            .mem-meta{ display:none; }
+            .mem-app-sub{ display:none; }
+
+            .mem-sidebar{
+                transform:translateX(-102%);
+                width:86vw;
+                max-width:330px;
+                border-right:0;
+                border-top-right-radius:18px;
+                border-bottom-right-radius:18px;
+            }
+
+            .mem-sidebar.open{
+                transform:translateX(0);
+            }
+
+            .mem-main{
+                margin-left:0;
+                padding:14px 12px 22px;
+            }
+
+            .mem-icon-btn{
+                width:36px;
+                height:36px;
+            }
+
+            .mem-icon-btn i{
+                font-size:17px;
+            }
+
+            .mem-app{
+                padding:6px 8px;
+                gap:8px;
+            }
+
+            .mem-app-logo{
+                width:32px;
+                height:32px;
+            }
+
+            .mem-app-logo img{
+                width:22px;
+                height:22px;
+            }
+
+            .mem-tb-right{
+                gap:8px;
+            }
+
+            .mem-translate-panel{
+                width:200px;
+                top:44px;
+            }
+        }
+
+        @media (max-width: 420px){
+            .mem-role-pill{ display:none; }
+            .mem-app-name{ font-size:12px; }
+            .mem-tb-right{ gap:6px; }
+            .mem-icon-btn{ width:34px; height:34px; }
+        }
+
+        @media print{
             .topbar,
-            .bottombar,
             .sidebar,
+            .bottombar,
             #installButton,
-
-            /* Google Translate frames & classes */
+            .mem-overlay,
+            .mem-translate-wrap,
             .goog-te-banner-frame,
             .goog-te-menu-frame,
             .skiptranslate,
             .goog-te-menu2,
-            #goog-gt-tt {
+            #goog-gt-tt{
+                display:none !important;
+                visibility:hidden !important;
+                height:0 !important;
+                width:0 !important;
+                overflow:hidden !important;
+            }
 
-                display: none !important;
-                visibility: hidden !important;
-                height: 0 !important;
-                width: 0 !important;
-                overflow: hidden !important;
+            body{
+                padding:0 !important;
+                margin:0 !important;
+                background:#fff !important;
+            }
+
+            .mem-main{
+                margin:0 !important;
+                padding:0 !important;
             }
         }
     </style>
 </head>
+
 <body>
-    <!-- GOOGLE TRANSLATE BAR AT TOP -->
-    <div id="google_translate_element" style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 9999;
-        background: #f8f9fa;
-        text-align: center;
-        border-bottom: 1px solid #ddd;
-        padding: 5px 0;
-    "></div>
+    <div id="google_translate_element"></div>
 
-    <!-- Topbar block -->
-    {% block topbar %}
-        {% include 'partials/member_topbar.html' %}
-    {% endblock topbar %}
+    <header class="mem-topbar topbar" role="banner">
+        <div class="mem-topbar-inner">
+            <div class="mem-tb-left">
+                <button class="mem-icon-btn" type="button" id="memMenuBtn" aria-label="Toggle sidebar" title="Menu">
+                    <i id="memMenuIcon" class="bi bi-list"></i>
+                </button>
 
-    <div class="container">
-        <!-- Sidebar block -->
-        {% block sidebar %}
-            {% include 'partials/member_sidebar.html' %}
-        {% endblock sidebar %}
+                <a class="mem-app" href="{% url 'member_dashboard' %}">
+                    <span class="mem-app-logo">
+                        <img src="{% static 'images/church.png' %}" alt="Logo">
+                    </span>
 
-        <!-- Main content block -->
-        {% block content %}{% endblock content %}
+                    <span class="mem-app-txt">
+                        <div class="mem-app-name">
+                            KKKT Mkwawa
+                            <span class="mem-role-pill">MEMBER</span>
+                        </div>
+                        <div class="mem-app-sub">Member dashboard</div>
+                    </span>
+                </a>
+            </div>
+
+            <form class="mem-search" method="get" action="">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" placeholder="Search members, payments, invoices..." aria-label="Search">
+            </form>
+
+            <div class="mem-tb-right">
+                <div class="mem-meta">
+                    {{ topbar_meta|default:"Today • 2026 • first term • monthly test" }}
+                </div>
+
+                <div class="mem-translate-wrap">
+                    <button type="button" class="mem-icon-btn" id="memTranslateBtn" title="Translate" aria-label="Translate">
+                        <i class="bi bi-translate"></i>
+                    </button>
+
+                    <div class="mem-translate-panel" id="memTranslatePanel">
+                        <div class="mem-translate-title">
+                            <strong>Select language</strong>
+                            <button type="button" class="mem-translate-close" id="memTranslateClose" aria-label="Close">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+
+                        <div class="mem-translate-actions">
+                            <button type="button" class="mem-lang-btn" data-lang="en">
+                                <span class="mem-lang-dot"></span>
+                                <span>English</span>
+                            </button>
+
+                            <button type="button" class="mem-lang-btn" data-lang="sw">
+                                <span class="mem-lang-dot"></span>
+                                <span>Kiswahili</span>
+                            </button>
+
+                            <button type="button" class="mem-lang-btn" data-lang="fr">
+                                <span class="mem-lang-dot"></span>
+                                <span>Français</span>
+                            </button>
+                        </div>
+
+                        <div class="mem-translate-note">
+                            Choose one language to translate this page.
+                        </div>
+                    </div>
+                </div>
+
+                <button class="mem-icon-btn" type="button" id="memThemeBtn" title="Theme" aria-label="Theme">
+                    <i id="memThemeIcon" class="bi bi-moon-stars"></i>
+                </button>
+
+                <a class="mem-icon-btn" href="#" title="Notifications" aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                </a>
+
+                <a class="mem-icon-btn" href="#" title="Profile" aria-label="Profile">
+                    <i class="bi bi-person"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="mem-topbar-spacer"></div>
+
+    <div id="memOverlay" class="mem-overlay"></div>
+
+    <div class="mem-shell">
+        <aside id="memSidebar" class="mem-sidebar sidebar">
+            <div class="mem-sidebar-inner">
+                {% block sidebar %}
+                    {% include 'partials/member_sidebar.html' %}
+                {% endblock sidebar %}
+            </div>
+        </aside>
+
+        <main class="mem-main">
+            {% block content %}{% endblock content %}
+        </main>
     </div>
 
-    <!-- Bottombar block -->
     {% block bottombar %}
         {% include 'partials/member_bottombar.html' %}
     {% endblock bottombar %}
 
-    <!-- Add to Home Screen Button -->
     <button id="installButton" style="
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background-color: #007bff;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        cursor: pointer;
-        font-size: 14px;
-        z-index: 9999;
-        transition: background 0.3s;
+        display:none;
+        position:fixed;
+        bottom:20px;
+        right:20px;
+        background-color:#0b63f6;
+        color:white;
+        padding:12px 20px;
+        border:none;
+        border-radius:10px;
+        box-shadow:0 12px 22px rgba(0,0,0,0.18);
+        cursor:pointer;
+        font-size:14px;
+        z-index:9999;
     ">📲 Add to Home Screen</button>
 
-    <!-- Include global scripts -->
     {% include 'partials/member_scripts.html' %}
 
-    <!-- PWA, Add to Home Screen, Google Translate -->
     {% block scripts %}
-        <script>
-            // PWA Service Worker
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('{% static "service-worker.js" %}')
-                        .then(function(registration) {
-                            console.log('✅ Service Worker registered:', registration.scope);
-                        })
-                        .catch(function(err) {
-                            console.log('❌ Service Worker registration failed:', err);
-                        });
+    <script>
+        (function(){
+            const tb = document.querySelector('.mem-topbar.topbar');
+
+            const setHeights = () => {
+                if (tb){
+                    const th = Math.ceil(tb.getBoundingClientRect().height || 56);
+                    document.documentElement.style.setProperty('--tb-h', th + 'px');
+                }
+            };
+
+            setHeights();
+
+            try{
+                const ro = new ResizeObserver(setHeights);
+                if (tb) ro.observe(tb);
+            }catch(e){
+                window.addEventListener('resize', setHeights);
+                setTimeout(setHeights, 800);
+            }
+        })();
+
+        (function(){
+            const btn = document.getElementById("memMenuBtn");
+            const icon = document.getElementById("memMenuIcon");
+            const sidebar = document.getElementById("memSidebar");
+            const overlay = document.getElementById("memOverlay");
+            const body = document.body;
+
+            function openMobile(){
+                if (!sidebar) return;
+                sidebar.classList.add("open");
+                if (overlay) overlay.classList.add("show");
+                body.style.overflow = "hidden";
+                if (icon) icon.className = "bi bi-x-lg";
+            }
+
+            function closeMobile(){
+                if (!sidebar) return;
+                sidebar.classList.remove("open");
+                if (overlay) overlay.classList.remove("show");
+                body.style.overflow = "";
+                if (icon) icon.className = "bi bi-list";
+            }
+
+            function setDesktopCollapsed(v){
+                body.classList.toggle("mem-collapsed", !!v);
+                try {
+                    localStorage.setItem("memSidebarCollapsed", v ? "1" : "0");
+                } catch(e){}
+                if (icon) icon.className = v ? "bi bi-layout-sidebar-inset" : "bi bi-list";
+            }
+
+            function restoreState(){
+                if (window.innerWidth >= 992){
+                    let saved = "0";
+                    try {
+                        saved = localStorage.getItem("memSidebarCollapsed") || "0";
+                    } catch(e){}
+                    setDesktopCollapsed(saved === "1");
+                    closeMobile();
+                } else {
+                    body.classList.remove("mem-collapsed");
+                    closeMobile();
+                }
+            }
+
+            if (btn){
+                btn.addEventListener("click", function(){
+                    if (window.innerWidth >= 992){
+                        setDesktopCollapsed(!body.classList.contains("mem-collapsed"));
+                        return;
+                    }
+
+                    if (sidebar && sidebar.classList.contains("open")) closeMobile();
+                    else openMobile();
                 });
             }
 
-            // Add to Home Screen Logic
-            let deferredPrompt;
-            const installButton = document.getElementById('installButton');
+            if (overlay){
+                overlay.addEventListener("click", closeMobile);
+            }
 
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                installButton.style.display = 'block';
+            window.addEventListener("keydown", function(e){
+                if (e.key === "Escape") closeMobile();
             });
 
+            window.addEventListener("resize", restoreState);
+            restoreState();
+        })();
+
+        (function(){
+            const btn = document.getElementById('memTranslateBtn');
+            const panel = document.getElementById('memTranslatePanel');
+            const close = document.getElementById('memTranslateClose');
+
+            function closePanel(){
+                if(panel) panel.classList.remove('show');
+            }
+
+            if(btn && panel){
+                btn.addEventListener('click', function(e){
+                    e.preventDefault();
+                    e.stopPropagation();
+                    panel.classList.toggle('show');
+                });
+            }
+
+            if(close){
+                close.addEventListener('click', function(e){
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closePanel();
+                });
+            }
+
+            document.addEventListener('click', function(e){
+                if (!panel || !btn) return;
+                if (!panel.contains(e.target) && !btn.contains(e.target)){
+                    closePanel();
+                }
+            });
+
+            document.querySelectorAll('.mem-lang-btn').forEach(function(button){
+                button.addEventListener('click', function(){
+                    const lang = this.getAttribute('data-lang') || 'en';
+                    const value = '/en/' + lang;
+                    document.cookie = 'googtrans=' + value + '; path=/';
+                    window.location.reload();
+                });
+            });
+        })();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('{% static "service-worker.js" %}')
+                    .then(reg => console.log('✅ Service Worker registered:', reg.scope))
+                    .catch(err => console.log('❌ Service Worker registration failed:', err));
+            });
+        }
+
+        let deferredPrompt;
+        const installButton = document.getElementById('installButton');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installButton) installButton.style.display = 'block';
+        });
+
+        if (installButton){
             installButton.addEventListener('click', () => {
                 if (deferredPrompt) {
                     deferredPrompt.prompt();
-                    deferredPrompt.userChoice.then((choiceResult) => {
-                        if (choiceResult.outcome === 'accepted') {
-                            console.log('✅ App installed successfully.');
-                        } else {
-                            console.log('❌ App installation dismissed.');
-                        }
+                    deferredPrompt.userChoice.then(() => {
                         installButton.style.display = 'none';
                         deferredPrompt = null;
                     });
                 }
             });
+        }
 
-            window.addEventListener('appinstalled', () => {
-                console.log('📲 App is already installed!');
-                installButton.style.display = 'none';
-            });
-        </script>
+        window.addEventListener('appinstalled', () => {
+            if (installButton) installButton.style.display = 'none';
+        });
+    </script>
 
-        <!-- GOOGLE TRANSLATE SCRIPT -->
-        <script>
-            function googleTranslateElementInit() {
-                new google.translate.TranslateElement({
-                    pageLanguage: 'en',
-                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-                }, 'google_translate_element');
-            }
-        </script>
-        <script 
-            src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-            type="text/javascript">
-        </script>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,sw,fr',
+                autoDisplay: false,
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" type="text/javascript"></script>
     {% endblock scripts %}
 </body>
 </html>

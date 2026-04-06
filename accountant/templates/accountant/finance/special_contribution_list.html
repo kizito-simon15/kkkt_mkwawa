@@ -1,131 +1,337 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-<!-- 📋 Title & Action Buttons in One Row -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h2 style="font-size: 26px; font-weight: bold; color: #007bff;">🌟 Special Contributions</h2>
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
 
-    <!-- 🔍 View All Donations & ➕ Add Contribution Icons -->
-    <div style="display: flex; gap: 10px;">
-        <!-- 👁️ View All Donations Icon -->
-        <a href="{% url 'accountant_all_donation_item_funds' %}" style="
-            background-color: #17a2b8;
-            color: white;
-            padding: 10px;
-            border-radius: 50%;
-            text-decoration: none;
-            transition: transform 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        " onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            👁️
-        </a>
+    --green:#16a34a;
+    --amber:#f59e0b;
+    --red:#ef4444;
+    --cyan:#06b6d4;
 
-        <!-- ➕ Add Contribution Icon -->
-        <a href="{% url 'accountant_special_contribution_create' %}" style="
-            background-color: #28a745;
-            color: white;
-            padding: 10px;
-            border-radius: 50%;
-            text-decoration: none;
-            transition: transform 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        " onmouseover="this.style.transform='scale(1.1)'" 
-           onmouseout="this.style.transform='scale(1)'">
-            ➕
-        </a>
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
+
+  .sc-wrap{
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+  }
+
+  /* HERO */
+  .sc-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px 18px;
+    color:#fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .sc-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+  }
+
+  .hero-actions{
+    display:flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items:center;
+  }
+
+  .icon-round{
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.14);
+    color:#fff;
+    transition: transform .12s ease, background .12s ease, opacity .12s ease;
+    box-shadow: 0 10px 22px rgba(2,6,23,.10);
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .icon-round:hover{
+    transform: translateY(-1px);
+    background: rgba(255,255,255,.20);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .icon-round.cyan{ background: rgba(6,182,212,.22); }
+  .icon-round.green{ background: rgba(34,197,94,.22); }
+
+  /* TABLE CARD */
+  .table-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+
+  .table-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+    pointer-events:none;
+  }
+
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+  }
+
+  .sc-table{
+    width:100%;
+    min-width: 920px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .sc-table thead tr{
+    background: linear-gradient(90deg, #0b65d8, #007bff);
+    color:#fff;
+    font-weight: 900;
+  }
+
+  .sc-table th,
+  .sc-table td{
+    padding: 12px 8px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    vertical-align: middle;
+  }
+
+  .sc-table th{
+    white-space: nowrap;
+    font-size: 12.5px;
+    letter-spacing: .2px;
+  }
+
+  .sc-table td{
+    white-space: nowrap;
+  }
+
+  .sc-table tbody tr:nth-child(even){
+    background:#f8fafc;
+  }
+
+  .sc-table tbody tr:hover{
+    background: rgba(59,130,246,.06);
+  }
+
+  .td-left{
+    text-align:left;
+    white-space: normal !important;
+    max-width: 420px;
+    line-height: 1.45;
+    color: #334155;
+  }
+
+  .td-name{
+    font-weight:900;
+    color:var(--ink);
+    text-align:left;
+  }
+
+  .td-date{
+    font-size: 12.5px;
+    color:#475569;
+  }
+
+  /* compact action icons */
+  .row-actions{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .icon-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    border:none;
+    background:transparent;
+    box-shadow:none;
+    padding:0;
+    width:auto;
+    height:auto;
+    font-size:16px;
+    line-height:1;
+    transition: transform .12s ease, opacity .12s ease;
+  }
+
+  .icon-action:hover{
+    transform: translateY(-1px) scale(1.05);
+    opacity: .9;
+    text-decoration:none;
+  }
+
+  .icon-edit{ color:#b45309; }
+  .icon-del{ color:#dc2626; }
+  .icon-view{ color:#0891b2; }
+  .icon-add{ color:#16a34a; }
+
+  /* Empty state */
+  .empty{
+    background:#fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: var(--r);
+    padding: 22px;
+    text-align:center;
+    color: var(--mut);
+    font-weight: 900;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 980px){
+    .sc-table{
+      min-width: 860px;
+    }
+
+    .sc-table th,
+    .sc-table td{
+      padding: 11px 7px;
+    }
+
+    .td-left{
+      max-width: 320px;
+    }
+  }
+
+  @media (max-width: 768px){
+    .sc-wrap{
+      padding: 0 10px 28px;
+    }
+
+    .sc-hero{
+      padding: 16px 14px;
+      border-radius: 18px;
+    }
+
+    .sc-hero h2{
+      font-size: 16px;
+    }
+
+    .icon-round{
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+    }
+
+    .sc-table{
+      min-width: 820px;
+      font-size: 12.5px;
+    }
+
+    .row-actions{
+      gap: 7px;
+    }
+
+    .icon-action{
+      font-size: 15px;
+    }
+  }
+</style>
+
+<div class="sc-wrap">
+
+  <!-- Title & top actions -->
+  <div class="sc-hero">
+    <h2>🌟 Special Contributions</h2>
+
+    <div class="hero-actions">
+      <a href="{% url 'accountant_all_donation_item_funds' %}" class="icon-round cyan" title="View All Donations" aria-label="View All Donations">
+        <i class="bi bi-eye"></i>
+      </a>
+
+      <a href="{% url 'accountant_special_contribution_create' %}" class="icon-round green" title="Add Contribution" aria-label="Add Contribution">
+        <i class="bi bi-plus-lg"></i>
+      </a>
     </div>
-</div>
+  </div>
 
-<!-- ✅ Special Contributions Table -->
-{% if contributions %}
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: center;">
-            <thead>
-                <tr style="background-color: #007bff; color: white;">
-                    <th style="padding: 12px;">⚙️ Actions</th>
-                    <th style="padding: 12px;">📛 Name</th>
-                    <th style="padding: 12px;">📝 Description</th>
-                    <th style="padding: 12px;">📅 Date Created</th>
-                    <th style="padding: 12px;">🕰️ Date Updated</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for contribution in contributions %}
-                    <tr style="border-bottom: 1px solid #ccc;">
-                        <td style="padding: 10px; display: flex; justify-content: center; gap: 5px;">
+  {% if contributions %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <th>⚙️ Actions</th>
+              <th>📛 Name</th>
+              <th>📝 Description</th>
+              <th>📅 Date Created</th>
+              <th>🕰️ Date Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for contribution in contributions %}
+              <tr>
+                <td>
+                  <div class="row-actions">
+                    <a href="{% url 'accountant_special_contribution_update' contribution.pk %}" class="icon-action icon-edit" title="Edit" aria-label="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </a>
 
-                            <!-- ✏️ Edit Icon -->
-                            <a href="{% url 'accountant_special_contribution_update' contribution.pk %}" style="
-                                background-color: #ffc107;
-                                color: black;
-                                padding: 6px 10px;
-                                border-radius: 50px;
-                                text-decoration: none;
-                                transition: transform 0.2s ease;
-                            " onmouseover="this.style.transform='scale(1.1)'" 
-                               onmouseout="this.style.transform='scale(1)'">
-                                ✏️
-                            </a>
+                    <a href="{% url 'accountant_special_contribution_delete' contribution.pk %}" class="icon-action icon-del" title="Delete" aria-label="Delete">
+                      <i class="bi bi-trash"></i>
+                    </a>
 
-                            <!-- 🗑️ Delete Icon -->
-                            <a href="{% url 'accountant_special_contribution_delete' contribution.pk %}" style="
-                                background-color: #dc3545;
-                                color: white;
-                                padding: 6px 10px;
-                                border-radius: 50px;
-                                text-decoration: none;
-                                transition: transform 0.2s ease;
-                            " onmouseover="this.style.transform='scale(1.1)'" 
-                               onmouseout="this.style.transform='scale(1)'">
-                                🗑️
-                            </a>
+                    <a href="{% url 'accountant_donation_item_fund_list' contribution.id %}" class="icon-action icon-view" title="View Donation Items" aria-label="View Donation Items">
+                      <i class="bi bi-eye"></i>
+                    </a>
 
-                            <!-- 👁️ View Donation Items Icon -->
-                            <a href="{% url 'accountant_donation_item_fund_list' contribution.id %}" style="
-                                background-color: #17a2b8;
-                                color: white;
-                                padding: 6px 10px;
-                                border-radius: 50px;
-                                text-decoration: none;
-                                transition: transform 0.2s ease;
-                            " onmouseover="this.style.transform='scale(1.1)'" 
-                               onmouseout="this.style.transform='scale(1)'">
-                                👁️
-                            </a>
+                    <a href="{% url 'accountant_donation_item_fund_create' contribution.id %}" class="icon-action icon-add" title="Add Donation Item" aria-label="Add Donation Item">
+                      <i class="bi bi-plus-lg"></i>
+                    </a>
+                  </div>
+                </td>
 
-                            <!-- ➕ Add Donation Item Icon -->
-                            <a href="{% url 'accountant_donation_item_fund_create' contribution.id %}" style="
-                                background-color: #28a745;
-                                color: white;
-                                padding: 6px 10px;
-                                border-radius: 50px;
-                                text-decoration: none;
-                                transition: transform 0.2s ease;
-                            " onmouseover="this.style.transform='scale(1.1)'" 
-                               onmouseout="this.style.transform='scale(1)'">
-                                ➕
-                            </a>
-                        </td>
-
-                        <td style="padding: 10px;">{{ contribution.name }}</td>
-                        <td style="padding: 10px;">{{ contribution.description|default:"N/A" }}</td>
-                        <td style="padding: 10px;">{{ contribution.date_created|date:"Y-m-d H:i" }}</td>
-                        <td style="padding: 10px;">{{ contribution.date_updated|date:"Y-m-d H:i" }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
+                <td class="td-name">{{ contribution.name }}</td>
+                <td class="td-left">{{ contribution.description|default:"N/A" }}</td>
+                <td class="td-date">{{ contribution.date_created|date:"Y-m-d H:i" }}</td>
+                <td class="td-date">{{ contribution.date_updated|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
         </table>
+      </div>
     </div>
-{% else %}
-    <p style="text-align: center; font-weight: bold; color: #6c757d; margin-top: 20px;">
-        No special contributions found.
-    </p>
-{% endif %}
+  {% else %}
+    <div class="empty">
+      No special contributions found.
+    </div>
+  {% endif %}
 
+</div>
 {% endblock %}

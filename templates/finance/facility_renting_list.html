@@ -1,103 +1,592 @@
-<!doctype html>
-<html lang="sw">
-<head>
-  <meta charset="utf-8">
-  <title>Facility Rentings</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    :root{--bg:#0f172a;--panel:#0b1022;--muted:#94a3b8;--line:#1f2937;--text:#e5e7eb}
-    *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(135deg,#0b1022,#0b132b 35%,#0a1a2f);font:14.5px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,"Helvetica Neue",Arial}
-    .wrap{padding:22px}
-    .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
-    h1{color:var(--text);margin:0;font-size:20px}
-    .muted{color:var(--muted)}
-    .panel{background:rgba(17,24,39,.6);backdrop-filter: blur(6px);border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:14px}
-    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-    .toolbar a.btn{padding:9px 12px;border-radius:10px;text-decoration:none;border:1px solid rgba(148,163,184,.35);color:#e5e7eb}
-    .toolbar a.primary{background:#22c55e;color:#0a0a0a;border-color:transparent}
-    table{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px}
-    th,td{padding:10px 12px;vertical-align:top}
-    th{color:#cbd5e1;text-align:left;border-bottom:1px solid rgba(148,163,184,.2);position:sticky;top:0;background:rgba(2,6,23,.7);backdrop-filter: blur(6px)}
-    td{color:#e5e7eb;border-bottom:1px dashed rgba(148,163,184,.15)}
-    .right{text-align:right}
-    .pill{display:inline-block;font:12px/1.6 inherit;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);color:#cbd5e1}
-    .actions a{margin-right:8px}
-    .empty{padding:22px;color:#94a3b8}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="head">
-      <h1>📑 Facility Rentings</h1>
-      <div class="muted">{{ title|default:"" }}</div>
-    </div>
+{% extends "base.html" %}
+{% load static %}
 
-    <div class="panel">
-      <div class="toolbar">
-        <a class="btn primary" href="{% url 'facility_renting_create' %}">➕ Rekodi Renting Mpya</a>
-        <a class="btn" href="{% url 'finance_home' %}">🏠 Dashboard ya Finance</a>
+{% block title %}Facility Rentings{% endblock title %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  :root{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --card-soft:#f8fbff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --line-soft:#edf2f7;
+
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --success:#16a34a;
+    --success-soft:#dcfce7;
+    --danger:#dc2626;
+    --danger-soft:#fee2e2;
+    --amber:#d97706;
+    --amber-soft:#fef3c7;
+
+    --shadow:0 12px 30px rgba(15,23,42,.07);
+    --shadow-sm:0 6px 18px rgba(15,23,42,.05);
+    --radius:20px;
+    --radius-sm:14px;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at top left, rgba(37,99,235,.06), transparent 25%),
+      linear-gradient(180deg, #f8fbff 0%, #f8fafc 100%);
+    color:var(--text);
+    font:14.5px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,"Helvetica Neue",Arial,sans-serif;
+  }
+
+  .wrap{
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 16px 36px;
+  }
+
+  .head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin: 6px 0 18px;
+  }
+
+  .head-left{
+    min-width:0;
+  }
+
+  .title-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+
+  .title-icon{
+    width:50px;
+    height:50px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg, #dbeafe, #eff6ff);
+    color:var(--primary);
+    font-size:22px;
+    box-shadow: var(--shadow-sm);
+    border:1px solid #dbeafe;
+    flex:0 0 auto;
+  }
+
+  h1{
+    margin:0;
+    font-size:28px;
+    line-height:1.15;
+    font-weight:900;
+    letter-spacing:-.02em;
+    color:var(--text);
+  }
+
+  .subtitle{
+    color:var(--muted);
+    font-size:14px;
+    font-weight:600;
+    margin:0;
+  }
+
+  .muted{
+    color:var(--muted);
+  }
+
+  .top-note{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:#ffffff;
+    border:1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    color:var(--muted);
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow: var(--shadow);
+  }
+
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    padding:11px 15px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--text);
+    transition:.18s ease;
+    box-shadow:0 2px 10px rgba(15,23,42,.03);
+  }
+
+  .btn:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+  }
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 12px 24px rgba(37,99,235,.20);
+  }
+
+  .btn-primary:hover{
+    color:#fff;
+  }
+
+  .btn-soft{
+    background:#fff;
+    color:var(--text);
+  }
+
+  .btn-soft:hover{
+    background:#f8fafc;
+    color:var(--text);
+  }
+
+  .alerts{
+    margin-bottom:14px;
+    display:grid;
+    gap:10px;
+  }
+
+  .alert{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:12px 14px;
+    border-radius:14px;
+    background:#f8fbff;
+    border:1px solid #dbeafe;
+    color:#1e3a8a;
+    font-weight:700;
+  }
+
+  .alert i{
+    font-size:16px;
+    margin-top:1px;
+    flex:0 0 auto;
+  }
+
+  .table-wrap{
+    overflow:auto;
+    width:100%;
+    border:1px solid var(--line-soft);
+    border-radius:18px;
+    background:#fff;
+  }
+
+  table{
+    width:100%;
+    min-width:1080px;
+    border-collapse:separate;
+    border-spacing:0;
+  }
+
+  thead th{
+    position:sticky;
+    top:0;
+    background:#f8fbff;
+    color:#334155;
+    text-align:left;
+    font-size:13px;
+    font-weight:900;
+    padding:14px 12px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+    z-index:1;
+  }
+
+  tbody td{
+    padding:14px 12px;
+    vertical-align:top;
+    border-bottom:1px solid #eef2f7;
+    color:var(--text);
+    background:#fff;
+  }
+
+  tbody tr:hover td{
+    background:#fcfdff;
+  }
+
+  tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  .right{
+    text-align:right;
+  }
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 12px;
+    border-radius:999px;
+    background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);
+    border:1px solid var(--line);
+    color:#334155;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+    box-shadow:0 3px 10px rgba(15,23,42,.04);
+  }
+
+  .pill-year{
+    background:linear-gradient(180deg,#eff6ff 0%,#dbeafe 100%);
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .asset-name{
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .amount{
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .purpose-empty{
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  .actions{
+    white-space:nowrap;
+  }
+
+  .action-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 14px;
+    border-radius:999px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    margin-left:6px;
+    border:1px solid transparent;
+    transition:.18s ease;
+    min-width:72px;
+  }
+
+  .action-link:first-child{
+    margin-left:0;
+  }
+
+  .action-edit{
+    background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 100%);
+    color:#c2410c;
+    border-color:#fed7aa;
+  }
+
+  .action-edit:hover{
+    color:#9a3412;
+    background:#fff7ed;
+    text-decoration:none;
+  }
+
+  .action-delete{
+    background:linear-gradient(180deg,#fff1f2 0%,#ffe4e6 100%);
+    color:#be123c;
+    border-color:#fecdd3;
+  }
+
+  .action-delete:hover{
+    color:#9f1239;
+    background:#fff1f2;
+    text-decoration:none;
+  }
+
+  .empty{
+    padding:40px 20px;
+    text-align:center;
+    color:var(--muted);
+  }
+
+  .empty-icon{
+    width:64px;
+    height:64px;
+    margin:0 auto 12px;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#eff6ff;
+    color:var(--primary);
+    font-size:28px;
+    border:1px solid #dbeafe;
+  }
+
+  .empty h3{
+    margin:0 0 6px;
+    font-size:18px;
+    color:var(--text);
+  }
+
+  .empty p{
+    margin:0;
+    font-weight:600;
+  }
+
+  .years{
+    margin-top:14px;
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .years-label{
+    color:var(--muted);
+    font-weight:800;
+    margin-right:4px;
+  }
+
+  @media (max-width: 900px){
+    .wrap{
+      padding:16px 10px 28px;
+    }
+
+    h1{
+      font-size:22px;
+    }
+
+    .title-icon{
+      width:44px;
+      height:44px;
+      font-size:20px;
+      border-radius:14px;
+    }
+
+    .panel{
+      padding:14px;
+      border-radius:16px;
+    }
+
+    .toolbar{
+      flex-direction:column;
+    }
+
+    .toolbar .btn{
+      width:100%;
+    }
+
+    .top-note{
+      width:100%;
+      justify-content:flex-start;
+    }
+  }
+
+  @media (max-width: 560px){
+    h1{
+      font-size:20px;
+    }
+
+    .subtitle{
+      font-size:13px;
+    }
+
+    .actions{
+      min-width:160px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:stretch;
+    }
+
+    .action-link{
+      display:flex;
+      justify-content:center;
+      margin:0;
+      width:100%;
+    }
+
+    .pill{
+      padding:5px 10px;
+      font-size:11.5px;
+    }
+  }
+</style>
+
+<div class="wrap">
+
+  <div class="head">
+    <div class="head-left">
+      <div class="title-row">
+        <div class="title-icon">
+          <i class="bi bi-building-check"></i>
+        </div>
+        <div>
+          <h1>Facility Rentings</h1>
+          <p class="subtitle">A clean and modern list of all church facility rental records.</p>
+        </div>
       </div>
-
-      {% if messages %}
-        <div class="panel" style="margin-bottom:10px">
-          {% for message in messages %}
-            <div class="muted">• {{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {% if rentings %}
-        <div style="overflow:auto;max-width:100%;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Receipt</th>
-                <th>Mali (Asset)</th>
-                <th>Mteja</th>
-                <th class="right">Kiasi (TZS)</th>
-                <th>Tarehe Mwanzo</th>
-                <th>Mwisho</th>
-                <th>Muda</th>
-                <th>Sababu / Purpose</th>
-                <th>Mwaka</th>
-                <th class="right">Vitendo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for r in rentings %}
-              <tr>
-                <td>{{ forloop.counter }}</td>
-                <td><span class="pill">{{ r.receipt_id }}</span></td>
-                <td>{{ r.property_rented.name }}</td>
-                <td>{{ r.rentor_name }}</td>
-                <td class="right">{{ r.amount|floatformat:2 }}</td>
-                <td>{{ r.date_rented|date:"d M Y" }}</td>
-                <td>{% if r.end_date %}{{ r.end_date|date:"d M Y" }}{% else %}—{% endif %}</td>
-                <td>{{ r.rental_duration }}</td>
-                <td>{% if r.purpose %}{{ r.purpose }}{% else %}<span class="muted">—</span>{% endif %}</td>
-                <td>{{ r.year.year }}</td>
-                <td class="right actions">
-                  <a href="{% url 'facility_renting_update' r.id %}">✏️ Hariri</a>
-                  <a href="{% url 'facility_renting_delete' r.id %}">🗑️ Futa</a>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <div class="empty">Hakuna rekodi za renting kwa sasa.</div>
-      {% endif %}
     </div>
 
-    {% if years %}
-      <p class="muted" style="margin-top:10px">Miaka iliyopo kwenye mfumo:
-        {% for y in years %}<span class="pill">{{ y.year }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
-      </p>
+    <div class="top-note">
+      <i class="bi bi-info-circle"></i>
+      <span>{{ title|default:"Rental records management" }}</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <a class="btn btn-primary" href="{% url 'facility_renting_create' %}">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>New Renting Record</span>
+      </a>
+
+      <a class="btn btn-soft" href="{% url 'finance_home' %}">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Finance Dashboard</span>
+      </a>
+    </div>
+
+    {% if messages %}
+      <div class="alerts">
+        {% for message in messages %}
+          <div class="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>{{ message }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if rentings %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Receipt</th>
+              <th>Asset</th>
+              <th>Customer</th>
+              <th class="right">Amount (TZS)</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Duration</th>
+              <th>Purpose</th>
+              <th>Year</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rentings %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+
+              <td>
+                <span class="pill">
+                  <i class="bi bi-receipt"></i>
+                  {{ r.receipt_id }}
+                </span>
+              </td>
+
+              <td>
+                <div class="asset-name">{{ r.property_rented.name }}</div>
+              </td>
+
+              <td>{{ r.rentor_name }}</td>
+
+              <td class="right amount">{{ r.amount|floatformat:2 }}</td>
+
+              <td>{{ r.date_rented|date:"d M Y" }}</td>
+
+              <td>
+                {% if r.end_date %}
+                  {{ r.end_date|date:"d M Y" }}
+                {% else %}
+                  <span class="purpose-empty">—</span>
+                {% endif %}
+              </td>
+
+              <td>{{ r.rental_duration }}</td>
+
+              <td>
+                {% if r.purpose %}
+                  {{ r.purpose }}
+                {% else %}
+                  <span class="purpose-empty">No details</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <span class="pill pill-year">
+                  <i class="bi bi-calendar-event"></i>
+                  {{ r.year.year }}
+                </span>
+              </td>
+
+              <td class="right actions">
+                <a class="action-link action-edit" href="{% url 'facility_renting_update' r.id %}">
+                  <span>Edit</span>
+                </a>
+                <a class="action-link action-delete" href="{% url 'facility_renting_delete' r.id %}">
+                  <span>Delete</span>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">
+          <i class="bi bi-house-x"></i>
+        </div>
+        <h3>No renting records found</h3>
+        <p>There are currently no facility renting records in the system.</p>
+      </div>
     {% endif %}
   </div>
-</body>
-</html>
 
+  {% if years %}
+    <div class="years">
+      <span class="years-label">Available years in the system:</span>
+      {% for y in years %}
+        <span class="pill pill-year">
+          <i class="bi bi-calendar3"></i>
+          {{ y.year }}
+        </span>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock content %}

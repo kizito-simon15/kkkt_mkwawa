@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{# kama dashboards zako nyingine zinatumia base tofauti,
+   badilisha hapa, mfano:
+   {% extends "accounts/admin_base.html" %}
+#}
+
+{% block title %}Finance Chair Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2 class="mb-3">
+    💺 Finance Chair Dashboard
+  </h2>
+  <p class="text-muted mb-4">
+    Karibu Mwenyekiti wa Fedha. Hapa unaweza kuona taarifa zote za fedha,
+    matumizi na report. Huna uwezo wa ku-create au ku-edit rekodi mpya –
+    majukumu yako makuu ni <strong>kusoma na ku-approve</strong>.
+  </p>
+
+  <!-- ====== Quick Finance Summary (safe defaults) ====== -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="card-title">💰 Finance Overview</h5>
+          <p class="card-text mb-1">
+            Income: <strong>{{ general_finance_data.total_income|default:"TZS 0" }}</strong>
+          </p>
+          <p class="card-text mb-1">
+            Expenditure: <strong>{{ general_finance_data.total_expense|default:"TZS 0" }}</strong>
+          </p>
+          <p class="card-text">
+            Balance: <strong>{{ general_finance_data.balance|default:"TZS 0" }}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="card-title">👥 Members</h5>
+          <p class="card-text mb-1">
+            Active: <strong>{{ members_distribution_data.total_active|default:"-" }}</strong>
+          </p>
+          <p class="card-text">
+            Inactive: <strong>{{ members_distribution_data.total_inactive|default:"-" }}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="card-title">🧑‍⚖️ Leaders</h5>
+          <p class="card-text mb-1">
+            Active Leaders: <strong>{{ leaders_distribution_data.total_active|default:"-" }}</strong>
+          </p>
+          <p class="card-text">
+            Inactive Leaders: <strong>{{ leaders_distribution_data.total_inactive|default:"-" }}</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Main Tiles for Chair ====== -->
+  <div class="row mb-4">
+    <!-- Offerings / Tithes / Pledges -->
+    <div class="col-md-4 mb-3">
+      <a href="{% url 'finance_home' %}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center d-flex flex-column justify-content-center">
+            <h4 class="card-title mb-2">🧾 Offerings & Tithes</h4>
+            <p class="card-text text-muted">
+              Angalia mapato yote (offerings, tithes, pledges, n.k.) kama
+              read-only. Hutengenezi rekodi mpya.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Expenditures / Approvals -->
+    <div class="col-md-4 mb-3">
+      <a href="{% url 'properties_home' %}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center d-flex flex-column justify-content-center">
+            <h4 class="card-title mb-2">💸 Expenditures & Approvals</h4>
+            <p class="card-text text-muted">
+              Angalia matumizi yaliyopendekezwa na yafanywe approve
+              kulingana na taratibu za parokia.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Notifications / Reports -->
+    <div class="col-md-4 mb-3">
+      <a href="{% url 'notifications_home' %}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center d-flex flex-column justify-content-center">
+            <h4 class="card-title mb-2">📩 Notifications & Reports</h4>
+            <p class="card-text text-muted">
+              Pokea taarifa kutoka kwa mhazini kuhusu maombi, matumizi
+              na report mbalimbali.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ====== My Details & Full Analysis ====== -->
+  <div class="row mb-4">
+    <div class="col-md-6 mb-3">
+      <a href="{% url 'parish_treasurer_details' %}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center">
+            <h4 class="card-title mb-2">👤 My Details</h4>
+            <p class="card-text text-muted">
+              Angalia taarifa zako binafsi kama Mwenyekiti wa Fedha.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <a href="{% url 'accountant_finance_home' %}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center">
+            <h4 class="card-title mb-2">📊 Full Finance Analysis</h4>
+            <p class="card-text text-muted">
+              Fungua takwimu za kina za fedha (kama accountant), lakini
+              bila uwezo wa ku-edit au ku-delete kitu chochote.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+

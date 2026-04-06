@@ -1,247 +1,503 @@
 {% extends 'accountant_base.html' %}
+{% load static %}
 
 {% block content %}
-<div class="container">
-    <h2 class="header-title">📸 Upload Additional Media for "{{ church_asset.name }}"</h2>
 
-    <!-- 🖼️ Display Existing Media -->
+<div class="cam-page">
+  <!-- HERO -->
+  <div class="cam-hero">
+    <div class="cam-hero-inner">
+      <h2 class="cam-title">
+        <span class="cam-icon">📸</span>
+        Upload Media
+      </h2>
+      <p class="cam-sub">
+        Additional media for <span class="cam-asset-name">“{{ church_asset.name }}”</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- EXISTING MEDIA -->
+  <div class="cam-card">
+    <div class="cam-card-head">
+      <h3 class="cam-card-title">
+        <i class="bi bi-images"></i>
+        Existing Media
+      </h3>
+      <small class="cam-hint">Tap an image to preview. Use delete to remove.</small>
+    </div>
+
     {% if existing_media %}
-        <div class="existing-media-container">
-            {% for media in existing_media %}
-            <div class="media-item" id="media-{{ media.id }}">
-                <img src="{{ media.image.url }}" alt="Asset Media" class="full-width-media">
-                <button type="button" class="delete-button" data-media-id="{{ media.id }}">🗑️ Delete</button>
-            </div>
-            {% endfor %}
-        </div>
+      <div class="cam-gallery">
+        {% for media in existing_media %}
+          <div class="cam-item" id="media-{{ media.id }}">
+            <img src="{{ media.image.url }}" alt="Asset Media" class="cam-img">
+
+            <button
+              type="button"
+              class="cam-del-btn delete-button"
+              data-media-id="{{ media.id }}"
+              aria-label="Delete media"
+              title="Delete"
+            >
+              <i class="bi bi-trash3"></i>
+              Delete
+            </button>
+          </div>
+        {% endfor %}
+      </div>
     {% else %}
-        <p class="no-media">No media available for this asset.</p>
+      <div class="cam-empty">
+        <i class="bi bi-image"></i>
+        <p>No media available for this asset.</p>
+      </div>
     {% endif %}
+  </div>
 
-    <!-- 📤 Form for Uploading Additional Media -->
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div id="formset-container">
-            <div class="media-form">
-                <h4>📷 Upload Additional Media</h4>
-                <input type="file" name="image" class="image-upload" accept="image/*">
-                <div class="preview-container">
-                    <img class="image-preview" style="display: none;">
-                </div>
+  <!-- UPLOAD FORM -->
+  <div class="cam-card">
+    <div class="cam-card-head">
+      <h3 class="cam-card-title">
+        <i class="bi bi-cloud-arrow-up"></i>
+        Upload Additional Media
+      </h3>
+      <small class="cam-hint">You can add multiple images. Preview appears instantly.</small>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="cam-form">
+      {% csrf_token %}
+
+      <div id="formset-container" class="cam-formset">
+        <!-- First block -->
+        <div class="cam-upload-block media-form">
+          <div class="cam-upload-top">
+            <div class="cam-upload-badge">
+              <i class="bi bi-camera"></i>
+              Image
             </div>
+          </div>
+
+          <label class="cam-file">
+            <input type="file" name="image" class="image-upload" accept="image/*">
+            <span class="cam-file-ui">
+              <i class="bi bi-upload"></i>
+              <span class="cam-file-txt">Choose image</span>
+              <span class="cam-file-sub">PNG / JPG / WEBP</span>
+            </span>
+          </label>
+
+          <div class="preview-container">
+            <img class="image-preview cam-preview" alt="Preview" style="display:none;">
+          </div>
         </div>
+      </div>
 
-        <!-- Add More Button -->
-        <button type="button" id="add-more-button" class="add-more-button">➕ Add More</button>
+      <div class="cam-actions">
+        <button type="button" id="add-more-button" class="cam-btn cam-btn-secondary">
+          <i class="bi bi-plus-circle"></i>
+          Add More
+        </button>
 
-        <!-- Submit & Cancel Buttons -->
-        <button type="submit" class="upload-button">📤 Upload</button>
-        <a href="{% url 'accountant_church_asset_detail' church_asset.id %}" class="cancel-button">⬅️ Cancel</a>
+        <button type="submit" class="cam-btn cam-btn-primary">
+          <i class="bi bi-cloud-upload"></i>
+          Upload
+        </button>
+
+        <a href="{% url 'accountant_church_asset_detail' church_asset.id %}" class="cam-btn cam-btn-ghost">
+          <i class="bi bi-arrow-left-circle"></i>
+          Cancel
+        </a>
+      </div>
     </form>
+  </div>
 </div>
 
-<!-- 🎨 CSS Styling - Prevents Shaking -->
 <style>
-    /* 📌 General Styles */
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+  /* ✅ Scoped page styles only (won't break other pages) */
+  .cam-page{
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 8px 12px 24px;
+  }
 
-    /* 🌟 Main Container */
-    .container {
-        width: 100%;
-        max-width: 100%;
-        margin: 0 auto;
-        padding: 15px;
-        text-align: center;
-        overflow-x: hidden; /* Prevent left-right movement */
-    }
+  /* Hero */
+  .cam-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(2,8,23,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    overflow: hidden;
+    margin-top: 6px;
+    margin-bottom: 12px;
+  }
+  .cam-hero-inner{
+    padding: 14px 14px 12px;
+    color: #fff;
+  }
+  .cam-title{
+    margin: 0;
+    font-size: 18px;
+    font-weight: 1000;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .cam-icon{
+    width: 34px; height: 34px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius: 12px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .cam-sub{
+    margin: 6px 0 0;
+    color: rgba(255,255,255,.80);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .cam-asset-name{ color: #e0e7ff; font-weight: 1000; }
 
-    /* 📌 Prevent Viewport Shaking */
-    html, body {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: hidden;
-    }
+  /* Cards */
+  .cam-card{
+    background: #fff;
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 18px;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+    overflow: hidden;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .cam-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, #2563eb 0%, #60a5fa 100%);
+  }
+  .cam-card-head{
+    padding: 12px 14px 10px;
+    padding-left: 18px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    text-align: left;
+  }
+  .cam-card-title{
+    margin: 0;
+    font-size: 14px;
+    font-weight: 1000;
+    color: #0f172a;
+    display:flex;
+    gap: 8px;
+    align-items:center;
+  }
+  .cam-hint{
+    display:block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+  }
 
-    /* 🏷️ Header Title */
-    .header-title {
-        font-size: 20px;
-        font-weight: bold;
-        color: #007bff;
-        margin-bottom: 10px;
-        margin-top: 40px; /* Adjusts spacing from topbar */
-    }
+  /* Existing gallery */
+  .cam-gallery{
+    padding: 12px 14px 14px;
+    padding-left: 18px;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cam-item{
+    border-radius: 16px;
+    border: 1px solid rgba(15,23,42,.10);
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 10px 18px rgba(2,8,23,.05);
+  }
+  .cam-img{
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display:block;
+  }
+  .cam-del-btn{
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    padding: 10px 12px;
+    font-weight: 900;
+    font-size: 13px;
+    background: rgba(239,68,68,.10);
+    color: #b91c1c;
+    border-top: 1px solid rgba(239,68,68,.18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    transition: .15s ease;
+  }
+  .cam-del-btn:hover{
+    background: rgba(239,68,68,.14);
+    transform: translateY(-1px);
+  }
 
-    /* 🖼️ Existing Media Section */
-    .existing-media-container {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-    }
+  .cam-empty{
+    padding: 18px 14px;
+    padding-left: 18px;
+    text-align: center;
+    color: #64748b;
+    font-weight: 800;
+  }
+  .cam-empty i{ font-size: 26px; display:block; margin-bottom: 6px; color: rgba(100,116,139,.9); }
+  .cam-empty p{ margin: 0; }
 
-    .media-item {
-        position: relative;
-        width: 100%;
-        max-width: 350px; /* Limits size on large screens */
-        text-align: center;
-    }
+  /* Upload blocks */
+  .cam-form{ padding: 12px 14px 14px; padding-left: 18px; }
+  .cam-formset{ display: grid; gap: 12px; }
 
-    .full-width-media {
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        border-radius: 10px;
-        object-fit: cover;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    }
+  .cam-upload-block{
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 18px;
+    padding: 12px;
+    background: #fbfdff;
+  }
+  .cam-upload-top{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    margin-bottom: 10px;
+  }
+  .cam-upload-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 1000;
+    font-size: 12px;
+    background: rgba(37,99,235,.10);
+    color: #1d4ed8;
+    border: 1px solid rgba(37,99,235,.20);
+  }
 
-    .delete-button {
-        background: linear-gradient(135deg, #dc3545, #b02a37);
-        color: white;
-        padding: 5px;
-        border-radius: 5px;
-        cursor: pointer;
-        border: none;
-        font-size: 14px;
-        margin-top: 5px;
-    }
+  /* File input (pretty) */
+  .cam-file input{ display:none; }
+  .cam-file-ui{
+    width: 100%;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    border-radius: 16px;
+    border: 1px dashed rgba(15,23,42,.18);
+    background: #fff;
+    padding: 12px 12px;
+    cursor: pointer;
+    transition: .15s ease;
+  }
+  .cam-file-ui:hover{
+    border-color: rgba(37,99,235,.45);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+  }
+  .cam-file-ui i{ font-size: 18px; color: #2563eb; }
+  .cam-file-txt{
+    font-weight: 1000;
+    color: #0f172a;
+  }
+  .cam-file-sub{
+    margin-left:auto;
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    white-space: nowrap;
+  }
 
-    /* 📷 Media Upload Block */
-    .media-form {
-        padding: 15px;
-        border-radius: 15px;
-        margin-bottom: 15px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        align-items: center;
-        width: 100%;
-        max-width: 350px;
-        margin: auto;
-    }
+  /* Preview */
+  .preview-container{ margin-top: 10px; }
+  .cam-preview{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1px solid rgba(15,23,42,.10);
+    box-shadow: 0 10px 18px rgba(2,8,23,.06);
+  }
 
-    /* 📷 Image Preview */
-    .preview-container {
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-top: 5px;
-    }
+  /* Actions */
+  .cam-actions{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    justify-content: flex-end;
+  }
+  .cam-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 1000;
+    font-size: 13px;
+    border: 1px solid rgba(15,23,42,.12);
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    white-space: nowrap;
+    cursor:pointer;
+  }
+  .cam-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(2,6,23,.10);
+    opacity: .98;
+  }
+  .cam-btn-primary{
+    border: 0;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff;
+  }
+  .cam-btn-secondary{
+    background: rgba(34,197,94,.12);
+    color: #166534;
+    border-color: rgba(34,197,94,.18);
+  }
+  .cam-btn-ghost{
+    background: #fff;
+    color: #64748b;
+    border-color: rgba(100,116,139,.22);
+  }
 
-    .image-preview {
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        border-radius: 10px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    }
+  /* Prevent shake */
+  .cam-page, .cam-card, .cam-form, .cam-form *{ max-width: 100%; }
 
-    /* 📤 Upload & Add More Button */
-    .upload-button, .add-more-button {
-        background: #007bff;
-        color: white;
-        padding: 8px;
-        border-radius: 5px;
-        cursor: pointer;
-        font-size: 14px;
-        margin-top: 10px;
-        border: none;
-    }
-
-    /* ⬅️ Cancel Button */
-    .cancel-button {
-        background: #6c757d;
-        color: white;
-        padding: 8px;
-        text-decoration: none;
-        border-radius: 5px;
-        font-size: 14px;
-    }
-
-    /* ✅ Responsive Fix for Phones */
-    @media screen and (max-width: 768px) {
-        .media-item,
-        .media-form {
-            max-width: 100%;
-        }
-    }
+  /* Responsive */
+  @media (max-width: 900px){
+    .cam-gallery{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px){
+    .cam-gallery{ grid-template-columns: 1fr; }
+    .cam-img{ height: 220px; }
+    .cam-actions{ justify-content: stretch; }
+    .cam-btn{ width: 100%; }
+  }
 </style>
 
-<!-- 🛠️ JavaScript for Managing Media -->
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const formsetContainer = document.getElementById('formset-container');
-        const addMoreButton = document.getElementById('add-more-button');
+  document.addEventListener('DOMContentLoaded', function () {
+    const formsetContainer = document.getElementById('formset-container');
+    const addMoreButton = document.getElementById('add-more-button');
 
-        // Function to handle image preview
-        function handleImagePreview(input) {
-            let preview = input.closest('.media-form').querySelector('.image-preview');
-            if (input.files && input.files[0]) {
-                let reader = new FileReader();
-                reader.onload = function (e) {
-                    preview.src = e.target.result;
-                    preview.style.display = "block";
-                };
-                reader.readAsDataURL(input.files[0]);
-            } else {
-                preview.src = "";
-                preview.style.display = "none";
-            }
-        }
+    // Use a meta CSRF token (reliable for fetch)
+    const csrf = (document.querySelector('input[name="csrfmiddlewaretoken"]') || {}).value || "";
 
-        // Attach preview event listener to existing fields
-        document.querySelectorAll('.image-upload').forEach(input => {
-            input.addEventListener('change', function () {
-                handleImagePreview(this);
-            });
-        });
+    function handleImagePreview(input) {
+      const wrapper = input.closest('.media-form');
+      if (!wrapper) return;
 
-        // Add More Functionality
-        addMoreButton.addEventListener('click', function () {
-            let newForm = document.createElement("div");
-            newForm.classList.add("media-form");
-            newForm.innerHTML = `
-                <h4>📷 Upload Additional Media</h4>
-                <input type="file" name="image" class="image-upload" accept="image/*">
-                <div class="preview-container">
-                    <img class="image-preview" style="display: none;">
-                </div>
-                <button type="button" class="remove-button">❌ Remove</button>
-            `;
-            formsetContainer.appendChild(newForm);
+      const preview = wrapper.querySelector('.image-preview');
+      const txt = wrapper.querySelector('.cam-file-txt');
 
-            // Attach preview event listener to new fields
-            newForm.querySelector('.image-upload').addEventListener('change', function () {
-                handleImagePreview(this);
-            });
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (txt) txt.textContent = file.name;
 
-            // Remove Functionality
-            newForm.querySelector('.remove-button').addEventListener('click', function () {
-                newForm.remove();
-            });
-        });
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (txt) txt.textContent = "Choose image";
+        preview.src = "";
+        preview.style.display = "none";
+      }
+    }
 
-        // Handle Media Deletion
-        document.querySelectorAll('.delete-button').forEach(button => {
-            button.addEventListener('click', function () {
-                const mediaId = this.dataset.mediaId;
-                fetch(`/properties/delete-media/${mediaId}/`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        document.getElementById(`media-${mediaId}`).remove();
-                    }
-                });
-            });
-        });
+    // attach preview to current
+    document.querySelectorAll('.image-upload').forEach(input => {
+      input.addEventListener('change', function () {
+        handleImagePreview(this);
+      });
     });
+
+    // Add more
+    if (addMoreButton){
+      addMoreButton.addEventListener('click', function () {
+        const newForm = document.createElement("div");
+        newForm.classList.add("cam-upload-block", "media-form");
+
+        newForm.innerHTML = `
+          <div class="cam-upload-top">
+            <div class="cam-upload-badge">
+              <i class="bi bi-camera"></i>
+              Image
+            </div>
+
+            <button type="button" class="cam-btn cam-btn-ghost cam-remove-btn" style="padding:8px 12px;">
+              <i class="bi bi-x-circle"></i>
+              Remove
+            </button>
+          </div>
+
+          <label class="cam-file">
+            <input type="file" name="image" class="image-upload" accept="image/*">
+            <span class="cam-file-ui">
+              <i class="bi bi-upload"></i>
+              <span class="cam-file-txt">Choose image</span>
+              <span class="cam-file-sub">PNG / JPG / WEBP</span>
+            </span>
+          </label>
+
+          <div class="preview-container">
+            <img class="image-preview cam-preview" alt="Preview" style="display:none;">
+          </div>
+        `;
+
+        formsetContainer.appendChild(newForm);
+
+        // preview event
+        const input = newForm.querySelector('.image-upload');
+        input.addEventListener('change', function(){ handleImagePreview(this); });
+
+        // remove
+        newForm.querySelector('.cam-remove-btn').addEventListener('click', function(){
+          newForm.remove();
+        });
+      });
+    }
+
+    // Delete existing media (AJAX)
+    document.querySelectorAll('.delete-button').forEach(button => {
+      button.addEventListener('click', async function () {
+        const mediaId = this.dataset.mediaId;
+        if (!mediaId) return;
+
+        if (!confirm("Delete this media?")) return;
+
+        try{
+          // ✅ NOTE: Keep your URL pattern the same as you already use.
+          const res = await fetch(`/properties/delete-media/${mediaId}/`, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrf,
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          });
+
+          const data = await res.json();
+          if (data && data.success) {
+            const node = document.getElementById(`media-${mediaId}`);
+            if (node) node.remove();
+          } else {
+            alert("Failed to delete media. Please refresh and try again.");
+          }
+        }catch(err){
+          alert("Network error. Please refresh and try again.");
+        }
+      });
+    });
+  });
 </script>
 
 {% endblock %}

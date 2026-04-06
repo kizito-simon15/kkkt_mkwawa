@@ -1,0 +1,710 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Special Contribution Detail - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .scd-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .scd-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .scd-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .scd-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .scd-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .scd-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#f3e8ff;
+    color:#7c3aed;
+    border:1px solid #e9d5ff;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .scd-badge{
+    background:#0f172a;
+    color:#c4b5fd;
+    border-color:rgba(196,181,253,.18);
+  }
+
+  .scd-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .scd-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .scd-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#f5f3ff;
+    border-color:#ddd6fe;
+    color:#7c3aed;
+  }
+
+  .scd-icon-btn i{
+    font-size:15px;
+  }
+
+  .scd-icon-btn-primary{
+    background:#7c3aed;
+    color:#fff;
+    border-color:#7c3aed;
+    box-shadow:0 10px 18px rgba(124,58,237,.16);
+  }
+
+  .scd-icon-btn-primary:hover{
+    background:#6d28d9;
+    border-color:#6d28d9;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .scd-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .scd-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(196,181,253,.22);
+    color:#c4b5fd;
+  }
+
+  html[data-theme="dark"] .scd-icon-btn-primary{
+    background:#7c3aed;
+    border-color:#7c3aed;
+    color:#fff;
+  }
+
+  .scd-copy{
+    max-width:760px;
+  }
+
+  .scd-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .scd-hero h1{
+    color:#f8fafc;
+  }
+
+  .scd-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .scd-hero p{
+    color:#cbd5e1;
+  }
+
+  .scd-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .scd-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#7c3aed;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .scd-side-icon{
+    color:#c4b5fd;
+  }
+
+  .scd-grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+  }
+
+  .scd-card{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .scd-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .scd-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .scd-card-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .scd-card-head h3{
+    color:#f8fafc;
+  }
+
+  .scd-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+    background:#f3e8ff;
+    color:#7c3aed;
+  }
+
+  .scd-detail-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .scd-row{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    gap:14px;
+    align-items:start;
+    padding:13px 14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .scd-row{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .scd-key{
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .scd-key{
+    color:#cbd5e1;
+  }
+
+  .scd-value{
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  html[data-theme="dark"] .scd-value{
+    color:#f8fafc;
+  }
+
+  .scd-amount{
+    font-size:18px;
+    font-weight:900;
+    color:#7c3aed;
+  }
+
+  html[data-theme="dark"] .scd-amount{
+    color:#c4b5fd;
+  }
+
+  .scd-note-box{
+    padding:16px;
+    border-radius:18px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:14px;
+    line-height:1.75;
+    font-weight:600;
+  }
+
+  html[data-theme="dark"] .scd-note-box{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .scd-mini-stats{
+    display:grid;
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .scd-mini{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .scd-mini{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .scd-mini-ico{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+    flex:0 0 auto;
+  }
+
+  .bg-purple{background:linear-gradient(135deg,#7c3aed,#9333ea);}
+  .bg-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+  .bg-orange{background:linear-gradient(135deg,#ea580c,#f97316);}
+
+  .scd-mini-text{
+    min-width:0;
+  }
+
+  .scd-mini-text h4{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .scd-mini-text h4{
+    color:#f8fafc;
+  }
+
+  .scd-mini-text p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .scd-mini-text p{
+    color:#cbd5e1;
+  }
+
+  .scd-empty{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .scd-empty{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .scd-empty h3{
+    margin:0 0 8px;
+    color:#0f172a;
+    font-size:20px;
+    font-weight:900;
+  }
+
+  html[data-theme="dark"] .scd-empty h3{
+    color:#f8fafc;
+  }
+
+  .scd-empty p{
+    margin:0 0 16px;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.7;
+  }
+
+  html[data-theme="dark"] .scd-empty p{
+    color:#cbd5e1;
+  }
+
+  .scd-empty-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .scd-empty-btn{
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .scd-empty-btn-primary{
+    background:#7c3aed;
+    color:#fff;
+    border-color:#7c3aed;
+  }
+
+  @media (max-width: 900px){
+    .scd-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .scd-copy{
+      max-width:100%;
+    }
+
+    .scd-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .scd-side-icon{
+      font-size:30px;
+    }
+
+    .scd-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .scd-wrap{
+      gap:14px;
+    }
+
+    .scd-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .scd-head-row{
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .scd-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .scd-icon-actions{
+      gap:6px;
+    }
+
+    .scd-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .scd-icon-btn i{
+      font-size:13px;
+    }
+
+    .scd-side-icon{
+      font-size:26px;
+    }
+
+    .scd-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .scd-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .scd-card{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .scd-row{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:12px;
+    }
+
+    .scd-key,
+    .scd-value,
+    .scd-note-box,
+    .scd-mini-text p{
+      font-size:13px;
+    }
+
+    .scd-amount{
+      font-size:16px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="scd-wrap">
+  <section class="scd-hero">
+    <div class="scd-hero-main">
+      <div class="scd-head-row">
+        <span class="scd-badge">
+          <i class="bi bi-wallet2"></i> Special Contribution Detail
+        </span>
+
+        <div class="scd-icon-actions">
+          <a href="{% url 'evangelist_special_contribution_list' %}" class="scd-icon-btn" title="Back to Contributions" aria-label="Back to Contributions">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <a href="{% url 'evangelist_special_contribution_add' %}" class="scd-icon-btn scd-icon-btn-primary" title="Add Another Contribution" aria-label="Add Another Contribution">
+            <i class="bi bi-plus-lg"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="scd-copy">
+        <h1>Special Contribution Detail</h1>
+        <p>
+          Review the full information for this special contribution record as
+          stored in the finance system.
+        </p>
+      </div>
+    </div>
+
+    <div class="scd-side">
+      <i class="bi bi-wallet-fill scd-side-icon"></i>
+    </div>
+  </section>
+
+  {% if special_contribution %}
+    <section class="scd-grid">
+      <div class="scd-card">
+        <div class="scd-card-head">
+          <h3>Record Information</h3>
+          <span class="scd-chip">
+            <i class="bi bi-wallet2"></i> Special Contribution
+          </span>
+        </div>
+
+        <div class="scd-detail-list">
+          <div class="scd-row">
+            <div class="scd-key">Type</div>
+            <div class="scd-value">Special Contribution</div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Contribution Type</div>
+            <div class="scd-value">
+              {{ special_contribution.contribution_type.name|default:special_contribution.contribution_type|default:"--" }}
+            </div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Member</div>
+            <div class="scd-value">
+              {% if special_contribution.member %}
+                {{ special_contribution.member.full_name|default:special_contribution.member }}
+              {% else %}
+                --
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Donor Name</div>
+            <div class="scd-value">{{ special_contribution.donor_name|default:"--" }}</div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Amount</div>
+            <div class="scd-value scd-amount">
+              Tsh {{ special_contribution.amount|default:0|floatformat:0 }}
+            </div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Period</div>
+            <div class="scd-value">{{ special_contribution.period|default:"--" }}</div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Date Given</div>
+            <div class="scd-value">{{ special_contribution.date_given|date:"Y-m-d" }}</div>
+          </div>
+
+          <div class="scd-row">
+            <div class="scd-key">Year</div>
+            <div class="scd-value">{{ special_contribution.year|default:"--" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scd-card">
+        <div class="scd-card-head">
+          <h3>Notes & Summary</h3>
+        </div>
+
+        <div class="scd-note-box">
+          {% if special_contribution.note %}
+            {{ special_contribution.note }}
+          {% else %}
+            This special contribution record was saved successfully in the finance
+            system and is now available for review by evangelist, accountant,
+            and superuser.
+          {% endif %}
+        </div>
+
+        <div class="scd-mini-stats">
+          <div class="scd-mini">
+            <span class="scd-mini-ico bg-blue">
+              <i class="bi bi-person"></i>
+            </span>
+            <div class="scd-mini-text">
+              <h4>Donor / Member</h4>
+              <p>
+                {% if special_contribution.member %}
+                  {{ special_contribution.member.full_name|default:special_contribution.member }}
+                {% else %}
+                  {{ special_contribution.donor_name|default:"--" }}
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="scd-mini">
+            <span class="scd-mini-ico bg-purple">
+              <i class="bi bi-calendar-check"></i>
+            </span>
+            <div class="scd-mini-text">
+              <h4>Recorded Date</h4>
+              <p>{{ special_contribution.date_given|date:"Y-m-d" }}</p>
+            </div>
+          </div>
+
+          <div class="scd-mini">
+            <span class="scd-mini-ico bg-orange">
+              <i class="bi bi-currency-dollar"></i>
+            </span>
+            <div class="scd-mini-text">
+              <h4>Amount Summary</h4>
+              <p>Tsh {{ special_contribution.amount|default:0|floatformat:0 }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <section class="scd-empty">
+      <h3>No special contribution record found</h3>
+      <p>
+        There is no special contribution record to display right now. Add a new
+        record or go back to the contribution list.
+      </p>
+
+      <div class="scd-empty-actions">
+        <a href="{% url 'evangelist_special_contribution_add' %}" class="scd-empty-btn scd-empty-btn-primary">
+          <i class="bi bi-plus-circle"></i> Add Contribution
+        </a>
+        <a href="{% url 'evangelist_special_contribution_list' %}" class="scd-empty-btn">
+          <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

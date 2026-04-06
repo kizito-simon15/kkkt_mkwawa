@@ -1,144 +1,234 @@
-<!-- Filter Section -->
-<div class="filter-form"
-     style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 800px; margin-bottom: 15px;">
+<!-- Filter Section (NO layer / NO card wrapper) -->
+<div class="leader-filters filter-form">
+  <!-- Name Filter -->
+  <div class="lf-field lf-span-12">
+    <label class="lf-label" for="searchName">Search</label>
+    <div class="lf-control">
+      <span class="lf-ico">🔍</span>
+      <input type="text" id="searchName" placeholder="Search by Name or ID">
+    </div>
+  </div>
 
-    <!-- Name Filter -->
-    <input type="text" id="searchName" placeholder="🔍 Search by Name or ID"
-           style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-
-    <!-- Gender Filter -->
-    <select id="genderFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">⚥ Filter by Gender</option>
+  <!-- Gender Filter -->
+  <div class="lf-field lf-span-6">
+    <label class="lf-label" for="genderFilter">Gender</label>
+    <div class="lf-control">
+      <span class="lf-ico">⚥</span>
+      <select id="genderFilter">
+        <option value="all">Filter by Gender</option>
         <option value="Male">Male</option>
         <option value="Female">Female</option>
-    </select>
+      </select>
+    </div>
+  </div>
 
-    <!-- Occupation Filter -->
-    <select id="occupationFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">💼 Filter by Occupation</option>
+  <!-- Occupation Filter -->
+  <div class="lf-field lf-span-6">
+    <label class="lf-label" for="occupationFilter">Occupation</label>
+    <div class="lf-control">
+      <span class="lf-ico">💼</span>
+      <select id="occupationFilter">
+        <option value="all">Filter by Occupation</option>
         {% for occupation in all_occupations %}
-            <option value="{{ occupation }}">{{ occupation }}</option>
+          <option value="{{ occupation }}">{{ occupation }}</option>
         {% endfor %}
-    </select>
+      </select>
+    </div>
+  </div>
 
-    <!-- Community Filter -->
-    <select id="communityFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">🏘️ Filter by Community</option>
+  <!-- Community Filter -->
+  <div class="lf-field lf-span-8">
+    <label class="lf-label" for="communityFilter">Community</label>
+    <div class="lf-control">
+      <span class="lf-ico">🏘️</span>
+      <select id="communityFilter">
+        <option value="all">Filter by Community</option>
         {% for community in all_communities %}
-            <option value="{{ community.id }}">{{ community.name }} ({{ community.zone.name }})</option>
+          <option value="{{ community.id }}">{{ community.name }} ({{ community.zone.name }})</option>
         {% endfor %}
-    </select>
+      </select>
+    </div>
+  </div>
 
-    <!-- Zone Filter -->
-    <select id="zoneFilter"
-            style="border: 1px solid #ccc; padding: 10px; border-radius: 25px; width: 100%; box-sizing: border-box;">
-        <option value="all">📍 Filter by Zone</option>
+  <!-- Zone Filter -->
+  <div class="lf-field lf-span-4">
+    <label class="lf-label" for="zoneFilter">Zone</label>
+    <div class="lf-control">
+      <span class="lf-ico">📍</span>
+      <select id="zoneFilter">
+        <option value="all">Filter by Zone</option>
         {% for zone in all_zones %}
-            <option value="{{ zone.id }}">{{ zone.name }}</option>
+          <option value="{{ zone.id }}">{{ zone.name }}</option>
         {% endfor %}
-    </select>
+      </select>
+    </div>
+  </div>
 </div>
 
 <!-- JavaScript for Real-Time Filtering -->
 <script>
-    function filterLeaders() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let genderFilter = document.getElementById("genderFilter").value;
-        let occupationFilter = document.getElementById("occupationFilter").value;
-        let communityFilter = document.getElementById("communityFilter").value;
-        let zoneFilter = document.getElementById("zoneFilter").value;
+  function filterLeaders() {
+    let nameFilter = document.getElementById("searchName").value.toLowerCase();
+    let genderFilter = document.getElementById("genderFilter").value;
+    let occupationFilter = document.getElementById("occupationFilter").value;
+    let communityFilter = document.getElementById("communityFilter").value;
+    let zoneFilter = document.getElementById("zoneFilter").value;
 
-        let leaders = document.querySelectorAll(".leader-row");
+    let leaders = document.querySelectorAll(".leader-row");
 
-        let totalLeaders = 0;
-        let totalMales = 0;
-        let totalFemales = 0;
+    let totalLeaders = 0;
+    let totalMales = 0;
+    let totalFemales = 0;
 
-        leaders.forEach(leader => {
-            let name = leader.getAttribute("data-name").toLowerCase();
-            let gender = leader.getAttribute("data-gender");
-            let occupation = leader.getAttribute("data-occupation");
-            let community = leader.getAttribute("data-community");
-            let zone = leader.getAttribute("data-zone");
+    leaders.forEach(leader => {
+      let name = (leader.getAttribute("data-name") || "").toLowerCase();
+      let gender = leader.getAttribute("data-gender");
+      let occupation = leader.getAttribute("data-occupation");
+      let community = leader.getAttribute("data-community");
+      let zone = leader.getAttribute("data-zone");
 
-            let showByName = name.includes(nameFilter);
-            let showByGender = (genderFilter === "all" || gender === genderFilter);
-            let showByOccupation = (occupationFilter === "all" || occupation === occupationFilter);
-            let showByCommunity = (communityFilter === "all" || community === communityFilter);
-            let showByZone = (zoneFilter === "all" || zone === zoneFilter);
+      let showByName = name.includes(nameFilter);
+      let showByGender = (genderFilter === "all" || gender === genderFilter);
+      let showByOccupation = (occupationFilter === "all" || occupation === occupationFilter);
+      let showByCommunity = (communityFilter === "all" || community === communityFilter);
+      let showByZone = (zoneFilter === "all" || zone === zoneFilter);
 
-            if (showByName && showByGender && showByOccupation && showByCommunity && showByZone) {
-                leader.style.display = "table-row";
-                totalLeaders++;
+      if (showByName && showByGender && showByOccupation && showByCommunity && showByZone) {
+        leader.style.display = "table-row";
+        totalLeaders++;
 
-                if (gender === "Male") {
-                    totalMales++;
-                } else if (gender === "Female") {
-                    totalFemales++;
-                }
-            } else {
-                leader.style.display = "none";
-            }
-        });
+        if (gender === "Male") totalMales++;
+        else if (gender === "Female") totalFemales++;
+      } else {
+        leader.style.display = "none";
+      }
+    });
 
-        // Update the summary section
-        document.getElementById("totalLeaders").textContent = totalLeaders;
-        document.getElementById("totalMales").textContent = totalMales;
-        document.getElementById("totalFemales").textContent = totalFemales;
-    }
+    // Update the summary section
+    const tl = document.getElementById("totalLeaders");
+    const tm = document.getElementById("totalMales");
+    const tf = document.getElementById("totalFemales");
+    if (tl) tl.textContent = totalLeaders;
+    if (tm) tm.textContent = totalMales;
+    if (tf) tf.textContent = totalFemales;
+  }
 
-    document.getElementById("searchName").addEventListener("input", filterLeaders);
-    document.getElementById("genderFilter").addEventListener("change", filterLeaders);
-    document.getElementById("occupationFilter").addEventListener("change", filterLeaders);
-    document.getElementById("communityFilter").addEventListener("change", filterLeaders);
-    document.getElementById("zoneFilter").addEventListener("change", filterLeaders);
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("searchName")?.addEventListener("input", filterLeaders);
+    document.getElementById("genderFilter")?.addEventListener("change", filterLeaders);
+    document.getElementById("occupationFilter")?.addEventListener("change", filterLeaders);
+    document.getElementById("communityFilter")?.addEventListener("change", filterLeaders);
+    document.getElementById("zoneFilter")?.addEventListener("change", filterLeaders);
+  });
 </script>
 
-<!-- ✅ Inline Styling -->
 <style>
-    /* 📌 Centered Filter Section */
-    .filter-form {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        max-width: 600px;
-        margin: 20px auto;
-        padding: 10px;
-    }
+  /* =========================
+     Leaders Filters — Modern (NO layer)
+     - Desktop: grid
+     - Mobile: stack
+     - No outer card/background/border
+     ========================= */
 
-    /* 🔍 Input Fields */
-    .filter-form input,
-    .filter-form select {
-        width: 100%;
-        max-width: 400px;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 25px;
-        font-size: 16px;
-        outline: none;
-        text-align: center;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        transition: all 0.2s ease-in-out;
-    }
+  .leader-filters{
+    /* no “layer” */
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 
-    /* 🎨 Input Focus Effect */
-    .filter-form input:focus,
-    .filter-form select:focus {
-        border-color: #007bff;
-        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
-    }
+    width: 100%;
+    max-width: 1100px;
+    margin: 10px auto 14px;
 
-    /* 📱 Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 14px;
-            padding: 10px;
-        }
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+    align-items: end;
+    box-sizing: border-box;
+  }
+
+  .lf-field{ display:flex; flex-direction:column; gap: 6px; min-width: 0; }
+  .lf-span-12{ grid-column: span 12; }
+  .lf-span-8{ grid-column: span 8; }
+  .lf-span-6{ grid-column: span 6; }
+  .lf-span-4{ grid-column: span 4; }
+
+  .lf-label{
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(100,116,139,.95);
+    margin: 0;
+  }
+
+  .lf-control{
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .lf-ico{
+    position:absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    opacity: .9;
+    pointer-events:none;
+  }
+
+  .leader-filters input,
+  .leader-filters select{
+    width: 100%;
+    height: 44px;
+    padding: 0 12px 0 38px; /* space for icon */
+    border-radius: 14px;
+    border: 1px solid rgba(226,232,240,.95);
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 800;
+    outline: none;
+    transition: border-color .12s ease, box-shadow .12s ease, transform .12s ease;
+    box-sizing: border-box;
+  }
+
+  .leader-filters select{ appearance: none; -webkit-appearance: none; }
+
+  .leader-filters input::placeholder{ color: rgba(100,116,139,.75); font-weight: 700; }
+
+  .leader-filters input:focus,
+  .leader-filters select:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  /* subtle hover (desktop) */
+  @media (hover:hover){
+    .leader-filters input:hover,
+    .leader-filters select:hover{
+      border-color: rgba(148,163,184,.9);
+      transform: translateY(-1px);
     }
+  }
+
+  /* Mobile: stack cleanly */
+  @media (max-width: 900px){
+    .leader-filters{
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 0 10px; /* not a layer; just safe page breathing */
+      max-width: 720px;
+    }
+    .lf-span-12,.lf-span-8,.lf-span-6,.lf-span-4{ grid-column: span 1; }
+  }
+
+  @media (max-width: 420px){
+    .leader-filters input,
+    .leader-filters select{
+      height: 42px;
+      border-radius: 13px;
+    }
+  }
 </style>

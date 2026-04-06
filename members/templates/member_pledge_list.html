@@ -1,0 +1,893 @@
+{% extends "member_base.html" %}
+{% load humanize %}
+
+{% block title %}My Pledges{% endblock title %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#111827;
+    --mut:#6b7280;
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --line:#e5e7eb;
+    --soft:#f3f4f6;
+    --soft-2:#f9fafb;
+    --dark:#1f2937;
+    --dark-2:#111827;
+    --shadow: 0 10px 30px rgba(15, 23, 42, .06);
+    --r: 18px;
+
+    --pending-bg:#fff7ed;
+    --pending-line:#fdba74;
+    --pending-text:#9a3412;
+
+    --partial-bg:#eff6ff;
+    --partial-line:#93c5fd;
+    --partial-text:#1d4ed8;
+
+    --completed-bg:#f0fdf4;
+    --completed-line:#86efac;
+    --completed-text:#166534;
+  }
+
+  *{
+    box-sizing: border-box;
+  }
+
+  .pl-wrap{
+    max-width: 980px;
+    margin: 2rem auto;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+
+  .pl-hero{
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at top left, rgba(255,255,255,.18), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(255,255,255,.10), transparent 30%),
+      linear-gradient(135deg, #312e81 0%, #6d28d9 45%, #2563eb 100%);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: calc(var(--r) + 4px);
+    padding: 20px 18px;
+    color: #fff;
+    box-shadow: 0 18px 38px rgba(49,46,129,.22);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pl-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02));
+    pointer-events:none;
+  }
+
+  .pl-hero > *{
+    position:relative;
+    z-index:1;
+  }
+
+  .pl-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+    color: #fff;
+  }
+
+  .pl-hero .sub{
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    color: rgba(255,255,255,.90);
+    opacity: 1;
+  }
+
+  .hero-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    background: #ffffff;
+    color:#1f2937;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.75);
+    transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+    box-shadow: 0 10px 24px rgba(0,0,0,.10);
+    white-space: nowrap;
+  }
+
+  .btn-blue:hover{
+    background: #f9fafb;
+    transform: translateY(-1px);
+    color:#111827;
+    text-decoration:none;
+  }
+
+  .btn-soft{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    background: rgba(255,255,255,.12);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.22);
+    transition: transform .12s ease, background .12s ease;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+
+  .btn-soft:hover{
+    background: rgba(255,255,255,.18);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .pl-grid{
+    margin-top: 14px;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .filters-card{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    position: relative;
+    overflow:hidden;
+  }
+
+  .filters-card::before{
+    display:none;
+  }
+
+  .filters-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .filters-head h3{
+    margin:0;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .filters-head .meta{
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .filters-head-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .filters-grid{
+    display:grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .field{
+    grid-column: span 3;
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .field.w4{ grid-column: span 4; }
+  .field.w6{ grid-column: span 6; }
+
+  .field label{
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--mut);
+    line-height: 1.4;
+  }
+
+  .field input,
+  .field select{
+    width:100%;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--soft-2);
+    padding: 0 12px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .field input[type="date"]{
+    min-height: 44px;
+  }
+
+  .field input::placeholder{
+    color: #9ca3af;
+    font-weight: 700;
+  }
+
+  .field input:focus,
+  .field select:focus{
+    border-color: #9ca3af;
+    box-shadow: 0 0 0 4px rgba(156,163,175,.14);
+  }
+
+  .filters-actions{
+    margin-top: 12px;
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items:center;
+    justify-content: flex-end;
+  }
+
+  .btn-ghost{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration:none;
+    min-height: 42px;
+  }
+
+  .btn-ghost:hover{
+    background: var(--soft-2);
+    text-decoration:none;
+    color: var(--ink);
+  }
+
+  .stat{
+    grid-column: span 4;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: 0 8px 22px rgba(15,23,42,.05);
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat::before{
+    display:none;
+  }
+
+  .stat .label{
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .stat .value{
+    font-size: 22px;
+    font-weight: 900;
+    margin-top: 4px;
+    letter-spacing: .2px;
+    color: var(--ink);
+  }
+
+  .stat .hint{
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 700;
+  }
+
+  .pledge-card{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    position: relative;
+    overflow:hidden;
+  }
+
+  .pledge-card::before{
+    display:none;
+  }
+
+  .pledge-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pledge-head h4{
+    margin:0;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .badge-group{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 12px;
+    border: 1px solid var(--line);
+    background: var(--soft-2);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .dot{
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    background: #9ca3af;
+    flex: 0 0 10px;
+  }
+
+  .badge.construction .dot,
+  .badge.normal .dot{
+    background: #9ca3af;
+  }
+
+  .badge.status-pending{
+    background: var(--pending-bg);
+    border-color: var(--pending-line);
+    color: var(--pending-text);
+  }
+
+  .badge.status-pending .dot{
+    background: #f97316;
+  }
+
+  .badge.status-partial{
+    background: var(--partial-bg);
+    border-color: var(--partial-line);
+    color: var(--partial-text);
+  }
+
+  .badge.status-partial .dot{
+    background: #2563eb;
+  }
+
+  .badge.status-completed{
+    background: var(--completed-bg);
+    border-color: var(--completed-line);
+    color: var(--completed-text);
+  }
+
+  .badge.status-completed .dot{
+    background: #16a34a;
+  }
+
+  .pledge-meta{
+    margin-top: 6px;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .pledge-grid{
+    margin-top: 10px;
+    display:grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .item{
+    grid-column: span 3;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    background: var(--soft-2);
+    min-width: 0;
+  }
+
+  .item.w6{
+    grid-column: span 6;
+  }
+
+  .item .k{
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .item .v{
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  .pledge-actions{
+    margin-top: 10px;
+    display:flex;
+    justify-content:flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .empty{
+    grid-column: span 12;
+    background: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: var(--r);
+    padding: 22px;
+    text-align:center;
+    color: var(--mut);
+    font-weight: 800;
+  }
+
+  .footer-note {
+    grid-column: span 12;
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--mut);
+    font-weight: 700;
+    padding: 0 6px;
+  }
+
+  @media (max-width: 980px){
+    .field{ grid-column: span 6; }
+    .stat{ grid-column: span 12; }
+    .item{ grid-column: span 6; }
+    .item.w6{ grid-column: span 12; }
+  }
+
+  @media (max-width: 768px){
+    .pl-wrap{
+      margin: 1rem auto;
+      padding: 0 10px;
+    }
+
+    .pl-hero{
+      padding: 16px 14px;
+    }
+
+    .hero-actions{
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .hero-actions .btn-soft,
+    .hero-actions .btn-blue{
+      width: 100%;
+    }
+
+    .filters-card{
+      padding: 14px 12px;
+    }
+
+    .filters-head{
+      align-items: stretch;
+    }
+
+    .filters-head > div:first-child{
+      width: 100%;
+    }
+
+    .filters-head-actions{
+      width: 100%;
+    }
+
+    .filters-head-actions .btn-ghost{
+      width: 100%;
+    }
+
+    .filters-grid{
+      gap: 10px;
+    }
+
+    .field,
+    .field.w4,
+    .field.w6{
+      grid-column: span 12;
+    }
+
+    .filters-actions{
+      justify-content: flex-start;
+      margin-top: 10px;
+    }
+
+    .pledge-head{
+      align-items: stretch;
+    }
+
+    .pledge-meta{
+      font-size: 11.5px;
+      line-height: 1.7;
+    }
+
+    .pledge-actions{
+      justify-content: stretch;
+    }
+
+    .pledge-actions .btn-blue{
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px){
+    .pl-hero h2{
+      font-size: 17px;
+    }
+
+    .filters-head h3{
+      font-size: 14px;
+    }
+
+    .filters-head .meta{
+      font-size: 11.5px;
+    }
+
+    .field label{
+      font-size: 11.5px;
+    }
+
+    .field input,
+    .field select{
+      height: 42px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    .btn-ghost,
+    .btn-blue,
+    .btn-soft{
+      font-size: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat .value{
+      font-size: 20px;
+    }
+
+    .pledge-head h4{
+      font-size: 14px;
+    }
+
+    .badge{
+      font-size: 11px;
+      padding: 7px 10px;
+    }
+
+    .footer-note{
+      font-size: 0.88rem;
+    }
+  }
+</style>
+
+<div class="pl-wrap">
+
+  <div class="pl-hero">
+    <div>
+      <h2>My Pledges</h2>
+      <div class="sub">Track your pledge amount, current status, reductions, and remaining balance.</div>
+    </div>
+    <div class="hero-actions">
+      <a class="btn-soft" href="{% url 'member_dashboard' %}">🏠 Dashboard</a>
+      <a class="btn-blue" href="{% url 'member_pledge_create' %}">➕ Create New Pledge</a>
+    </div>
+  </div>
+
+  <div class="pl-grid">
+
+    <div class="filters-card">
+      <div class="filters-head">
+        <div>
+          <h3>Filters</h3>
+          <div class="meta">Use filters to quickly find pledges.</div>
+        </div>
+
+        <div class="filters-head-actions">
+          <button type="button" class="btn-ghost" onclick="resetFilters()">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="filters-grid">
+        <div class="field w4">
+          <label for="filterEnvelope">Envelope Number</label>
+          <input type="text" id="filterEnvelope" placeholder="e.g. 123" onkeyup="applyFilters()">
+        </div>
+
+        <div class="field w4">
+          <label for="filterFromDate">From Date</label>
+          <input type="date" id="filterFromDate" onchange="applyFilters()">
+        </div>
+
+        <div class="field w4">
+          <label for="filterToDate">To Date</label>
+          <input type="date" id="filterToDate" onchange="applyFilters()">
+        </div>
+
+        <div class="field w4">
+          <label for="filterYear">Year</label>
+          <select id="filterYear" onchange="applyFilters()">
+            <option value="">All Years</option>
+            {% for y in all_years %}
+              <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field w4">
+          <label for="filterMonth">Month</label>
+          <select id="filterMonth" onchange="applyFilters()">
+            <option value="">All Months</option>
+            {% for m in months_list %}
+              <option value="{{ m }}">{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field w4">
+          <label for="filterStatus">Status</label>
+          <select id="filterStatus" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="PENDING">Pending</option>
+            <option value="PARTIAL">Partially Given</option>
+            <option value="COMPLETED">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters-actions">
+        <span style="color:var(--mut);font-weight:800;font-size:12px;line-height:1.5;">
+          Tip: You can combine multiple filters.
+        </span>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="label">Non-Construction Total</div>
+      <div class="value" id="totalNonConstruction">0.00</div>
+      <div class="hint">Sum of normal pledges</div>
+    </div>
+
+    <div class="stat">
+      <div class="label">Construction Total</div>
+      <div class="value" id="totalConstruction">0.00</div>
+      <div class="hint">Sum of construction pledges</div>
+    </div>
+
+    <div class="stat">
+      <div class="label">Overall Total</div>
+      <div class="value" id="totalOverall">0.00</div>
+      <div class="hint">Non-construction + construction</div>
+    </div>
+
+    {% if pledges %}
+      {% for pledge in pledges %}
+        <div
+          class="pledge-card {% if pledge.pledge_for_construction %}construction{% else %}normal{% endif %}"
+          data-envelope="{{ pledge.envelope_number|default:''|lower }}"
+          data-date="{{ pledge.date_given|date:'Y-m-d' }}"
+          data-year="{{ pledge.year|default:'' }}"
+          data-month="{{ pledge.month|default:'' }}"
+          data-status="{{ pledge.status|default:'PENDING' }}"
+          data-amount="{{ pledge.pledge_amount|default:0 }}"
+          data-is-construction="{% if pledge.pledge_for_construction %}1{% else %}0{% endif %}"
+          data-reduced="{{ pledge.reduced_amount|default:0 }}"
+          data-remaining="{{ pledge.remaining_amount|default:0 }}"
+        >
+          <div class="pledge-head">
+            <div>
+              <h4>{{ church_member.full_name|default:"Member" }}</h4>
+              <div class="pledge-meta">
+                Envelope: <strong>{{ pledge.envelope_number|default:"-" }}</strong>
+                &nbsp; • &nbsp;
+                Date: <strong>{{ pledge.date_given|date:"d M Y"|default:"-" }}</strong>
+                &nbsp; • &nbsp;
+                Year: <strong>{{ pledge.year|default:"-" }}</strong>
+                &nbsp; • &nbsp;
+                Month: <strong>{{ pledge.month|default:"-" }}</strong>
+              </div>
+            </div>
+
+            <div class="badge-group">
+              {% if pledge.pledge_for_construction %}
+                <span class="badge construction"><span class="dot"></span> CONSTRUCTION</span>
+              {% else %}
+                <span class="badge normal"><span class="dot"></span> NORMAL</span>
+              {% endif %}
+
+              {% if pledge.status == "COMPLETED" %}
+                <span class="badge status-completed"><span class="dot"></span> COMPLETED</span>
+              {% elif pledge.status == "PARTIAL" %}
+                <span class="badge status-partial"><span class="dot"></span> PARTIAL</span>
+              {% else %}
+                <span class="badge status-pending"><span class="dot"></span> PENDING</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="pledge-grid">
+            <div class="item">
+              <div class="k">Pledge Amount</div>
+              <div class="v">{{ pledge.pledge_amount|floatformat:2|intcomma }}</div>
+            </div>
+
+            <div class="item">
+              <div class="k">Reduced</div>
+              <div class="v">{{ pledge.reduced_amount|floatformat:2|intcomma }}</div>
+            </div>
+
+            <div class="item">
+              <div class="k">Remaining</div>
+              <div class="v">{{ pledge.remaining_amount|floatformat:2|intcomma }}</div>
+            </div>
+
+            <div class="item">
+              <div class="k">Status</div>
+              <div class="v">
+                {% if pledge.status == "COMPLETED" %}
+                  Completed
+                {% elif pledge.status == "PARTIAL" %}
+                  Partially Given
+                {% else %}
+                  Pending
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="pledge-actions">
+            <a class="btn-blue" href="{% url 'member_pledge_detail' pledge.id %}">View Details →</a>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        No pledges found. Click <strong>Create New Pledge</strong> to add one.
+      </div>
+    {% endif %}
+
+    <div class="footer-note">
+      <strong>Proverbs 3:9</strong> Honor the LORD with your wealth and with the firstfruits of all your produce.<br>
+      For more information, call 0756554389 or 0677975417.
+    </div>
+  </div>
+</div>
+
+<script>
+  var currentYearVal = "{{ current_year_val|default:'' }}";
+
+  document.addEventListener("DOMContentLoaded", function() {
+    if (currentYearVal) {
+      const yr = document.getElementById('filterYear');
+      if (yr) yr.value = currentYearVal;
+    }
+    applyFilters();
+  });
+
+  function resetFilters(){
+    document.getElementById('filterEnvelope').value = '';
+    document.getElementById('filterFromDate').value = '';
+    document.getElementById('filterToDate').value = '';
+    document.getElementById('filterYear').value = '';
+    document.getElementById('filterMonth').value = '';
+    document.getElementById('filterStatus').value = '';
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const envelopeFilter = (document.getElementById('filterEnvelope').value || '').toLowerCase();
+    const fromDateStr    = document.getElementById('filterFromDate').value;
+    const toDateStr      = document.getElementById('filterToDate').value;
+    const yearFilter     = document.getElementById('filterYear').value;
+    const monthFilter    = document.getElementById('filterMonth').value;
+    const statusFilter   = document.getElementById('filterStatus').value;
+
+    let fromDate = fromDateStr ? new Date(fromDateStr) : null;
+    let toDate   = toDateStr ? new Date(toDateStr) : null;
+
+    if (fromDate) fromDate.setHours(0,0,0,0);
+    if (toDate) toDate.setHours(23,59,59,999);
+
+    const cards = document.querySelectorAll('.pledge-card');
+
+    let totalNonConstruction = 0;
+    let totalConstruction = 0;
+
+    cards.forEach(card => {
+      const rowEnvelope = (card.getAttribute('data-envelope') || '').toLowerCase();
+      const rowDateStr  = card.getAttribute('data-date') || '';
+      const rowYear     = card.getAttribute('data-year') || '';
+      const rowMonth    = card.getAttribute('data-month') || '';
+      const rowStatus   = card.getAttribute('data-status') || '';
+      const amount      = parseFloat(card.getAttribute('data-amount')) || 0;
+      const isConstr    = parseInt(card.getAttribute('data-is-construction') || '0', 10) || 0;
+
+      let show = true;
+
+      if (envelopeFilter && !rowEnvelope.includes(envelopeFilter)) {
+        show = false;
+      }
+
+      if (rowDateStr) {
+        const rowDate = new Date(rowDateStr);
+        if (fromDate && rowDate < fromDate) show = false;
+        if (toDate && rowDate > toDate) show = false;
+      }
+
+      if (yearFilter && rowYear !== yearFilter) show = false;
+      if (monthFilter && rowMonth !== monthFilter) show = false;
+      if (statusFilter && rowStatus !== statusFilter) show = false;
+
+      card.style.display = show ? '' : 'none';
+
+      if (show) {
+        if (isConstr === 1) {
+          totalConstruction += amount;
+        } else {
+          totalNonConstruction += amount;
+        }
+      }
+    });
+
+    const overallTotal = totalNonConstruction + totalConstruction;
+
+    document.getElementById('totalNonConstruction').textContent = totalNonConstruction.toFixed(2);
+    document.getElementById('totalConstruction').textContent = totalConstruction.toFixed(2);
+    document.getElementById('totalOverall').textContent = overallTotal.toFixed(2);
+  }
+</script>
+{% endblock content %}

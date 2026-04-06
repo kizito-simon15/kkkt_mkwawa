@@ -1,0 +1,1148 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Finance Dashboard - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .fin-wrap{
+    display:grid;
+    gap:16px;
+  }
+
+  .fin-hero{
+    display:grid;
+    grid-template-columns:1.35fr .75fr;
+    gap:18px;
+    align-items:center;
+    padding:22px;
+    border-radius:24px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .fin-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fin-badge-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:12px;
+  }
+
+  .fin-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.2px;
+  }
+
+  .fin-badge-muted{
+    background:#f8fafc;
+    color:#334155;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .fin-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  html[data-theme="dark"] .fin-badge-muted{
+    background:#172033;
+    color:#e2e8f0;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .fin-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(24px, 4vw, 34px);
+    line-height:1.12;
+    font-weight:900;
+  }
+
+  html[data-theme="dark"] .fin-hero h1{
+    color:#f8fafc;
+  }
+
+  .fin-hero p{
+    margin:0;
+    max-width:720px;
+    color:#64748b;
+    font-size:15px;
+    line-height:1.7;
+  }
+
+  html[data-theme="dark"] .fin-hero p{
+    color:#cbd5e1;
+  }
+
+  .fin-actions{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(90px, 120px));
+    gap:14px;
+    margin-top:20px;
+    align-items:start;
+  }
+
+  .fin-action-link{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:8px;
+    text-decoration:none;
+    color:#0f172a;
+    text-align:center;
+  }
+
+  html[data-theme="dark"] .fin-action-link{
+    color:#f8fafc;
+  }
+
+  .fin-action-link:hover .fin-action-ico{
+    transform:translateY(-2px);
+    border-color:#bfdbfe;
+    background:#eff6ff;
+  }
+
+  html[data-theme="dark"] .fin-action-link:hover .fin-action-ico{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+  }
+
+  .fin-action-ico{
+    width:44px;
+    height:44px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#1d4ed8;
+    transition:.18s ease;
+  }
+
+  .fin-action-ico i{
+    font-size:18px;
+  }
+
+  html[data-theme="dark"] .fin-action-ico{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#93c5fd;
+  }
+
+  .fin-action-text{
+    font-size:13px;
+    font-weight:800;
+    line-height:1.35;
+    color:#334155;
+  }
+
+  html[data-theme="dark"] .fin-action-text{
+    color:#e2e8f0;
+  }
+
+  .fin-hero-side{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .fin-icon-box{
+    width:138px;
+    height:138px;
+    border-radius:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  .fin-icon-box i{
+    font-size:58px;
+    color:#1d4ed8;
+  }
+
+  html[data-theme="dark"] .fin-icon-box{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="dark"] .fin-icon-box i{
+    color:#93c5fd;
+  }
+
+  .fin-summary{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap:16px;
+  }
+
+  .fin-card{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .fin-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fin-card-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+
+  .fin-card-ico{
+    width:46px;
+    height:46px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+
+  .bg-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+  .bg-purple{background:linear-gradient(135deg,#7c3aed,#9333ea);}
+  .bg-green{background:linear-gradient(135deg,#059669,#10b981);}
+  .bg-orange{background:linear-gradient(135deg,#ea580c,#f97316);}
+  .bg-dark{background:linear-gradient(135deg,#0f172a,#334155);}
+  .bg-teal{background:linear-gradient(135deg,#0f766e,#06b6d4);}
+
+  .fin-card-label{
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .fin-card-label{
+    color:#cbd5e1;
+  }
+
+  .fin-card h3{
+    margin:0 0 8px;
+    font-size:24px;
+    color:#0f172a;
+    font-weight:900;
+    line-height:1.2;
+    word-break:break-word;
+  }
+
+  html[data-theme="dark"] .fin-card h3{
+    color:#f8fafc;
+  }
+
+  .fin-card p{
+    margin:0;
+    color:#64748b;
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .fin-card p{
+    color:#cbd5e1;
+  }
+
+  .fin-card-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:12px;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:800;
+    color:#1d4ed8;
+  }
+
+  html[data-theme="dark"] .fin-card-link{
+    color:#93c5fd;
+  }
+
+  .fin-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+  }
+
+  .fin-link-card{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    text-decoration:none;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+    transition:.18s ease;
+  }
+
+  .fin-link-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 16px 28px rgba(15,23,42,.10);
+  }
+
+  html[data-theme="dark"] .fin-link-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fin-link-ico{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    flex:0 0 auto;
+  }
+
+  .bg-blue-soft{background:#dbeafe;color:#1d4ed8;}
+  .bg-purple-soft{background:#f3e8ff;color:#7c3aed;}
+  .bg-green-soft{background:#dcfce7;color:#059669;}
+  .bg-orange-soft{background:#ffedd5;color:#ea580c;}
+  .bg-teal-soft{background:#ccfbf1;color:#0f766e;}
+
+  .fin-link-body{
+    flex:1;
+    min-width:0;
+  }
+
+  .fin-link-body h4{
+    margin:0 0 6px;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .fin-link-body h4{
+    color:#f8fafc;
+  }
+
+  .fin-link-body p{
+    margin:0;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .fin-link-body p{
+    color:#cbd5e1;
+  }
+
+  .fin-link-arrow{
+    color:#94a3b8;
+    font-size:20px;
+  }
+
+  .fin-lower{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    gap:16px;
+  }
+
+  .fin-panel{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .fin-panel{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .fin-panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    gap:12px;
+  }
+
+  .fin-panel-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .fin-panel-head h3{
+    color:#f8fafc;
+  }
+
+  .fin-panel-head span{
+    color:#64748b;
+    font-size:18px;
+  }
+
+  .fin-quick{
+    display:grid;
+    gap:10px;
+  }
+
+  .fin-quick a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-decoration:none;
+    color:#0f172a;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    padding:12px 14px;
+    border-radius:14px;
+    font-weight:800;
+    transition:.15s ease;
+  }
+
+  .fin-quick a:hover{
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  html[data-theme="dark"] .fin-quick a{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  .fin-status{
+    display:grid;
+    gap:10px;
+  }
+
+  .fin-status-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    padding:12px 14px;
+    border-radius:14px;
+    color:#334155;
+    font-size:14px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .fin-status-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .fin-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-top:5px;
+    flex:0 0 auto;
+  }
+
+  .dot-green{background:#22c55e;}
+  .dot-blue{background:#3b82f6;}
+  .dot-orange{background:#f97316;}
+
+  .fin-recent{
+    display:grid;
+    gap:10px;
+  }
+
+  .fin-recent-item{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    text-decoration:none;
+    transition:.15s ease;
+  }
+
+  .fin-recent-item:hover{
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  html[data-theme="dark"] .fin-recent-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="dark"] .fin-recent-item:hover{
+    background:#172033;
+  }
+
+  .fin-recent-left{
+    min-width:0;
+    display:grid;
+    gap:6px;
+  }
+
+  .fin-recent-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .fin-recent-type{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .type-pledge{
+    background:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .type-special{
+    background:#f3e8ff;
+    color:#7c3aed;
+  }
+
+  .type-offering{
+    background:#dcfce7;
+    color:#059669;
+  }
+
+  .fin-recent-name{
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+    line-height:1.45;
+  }
+
+  html[data-theme="dark"] .fin-recent-name{
+    color:#f8fafc;
+  }
+
+  .fin-recent-meta{
+    font-size:12px;
+    color:#64748b;
+    line-height:1.55;
+  }
+
+  html[data-theme="dark"] .fin-recent-meta{
+    color:#cbd5e1;
+  }
+
+  .fin-recent-right{
+    text-align:right;
+    display:grid;
+    align-content:space-between;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .fin-recent-amount{
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+    white-space:nowrap;
+  }
+
+  html[data-theme="dark"] .fin-recent-amount{
+    color:#f8fafc;
+  }
+
+  .fin-recent-date{
+    font-size:12px;
+    color:#64748b;
+    white-space:nowrap;
+  }
+
+  html[data-theme="dark"] .fin-recent-date{
+    color:#cbd5e1;
+  }
+
+  .fin-breakdown{
+    display:grid;
+    gap:10px;
+  }
+
+  .fin-breakdown-item{
+    display:block;
+    text-decoration:none;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    transition:.15s ease;
+  }
+
+  .fin-breakdown-item:hover{
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  html[data-theme="dark"] .fin-breakdown-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  html[data-theme="dark"] .fin-breakdown-item:hover{
+    background:#172033;
+  }
+
+  .fin-breakdown-top{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:6px;
+  }
+
+  .fin-breakdown-name{
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .fin-breakdown-name{
+    color:#f8fafc;
+  }
+
+  .fin-breakdown-total{
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+    white-space:nowrap;
+  }
+
+  html[data-theme="dark"] .fin-breakdown-total{
+    color:#f8fafc;
+  }
+
+  .fin-breakdown-meta{
+    font-size:12px;
+    color:#64748b;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .fin-breakdown-meta{
+    color:#cbd5e1;
+  }
+
+  .fin-empty{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    padding:18px;
+    text-align:center;
+    color:#64748b;
+    font-size:14px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .fin-empty{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#cbd5e1;
+  }
+
+  @media (max-width: 1100px){
+    .fin-lower{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 900px){
+    .fin-hero{
+      grid-template-columns:1fr;
+      padding:18px;
+      gap:14px;
+    }
+
+    .fin-hero-side{
+      justify-content:flex-start;
+    }
+
+    .fin-grid{
+      grid-template-columns:1fr;
+    }
+
+    .fin-icon-box{
+      width:96px;
+      height:96px;
+      border-radius:22px;
+    }
+
+    .fin-icon-box i{
+      font-size:40px;
+    }
+  }
+
+  @media (max-width: 640px){
+    .fin-wrap{gap:14px;}
+
+    .fin-hero{
+      padding:16px;
+      border-radius:20px;
+    }
+
+    .fin-badge,
+    .fin-badge-muted{
+      font-size:11px;
+      padding:6px 10px;
+    }
+
+    .fin-hero h1{
+      font-size:24px;
+      line-height:1.15;
+      margin-bottom:8px;
+    }
+
+    .fin-hero p{
+      font-size:14px;
+      line-height:1.65;
+    }
+
+    .fin-actions{
+      grid-template-columns:repeat(3, 1fr);
+      gap:10px;
+      margin-top:16px;
+    }
+
+    .fin-action-ico{
+      width:38px;
+      height:38px;
+      border-radius:12px;
+    }
+
+    .fin-action-ico i{
+      font-size:15px;
+    }
+
+    .fin-action-text{
+      font-size:11.5px;
+      line-height:1.3;
+    }
+
+    .fin-card,
+    .fin-link-card,
+    .fin-panel{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .fin-link-card{
+      align-items:flex-start;
+    }
+
+    .fin-link-ico{
+      width:50px;
+      height:50px;
+      border-radius:15px;
+      font-size:21px;
+    }
+
+    .fin-link-body h4{
+      font-size:16px;
+    }
+
+    .fin-link-body p{
+      font-size:13px;
+    }
+
+    .fin-recent-item,
+    .fin-breakdown-item{
+      padding:12px;
+      gap:10px;
+    }
+
+    .fin-recent-name,
+    .fin-recent-amount,
+    .fin-breakdown-name,
+    .fin-breakdown-total{
+      font-size:13px;
+    }
+
+    .fin-recent-meta,
+    .fin-recent-date,
+    .fin-breakdown-meta{
+      font-size:11.5px;
+    }
+
+    .fin-breakdown-top{
+      flex-direction:column;
+      gap:6px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="fin-wrap">
+  <section class="fin-hero">
+    <div>
+      <div class="fin-badge-row">
+        <span class="fin-badge">
+          <i class="bi bi-cash-coin"></i> Finance Panel
+        </span>
+
+        <span class="fin-badge fin-badge-muted">
+          <i class="bi bi-layout-text-window"></i> {{ scope_title|default:"Finance Records" }}
+        </span>
+
+        {% if current_street_name %}
+          <span class="fin-badge fin-badge-muted">
+            <i class="bi bi-geo-alt"></i> {{ current_street_name }}
+          </span>
+        {% endif %}
+      </div>
+
+      <h1>Finance Dashboard</h1>
+      <p>
+        View pledges, construction support, offerings, special contributions,
+        and the full finance total for the current scope of records.
+      </p>
+
+      <div class="fin-actions">
+        <a href="{% url 'evangelist_pledge_add' %}" class="fin-action-link">
+          <span class="fin-action-ico">
+            <i class="bi bi-plus-circle"></i>
+          </span>
+          <span class="fin-action-text">Add Pledge</span>
+        </a>
+
+        <a href="{% url 'evangelist_special_contribution_add' %}" class="fin-action-link">
+          <span class="fin-action-ico">
+            <i class="bi bi-wallet2"></i>
+          </span>
+          <span class="fin-action-text">Add Special</span>
+        </a>
+
+        <a href="{% url 'evangelist_offering_add' %}" class="fin-action-link">
+          <span class="fin-action-ico">
+            <i class="bi bi-cash-stack"></i>
+          </span>
+          <span class="fin-action-text">Add Offering</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="fin-hero-side">
+      <div class="fin-icon-box">
+        <i class="bi bi-bar-chart-line-fill"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="fin-summary">
+    <div class="fin-card">
+      <div class="fin-card-top">
+        <span class="fin-card-ico bg-blue"><i class="bi bi-journal-check"></i></span>
+        <span class="fin-card-label">Pledges</span>
+      </div>
+      <h3>Tsh {{ pledge_total|default:0|floatformat:0 }}</h3>
+      <p>{{ pledge_count|default:0 }} recorded pledge item{{ pledge_count|pluralize }}.</p>
+    </div>
+
+    <div class="fin-card">
+      <div class="fin-card-top">
+        <span class="fin-card-ico bg-purple"><i class="bi bi-building"></i></span>
+        <span class="fin-card-label">Construction</span>
+      </div>
+      <h3>Tsh {{ pledge_construction_total|default:0|floatformat:0 }}</h3>
+      <p>Construction support linked to recorded pledges.</p>
+    </div>
+
+    <div class="fin-card">
+      <div class="fin-card-top">
+        <span class="fin-card-ico bg-green"><i class="bi bi-cash-stack"></i></span>
+        <span class="fin-card-label">Offerings</span>
+      </div>
+      <h3>Tsh {{ offering_total|default:0|floatformat:0 }}</h3>
+      <p>{{ offering_count|default:0 }} offering record{{ offering_count|pluralize }} available.</p>
+    </div>
+
+    <div class="fin-card">
+      <div class="fin-card-top">
+        <span class="fin-card-ico bg-orange"><i class="bi bi-wallet-fill"></i></span>
+        <span class="fin-card-label">Special Contributions</span>
+      </div>
+      <h3>Tsh {{ special_total|default:0|floatformat:0 }}</h3>
+      <p>{{ special_count|default:0 }} special contribution record{{ special_count|pluralize }} available.</p>
+    </div>
+
+    <div class="fin-card">
+      <div class="fin-card-top">
+        <span class="fin-card-ico bg-dark"><i class="bi bi-calculator"></i></span>
+        <span class="fin-card-label">Grand Total</span>
+      </div>
+      <h3>Tsh {{ grand_total|default:0|floatformat:0 }}</h3>
+      <p>{{ records_count|default:0 }} finance record{{ records_count|pluralize }} in this scope.</p>
+    </div>
+
+    {% if can_view_summary %}
+    <div class="fin-card">
+      <div class="fin-card-top">
+        <span class="fin-card-ico bg-teal"><i class="bi bi-diagram-3"></i></span>
+        <span class="fin-card-label">Street Summary</span>
+      </div>
+      <h3>{{ summary_count|default:0 }}</h3>
+      <p>Tsh {{ summary_grand_total|default:0|floatformat:0 }} across evangelist/street summaries.</p>
+      <a href="{% url 'evangelist_finance_street_summary' %}" class="fin-card-link">
+        <i class="bi bi-arrow-right-circle"></i> Open Summary
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="fin-grid">
+    <a href="{% url 'evangelist_pledge_list' %}" class="fin-link-card">
+      <div class="fin-link-ico bg-blue-soft"><i class="bi bi-journal-text"></i></div>
+      <div class="fin-link-body">
+        <h4>Pledges</h4>
+        <p>Manage recorded pledges and review their financial details.</p>
+      </div>
+      <span class="fin-link-arrow"><i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'evangelist_special_contribution_list' %}" class="fin-link-card">
+      <div class="fin-link-ico bg-purple-soft"><i class="bi bi-wallet-fill"></i></div>
+      <div class="fin-link-body">
+        <h4>Special Contributions</h4>
+        <p>View and record special contribution entries in one place.</p>
+      </div>
+      <span class="fin-link-arrow"><i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'evangelist_offering_list' %}" class="fin-link-card">
+      <div class="fin-link-ico bg-green-soft"><i class="bi bi-cash"></i></div>
+      <div class="fin-link-body">
+        <h4>Offerings</h4>
+        <p>Manage offerings, totals, and detailed records more easily.</p>
+      </div>
+      <span class="fin-link-arrow"><i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    <a href="{% url 'evangelist_finance_reports' %}" class="fin-link-card">
+      <div class="fin-link-ico bg-orange-soft"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="fin-link-body">
+        <h4>Reports</h4>
+        <p>Open daily, monthly, and yearly finance reports quickly.</p>
+      </div>
+      <span class="fin-link-arrow"><i class="bi bi-arrow-right"></i></span>
+    </a>
+
+    {% if can_view_summary %}
+    <a href="{% url 'evangelist_finance_street_summary' %}" class="fin-link-card">
+      <div class="fin-link-ico bg-teal-soft"><i class="bi bi-diagram-3-fill"></i></div>
+      <div class="fin-link-body">
+        <h4>Street / Evangelist Summary</h4>
+        <p>Analyze totals by evangelist and street with a full breakdown.</p>
+      </div>
+      <span class="fin-link-arrow"><i class="bi bi-arrow-right"></i></span>
+    </a>
+    {% endif %}
+  </section>
+
+  <section class="fin-lower">
+    <div class="fin-panel">
+      <div class="fin-panel-head">
+        <h3>Recent Records</h3>
+        <span><i class="bi bi-clock-history"></i></span>
+      </div>
+
+      <div class="fin-recent">
+        {% for row in recent_rows %}
+          <a href="{% url 'evangelist_finance_detail' %}?type={{ row.type }}&id={{ row.id }}" class="fin-recent-item">
+            <div class="fin-recent-left">
+              <div class="fin-recent-top">
+                {% if row.type == "pledge" %}
+                  <span class="fin-recent-type type-pledge">
+                    <i class="bi bi-journal-text"></i> {{ row.label }}
+                  </span>
+                {% elif row.type == "special_contribution" %}
+                  <span class="fin-recent-type type-special">
+                    <i class="bi bi-wallet2"></i> {{ row.label }}
+                  </span>
+                {% else %}
+                  <span class="fin-recent-type type-offering">
+                    <i class="bi bi-cash-stack"></i> {{ row.label }}
+                  </span>
+                {% endif %}
+
+                <span class="fin-recent-name">{{ row.member|default:"N/A" }}</span>
+              </div>
+
+              <div class="fin-recent-meta">
+                {% if row.evangelist_name %}
+                  <span><i class="bi bi-person"></i> {{ row.evangelist_name }}</span>
+                {% endif %}
+                {% if row.street_name %}
+                  <span> &nbsp;•&nbsp; <i class="bi bi-geo-alt"></i> {{ row.street_name }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fin-recent-right">
+              <span class="fin-recent-amount">Tsh {{ row.amount|default:0|floatformat:0 }}</span>
+              <span class="fin-recent-date">{{ row.date|date:"Y-m-d" }}</span>
+            </div>
+          </a>
+        {% empty %}
+          <div class="fin-empty">
+            No finance records found yet in this scope.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if can_view_summary %}
+    <div class="fin-panel">
+      <div class="fin-panel-head">
+        <h3>Summary Preview</h3>
+        <span><i class="bi bi-diagram-3"></i></span>
+      </div>
+
+      <div class="fin-breakdown">
+        {% for row in summary_rows %}
+          <a
+            href="{% url 'evangelist_finance_street_detail' %}?{% if row.user_id %}user_id={{ row.user_id }}&{% endif %}name={{ row.evangelist_name|urlencode }}&street={{ row.street_name|urlencode }}"
+            class="fin-breakdown-item"
+          >
+            <div class="fin-breakdown-top">
+              <div class="fin-breakdown-name">{{ row.evangelist_name }}</div>
+              <div class="fin-breakdown-total">Tsh {{ row.grand_total|default:0|floatformat:0 }}</div>
+            </div>
+            <div class="fin-breakdown-meta">
+              <div><i class="bi bi-geo-alt"></i> {{ row.street_name|default:"Street not set" }}</div>
+              <div>
+                {{ row.records_count|default:0 }} record{{ row.records_count|pluralize }}
+                &nbsp;•&nbsp;
+                Pledge: {{ row.pledge_count|default:0 }}
+                &nbsp;•&nbsp;
+                Offering: {{ row.offering_count|default:0 }}
+                &nbsp;•&nbsp;
+                Special: {{ row.special_count|default:0 }}
+              </div>
+            </div>
+          </a>
+        {% empty %}
+          <div class="fin-empty">
+            No summary rows available yet.
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="fin-quick" style="margin-top:12px;">
+        <a href="{% url 'evangelist_finance_street_summary' %}">
+          <i class="bi bi-arrow-right-circle"></i> View Full Summary
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="fin-panel">
+      <div class="fin-panel-head">
+        <h3>Quick Links</h3>
+        <span><i class="bi bi-lightning-charge-fill"></i></span>
+      </div>
+
+      <div class="fin-quick">
+        <a href="{% url 'evangelist_finance_list' %}">
+          <i class="bi bi-list-ul"></i> All Finance Records
+        </a>
+        <a href="{% url 'evangelist_pledge_add' %}">
+          <i class="bi bi-plus-square"></i> New Pledge
+        </a>
+        <a href="{% url 'evangelist_special_contribution_add' %}">
+          <i class="bi bi-plus-square"></i> New Special Contribution
+        </a>
+        <a href="{% url 'evangelist_offering_add' %}">
+          <i class="bi bi-plus-square"></i> New Offering
+        </a>
+        <a href="{% url 'evangelist_finance_reports' %}">
+          <i class="bi bi-bar-chart-line"></i> Open Reports
+        </a>
+        {% if can_view_summary %}
+        <a href="{% url 'evangelist_finance_street_summary' %}">
+          <i class="bi bi-diagram-3"></i> Street / Evangelist Summary
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="fin-panel-head" style="margin-top:18px;">
+        <h3>Module Status</h3>
+        <span><i class="bi bi-activity"></i></span>
+      </div>
+
+      <div class="fin-status">
+        <div class="fin-status-item">
+          <span class="fin-dot dot-green"></span>
+          <span>This dashboard is now using real finance totals from the backend.</span>
+        </div>
+
+        <div class="fin-status-item">
+          <span class="fin-dot dot-blue"></span>
+          <span>
+            Current scope:
+            {% if scope_mode == "all" %}
+              all finance records visible to your role.
+            {% else %}
+              only records recorded by your account.
+            {% endif %}
+          </span>
+        </div>
+
+        {% if can_view_summary %}
+        <div class="fin-status-item">
+          <span class="fin-dot dot-green"></span>
+          <span>Street and evangelist summary is enabled for your role.</span>
+        </div>
+        {% else %}
+        <div class="fin-status-item">
+          <span class="fin-dot dot-orange"></span>
+          <span>Street and evangelist summary is only visible to authorized finance roles.</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

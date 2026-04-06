@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="KKKT Mkwawa">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f2b46"/>
+      <stop offset="100%" stop-color="#2d5f8b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3d78a"/>
+      <stop offset="100%" stop-color="#c89f3d"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#g)"/>
+  <path d="M64 24c8 0 14 6 14 14v14h14c8 0 14 6 14 14s-6 14-14 14H78v24H50V80H36c-8 0-14-6-14-14s6-14 14-14h14V38c0-8 6-14 14-14z" fill="url(#gold)"/>
+  <path d="M35 96c17-11 41-11 58 0" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="44" cy="92" r="4" fill="#ffffff" fill-opacity="0.8"/>
+  <circle cx="84" cy="92" r="4" fill="#ffffff" fill-opacity="0.8"/>
+</svg>

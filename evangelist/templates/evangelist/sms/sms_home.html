@@ -1,0 +1,362 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}SMS Center{% endblock %}
+
+{% block content %}
+<div class="sms-page">
+  <div class="sms-wrap">
+
+    <section class="sms-hero">
+      <div class="sms-hero-left">
+        <span class="sms-badge">
+          <i class="bi bi-chat-dots-fill"></i>
+          SMS CENTER
+        </span>
+
+        <h1>SMS Communication Center</h1>
+        <p>
+          Tuma ujumbe kwa washirika wa mtaa wako, angalia SMS ulizotuma,
+          na soma replies zinazokuja kwenye inbox.
+        </p>
+
+        <div class="sms-street-pill">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span>Mtaa: <strong>{{ street_name|default:"Not set" }}</strong></span>
+        </div>
+      </div>
+
+      <div class="sms-hero-right">
+        <div class="sms-hero-icon">
+          <i class="bi bi-chat-square-text-fill"></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="sms-stats">
+      <div class="sms-stat-card">
+        <div class="sms-stat-icon sms-blue"><i class="bi bi-send-fill"></i></div>
+        <div class="sms-stat-text">
+          <span class="sms-stat-label">Sent Messages</span>
+          <h3>{{ sent_count }}</h3>
+        </div>
+      </div>
+
+      <div class="sms-stat-card">
+        <div class="sms-stat-icon sms-purple"><i class="bi bi-inbox-fill"></i></div>
+        <div class="sms-stat-text">
+          <span class="sms-stat-label">Inbox Messages</span>
+          <h3>{{ inbox_count }}</h3>
+        </div>
+      </div>
+
+      <div class="sms-stat-card">
+        <div class="sms-stat-icon sms-red"><i class="bi bi-bell-fill"></i></div>
+        <div class="sms-stat-text">
+          <span class="sms-stat-label">Unread Inbox</span>
+          <h3>{{ unread_inbox_count }}</h3>
+        </div>
+      </div>
+    </section>
+
+    <section class="sms-actions">
+      <a href="{% url 'evangelist_sms_compose' %}" class="sms-action-card">
+        <div class="sms-action-left">
+          <div class="sms-action-icon sms-blue"><i class="bi bi-pencil-square"></i></div>
+          <div>
+            <h3>Compose SMS</h3>
+            <p>Andika na tuma ujumbe kwa washirika wa mtaa wako.</p>
+          </div>
+        </div>
+        <span class="sms-arrow"><i class="bi bi-arrow-right"></i></span>
+      </a>
+
+      <a href="{% url 'evangelist_sms_sent' %}" class="sms-action-card">
+        <div class="sms-action-left">
+          <div class="sms-action-icon sms-green"><i class="bi bi-send-check-fill"></i></div>
+          <div>
+            <h3>Sent SMS</h3>
+            <p>Angalia historia ya SMS ulizotuma.</p>
+          </div>
+        </div>
+        <span class="sms-arrow"><i class="bi bi-arrow-right"></i></span>
+      </a>
+
+      <a href="{% url 'evangelist_sms_inbox' %}" class="sms-action-card">
+        <div class="sms-action-left">
+          <div class="sms-action-icon sms-purple"><i class="bi bi-envelope-open-fill"></i></div>
+          <div>
+            <h3>Inbox</h3>
+            <p>Angalia replies au SMS zilizopokelewa.</p>
+          </div>
+        </div>
+        <span class="sms-arrow"><i class="bi bi-arrow-right"></i></span>
+      </a>
+    </section>
+
+  </div>
+</div>
+
+<style>
+  .sms-page{
+    background:#f4f7fb;
+    min-height:100%;
+    padding:18px 0 26px;
+  }
+
+  .sms-wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 16px;
+    display:grid;
+    gap:16px;
+  }
+
+  .sms-hero{
+    display:grid;
+    grid-template-columns:1.5fr .7fr;
+    gap:16px;
+    align-items:center;
+    background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);
+    border:1px solid #e2e8f0;
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 12px 28px rgba(15,23,42,.08);
+  }
+
+  .sms-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.04em;
+  }
+
+  .sms-hero h1{
+    margin:14px 0 8px;
+    font-size:clamp(24px,3vw,38px);
+    font-weight:950;
+    line-height:1.12;
+    color:#0f172a;
+  }
+
+  .sms-hero p{
+    margin:0;
+    color:#64748b;
+    font-size:15px;
+    line-height:1.75;
+    max-width:720px;
+  }
+
+  .sms-street-pill{
+    margin-top:18px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-weight:800;
+  }
+
+  .sms-hero-right{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .sms-hero-icon{
+    width:110px;
+    height:110px;
+    border-radius:26px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    box-shadow:0 18px 34px rgba(37,99,235,.24);
+  }
+
+  .sms-hero-icon i{
+    font-size:3rem;
+  }
+
+  .sms-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+
+  .sms-stat-card{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:20px;
+    padding:18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  .sms-stat-icon{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+
+  .sms-blue{ background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+  .sms-green{ background:linear-gradient(135deg,#10b981,#059669); color:#fff; }
+  .sms-purple{ background:linear-gradient(135deg,#8b5cf6,#7c3aed); color:#fff; }
+  .sms-red{ background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; }
+
+  .sms-stat-label{
+    display:block;
+    font-size:13px;
+    color:#64748b;
+    font-weight:800;
+    margin-bottom:4px;
+  }
+
+  .sms-stat-text h3{
+    margin:0;
+    font-size:28px;
+    font-weight:950;
+    color:#0f172a;
+  }
+
+  .sms-actions{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+
+  .sms-action-card{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:20px;
+    padding:18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    text-decoration:none;
+    color:#0f172a;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+    transition:.18s ease;
+  }
+
+  .sms-action-card:hover{
+    transform:translateY(-2px);
+    text-decoration:none;
+    color:#0f172a;
+    box-shadow:0 16px 30px rgba(15,23,42,.10);
+  }
+
+  .sms-action-left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+  }
+
+  .sms-action-icon{
+    width:54px;
+    height:54px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    flex:0 0 auto;
+  }
+
+  .sms-action-card h3{
+    margin:0 0 4px;
+    font-size:18px;
+    font-weight:900;
+  }
+
+  .sms-action-card p{
+    margin:0;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  .sms-arrow{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#64748b;
+    flex:0 0 auto;
+  }
+
+  @media (max-width: 900px){
+    .sms-hero{
+      grid-template-columns:1fr;
+    }
+
+    .sms-stats{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .sms-page{
+      padding:12px 0 20px;
+    }
+
+    .sms-wrap{
+      padding:0 10px;
+    }
+
+    .sms-hero{
+      padding:18px 14px;
+      border-radius:20px;
+    }
+
+    .sms-hero h1{
+      font-size:22px;
+    }
+
+    .sms-hero p{
+      font-size:14px;
+    }
+
+    .sms-hero-icon{
+      width:84px;
+      height:84px;
+      border-radius:20px;
+    }
+
+    .sms-hero-icon i{
+      font-size:2.2rem;
+    }
+
+    .sms-stat-card,
+    .sms-action-card{
+      border-radius:18px;
+      padding:14px;
+    }
+  }
+</style>
+{% endblock %}

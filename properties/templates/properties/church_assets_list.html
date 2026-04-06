@@ -30,46 +30,84 @@
   @media (max-width:480px){ #assets-page{ padding-top:30px !important; } }
 
   /* =========================================================
-     🔧 ONDOA “BAG/BACKGROUND” KABISA KWENYE ICON BUTTONS
-     – Inalenga buttons zote ndani ya ukurasa huu: view/edit/delete/add
-     – Ina override Bootstrap (.btn, .btn-* , .btn-outline-*, .rounded-circle)
+     ✅ 1) ONDOA “BADGE/BAG/BACKGROUND” KABISA KWENYE ICON BUTTONS
+     - Inalenga buttons zote (view/edit/delete/add)
+     - Inabakiza icon tu + clickable area ndogo
      ========================================================= */
   #assets-page a.btn,
   #assets-page button.btn,
   #assets-page [role="button"].btn,
-  #assets-page td [class*="btn"],                 /* action column */
-  #assets-page .actions [class*="btn"]{           /* kama kuna .actions wrapper */
+  #assets-page td [class*="btn"],
+  #assets-page .actions [class*="btn"]{
     background:transparent !important;
     border:0 !important;
     box-shadow:none !important;
     padding:0 !important;
-    width:28px; height:28px;
-    display:inline-flex; align-items:center; justify-content:center;
-    border-radius:50%;
-    line-height:0;
+
+    width:28px;
+    height:28px;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:8px;
+    line-height:1;
     margin:0 4px;
   }
 
-  /* Zima kabisa style za outline variants */
+  /* zima outline styles */
   #assets-page [class*="btn-outline-"]{
-    background:transparent !important; border:0 !important; box-shadow:none !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
   }
 
-  /* Acha rangi kwenye ICON yenyewe (si bg) kulingana na variant */
-  #assets-page .btn i, 
-  #assets-page .btn svg{ width:16px; height:16px; font-size:16px; line-height:1; }
+  /* =========================================================
+     ✅ 2) PUNGUZA UKUBWA WA ICON + IKALE SAWA (ISIVUKE HEADING)
+     ========================================================= */
+  #assets-page .btn i,
+  #assets-page .btn svg{
+    width:14px !important;
+    height:14px !important;
+    font-size:14px !important;
+    line-height:1 !important;
+  }
 
+  /* desktop: zipunguze kidogo zaidi ili zilingane na ukingo wa table */
+  @media (min-width: 992px){
+    #assets-page a.btn,
+    #assets-page button.btn,
+    #assets-page [role="button"].btn,
+    #assets-page td [class*="btn"],
+    #assets-page .actions [class*="btn"]{
+      width:24px !important;
+      height:24px !important;
+      margin:0 3px !important;
+    }
+
+    #assets-page .btn i,
+    #assets-page .btn svg{
+      width:13px !important;
+      height:13px !important;
+      font-size:13px !important;
+    }
+  }
+
+  /* =========================================================
+     ✅ 3) Acha rangi ya ICON yenyewe (kama ulivyokuwa nayo)
+     ========================================================= */
   #assets-page .btn-primary,
   #assets-page .btn-primary i,
-  #assets-page .btn-primary svg{ color:#2563eb !important; }  /* view/eye */
+  #assets-page .btn-primary svg{ color:#2563eb !important; }  /* view */
 
   #assets-page .btn-warning,
   #assets-page .btn-warning i,
-  #assets-page .btn-warning svg{ color:#d97706 !important; }  /* edit/pencil */
+  #assets-page .btn-warning svg{ color:#d97706 !important; }  /* edit */
 
   #assets-page .btn-danger,
   #assets-page .btn-danger i,
-  #assets-page .btn-danger svg{ color:#dc2626 !important; }   /* delete/trash */
+  #assets-page .btn-danger svg{ color:#dc2626 !important; }   /* delete */
 
   #assets-page .btn-info,
   #assets-page .btn-info i,
@@ -77,17 +115,39 @@
 
   #assets-page .btn-success,
   #assets-page .btn-success i,
-  #assets-page .btn-success svg{ color:#16a34a !important; }  /* ADD ya juu pia bila bg */
+  #assets-page .btn-success svg{ color:#16a34a !important; }  /* add */
 
-  /* Hakuna bg hata kwenye hover/focus */
+  /* hover bila badge */
   #assets-page .btn:hover,
-  #assets-page .btn:focus{ background:transparent !important; filter:brightness(.92); outline:none; }
+  #assets-page .btn:focus{
+    background:transparent !important;
+    filter:brightness(.92);
+    outline:none;
+  }
 
-  /* Zima classes zinazoleta duara/pill */
-  #assets-page .btn.rounded-circle,
-  #assets-page .btn.btn-circle,
-  #assets-page .btn[class*="pill"]{
-    background:transparent !important; box-shadow:none !important; border:0 !important;
+  /* =========================================================
+     ✅ 4) Hakikisha Actions column haipandi juu ya heading
+     ========================================================= */
+  #assets-page #church-assets-table thead th,
+  #assets-page #church-assets-table tbody td{
+    vertical-align: middle !important;
+  }
+
+  /* kama kuna wrapper .actions kwenye action cell */
+  #assets-page #church-assets-table td .actions{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:6px !important;
+    flex-wrap:nowrap; /* desktop: zikae mstari mmoja */
+  }
+
+  /* mobile: ikibana, ruhusu kushuka line (bila kuvuka header) */
+  @media (max-width: 480px){
+    #assets-page #church-assets-table td .actions{
+      flex-wrap:wrap !important;
+      justify-content:flex-end !important;
+    }
   }
 </style>
 {% endblock %}

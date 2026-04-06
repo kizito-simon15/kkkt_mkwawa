@@ -28,10 +28,39 @@ from settings.models import Cell, OutStation
 log = logging.getLogger(__name__)
 
 # =========================
-# Access control
+# ROLE HELPERS
 # =========================
+def _normalized_role(user):
+    return (getattr(user, "user_type", "") or "").strip().upper().replace(" ", "_")
+
+
 def is_admin_or_superuser(user):
-    return user.is_authenticated and (user.is_superuser or getattr(user, "user_type", "") == "ADMIN")
+    """
+    Only:
+    - superuser, OR
+    - user_type == 'ADMIN'
+    """
+    if not user.is_authenticated:
+        return False
+    if user.is_superuser:
+        return True
+    return _normalized_role(user) == "ADMIN"
+
+
+def can_view_members(user):
+    """
+    Roles allowed to VIEW members data (home, list, detail):
+    - Admin, Superuser
+    - Pastor
+    - Secretary
+    - Evangelist
+    """
+    if not user.is_authenticated:
+        return False
+    if is_admin_or_superuser(user):
+        return True
+    role = _normalized_role(user)
+    return role in {"PASTOR", "SECRETARY", "EVANGELIST"}
 
 
 # =========================
@@ -66,7 +95,10 @@ def _generate_member_id(length: int = 5) -> str:
 # =========================
 def _sms_enabled() -> bool:
     """True if NEXTSMS credentials exist (avoid crashing in dev)."""
-    return bool(getattr(settings, "NEXTSMS_USERNAME", "") and getattr(settings, "NEXTSMS_PASSWORD", ""))
+    return bool(
+        getattr(settings, "NEXTSMS_USERNAME", "")
+        and getattr(settings, "NEXTSMS_PASSWORD", "")
+    )
 
 
 def safe_send_sms(*, to: str, message: str, member=None, reference: str = "") -> dict:
@@ -77,7 +109,12 @@ def safe_send_sms(*, to: str, message: str, member=None, reference: str = "") ->
     if not _sms_enabled():
         note = "NextSMS credentials missing; SMS skipped."
         log.warning(note)
-        return {"success": False, "skipped": True, "reason": "missing_credentials", "note": note}
+        return {
+            "success": False,
+            "skipped": True,
+            "reason": "missing_credentials",
+            "note": note,
+        }
 
     try:
         resp = send_sms(to=to, message=message, member=member, reference=reference)
@@ -87,6 +124,38 @@ def safe_send_sms(*, to: str, message: str, member=None, reference: str = "") ->
     except Exception as e:
         log.exception("NextSMS send error")
         return {"success": False, "error": str(e)}
+
+
+# =========================
+# AGE / TIME HELPERS
+# =========================
+def calculate_age(dob):
+    if dob:
+        today = date.today()
+        age = today.year - dob.year - (
+            (today.month, today.day) < (dob.month, dob.day)
+        )
+        return f"{age} years old"
+    return "----"
+
+
+def calculate_since_created(date_created):
+    delta = now() - date_created
+    if delta.days < 1:
+        if delta.seconds < 60:
+            return "Just now"
+        if delta.seconds < 3600:
+            return f"{delta.seconds // 60} minute(s) ago"
+        return f"{delta.seconds // 3600} hour(s) ago"
+    if delta.days == 1:
+        return "1 day ago"
+    if delta.days < 7:
+        return f"{delta.days} day(s) ago"
+    if delta.days < 30:
+        return f"{delta.days // 7} week(s) ago"
+    if delta.days < 365:
+        return f"{delta.days // 30} month(s) ago"
+    return f"{delta.days // 365} year(s) ago"
 
 
 # =========================
@@ -130,7 +199,9 @@ def create_or_update_church_member(request, member_id=None):
 
                 if not is_update:
                     # Tayarisha ujumbe wa kuwakaribisha
-                    request_account_url = request.build_absolute_uri("/accounts/request-account/")
+                    request_account_url = request.build_absolute_uri(
+                        "/accounts/request-account/"
+                    )
                     sms_message = (
                         f"Habari {member.full_name}, karibu KKKT Mkwawa! "
                         f"Tumia utambulisho wako (USIMPE YEYOTE): {member.member_id}. "
@@ -143,17 +214,32 @@ def create_or_update_church_member(request, member_id=None):
                         reference=f"member-create-{member.id}",
                     )
                     if resp.get("skipped"):
-                        messages.warning(request, "Msharika ameokolewa, lakini SMS haikutumwa (NextSMS credentials hazipo).")
+                        messages.warning(
+                            request,
+                            "Msharika ameokolewa, lakini SMS haikutumwa (NextSMS credentials hazipo).",
+                        )
                     elif not resp.get("success"):
-                        messages.warning(request, "Msharika ameokolewa, lakini kutuma SMS kume-shindikana.")
+                        messages.warning(
+                            request,
+                            "Msharika ameokolewa, lakini kutuma SMS kume-shindikana.",
+                        )
                     else:
-                        messages.success(request, "✅ Msharika ameokolewa na SMS imetumwa.")
+                        messages.success(
+                            request, "✅ Msharika ameokolewa na SMS imetumwa."
+                        )
 
                     # Ikiwa amewekwa kuwa kiongozi => nenda kutengeneza taarifa za kiongozi
-                    if getattr(member, "is_this_church_member_a_leader", False):
-                        return redirect("create_leader_from_member", member_id=member.id)
+                    if getattr(
+                        member, "is_this_church_member_a_leader", False
+                    ):
+                        return redirect(
+                            "create_leader_from_member", member_id=member.id
+                        )
                 else:
-                    messages.success(request, "✅ Taarifa za msharika zimesasishwa kikamilifu!")
+                    messages.success(
+                        request,
+                        "✅ Taarifa za msharika zimesasishwa kikamilifu!",
+                    )
 
                 return redirect("church_member_list")
 
@@ -162,11 +248,18 @@ def create_or_update_church_member(request, member_id=None):
                     messages.error(request, f"❌ {msg}")
         else:
             log.debug("FORM ERRORS: %s", form.errors)
-            messages.error(request, "❌ Imeshindwa kuokoa msharika. Tafadhali sahihisha makosa yaliyo hapa chini.")
+            messages.error(
+                request,
+                "❌ Imeshindwa kuokoa msharika. Tafadhali sahihisha makosa yaliyo hapa chini.",
+            )
     else:
         form = FormClass(instance=obj)
 
-    return render(request, "members/church_member_form.html", {"form": form, "is_update": is_update})
+    return render(
+        request,
+        "members/church_member_form.html",
+        {"form": form, "is_update": is_update},
+    )
 
 
 # =========================
@@ -179,7 +272,9 @@ def approve_church_member(request, member_id):
     Approves a pending church member, changes their status to 'Active', and sends an SMS.
     NOTE: 'member_id' hapa pia ni PK.
     """
-    member = get_object_or_404(ChurchMember, id=member_id, status="Pending")
+    member = get_object_or_404(
+        ChurchMember, id=member_id, status="Pending"
+    )
 
     if request.method == "POST":
         member.status = "Active"
@@ -187,7 +282,9 @@ def approve_church_member(request, member_id):
             member.member_id = _generate_member_id(5)
         member.save()
 
-        request_account_url = request.build_absolute_uri("/accounts/request-account/")
+        request_account_url = request.build_absolute_uri(
+            "/accounts/request-account/"
+        )
         sms_message = (
             "Hongera! Umeidhinishwa kuwa mwanachama wa KKKT Mkwawa. "
             f"Tumia ID yako {member.member_id} kuomba akaunti hapa: {request_account_url}"
@@ -199,15 +296,26 @@ def approve_church_member(request, member_id):
             reference=f"member-approve-{member.id}",
         )
         if resp.get("skipped"):
-            messages.warning(request, "Imeidhinishwa, lakini SMS haikutumwa (NextSMS credentials hazipo).")
+            messages.warning(
+                request,
+                "Imeidhinishwa, lakini SMS haikutumwa (NextSMS credentials hazipo).",
+            )
         elif not resp.get("success"):
-            messages.warning(request, "Imeidhinishwa, lakini kutuma SMS kume-shindikana.")
+            messages.warning(
+                request,
+                "Imeidhinishwa, lakini kutuma SMS kume-shindikana.",
+            )
         else:
-            messages.success(request, f"✅ {member.full_name} ameidhinishwa na amejulishwa kwa SMS!")
+            messages.success(
+                request,
+                f"✅ {member.full_name} ameidhinishwa na amejulishwa kwa SMS!",
+            )
 
         return redirect("church_member_list")
 
-    return render(request, "members/approve_church_member.html", {"member": member})
+    return render(
+        request, "members/approve_church_member.html", {"member": member}
+    )
 
 
 # =========================
@@ -223,7 +331,9 @@ def create_leader_from_member(request, member_id):
     church_member = get_object_or_404(ChurchMember, id=member_id)
 
     if Leader.objects.filter(church_member=church_member).exists():
-        messages.error(request, "❌ Msharika huyu tayari ana taarifa za uongozi.")
+        messages.error(
+            request, "❌ Msharika huyu tayari ana taarifa za uongozi."
+        )
         return redirect("church_member_list")
 
     if request.method == "POST":
@@ -232,19 +342,30 @@ def create_leader_from_member(request, member_id):
             leader = form.save(commit=False)
             leader.church_member = church_member
             leader.save()
-            messages.success(request, f"✅ Taarifa za kiongozi kwa {church_member.full_name} zimehifadhiwa!")
+            messages.success(
+                request,
+                f"✅ Taarifa za kiongozi kwa {church_member.full_name} zimehifadhiwa!",
+            )
             return redirect("church_member_list")
-        messages.error(request, "❌ Imeshindwa kuhifadhi taarifa za kiongozi. Tafadhali sahihisha makosa yaliyo hapa chini.")
+        messages.error(
+            request,
+            "❌ Imeshindwa kuhifadhi taarifa za kiongozi. Tafadhali sahihisha makosa yaliyo hapa chini.",
+        )
     else:
         form = LeaderForm(initial={"church_member": church_member})
 
-    return render(request, "members/leader_from_member_form.html", {"form": form, "church_member": church_member})
+    return render(
+        request,
+        "members/leader_from_member_form.html",
+        {"form": form, "church_member": church_member},
+    )
 
 
 # =========================
 # List / filtering helpers
 # =========================
 TZ_TZ = pytz.timezone("Africa/Dar_es_Salaam")
+
 
 def format_time_since(created_date):
     if not created_date:
@@ -274,9 +395,16 @@ def format_time_since(created_date):
     return f"Since {y} year{'s' if y > 1 else ''} ago"
 
 
+# =========================
+# Member LISTS
+# =========================
 @login_required
-@user_passes_test(is_admin_or_superuser, login_url="login")
+@user_passes_test(can_view_members, login_url="login")
 def church_member_list(request):
+    """
+    Active + Pending members list.
+    Viewable by Admin, Superuser, Pastor, Secretary, Evangelist.
+    """
     name_query = request.GET.get("name", "").strip()
     gender_query = request.GET.get("gender", "").strip()
     cell_query = request.GET.get("cell", "").strip()
@@ -289,7 +417,10 @@ def church_member_list(request):
     )
 
     if name_query:
-        members = members.filter(Q(full_name__icontains=name_query) | Q(member_id__icontains=name_query))
+        members = members.filter(
+            Q(full_name__icontains=name_query)
+            | Q(member_id__icontains=name_query)
+        )
     if gender_query:
         members = members.filter(gender=gender_query)
     if cell_query:
@@ -318,6 +449,10 @@ def church_member_list(request):
 @login_required
 @user_passes_test(is_admin_or_superuser, login_url="login")
 def inactive_church_member_list(request):
+    """
+    Inactive members list.
+    Admin & Superuser only.
+    """
     name_query = request.GET.get("name", "").strip()
     gender_query = request.GET.get("gender", "").strip()
     cell_query = request.GET.get("cell", "").strip()
@@ -330,7 +465,10 @@ def inactive_church_member_list(request):
     )
 
     if name_query:
-        members = members.filter(Q(full_name__icontains=name_query) | Q(member_id__icontains=name_query))
+        members = members.filter(
+            Q(full_name__icontains=name_query)
+            | Q(member_id__icontains=name_query)
+        )
     if gender_query:
         members = members.filter(gender=gender_query)
     if cell_query:
@@ -353,17 +491,27 @@ def inactive_church_member_list(request):
         "cell_query": cell_query,
         "outstation_query": outstation_query,
     }
-    return render(request, "members/inactive_church_member_list.html", context)
+    return render(
+        request, "members/inactive_church_member_list.html", context
+    )
 
 
 # =========================
 # Members Home (summary + charts)
 # =========================
 @login_required(login_url="login")
-@user_passes_test(is_admin_or_superuser, login_url="login")
+@user_passes_test(can_view_members, login_url="login")
 def members_home(request):
-    total_active_members = ChurchMember.objects.filter(status="Active").count()
-    total_inactive_members = ChurchMember.objects.filter(status="Inactive").count()
+    """
+    Members home dashboard.
+    Viewable by Admin, Superuser, Pastor, Secretary, Evangelist.
+    """
+    total_active_members = ChurchMember.objects.filter(
+        status="Active"
+    ).count()
+    total_inactive_members = ChurchMember.objects.filter(
+        status="Inactive"
+    ).count()
     membership_distribution_data = get_membership_distribution_analysis()
     return render(
         request,
@@ -386,9 +534,15 @@ def delete_church_member(request, pk):
     if request.method == "POST":
         name = church_member.full_name
         church_member.delete()
-        messages.success(request, f"✅ Msharika '{name}' ameondolewa kikamilifu!")
+        messages.success(
+            request, f"✅ Msharika '{name}' ameondolewa kikamilifu!"
+        )
         return redirect("church_member_list")
-    return render(request, "members/confirm_delete_church_member.html", {"church_member": church_member})
+    return render(
+        request,
+        "members/confirm_delete_church_member.html",
+        {"church_member": church_member},
+    )
 
 
 # =========================
@@ -399,21 +553,35 @@ def delete_church_member(request, pk):
 def update_church_member(request, pk):
     church_member = get_object_or_404(ChurchMember, pk=pk)
     if request.method == "POST":
-        form = UpdateChurchMemberForm(request.POST, request.FILES, instance=church_member)
+        form = UpdateChurchMemberForm(
+            request.POST, request.FILES, instance=church_member
+        )
         if form.is_valid():
             try:
                 form.save()
-                messages.success(request, "✅ Taarifa za msharika zimesasishwa kikamilifu!")
-                return redirect("church_member_detail", pk=church_member.pk)
+                messages.success(
+                    request,
+                    "✅ Taarifa za msharika zimesasishwa kikamilifu!",
+                )
+                return redirect(
+                    "church_member_detail", pk=church_member.pk
+                )
             except ValidationError as e:
                 for msg in e.messages:
                     messages.error(request, msg)
         else:
-            messages.error(request, "❌ Imeshindwa kusasisha msharika. Tafadhali sahihisha makosa yaliyo hapa chini.")
+            messages.error(
+                request,
+                "❌ Imeshindwa kusasisha msharika. Tafadhali sahihisha makosa yaliyo hapa chini.",
+            )
     else:
         form = UpdateChurchMemberForm(instance=church_member)
 
-    return render(request, "members/update_church_member.html", {"form": form, "church_member": church_member})
+    return render(
+        request,
+        "members/update_church_member.html",
+        {"form": form, "church_member": church_member},
+    )
 
 
 # =========================
@@ -424,50 +592,34 @@ def update_church_member(request, pk):
 def upload_passport(request, pk):
     member = get_object_or_404(ChurchMember, pk=pk)
     if request.method == "POST":
-        form = ChurchMemberPassportForm(request.POST, request.FILES, instance=member)
+        form = ChurchMemberPassportForm(
+            request.POST, request.FILES, instance=member
+        )
         if form.is_valid():
             form.save()
             messages.success(request, "✅ Picha ya passport imepakiwa!")
             return redirect("church_member_list")
-        messages.error(request, "❌ Imeshindwa kupakia passport. Jaribu tena.")
+        messages.error(
+            request, "❌ Imeshindwa kupakia passport. Jaribu tena."
+        )
     else:
         form = ChurchMemberPassportForm(instance=member)
 
-    return render(request, "members/upload_passport.html", {"form": form, "member": member})
+    return render(
+        request, "members/upload_passport.html", {"form": form, "member": member}
+    )
 
 
 # =========================
 # Member Detail
 # =========================
-def calculate_age(date_of_birth):
-    if date_of_birth:
-        today = date.today()
-        return f"{today.year - date_of_birth.year - ((today.month, today.day) < (date_of_birth.month, date_of_birth.day))} years old"
-    return "----"
-
-
-def calculate_since_created(date_created):
-    delta = now() - date_created
-    if delta.days < 1:
-        if delta.seconds < 60:
-            return "Just now"
-        if delta.seconds < 3600:
-            return f"{delta.seconds // 60} minute(s) ago"
-        return f"{delta.seconds // 3600} hour(s) ago"
-    if delta.days == 1:
-        return "1 day ago"
-    if delta.days < 7:
-        return f"{delta.days} day(s) ago"
-    if delta.days < 30:
-        return f"{delta.days // 7} week(s) ago"
-    if delta.days < 365:
-        return f"{delta.days // 30} month(s) ago"
-    return f"{delta.days // 365} year(s) ago"
-
-
 @login_required(login_url="/accounts/login/")
-@user_passes_test(is_admin_or_superuser, login_url="/accounts/login/")
+@user_passes_test(can_view_members, login_url="/accounts/login/")
 def church_member_detail(request, pk):
+    """
+    Single member details:
+    Viewable by Admin, Superuser, Pastor, Secretary, Evangelist.
+    """
     church_member = get_object_or_404(ChurchMember, pk=pk)
     since_created = calculate_since_created(church_member.date_created)
 
@@ -482,36 +634,68 @@ def church_member_detail(request, pk):
         return "----"
 
     documents = {
-        "📜 Baptism Certificate": church_member.baptism_certificate.url if church_member.baptism_certificate else None,
-        "🕊️ Confirmation Certificate": church_member.confirmation_certificate.url if church_member.confirmation_certificate else None,
+        "📜 Baptism Certificate": church_member.baptism_certificate.url
+        if church_member.baptism_certificate
+        else None,
+        "🕊️ Confirmation Certificate": church_member.confirmation_certificate.url
+        if church_member.confirmation_certificate
+        else None,
     }
 
     details = {
         "👤 Full Name": church_member.full_name,
         "🆔 Member ID": church_member.member_id,
-        "🎂 Date of Birth": church_member.date_of_birth.strftime("%d %B, %Y") if church_member.date_of_birth else "----",
+        "🎂 Date of Birth": church_member.date_of_birth.strftime(
+            "%d %B, %Y"
+        )
+        if church_member.date_of_birth
+        else "----",
         "🔢 Age": calculate_age(church_member.date_of_birth),
         "⚥ Gender": church_member.gender,
         "📞 Phone Number": church_member.phone_number,
         "📧 Email": church_member.email or "----",
         "🏠 Address (Mtaa)": church_member.address or "----",
-        "🏘️ Cell": f"{church_member.cell.name} ({church_member.cell.outstation.name})" if church_member.cell else "----",
-        "🔘 Status": {"Active": "✅ Active", "Pending": "⏳ Pending", "Inactive": "❌ Inactive"}.get(church_member.status, "❓ Unknown"),
+        "🏘️ Cell": f"{church_member.cell.name} ({church_member.cell.outstation.name})"
+        if church_member.cell
+        else "----",
+        "🔘 Status": {
+            "Active": "✅ Active",
+            "Pending": "⏳ Pending",
+            "Inactive": "❌ Inactive",
+        }.get(church_member.status, "❓ Unknown"),
         "📅 Date Created": f"{localtime(church_member.date_created).strftime('%d %B, %Y %I:%M %p')} ({since_created})",
         # Sacramental
         "🌊 Baptized": yes_no(church_member.is_baptised),
-        "🗓️ Date of Baptism": church_member.date_of_baptism.strftime("%d %B, %Y") if church_member.date_of_baptism else "----",
+        "🗓️ Date of Baptism": church_member.date_of_baptism.strftime(
+            "%d %B, %Y"
+        )
+        if church_member.date_of_baptism
+        else "----",
         "🕊️ Confirmed": yes_no(church_member.is_confirmed),
-        "🗓️ Date of Confirmation": church_member.date_confirmed.strftime("%d %B, %Y") if church_member.date_confirmed else "----",
-        "🍞 Receives Holy Communion": yes_no_tri(church_member.receives_holy_communion),
+        "🗓️ Date of Confirmation": church_member.date_confirmed.strftime(
+            "%d %B, %Y"
+        )
+        if church_member.date_confirmed
+        else "----",
+        "🍞 Receives Holy Communion": yes_no_tri(
+            church_member.receives_holy_communion
+        ),
         # Marriage
         "💍 Marital Status": church_member.marital_status or "----",
-        "🗓️ Date of Marriage": church_member.date_of_marriage.strftime("%d %B, %Y") if church_member.date_of_marriage else "----",
+        "🗓️ Date of Marriage": church_member.date_of_marriage.strftime(
+            "%d %B, %Y"
+        )
+        if church_member.date_of_marriage
+        else "----",
         # Emergency
-        "📛 Emergency Contact Name": church_member.emergency_contact_name or "----",
-        "📞 Emergency Contact Phone": church_member.emergency_contact_phone or "----",
+        "📛 Emergency Contact Name": church_member.emergency_contact_name
+        or "----",
+        "📞 Emergency Contact Phone": church_member.emergency_contact_phone
+        or "----",
         # Files
-        "📸 Passport": church_member.passport.url if church_member.passport else "----",
+        "📸 Passport": church_member.passport.url
+        if church_member.passport
+        else "----",
     }
 
     return render(
@@ -531,11 +715,19 @@ def church_members_report(request):
     total_active = ChurchMember.objects.filter(status="Active").count()
     total_inactive = ChurchMember.objects.filter(status="Inactive").count()
 
-    active_male = ChurchMember.objects.filter(status="Active", gender="Male").count()
-    active_female = ChurchMember.objects.filter(status="Active", gender="Female").count()
+    active_male = ChurchMember.objects.filter(
+        status="Active", gender="Male"
+    ).count()
+    active_female = ChurchMember.objects.filter(
+        status="Active", gender="Female"
+    ).count()
 
-    inactive_male = ChurchMember.objects.filter(status="Inactive", gender="Male").count()
-    inactive_female = ChurchMember.objects.filter(status="Inactive", gender="Female").count()
+    inactive_male = ChurchMember.objects.filter(
+        status="Inactive", gender="Male"
+    ).count()
+    inactive_female = ChurchMember.objects.filter(
+        status="Inactive", gender="Female"
+    ).count()
 
     total_outstations = OutStation.objects.count()
     total_cells = Cell.objects.count()
@@ -549,25 +741,49 @@ def church_members_report(request):
         active_cell = all_members.filter(status="Active").count()
         inactive_cell = all_members.filter(status="Inactive").count()
 
-        active_male_cell = all_members.filter(status="Active", gender="Male").count()
-        active_female_cell = all_members.filter(status="Active", gender="Female").count()
-
-        inactive_male_cell = all_members.filter(status="Inactive", gender="Male").count()
-        inactive_female_cell = all_members.filter(status="Inactive", gender="Female").count()
-
-        active_baptized_cell = all_members.filter(status="Active", is_baptised=True).count()
-        active_unbaptized_cell = all_members.filter(status="Active", is_baptised=False).count()
-        # tumia is_confirmed badala ya kuweka condition juu ya date_confirmed
-        active_confirmed_cell = all_members.filter(status="Active", is_confirmed=True).count()
-        active_unconfirmed_cell = all_members.filter(status="Active", is_confirmed=False).count()
-
-        married_males_cell = all_members.filter(status="Active", gender="Male", marital_status="Married").count()
-        unmarried_males_cell = all_members.filter(
-            status="Active", gender="Male", marital_status__in=["Single", "Divorced", "Widowed"]
+        active_male_cell = all_members.filter(
+            status="Active", gender="Male"
         ).count()
-        married_females_cell = all_members.filter(status="Active", gender="Female", marital_status="Married").count()
+        active_female_cell = all_members.filter(
+            status="Active", gender="Female"
+        ).count()
+
+        inactive_male_cell = all_members.filter(
+            status="Inactive", gender="Male"
+        ).count()
+        inactive_female_cell = all_members.filter(
+            status="Inactive", gender="Female"
+        ).count()
+
+        active_baptized_cell = all_members.filter(
+            status="Active", is_baptised=True
+        ).count()
+        active_unbaptized_cell = all_members.filter(
+            status="Active", is_baptised=False
+        ).count()
+        # tumia is_confirmed badala ya kuweka condition juu ya date_confirmed
+        active_confirmed_cell = all_members.filter(
+            status="Active", is_confirmed=True
+        ).count()
+        active_unconfirmed_cell = all_members.filter(
+            status="Active", is_confirmed=False
+        ).count()
+
+        married_males_cell = all_members.filter(
+            status="Active", gender="Male", marital_status="Married"
+        ).count()
+        unmarried_males_cell = all_members.filter(
+            status="Active",
+            gender="Male",
+            marital_status__in=["Single", "Divorced", "Widowed"],
+        ).count()
+        married_females_cell = all_members.filter(
+            status="Active", gender="Female", marital_status="Married"
+        ).count()
         unmarried_females_cell = all_members.filter(
-            status="Active", gender="Female", marital_status__in=["Single", "Divorced", "Widowed"]
+            status="Active",
+            gender="Female",
+            marital_status__in=["Single", "Divorced", "Widowed"],
         ).count()
 
         cell_stats_list.append(
@@ -592,8 +808,16 @@ def church_members_report(request):
             }
         )
 
-    largest_cell = max(cell_stats_list, key=lambda c: c["total_members"]) if cell_stats_list else None
-    smallest_cell = min(cell_stats_list, key=lambda c: c["total_members"]) if cell_stats_list else None
+    largest_cell = (
+        max(cell_stats_list, key=lambda c: c["total_members"])
+        if cell_stats_list
+        else None
+    )
+    smallest_cell = (
+        min(cell_stats_list, key=lambda c: c["total_members"])
+        if cell_stats_list
+        else None
+    )
 
     context = {
         "total_members": total_members,
@@ -608,17 +832,33 @@ def church_members_report(request):
         "cell_stats_list": cell_stats_list,
         "largest_cell": largest_cell,
         "smallest_cell": smallest_cell,
-        "active_baptized": ChurchMember.objects.filter(status="Active", is_baptised=True).count(),
-        "active_unbaptized": ChurchMember.objects.filter(status="Active", is_baptised=False).count(),
-        "active_confirmed": ChurchMember.objects.filter(status="Active", is_confirmed=True).count(),
-        "active_unconfirmed": ChurchMember.objects.filter(status="Active", is_confirmed=False).count(),
-        "married_males": ChurchMember.objects.filter(status="Active", gender="Male", marital_status="Married").count(),
-        "unmarried_males": ChurchMember.objects.filter(
-            status="Active", gender="Male", marital_status__in=["Single", "Divorced", "Widowed"]
+        "active_baptized": ChurchMember.objects.filter(
+            status="Active", is_baptised=True
         ).count(),
-        "married_females": ChurchMember.objects.filter(status="Active", gender="Female", marital_status="Married").count(),
+        "active_unbaptized": ChurchMember.objects.filter(
+            status="Active", is_baptised=False
+        ).count(),
+        "active_confirmed": ChurchMember.objects.filter(
+            status="Active", is_confirmed=True
+        ).count(),
+        "active_unconfirmed": ChurchMember.objects.filter(
+            status="Active", is_confirmed=False
+        ).count(),
+        "married_males": ChurchMember.objects.filter(
+            status="Active", gender="Male", marital_status="Married"
+        ).count(),
+        "unmarried_males": ChurchMember.objects.filter(
+            status="Active",
+            gender="Male",
+            marital_status__in=["Single", "Divorced", "Widowed"],
+        ).count(),
+        "married_females": ChurchMember.objects.filter(
+            status="Active", gender="Female", marital_status="Married"
+        ).count(),
         "unmarried_females": ChurchMember.objects.filter(
-            status="Active", gender="Female", marital_status__in=["Single", "Divorced", "Widowed"]
+            status="Active",
+            gender="Female",
+            marital_status__in=["Single", "Divorced", "Widowed"],
         ).count(),
         "comments_explanations_advice": (
             "These statistics provide insights into membership trends, gender distribution, and sacramental participation "
@@ -656,19 +896,27 @@ def church_member_signup(request):
                 reference=f"member-signup-{member.id}",
             )
             if resp.get("skipped"):
-                messages.warning(request, "Usajili umefanikiwa, lakini SMS haikutumwa (NextSMS credentials hazipo).")
+                messages.warning(
+                    request,
+                    "Usajili umefanikiwa, lakini SMS haikutumwa (NextSMS credentials hazipo).",
+                )
             elif not resp.get("success"):
-                messages.warning(request, "Usajili umefanikiwa, lakini kutuma SMS kume-fail.")
+                messages.warning(
+                    request,
+                    "Usajili umefanikiwa, lakini kutuma SMS kume-fail.",
+                )
             else:
                 log.info("Signup SMS sent: %s", resp)
 
             messages.success(
                 request,
-                "Maombi yako ya usajili yamewasilishwa kikamilifu! Utapokea SMS yenye maelezo zaidi."
+                "Maombi yako ya usajili yamewasilishwa kikamilifu! Utapokea SMS yenye maelezo zaidi.",
             )
             return redirect("signup_success")
         else:
-            messages.error(request, "Tafadhali rekebisha makosa yaliyo hapa chini.")
+            messages.error(
+                request, "Tafadhali rekebisha makosa yaliyo hapa chini."
+            )
     else:
         form = ChurchMemberSignupForm()
 

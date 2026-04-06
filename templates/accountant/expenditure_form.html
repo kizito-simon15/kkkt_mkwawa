@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Create Expenditure" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-white border-0 text-center pt-4">
+                    <h4 class="mb-1">
+                        💸 {{ title|default:"Create Expenditure" }}
+                    </h4>
+                    <p class="text-muted small mb-0">
+                        Accountant can record an expenditure and optionally send it
+                        as a request to the Finance Chair.
+                    </p>
+                </div>
+                <div class="card-body px-4 pb-4">
+
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+
+                        <!-- Purpose -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.expenditure_purpose.label }}
+                            </label>
+                            {{ form.expenditure_purpose }}
+                            {{ form.expenditure_purpose.errors }}
+                        </div>
+
+                        <!-- Year -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.year.label }}
+                            </label>
+                            {{ form.year }}
+                            {{ form.year.errors }}
+                        </div>
+
+                        <!-- Month -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.month.label }}
+                            </label>
+                            {{ form.month }}
+                            {{ form.month.errors }}
+                        </div>
+
+                        <!-- Date taken -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.date_taken.label }}
+                            </label>
+                            {{ form.date_taken }}
+                            {{ form.date_taken.errors }}
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.expenditure_amount.label }}
+                            </label>
+                            {{ form.expenditure_amount }}
+                            {{ form.expenditure_amount.errors }}
+                        </div>
+
+                        <!-- Category (if exposed in form) -->
+                        {% if form.category %}
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.category.label }}
+                            </label>
+                            {{ form.category }}
+                            {{ form.category.errors }}
+                        </div>
+                        {% endif %}
+
+                        <!-- Receipt upload -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.receipt.label }}
+                            </label>
+                            {{ form.receipt }}
+                            {{ form.receipt.errors }}
+                            <div class="form-text">
+                                Optional: upload a receipt or supporting document.
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {{ form.notes.label }}
+                            </label>
+                            {{ form.notes }}
+                            {{ form.notes.errors }}
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row gap-2 mt-4">
+                            <!-- Simple save -->
+                            <button
+                                type="submit"
+                                name="save_only"
+                                class="btn btn-outline-secondary flex-fill"
+                                style="border-radius: 999px;"
+                            >
+                                💾 {{ submit_text|default:"Save Expenditure" }}
+                            </button>
+
+                            <!-- Save + send to Finance Chair -->
+                            <button
+                                type="submit"
+                                name="save_and_send"
+                                class="btn btn-primary flex-fill"
+                                style="border-radius: 999px;"
+                            >
+                                📤 Save &amp; Send to Finance Chair
+                            </button>
+                        </div>
+
+                        <p class="text-muted small mt-3 mb-0">
+                            When you choose <strong>Save &amp; Send to Finance Chair</strong>,
+                            the expenditure will be stored and a request will appear
+                            on the Finance Chair dashboard for approval.
+                        </p>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

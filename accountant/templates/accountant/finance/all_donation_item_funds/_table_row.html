@@ -1,8 +1,97 @@
-<tr style="border-bottom: 1px solid #ccc;" data-amount="{{ item.amount }}">
-    <td style="padding: 10px;">{{ item.period }}</td>
-    <td style="padding: 10px;">{{ item.mass_name }}</td>
-    <td style="padding: 10px;" data-amount="{{ item.amount }}">{{ item.amount|floatformat:2 }} TZS</td>
-    <td style="padding: 10px;">{{ item.notes|default:"N/A" }}</td>
-    <td style="padding: 10px;">{{ item.date_created|date:"Y-m-d H:i" }}</td>
-    <td style="padding: 10px;">{{ item.date_updated|date:"Y-m-d H:i" }}</td>
+<tr class="di-row" data-amount="{{ item.amount }}">
+  <td class="di-cell di-text" title="{{ item.period }}">
+    {{ item.period }}
+  </td>
+
+  <td class="di-cell di-text" title="{{ item.mass_name }}">
+    {{ item.mass_name }}
+  </td>
+
+  <td class="di-cell di-money-cell" data-amount="{{ item.amount }}">
+    <span class="di-money">
+      TZS {{ item.amount|floatformat:2 }}
+    </span>
+  </td>
+
+  <td class="di-cell di-notes" title="{{ item.notes|default:'N/A' }}">
+    {{ item.notes|default:"N/A" }}
+  </td>
+
+  <td class="di-cell di-date" title="{{ item.date_created|date:'Y-m-d H:i' }}">
+    <span class="di-date-main">
+      <i class="bi bi-calendar3"></i>
+      {{ item.date_created|date:"Y-m-d H:i" }}
+    </span>
+  </td>
+
+  <td class="di-cell di-date" title="{{ item.date_updated|date:'Y-m-d H:i' }}">
+    <span class="di-date-main">
+      <i class="bi bi-clock-history"></i>
+      {{ item.date_updated|date:"Y-m-d H:i" }}
+    </span>
+  </td>
 </tr>
+
+<style>
+  /* ✅ Scoped row styles (Donation Items) — safe to place in the row partial too */
+  .di-row{ border-bottom: 1px solid rgba(15,23,42,.08); }
+
+  .di-cell{
+    padding: 12px 14px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  /* Text cells: prevent overflow */
+  .di-text{
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Notes: allow longer but still keep table neat */
+  .di-notes{
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(15,23,42,.78);
+    font-weight: 600;
+  }
+
+  /* Money aligned right + bold */
+  .di-money-cell{
+    text-align: right;
+    width: 180px;
+  }
+  .di-money{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 1000;
+    color: #166534;
+  }
+
+  /* Dates compact */
+  .di-date{
+    width: 165px;
+  }
+  .di-date-main{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    color: rgba(15,23,42,.85);
+  }
+  .di-date-main i{
+    font-size: 16px;
+    opacity: .85;
+  }
+
+  @media (max-width: 768px){
+    .di-cell{ padding: 10px 12px; }
+    .di-text{ max-width: 180px; }
+    .di-notes{ max-width: 260px; }
+  }
+</style>

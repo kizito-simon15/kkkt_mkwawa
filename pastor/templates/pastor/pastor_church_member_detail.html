@@ -1,0 +1,447 @@
+{% extends 'pastor_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="pmdetail">
+
+  <div class="pm-profile-card">
+    <div class="pm-profile-top">
+      <div class="pm-profile-picture">
+        <img
+          id="member-passport-{{ church_member.pk }}"
+          alt="Profile Picture"
+          class="pm-profile-img"
+          src="{% static 'images/user.png' %}"
+          data-passport-url="{% if church_member.passport %}{{ church_member.passport.url }}{% else %}{% static 'images/user.png' %}{% endif %}"
+        >
+      </div>
+
+      <div class="pm-profile-text">
+        <h1 class="pm-member-name">{{ church_member.full_name }}</h1>
+
+        <p class="pm-member-status {% if church_member.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+          {% if church_member.status == "Active" %}
+            ✅ Active Member
+          {% else %}
+            ❌ Inactive Member
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="pm-nav-buttons">
+      <a href="{% url 'pastor_church_member_list' %}" class="pm-nav-btn">
+        <span>⬅️</span>
+        <span>Back</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="pm-details-card">
+    <div class="pm-details-head">
+      <h2>Member Details</h2>
+      <p>Complete member information overview.</p>
+    </div>
+
+    <div class="pm-details-table-wrap">
+      <table class="pm-details-table">
+        <tbody>
+          {% for field, value in details.items %}
+            <tr>
+              <td class="pm-field-name">{{ field }}</td>
+              <td class="pm-field-value">{{ value }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if documents %}
+    <div class="pm-documents-card">
+      <div class="pm-documents-head">
+        <h3>📂 Uploaded Documents</h3>
+        <p>Available church member documents.</p>
+      </div>
+
+      <div class="pm-documents-container">
+        {% for doc_name, doc_url in documents.items %}
+          {% if doc_url %}
+            <a href="{{ doc_url }}" target="_blank" class="pm-document-button">
+              {{ doc_name }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+
+<style>
+  .pmdetail{
+    width:100%;
+    max-width:980px;
+    margin:20px auto;
+    padding:0 12px 28px;
+    box-sizing:border-box;
+  }
+
+  .pm-profile-card{
+    background:linear-gradient(135deg, #8fcfd1 0%, #84c7c9 100%);
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:22px;
+    box-shadow:0 12px 28px rgba(15,23,42,.08);
+    padding:20px;
+    margin-bottom:16px;
+  }
+
+  .pm-profile-top{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .pm-profile-picture{
+    flex:0 0 auto;
+  }
+
+  .pm-profile-img{
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid rgba(255,255,255,.75);
+    background:#fff;
+    box-shadow:0 10px 24px rgba(15,23,42,.14);
+    display:block;
+  }
+
+  .pm-profile-text{
+    min-width:0;
+    flex:1;
+  }
+
+  .pm-member-name{
+    margin:0 0 8px;
+    font-size:32px;
+    font-weight:900;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  .pm-member-status{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    padding:7px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:900;
+    border:1px solid transparent;
+  }
+
+  .pm-member-status.status-active{
+    color:#166534;
+    background:rgba(255,255,255,.62);
+    border-color:rgba(22,163,74,.20);
+  }
+
+  .pm-member-status.status-inactive{
+    color:#991b1b;
+    background:rgba(255,255,255,.62);
+    border-color:rgba(220,38,38,.20);
+  }
+
+  .pm-nav-buttons{
+    margin-top:16px;
+    display:flex;
+    justify-content:flex-start;
+  }
+
+  .pm-nav-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 16px;
+    border-radius:999px;
+    text-decoration:none;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    box-shadow:0 8px 18px rgba(15,23,42,.05);
+    transition:all .18s ease;
+  }
+
+  .pm-nav-btn:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    color:#0f172a;
+    background:#f8fafc;
+  }
+
+  .pm-details-card{
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:22px;
+    box-shadow:0 12px 28px rgba(15,23,42,.06);
+    overflow:hidden;
+    margin-bottom:16px;
+  }
+
+  .pm-details-head{
+    padding:18px 18px 12px;
+    border-bottom:1px solid #eef2f7;
+    background:#ffffff;
+  }
+
+  .pm-details-head h2{
+    margin:0 0 4px;
+    font-size:20px;
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-0.01em;
+  }
+
+  .pm-details-head p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .pm-details-table-wrap{
+    width:100%;
+    overflow-x:auto;
+  }
+
+  .pm-details-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+  }
+
+  .pm-details-table tr:nth-child(even){
+    background:#fafcff;
+  }
+
+  .pm-details-table tr:hover{
+    background:#f4f8fb;
+  }
+
+  .pm-field-name{
+    width:38%;
+    padding:14px 16px;
+    font-weight:800;
+    color:#2563eb;
+    border-bottom:1px solid #eef2f7;
+    vertical-align:top;
+    background:rgba(248,250,252,.7);
+    font-size:13px;
+  }
+
+  .pm-field-value{
+    width:62%;
+    padding:14px 16px;
+    color:#0f172a !important;
+    font-weight:700 !important;
+    border-bottom:1px solid #eef2f7;
+    line-height:1.55;
+    word-break:break-word;
+    font-size:13.5px;
+    background:#ffffff;
+    opacity:1 !important;
+    text-shadow:none !important;
+    filter:none !important;
+  }
+
+  .pm-details-table tr:last-child .pm-field-name,
+  .pm-details-table tr:last-child .pm-field-value{
+    border-bottom:none;
+  }
+
+  .pm-documents-card{
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:22px;
+    box-shadow:0 12px 28px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .pm-documents-head{
+    padding:18px 18px 12px;
+    border-bottom:1px solid #eef2f7;
+  }
+
+  .pm-documents-head h3{
+    margin:0 0 4px;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  .pm-documents-head p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    font-weight:600;
+  }
+
+  .pm-documents-container{
+    padding:16px 18px 18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .pm-document-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 14px;
+    border-radius:12px;
+    font-weight:800;
+    font-size:13px;
+    text-decoration:none;
+    color:#ffffff;
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    box-shadow:0 8px 18px rgba(22,163,74,.16);
+    transition:all .18s ease;
+  }
+
+  .pm-document-button:hover{
+    transform:translateY(-1px);
+    text-decoration:none;
+    color:#ffffff;
+    filter:brightness(1.02);
+  }
+
+  @media (max-width: 768px){
+    .pmdetail{
+      padding:0 10px 24px;
+    }
+
+    .pm-profile-card{
+      padding:16px;
+      border-radius:18px;
+    }
+
+    .pm-profile-top{
+      justify-content:center;
+      text-align:center;
+      gap:14px;
+    }
+
+    .pm-profile-img{
+      width:90px;
+      height:90px;
+    }
+
+    .pm-member-name{
+      font-size:24px;
+    }
+
+    .pm-member-status{
+      font-size:12px;
+      padding:6px 12px;
+    }
+
+    .pm-nav-btn{
+      width:100%;
+      justify-content:center;
+    }
+
+    .pm-details-card,
+    .pm-documents-card{
+      border-radius:18px;
+    }
+
+    .pm-details-head,
+    .pm-documents-head{
+      padding:14px 14px 10px;
+    }
+
+    .pm-details-head h2{
+      font-size:18px;
+    }
+
+    .pm-field-name,
+    .pm-field-value{
+      padding:12px 12px;
+      font-size:13px;
+    }
+
+    .pm-field-name{
+      width:43%;
+    }
+
+    .pm-field-value{
+      width:57%;
+    }
+
+    .pm-documents-container{
+      padding:14px;
+    }
+
+    .pm-document-button{
+      width:100%;
+    }
+  }
+
+  @media (max-width: 480px){
+    .pm-profile-card{
+      padding:14px;
+    }
+
+    .pm-profile-img{
+      width:78px;
+      height:78px;
+    }
+
+    .pm-member-name{
+      font-size:20px;
+    }
+
+    .pm-details-head h2,
+    .pm-documents-head h3{
+      font-size:17px;
+    }
+
+    .pm-details-head p,
+    .pm-documents-head p{
+      font-size:12px;
+    }
+
+    .pm-field-name,
+    .pm-field-value{
+      padding:11px 10px;
+      font-size:12.5px;
+    }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const picEl = document.getElementById('member-passport-{{ church_member.pk }}');
+  if (!picEl) return;
+
+  const passportUrl = picEl.dataset.passportUrl;
+  const hiddenImage = new Image();
+  hiddenImage.src = passportUrl;
+
+  hiddenImage.onload = function() {
+    picEl.src = passportUrl;
+  };
+
+  hiddenImage.onerror = function(){
+    picEl.src = "{% static 'images/user.png' %}";
+  };
+});
+</script>
+{% endblock %}

@@ -1,237 +1,508 @@
 {% load static %}
 
-<!-- Bottombar -->
-<footer class="bottombar" style="
-    /* Position arrow ~10px above a 50px-high bottom-fixed topbar */
-    position: fixed;
-    bottom: 60px;
-    right: 10px;
-    z-index: 1000;
-">
-    <!-- Arrow Icon (⬆️ by default) -->
-    <div id="bottombarToggle" style="
-        font-size: 20px;         /* Smaller icon (was 24px) */
-        cursor: pointer;
-        color: var(--arrow-color, #007bff);
-        background-color: var(--button-background, white);
-        width: 30px;             /* Reduced from 35px */
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    "
-    onmouseover="this.style.backgroundColor='var(--button-hover-background, #e9ecef)'"
-    onmouseout="this.style.backgroundColor='var(--button-background, white)'">
-        <span id="arrowIcon">⬆️</span>
-    </div>
-</footer>
+<div id="csmDockBackdrop" class="csm-dock-backdrop" aria-hidden="true"></div>
 
-<!-- Floating Buttons -->
-<div class="floating-buttons" id="floatingButtons" style="
-    position: fixed;
-    bottom: 50px; /* same as topbar height; animates upward from here */
-    right: 10px;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;             /* Slightly reduced if you want less spacing */
-    z-index: 1001;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    opacity: 0;
-    transform: translateY(20px);
-">
-    <!-- Close Icon (❌) -->
-    <div id="closeFloatingButtons" style="
-        font-size: 16px;         /* Smaller (was 20px) */
-        cursor: pointer;
-        color: white;
-        background-color: blue; /* Red */
-        width: 30px;              /* Reduced from 35px */
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s ease, background-color 0.3s ease;
-    "
-    onmouseover="this.style.backgroundColor='blue'"
-    onmouseout="this.style.backgroundColor='blue'">
-        ❌
-    </div>
+<div class="csm-dock">
+    <button
+        id="csmDockTrigger"
+        class="csm-dock-trigger"
+        type="button"
+        aria-label="Open quick menu"
+        aria-expanded="false"
+        aria-controls="csmDockPanel"
+    >
+        <span class="csm-dock-trigger-icon">☰</span>
+    </button>
 
-    <!-- User Profile Picture -->
-    <a href="{% url 'upload_profile_picture' %}" style="text-decoration: none;">
-        {% if user.profile_picture %}
-            <img
-                src="{{ user.profile_picture.url }}"
-                alt="User Profile Picture"
-                style="
-                    width: 40px;    /* Reduced from 50px */
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--image-border-color);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-bottom: 8px; /* Reduced from 10px */
-                "
-            />
-        {% else %}
-            <img
-                src="{% static 'images/user.png' %}"
-                alt="Default User Icon"
-                style="
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    border: 2px solid var(--image-border-color);
-                    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-                    margin-bottom: 8px;
-                "
-            />
-        {% endif %}
-    </a>
+    <aside id="csmDockPanel" class="csm-dock-panel" aria-hidden="true">
+        <div class="csm-dock-card">
+            <div class="csm-dock-header">
+                <div class="csm-dock-brand">
+                    <div class="csm-dock-brand-icon">🌊</div>
+                    <div class="csm-dock-brand-text">
+                        <h6>Quick Menu</h6>
+                        <small>Navigate faster</small>
+                    </div>
+                </div>
 
-    <!-- Floating Buttons with Emojis -->
-    <!-- We reduce width/padding for smaller screens -->
-    <style>
-        .floating-button {
-            display: flex;
-            align-items: center;
-            gap: 6px;             /* Reduced from 8px */
-            text-decoration: none;
-            color: white;
-            padding: 6px 10px;    /* Reduced from 8px 12px */
-            width: 140px;         /* Reduced from 160px */
-            border-radius: 16px;
-            box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
-            transition: background-color 0.3s ease, transform 0.3s ease;
-            font-size: 14px;      /* Adjust as needed for label text */
-        }
-        .floating-button:hover {
-            transform: scale(1.05);
-        }
-    </style>
+                <button
+                    id="csmDockClose"
+                    class="csm-dock-close"
+                    type="button"
+                    aria-label="Close quick menu"
+                >
+                    ✕
+                </button>
+            </div>
 
-    <a href="{% url 'admin_dashboard' %}" class="floating-button" style="background-color: #007bff;"
-       onmouseover="this.style.backgroundColor='#0056b3'"
-       onmouseout="this.style.backgroundColor='#007bff'">
-        <span style="font-size: 16px;">🏠</span>
-        <span>Home</span>
-    </a>
+            <a href="{% url 'upload_profile_picture' %}" class="csm-dock-profile">
+                {% if user.profile_picture %}
+                    <img
+                        src="{{ user.profile_picture.url }}"
+                        alt="User Profile Picture"
+                        class="csm-dock-avatar"
+                    />
+                {% else %}
+                    <img
+                        src="{% static 'images/user.png' %}"
+                        alt="Default User Icon"
+                        class="csm-dock-avatar"
+                    />
+                {% endif %}
 
-    <a href="{% url 'superuser_detail' %}" class="floating-button" style="background-color: #28a745;"
-       onmouseover="this.style.backgroundColor='#1c7430'"
-       onmouseout="this.style.backgroundColor='#28a745'">
-        <span style="font-size: 16px;">ℹ️</span>
-        <span>Details</span>
-    </a>
+                <div class="csm-dock-profile-text">
+                    <strong>{{ user.username }}</strong>
+                    <small>Open your profile</small>
+                </div>
+            </a>
 
-    <a href="{% url 'leaders_home' %}" class="floating-button" style="background-color: #ffc107;"
-       onmouseover="this.style.backgroundColor='#e0a800'"
-       onmouseout="this.style.backgroundColor='#ffc107'">
-        <span style="font-size: 16px;">👥</span>
-        <span>Leaders</span>
-    </a>
+            <div class="csm-dock-links">
+                <a href="{% url 'admin_dashboard' %}" class="csm-dock-link is-blue">
+                    <span class="csm-dock-link-icon">🏠</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Home</strong>
+                        <small>Dashboard ya mfumo</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'members_home' %}" class="floating-button" style="background-color: #fd7e14;"
-       onmouseover="this.style.backgroundColor='#e86800'"
-       onmouseout="this.style.backgroundColor='#fd7e14'">
-        <span style="font-size: 16px;">🧍</span>
-        <span>Members</span>
-    </a>
+                <a href="{% url 'superuser_detail' %}" class="csm-dock-link is-green">
+                    <span class="csm-dock-link-icon">ℹ️</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Details</strong>
+                        <small>Maelezo ya akaunti</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'news_home' %}" class="floating-button" style="background-color: #17a2b8;"
-       onmouseover="this.style.backgroundColor='#117a8b'"
-       onmouseout="this.style.backgroundColor='#17a2b8'">
-        <span style="font-size: 16px;">📰</span>
-        <span>News</span>
-    </a>
+                <a href="{% url 'leaders_home' %}" class="csm-dock-link is-yellow">
+                    <span class="csm-dock-link-icon">👥</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Leaders</strong>
+                        <small>Usimamizi wa viongozi</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'notifications_home' %}" class="floating-button" style="background-color: #6f42c1;"
-       onmouseover="this.style.backgroundColor='#59369e'"
-       onmouseout="this.style.backgroundColor='#6f42c1'">
-        <span style="font-size: 16px;">🔔</span>
-        <span>Notifications</span>
-    </a>
+                <a href="{% url 'members_home' %}" class="csm-dock-link is-orange">
+                    <span class="csm-dock-link-icon">🧍</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Members</strong>
+                        <small>Orodha ya washirika</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'finance_home' %}" class="floating-button" style="background-color: #20c997;"
-       onmouseover="this.style.backgroundColor='#198754'"
-       onmouseout="this.style.backgroundColor='#20c997'">
-        <span style="font-size: 16px;">💰</span>
-        <span>Finance</span>
-    </a>
+                <a href="{% url 'news_home' %}" class="csm-dock-link is-cyan">
+                    <span class="csm-dock-link-icon">📰</span>
+                    <span class="csm-dock-link-text">
+                        <strong>News</strong>
+                        <small>Habari na matangazo</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'sacraments_home' %}" class="floating-button" style="background-color: #6610f2;"
-       onmouseover="this.style.backgroundColor='#4b0b9b'"
-       onmouseout="this.style.backgroundColor='#6610f2'">
-        <span style="font-size: 16px;">📖</span>
-        <span>Sacrament</span>
-    </a>
+                <a href="{% url 'notifications_home' %}" class="csm-dock-link is-purple">
+                    <span class="csm-dock-link-icon">🔔</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Notifications</strong>
+                        <small>Taarifa muhimu</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'properties_home' %}" class="floating-button" style="background-color: #0dcaf0;"
-       onmouseover="this.style.backgroundColor='#0bbac8'"
-       onmouseout="this.style.backgroundColor='#0dcaf0'">
-        <span style="font-size: 16px;">🏡</span>
-        <span>Properties</span>
-    </a>
+                <a href="{% url 'finance_home' %}" class="csm-dock-link is-teal">
+                    <span class="csm-dock-link-icon">💰</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Finance</strong>
+                        <small>Fedha na ripoti</small>
+                    </span>
+                </a>
 
-    <a href="{% url 'settings_home' %}" class="floating-button" style="background-color: #dc3545;"
-       onmouseover="this.style.backgroundColor='#a71d2a'"
-       onmouseout="this.style.backgroundColor='#dc3545'">
-        <span style="font-size: 16px;">⚙️</span>
-        <span>Settings</span>
-    </a>
+                <a href="{% url 'sacraments_home' %}" class="csm-dock-link is-indigo">
+                    <span class="csm-dock-link-icon">📖</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Sacrament</strong>
+                        <small>Huduma za sakramenti</small>
+                    </span>
+                </a>
+
+                <a href="{% url 'properties_home' %}" class="csm-dock-link is-sky">
+                    <span class="csm-dock-link-icon">🏡</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Properties</strong>
+                        <small>Mali na assets</small>
+                    </span>
+                </a>
+
+                <a href="{% url 'settings_home' %}" class="csm-dock-link is-red">
+                    <span class="csm-dock-link-icon">⚙️</span>
+                    <span class="csm-dock-link-text">
+                        <strong>Settings</strong>
+                        <small>Mipangilio ya mfumo</small>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </aside>
 </div>
 
-<!-- Styles for Light/Dark Mode -->
 <style>
-    :root {
-        --arrow-color: #007bff; 
-        --button-background: white;
-        --button-hover-background: #e9ecef;
-        --image-border-color: #007bff;
+    .csm-dock {
+        position: fixed;
+        right: 16px;
+        bottom: 78px;
+        z-index: 4002;
     }
 
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --arrow-color: #90caf9;
-            --button-background: #1e1e1e;
-            --button-hover-background: #333333;
-            --image-border-color: #90caf9;
+    .csm-dock-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.34);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.28s ease;
+        z-index: 4000;
+    }
+
+    .csm-dock-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .csm-dock-trigger {
+        width: 58px;
+        height: 58px;
+        border: none;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0d6efd, #00b4ff);
+        color: #fff;
+        box-shadow: 0 16px 36px rgba(13, 110, 253, 0.30);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .csm-dock-trigger:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 20px 40px rgba(13, 110, 253, 0.38);
+    }
+
+    .csm-dock-trigger:focus-visible,
+    .csm-dock-close:focus-visible,
+    .csm-dock-link:focus-visible,
+    .csm-dock-profile:focus-visible {
+        outline: 3px solid rgba(59, 130, 246, 0.45);
+        outline-offset: 3px;
+    }
+
+    .csm-dock-trigger-icon {
+        font-size: 1.35rem;
+        line-height: 1;
+    }
+
+    .csm-dock-panel {
+        position: absolute;
+        right: 0;
+        bottom: 72px;
+        width: min(390px, calc(100vw - 24px));
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(18px) scale(.97);
+        transform-origin: bottom right;
+        transition: all .28s ease;
+        pointer-events: none;
+    }
+
+    .csm-dock-panel.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    .csm-dock-card {
+        padding: 16px;
+        border-radius: 24px;
+        background: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 24px 64px rgba(0,0,0,0.24);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        color: #fff;
+        max-height: min(78vh, 680px);
+        overflow: auto;
+    }
+
+    .csm-dock-card::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .csm-dock-card::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.16);
+        border-radius: 999px;
+    }
+
+    .csm-dock-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .csm-dock-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .csm-dock-brand-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0d6efd, #00b4ff);
+        font-size: 1.1rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+    }
+
+    .csm-dock-brand-text h6 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .csm-dock-brand-text small {
+        color: rgba(255,255,255,.72);
+        font-size: .76rem;
+    }
+
+    .csm-dock-close {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 12px;
+        background: rgba(255,255,255,.12);
+        color: #fff;
+        cursor: pointer;
+        transition: .25s ease;
+        flex-shrink: 0;
+    }
+
+    .csm-dock-close:hover {
+        background: rgba(255, 93, 93, .95);
+        transform: rotate(90deg);
+    }
+
+    .csm-dock-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        border-radius: 18px;
+        text-decoration: none;
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.08);
+        color: #fff;
+        transition: background .25s ease, transform .25s ease;
+    }
+
+    .csm-dock-profile:hover {
+        background: rgba(255,255,255,.12);
+        transform: translateY(-1px);
+        color: #fff;
+    }
+
+    .csm-dock-avatar {
+        width: 58px;
+        height: 58px;
+        min-width: 58px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255,255,255,.20);
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    }
+
+    .csm-dock-profile-text strong {
+        display: block;
+        font-size: .96rem;
+        color: #fff;
+        word-break: break-word;
+    }
+
+    .csm-dock-profile-text small {
+        color: rgba(255,255,255,.72);
+        font-size: .76rem;
+    }
+
+    .csm-dock-links {
+        display: grid;
+        gap: 10px;
+    }
+
+    .csm-dock-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 14px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: #fff;
+        transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+        box-shadow: 0 10px 24px rgba(0,0,0,.16);
+    }
+
+    .csm-dock-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px rgba(0,0,0,.24);
+        color: #fff;
+        filter: brightness(1.03);
+    }
+
+    .csm-dock-link-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.14);
+        font-size: 1rem;
+    }
+
+    .csm-dock-link-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+
+    .csm-dock-link-text strong {
+        font-size: .93rem;
+        font-weight: 700;
+    }
+
+    .csm-dock-link-text small {
+        margin-top: 3px;
+        font-size: .74rem;
+        color: rgba(255,255,255,.82);
+    }
+
+    .is-blue   { background: linear-gradient(135deg, #0d6efd, #3d8bfd); }
+    .is-green  { background: linear-gradient(135deg, #22c55e, #169c46); }
+    .is-yellow { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .is-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .is-cyan   { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .is-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .is-teal   { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .is-indigo { background: linear-gradient(135deg, #6366f1, #4338ca); }
+    .is-sky    { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .is-red    { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    @media (max-width: 1023px) {
+        .csm-dock {
+            right: 12px;
+            left: 12px;
+            bottom: 76px;
+        }
+
+        .csm-dock-trigger {
+            margin-left: auto;
+            width: 56px;
+            height: 56px;
+        }
+
+        .csm-dock-panel {
+            right: 0;
+            left: 0;
+            width: auto;
+            bottom: 72px;
+            transform-origin: bottom center;
+        }
+
+        .csm-dock-card {
+            padding: 14px;
+            border-radius: 22px;
+            max-height: min(74vh, 620px);
+        }
+
+        .csm-dock-avatar {
+            width: 54px;
+            height: 54px;
+            min-width: 54px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .csm-dock-backdrop,
+        .csm-dock-trigger,
+        .csm-dock-panel,
+        .csm-dock-close,
+        .csm-dock-profile,
+        .csm-dock-link {
+            transition: none !important;
         }
     }
 </style>
 
 <script>
-    const bottombarToggle = document.getElementById('bottombarToggle');
-    const floatingButtons = document.getElementById('floatingButtons');
-    const closeFloatingButtons = document.getElementById('closeFloatingButtons');
-    const arrowIcon = document.getElementById('arrowIcon');
-    let menuVisible = false;
+    document.addEventListener('DOMContentLoaded', function () {
+        const trigger = document.getElementById('csmDockTrigger');
+        const panel = document.getElementById('csmDockPanel');
+        const closeBtn = document.getElementById('csmDockClose');
+        const backdrop = document.getElementById('csmDockBackdrop');
 
-    const toggleFloatingButtons = () => {
-        menuVisible = !menuVisible;
+        if (!trigger || !panel || !closeBtn || !backdrop) return;
 
-        if (menuVisible) {
-            floatingButtons.style.display = 'flex';
-            floatingButtons.style.opacity = '1';
-            floatingButtons.style.transform = 'translateY(0)';
-            arrowIcon.textContent = '⬇️'; // When expanded, show down arrow
-        } else {
-            floatingButtons.style.opacity = '0';
-            floatingButtons.style.transform = 'translateY(20px)';
-            setTimeout(() => {
-                floatingButtons.style.display = 'none';
-            }, 300);
-            arrowIcon.textContent = '⬆️'; // When collapsed, show up arrow
+        function openMenu() {
+            panel.classList.add('show');
+            backdrop.classList.add('show');
+            panel.setAttribute('aria-hidden', 'false');
+            backdrop.setAttribute('aria-hidden', 'false');
+            trigger.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
         }
-    };
 
-    bottombarToggle.addEventListener('click', toggleFloatingButtons);
-    closeFloatingButtons.addEventListener('click', toggleFloatingButtons);
+        function closeMenu() {
+            panel.classList.remove('show');
+            backdrop.classList.remove('show');
+            panel.setAttribute('aria-hidden', 'true');
+            backdrop.setAttribute('aria-hidden', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        function toggleMenu() {
+            if (panel.classList.contains('show')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        }
+
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        closeBtn.addEventListener('click', closeMenu);
+        backdrop.addEventListener('click', closeMenu);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!panel.classList.contains('show')) return;
+            if (!panel.contains(e.target) && !trigger.contains(e.target)) {
+                closeMenu();
+            }
+        });
+    });
 </script>

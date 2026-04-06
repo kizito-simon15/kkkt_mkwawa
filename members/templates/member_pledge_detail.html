@@ -1,0 +1,298 @@
+{% extends "member_base.html" %}
+{% load humanize %}
+
+{% block title %}Pledge Details{% endblock %}
+
+{% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
+
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
+
+  .pd-wrap{
+    max-width: 980px;
+    margin: 2rem auto;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+
+  .pd-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px 18px;
+    color: #fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pd-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing:.2px;
+  }
+
+  .pd-hero .sub{
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    opacity: .9;
+  }
+
+  .btn-blue{
+    display:inline-flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--blue);
+    color:#fff;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 800;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,.25);
+    transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+    box-shadow: 0 10px 22px rgba(37,99,235,.22);
+  }
+
+  .btn-blue:hover{
+    background: var(--blue-2);
+    transform: translateY(-1px);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .pd-grid{
+    margin-top: 14px;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .stat{
+    grid-column: span 4;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: 0 8px 22px rgba(15,23,42,.06);
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat .label{
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .stat .value{
+    font-size: 22px;
+    font-weight: 900;
+    margin-top: 4px;
+    letter-spacing: .2px;
+  }
+
+  .stat .hint{
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--mut);
+  }
+
+  .details-card{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .details-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .details-head h3{
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 12px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: var(--ink);
+  }
+
+  .dot{
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    background: #94a3b8;
+  }
+
+  .badge.construction .dot{ background: #f59e0b; }
+  .badge.normal .dot{ background: #16a34a; }
+
+  .details-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+  }
+
+  .item{
+    grid-column: span 6;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    background: #fbfdff;
+  }
+
+  .item .k{
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+
+  .item .v{
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .actions{
+    margin-top: 14px;
+    display:flex;
+    justify-content:flex-end;
+    gap: 10px;
+  }
+
+  @media (max-width: 860px){
+    .stat{ grid-column: span 12; }
+    .item{ grid-column: span 12; }
+    .pd-hero{ padding: 16px; }
+  }
+</style>
+
+<div class="pd-wrap">
+
+  <div class="pd-hero">
+    <div>
+      <h2>Pledge Details</h2>
+      <p class="sub">A summary of your pledge, the amount reduced, and the remaining balance.</p>
+    </div>
+
+    <a class="btn-blue" href="{% url 'member_pledges' %}">
+      ← Back to Pledges
+    </a>
+  </div>
+
+  <div class="pd-grid">
+
+    <div class="stat">
+      <div class="label">Pledge Total</div>
+      <div class="value">{{ pledge_total|floatformat:2|intcomma }}</div>
+      <div class="hint">The total amount you pledged</div>
+    </div>
+
+    <div class="stat">
+      <div class="label">Reduced</div>
+      <div class="value">{{ paid_total|floatformat:2|intcomma }}</div>
+      <div class="hint">The amount paid/reduced so far</div>
+    </div>
+
+    <div class="stat">
+      <div class="label">Remaining</div>
+      <div class="value">{{ remaining|floatformat:2|intcomma }}</div>
+      <div class="hint">The remaining balance of your pledge</div>
+    </div>
+
+    <div class="details-card">
+      <div class="details-head">
+        <div>
+          <h3>Pledge Information</h3>
+          <div style="color:var(--mut);font-size:12px;font-weight:700;margin-top:4px;">
+            #{{ pledge.id }} • {{ pledge.date_given|date:"d M Y"|default:"-" }}
+          </div>
+        </div>
+
+        {% if pledge.pledge_for_construction %}
+          <span class="badge construction"><span class="dot"></span> CONSTRUCTION</span>
+        {% else %}
+          <span class="badge normal"><span class="dot"></span> NORMAL</span>
+        {% endif %}
+      </div>
+
+      <div class="details-grid">
+        <div class="item">
+          <div class="k">Envelope #</div>
+          <div class="v">{{ pledge.envelope_number|default:"-" }}</div>
+        </div>
+
+        <div class="item">
+          <div class="k">Date Given</div>
+          <div class="v">{{ pledge.date_given|date:"d M Y"|default:"-" }}</div>
+        </div>
+
+        <div class="item">
+          <div class="k">Year</div>
+          <div class="v">{{ pledge.year|default:"-" }}</div>
+        </div>
+
+        <div class="item">
+          <div class="k">Month</div>
+          <div class="v">{{ pledge.month|default:"-" }}</div>
+        </div>
+
+        <div class="item">
+          <div class="k">Pledge Amount</div>
+          <div class="v">{{ pledge_total|floatformat:2|intcomma }}</div>
+        </div>
+
+        <div class="item">
+          <div class="k">Status</div>
+          <div class="v">
+            {% if remaining|floatformat:2 == "0.00" %}
+              Completed ✅
+            {% else %}
+              Active ⏳
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn-blue" href="{% url 'member_pledges' %}">← Back to Pledges</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

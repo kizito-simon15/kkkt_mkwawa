@@ -1,0 +1,158 @@
+{% extends "base.html" %} {# BADILISHA kama base yako ni nyingine #}
+
+{% block title %}Request Detail — Finance Chair{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <a href="{% url 'finance_chair_dashboard' %}" class="btn btn-sm btn-link mb-3">
+        ← Back to Finance Chair Dashboard
+    </a>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <strong>Expenditure Request #{{ obj.pk }}</strong>
+                </div>
+                <div class="card-body">
+                    <p><strong>Purpose:</strong> {{ obj.purpose }}</p>
+                    <p><strong>Amount:</strong> {{ obj.amount|floatformat:2 }} TZS</p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {% if obj.get_status_display %}
+                            {{ obj.get_status_display }}
+                        {% else %}
+                            {{ obj.status }}
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Requested by:</strong>
+                        {% if obj.requested_by %}
+                            {{ obj.requested_by.get_full_name|default:obj.requested_by.username }}
+                        {% else %}
+                            <em>—</em>
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Requested at:</strong>
+                        {{ obj.created_at|date:"d M Y H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Approved by:</strong>
+                        {% if obj.approved_by %}
+                            {{ obj.approved_by.get_full_name|default:obj.approved_by.username }}
+                            ({{ obj.approved_at|date:"d M Y H:i" }})
+                        {% else %}
+                            <em>Not approved yet</em>
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Funds Released:</strong>
+                        {% if obj.funds_released %}
+                            ✅ Yes ({{ obj.funds_released_at|date:"d M Y H:i" }})
+                        {% else %}
+                            ❌ No
+                        {% endif %}
+                    </p>
+
+                    {% if obj.description %}
+                        <hr>
+                        <p><strong>Description:</strong><br>{{ obj.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ========== Chair decision form ========== #}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <strong>Chair Decision</strong>
+                </div>
+                <div class="card-body">
+                    {% if obj.status != obj.STATUS_PENDING %}
+                        <div class="alert alert-info">
+                            Ombi hili tayari limesha amuliwa (Status: 
+                            {% if obj.get_status_display %}
+                                {{ obj.get_status_display }}
+                            {% else %}
+                                {{ obj.status }}
+                            {% endif %}
+                            ).
+                            Unaweza kubadilisha maoni lakini status haitabadilika kupitia hapa.
+                        </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-success"
+                                    formaction="{% url 'finance_chair_approve' obj.pk %}">
+                                ✅ Approve
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-danger"
+                                    formaction="{% url 'finance_chair_reject' obj.pk %}">
+                                ❌ Reject
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {# ========== Logs / History ========== #}
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Approval History / Logs</strong>
+                </div>
+                <div class="card-body p-0">
+                    {% if logs %}
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Actor</th>
+                                        <th>Action</th>
+                                        <th>Note</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in logs %}
+                                        <tr>
+                                            <td>{{ log.created_at|date:"d M Y H:i" }}</td>
+                                            <td>
+                                                {% if log.actor %}
+                                                    {{ log.actor.get_full_name|default:log.actor.username }}
+                                                {% else %}
+                                                    <em>System</em>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ log.get_action_display|default:log.action }}</td>
+                                            <td>{{ log.note|default:"—" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3">
+                            <p class="mb-0 text-muted">Hakuna logs bado kwa ombi hili.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

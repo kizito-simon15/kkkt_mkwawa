@@ -1,0 +1,700 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Pledge Detail - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .pd-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .pd-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pd-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pd-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .pd-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .pd-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .pd-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  .pd-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .pd-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .pd-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .pd-icon-btn i{
+    font-size:15px;
+  }
+
+  .pd-icon-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+    box-shadow:0 10px 18px rgba(29,78,216,.16);
+  }
+
+  .pd-icon-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .pd-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .pd-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .pd-icon-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .pd-copy{
+    max-width:760px;
+  }
+
+  .pd-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .pd-hero h1{
+    color:#f8fafc;
+  }
+
+  .pd-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .pd-hero p{
+    color:#cbd5e1;
+  }
+
+  .pd-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .pd-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#1d4ed8;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .pd-side-icon{
+    color:#93c5fd;
+  }
+
+  .pd-grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+  }
+
+  .pd-card{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pd-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pd-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .pd-card-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .pd-card-head h3{
+    color:#f8fafc;
+  }
+
+  .pd-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+    background:#dbeafe;
+    color:#1d4ed8;
+  }
+
+  .pd-detail-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .pd-row{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    gap:14px;
+    align-items:start;
+    padding:13px 14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .pd-row{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .pd-key{
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .pd-key{
+    color:#cbd5e1;
+  }
+
+  .pd-value{
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  html[data-theme="dark"] .pd-value{
+    color:#f8fafc;
+  }
+
+  .pd-amount{
+    font-size:18px;
+    font-weight:900;
+    color:#1d4ed8;
+  }
+
+  html[data-theme="dark"] .pd-amount{
+    color:#93c5fd;
+  }
+
+  .pd-note-box{
+    padding:16px;
+    border-radius:18px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:14px;
+    line-height:1.75;
+    font-weight:600;
+  }
+
+  html[data-theme="dark"] .pd-note-box{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .pd-mini-stats{
+    display:grid;
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .pd-mini{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .pd-mini{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .pd-mini-ico{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+    flex:0 0 auto;
+  }
+
+  .bg-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+  .bg-green{background:linear-gradient(135deg,#059669,#10b981);}
+  .bg-orange{background:linear-gradient(135deg,#ea580c,#f97316);}
+
+  .pd-mini-text{
+    min-width:0;
+  }
+
+  .pd-mini-text h4{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .pd-mini-text h4{
+    color:#f8fafc;
+  }
+
+  .pd-mini-text p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .pd-mini-text p{
+    color:#cbd5e1;
+  }
+
+  .pd-empty{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pd-empty{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pd-empty h3{
+    margin:0 0 8px;
+    color:#0f172a;
+    font-size:20px;
+    font-weight:900;
+  }
+
+  html[data-theme="dark"] .pd-empty h3{
+    color:#f8fafc;
+  }
+
+  .pd-empty p{
+    margin:0 0 16px;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.7;
+  }
+
+  html[data-theme="dark"] .pd-empty p{
+    color:#cbd5e1;
+  }
+
+  .pd-empty-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .pd-empty-btn{
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .pd-empty-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+  }
+
+  @media (max-width: 900px){
+    .pd-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .pd-copy{
+      max-width:100%;
+    }
+
+    .pd-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .pd-side-icon{
+      font-size:30px;
+    }
+
+    .pd-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .pd-wrap{
+      gap:14px;
+    }
+
+    .pd-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .pd-head-row{
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .pd-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .pd-icon-actions{
+      gap:6px;
+    }
+
+    .pd-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .pd-icon-btn i{
+      font-size:13px;
+    }
+
+    .pd-side-icon{
+      font-size:26px;
+    }
+
+    .pd-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .pd-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .pd-card{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .pd-row{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:12px;
+    }
+
+    .pd-key,
+    .pd-value,
+    .pd-note-box,
+    .pd-mini-text p{
+      font-size:13px;
+    }
+
+    .pd-amount{
+      font-size:16px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="pd-wrap">
+  <section class="pd-hero">
+    <div class="pd-hero-main">
+      <div class="pd-head-row">
+        <span class="pd-badge">
+          <i class="bi bi-journal-check"></i> Pledge Detail
+        </span>
+
+        <div class="pd-icon-actions">
+          <a href="{% url 'evangelist_pledge_list' %}" class="pd-icon-btn" title="Back to Pledges" aria-label="Back to Pledges">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <a href="{% url 'evangelist_pledge_add' %}" class="pd-icon-btn pd-icon-btn-primary" title="Add Another Pledge" aria-label="Add Another Pledge">
+            <i class="bi bi-plus-lg"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="pd-copy">
+        <h1>Pledge Detail</h1>
+        <p>
+          Review the full information for this pledge record as stored in the
+          finance system.
+        </p>
+      </div>
+    </div>
+
+    <div class="pd-side">
+      <i class="bi bi-journal-text pd-side-icon"></i>
+    </div>
+  </section>
+
+  {% if pledge %}
+    <section class="pd-grid">
+      <div class="pd-card">
+        <div class="pd-card-head">
+          <h3>Record Information</h3>
+          <span class="pd-chip">
+            <i class="bi bi-journal-text"></i> Pledge
+          </span>
+        </div>
+
+        <div class="pd-detail-list">
+          <div class="pd-row">
+            <div class="pd-key">Type</div>
+            <div class="pd-value">Pledge</div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Member</div>
+            <div class="pd-value">{{ pledge.member.full_name|default:pledge.member }}</div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Envelope Number</div>
+            <div class="pd-value">{{ pledge.envelope_number|default:"--" }}</div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Pledge Amount</div>
+            <div class="pd-value pd-amount">Tsh {{ pledge.pledge_amount|default:0|floatformat:0 }}</div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Construction Amount</div>
+            <div class="pd-value">
+              {% if pledge.pledge_for_construction %}
+                Tsh {{ pledge.pledge_for_construction|floatformat:0 }}
+              {% else %}
+                --
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Month</div>
+            <div class="pd-value">{{ pledge.month|default:"--" }}</div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Date Given</div>
+            <div class="pd-value">{{ pledge.date_given|date:"Y-m-d" }}</div>
+          </div>
+
+          <div class="pd-row">
+            <div class="pd-key">Year</div>
+            <div class="pd-value">{{ pledge.year|default:"--" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-card">
+        <div class="pd-card-head">
+          <h3>Summary</h3>
+        </div>
+
+        <div class="pd-note-box">
+          This pledge record was saved successfully in the finance system and is
+          now available for review by evangelist, accountant, and superuser.
+        </div>
+
+        <div class="pd-mini-stats">
+          <div class="pd-mini">
+            <span class="pd-mini-ico bg-blue">
+              <i class="bi bi-person"></i>
+            </span>
+            <div class="pd-mini-text">
+              <h4>Recorded For</h4>
+              <p>{{ pledge.member.full_name|default:pledge.member }}</p>
+            </div>
+          </div>
+
+          <div class="pd-mini">
+            <span class="pd-mini-ico bg-green">
+              <i class="bi bi-calendar-check"></i>
+            </span>
+            <div class="pd-mini-text">
+              <h4>Recorded Date</h4>
+              <p>{{ pledge.date_given|date:"Y-m-d" }}</p>
+            </div>
+          </div>
+
+          <div class="pd-mini">
+            <span class="pd-mini-ico bg-orange">
+              <i class="bi bi-currency-dollar"></i>
+            </span>
+            <div class="pd-mini-text">
+              <h4>Amount Summary</h4>
+              <p>
+                Main pledge: Tsh {{ pledge.pledge_amount|default:0|floatformat:0 }}
+                {% if pledge.pledge_for_construction %}
+                  <br>Construction: Tsh {{ pledge.pledge_for_construction|floatformat:0 }}
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <section class="pd-empty">
+      <h3>No pledge record found</h3>
+      <p>
+        There is no pledge record to display right now. Add a new pledge or go
+        back to the pledge list.
+      </p>
+
+      <div class="pd-empty-actions">
+        <a href="{% url 'evangelist_pledge_add' %}" class="pd-empty-btn pd-empty-btn-primary">
+          <i class="bi bi-plus-circle"></i> Add Pledge
+        </a>
+        <a href="{% url 'evangelist_pledge_list' %}" class="pd-empty-btn">
+          <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

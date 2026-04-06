@@ -2,337 +2,598 @@
 {% load static %}
 
 {% block content %}
-<style>
-  /* Minimal table-based styling for screen + ensuring no odd breaks in print */
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    margin: 0;
-    padding: 1rem;
+<style>
+  /* =========================
+     Pastor Report — Modern UI (Mobile-first)
+     - Cards + KPI
+     - Tables scroll on small screens
+     - Clean print mode
+     ========================= */
+
+  .preport{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e2e8f0;
+    --shadow: 0 12px 26px rgba(15,23,42,.08);
+    --shadow2: 0 18px 40px rgba(15,23,42,.12);
+
+    --blue1:#2563eb; --blue2:#60a5fa;
+    --emer1:#059669; --emer2:#34d399;
+    --amber1:#f59e0b; --amber2:#fbbf24;
+    --vio1:#7c3aed; --vio2:#a78bfa;
+
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 10px 24px;
+    color: var(--ink);
   }
 
-  .print-btn {
-    background: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 16px;
-    cursor: pointer;
-    margin-bottom: 1rem;
+  .preport *{ box-sizing:border-box; }
+
+  /* Hero */
+  .preport-hero{
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 320px at 10% 0%, rgba(37,99,235,.20), transparent 55%),
+      radial-gradient(900px 320px at 90% 0%, rgba(124,58,237,.18), transparent 55%),
+      linear-gradient(180deg,#ffffff,#f7faff);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .preport-hero-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .preport-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #0b3b9c;
+    background: #eef5ff;
+    border: 1px solid #dbeafe;
+  }
+  .preport-badge .dot{
+    width: 8px;height: 8px;border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34,197,94,.16);
+  }
+
+  .preport-title{
+    margin: 10px 0 0;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    font-size: clamp(1.2rem, 3.4vw, 1.8rem);
+  }
+  .preport-sub{
+    margin: 6px 0 0;
+    color: var(--mut);
+    font-weight: 650;
     font-size: 0.95rem;
   }
-  .print-btn:hover {
-    background: #0056b3;
+
+  .preport-actions{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    margin-left: auto;
   }
 
-  h2 {
-    margin-top: 0.5rem;
-    margin-bottom: 1rem;
-    font-size: 1.8rem;
-    font-weight: 600;
+  .btnx{
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 850;
+    font-size: 13px;
+    cursor: pointer;
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    transition: .14s ease;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.02);
+  }
+  .btnx:hover{ transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btnx-primary{
+    border-color: rgba(37,99,235,.25);
+    background: rgba(37,99,235,.10);
+  }
+  .btnx-primary:hover{ background: rgba(37,99,235,.14); }
+
+  /* KPI grid */
+  .kpi-grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 12px 0;
   }
 
-  h3 {
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
-    font-weight: 600;
+  .kpi{
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    min-height: 78px;
+  }
+  .kpi .left{ min-width: 0; }
+  .kpi .label{
+    color: var(--mut);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .kpi .value{
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 950;
+    letter-spacing: -.02em;
+  }
+  .kpi .pill{
+    flex:0 0 auto;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-weight: 900;
+    font-size: 12px;
+    border: 1px solid rgba(0,0,0,.06);
+    background: rgba(15,23,42,.04);
+  }
+  .kpi .ico{
+    width: 44px; height: 44px;
+    border-radius: 16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: #fff;
+    font-size: 18px;
+    box-shadow: 0 14px 26px rgba(15,23,42,.12);
+    flex: 0 0 auto;
   }
 
-  table {
+  .kpi-blue .ico{ background: linear-gradient(135deg,var(--blue1),var(--blue2)); }
+  .kpi-emer .ico{ background: linear-gradient(135deg,var(--emer1),var(--emer2)); }
+  .kpi-amber .ico{ background: linear-gradient(135deg,var(--amber1),var(--amber2)); }
+  .kpi-vio .ico{ background: linear-gradient(135deg,var(--vio1),var(--vio2)); }
+
+  @media (min-width: 860px){
+    .kpi-grid{ grid-template-columns: 1fr 1fr 1fr 1fr; }
+  }
+  @media (max-width: 520px){
+    .kpi-grid{ grid-template-columns: 1fr 1fr; }
+    .kpi{ min-height: 76px; }
+    .kpi .value{ font-size: 20px; }
+  }
+
+  /* Section card */
+  .sec{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .sec-h{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .sec-title{
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 950;
+    letter-spacing: -.01em;
+  }
+  .sec-note{
+    margin: 4px 0 0;
+    color: var(--mut);
+    font-weight: 650;
+    font-size: 0.92rem;
+  }
+
+  /* Table wrapper (mobile scroll) */
+  .tbl-wrap{
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  table{
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 1.5rem;
+    min-width: 520px; /* makes scroll on phone */
   }
-
-  th, td {
-    border: 1px solid #ddd;
-    padding: 8px 12px;
+  th, td{
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f7;
     text-align: left;
+    font-size: 13px;
   }
-
-  th {
-    font-weight: 600;
+  th{
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
   }
+  tr:last-child td{ border-bottom: 0; }
 
-  .subheader {
-    font-weight: 600;
-    margin: 1rem 0 0.3rem 0;
+  td strong{ font-weight: 950; }
+
+  /* Accordion cards for zones/communities */
+  details.acc{
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-top: 10px;
   }
-
-  .light-note {
-    font-size: 0.9rem;
+  details.acc[open]{ box-shadow: var(--shadow2); }
+  summary.acc-sum{
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    user-select: none;
+    background:
+      radial-gradient(700px 260px at 0% 0%, rgba(37,99,235,.10), transparent 60%),
+      linear-gradient(180deg,#ffffff,#fbfdff);
   }
+  summary.acc-sum::-webkit-details-marker{ display:none; }
 
-  .spacer {
-    margin-top: 2rem;
+  .acc-left{
+    min-width: 0;
+    display:flex;
+    align-items:center;
+    gap: 10px;
   }
+  .acc-ico{
+    width: 40px;height:40px;border-radius: 16px;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size: 16px;
+    background: linear-gradient(135deg,#0ea5e9,#2563eb);
+    box-shadow: 0 12px 22px rgba(37,99,235,.18);
+    flex: 0 0 auto;
+  }
+  .acc-txt{ min-width:0; }
+  .acc-title{
+    font-weight: 950;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+  .acc-sub{
+    margin-top: 3px;
+    color: var(--mut);
+    font-weight: 650;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+  }
+  .acc-arrow{
+    width: 34px;height:34px;border-radius: 14px;
+    display:flex;align-items:center;justify-content:center;
+    background: rgba(15,23,42,.04);
+    border: 1px solid rgba(15,23,42,.06);
+    flex: 0 0 auto;
+    font-size: 14px;
+    color: #334155;
+    transition: transform .14s ease;
+  }
+  details[open] .acc-arrow{ transform: rotate(90deg); }
 
-  /* 
-    Print-specific rules:
-    1) Hide everything outside #printArea
-    2) Keep each table on one page if possible (page-break-inside: avoid)
-  */
-  @media print {
-    body * {
-      visibility: hidden !important;
-    }
-    #printArea, #printArea * {
-      visibility: visible !important;
-    }
-    #printArea {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      background: #fff;
-    }
-    .print-btn {
-      display: none !important;
-    }
+  .acc-body{ padding: 10px 12px 12px; }
 
-    table {
-      page-break-inside: avoid; /* keep entire table together */
+  /* Print rules: print only #printArea */
+  @media print{
+    body *{ visibility:hidden !important; }
+    #printArea, #printArea *{ visibility:visible !important; }
+    #printArea{
+      position:absolute;
+      left:0; top:0; width:100%;
+      background:#fff;
+      padding: 0 !important;
     }
-    thead {
-      display: table-header-group; /* Repeats table header if pages break */
-    }
-    tfoot {
-      display: table-footer-group;
-    }
+    .no-print{ display:none !important; }
+    .sec{ box-shadow:none !important; }
+    details.acc{ box-shadow:none !important; }
+    .tbl-wrap{ border: 1px solid #ddd !important; }
+    table{ min-width: 0 !important; }
+    thead{ display: table-header-group; }
+    tfoot{ display: table-footer-group; }
+    table{ page-break-inside: avoid; }
   }
 </style>
 
-<!-- Print Button (outside the print area) -->
-<button class="print-btn" onclick="window.print()">🖨️ Print Page</button>
+<div class="preport">
 
-<!-- All content in #printArea is shown in print -->
-<div id="printArea">
+  <!-- Actions outside print -->
+  <div class="no-print preport-hero">
+    <div class="preport-hero-top">
+      <div>
+        <div class="preport-badge"><span class="dot"></span> PASTOR REPORT</div>
+        <h1 class="preport-title">Pastor Report</h1>
+        <p class="preport-sub">Summary of members, leaders, zones and communities.</p>
+      </div>
 
-  <h2>Pastor Report</h2>
+      <div class="preport-actions">
+        <button class="btnx btnx-primary" type="button" onclick="window.print()">
+          <i class="bi bi-printer"></i> Print
+        </button>
+      </div>
+    </div>
 
-  <!-- 1) Membership Overview Table -->
-  <h3>Membership Overview</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Stat</th>
-        <th>Value</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Active Members</td>
-        <td>{{ total_active_members }}</td>
-      </tr>
-      <tr>
-        <td>Inactive Members</td>
-        <td>{{ total_inactive_members }}</td>
-      </tr>
-      <tr>
-        <td><strong>Total Members</strong></td>
-        <td><strong>{{ total_active_members|add:total_inactive_members }}</strong></td>
-      </tr>
-    </tbody>
-  </table>
+    <!-- KPI overview -->
+    <div class="kpi-grid">
+      <div class="kpi kpi-blue">
+        <div class="left">
+          <div class="label">Active members</div>
+          <div class="value">{{ total_active_members }}</div>
+        </div>
+        <div class="ico"><i class="bi bi-people-fill"></i></div>
+      </div>
 
-  <!-- 2) Member Details (Active) -->
-  <h3>Member Details (Active Only)</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Stat</th>
-        <th>Value</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Baptized</td>
-        <td>{{ active_baptized }}</td>
-      </tr>
-      <tr>
-        <td>Unbaptized</td>
-        <td>{{ active_unbaptized }}</td>
-      </tr>
-      <tr>
-        <td>Confirmed</td>
-        <td>{{ active_confirmed }}</td>
-      </tr>
-      <tr>
-        <td>Unconfirmed</td>
-        <td>{{ active_unconfirmed }}</td>
-      </tr>
-      <tr>
-        <td>Married Male</td>
-        <td>{{ active_married_male }}</td>
-      </tr>
-      <tr>
-        <td>Inactive Unmarried Male</td>
-        <td>{{ inactive_unmarried_male }}</td>
-      </tr>
-      <tr>
-        <td>Married Female</td>
-        <td>{{ active_married_female }}</td>
-      </tr>
-      <tr>
-        <td>Inactive Unmarried Female</td>
-        <td>{{ inactive_unmarried_female }}</td>
-      </tr>
-    </tbody>
-  </table>
+      <div class="kpi kpi-amber">
+        <div class="left">
+          <div class="label">Inactive members</div>
+          <div class="value">{{ total_inactive_members }}</div>
+        </div>
+        <div class="ico"><i class="bi bi-person-x-fill"></i></div>
+      </div>
 
-  <!-- 3) Leaders Stats -->
-  <h3>Leaders Stats</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Stat</th>
-        <th>Value</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Active Leaders</td>
-        <td>{{ overall_active_leaders }}</td>
-      </tr>
-      <tr>
-        <td>Inactive Leaders</td>
-        <td>{{ overall_inactive_leaders }}</td>
-      </tr>
-      <tr>
-        <td><strong>Total Leaders</strong></td>
-        <td><strong>{{ overall_active_leaders|add:overall_inactive_leaders }}</strong></td>
-      </tr>
-    </tbody>
-  </table>
+      <div class="kpi kpi-emer">
+        <div class="left">
+          <div class="label">Total leaders</div>
+          <div class="value">{{ overall_active_leaders|add:overall_inactive_leaders }}</div>
+        </div>
+        <div class="ico"><i class="bi bi-person-badge-fill"></i></div>
+      </div>
 
-  <!-- 4) Zones & Communities -->
-  <h3>Zones & Communities Count</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Stat</th>
-        <th>Value</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Total Zones</td>
-        <td>{{ total_zones }}</td>
-      </tr>
-      <tr>
-        <td>Total Communities</td>
-        <td>{{ total_communities }}</td>
-      </tr>
-    </tbody>
-  </table>
+      <div class="kpi kpi-vio">
+        <div class="left">
+          <div class="label">Zones • Communities</div>
+          <div class="value">{{ total_zones }} • {{ total_communities }}</div>
+        </div>
+        <div class="ico"><i class="bi bi-diagram-3-fill"></i></div>
+      </div>
+    </div>
+  </div>
 
-  <!-- 5) Zone Statistics in a table format -->
-  <div class="spacer"></div>
-  <h3>Zone Statistics</h3>
-  <p class="light-note">A breakdown of each zone with various stats:</p>
-  {% for z in zone_stats %}
-    <h4 class="subheader">{{ z.zone.name }} ({{ z.zone.location }})</h4>
-    <table>
-      <thead>
-        <tr>
-          <th>Stat</th>
-          <th>Value</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Baptized</td>
-          <td>{{ z.zone_baptized }}</td>
-        </tr>
-        <tr>
-          <td>Unbaptized</td>
-          <td>{{ z.zone_unbaptized }}</td>
-        </tr>
-        <tr>
-          <td>Confirmed</td>
-          <td>{{ z.zone_confirmed }}</td>
-        </tr>
-        <tr>
-          <td>Unconfirmed</td>
-          <td>{{ z.zone_unconfirmed }}</td>
-        </tr>
-        <tr>
-          <td>Married Male</td>
-          <td>{{ z.zone_married_male }}</td>
-        </tr>
-        <tr>
-          <td>Unmarried Male</td>
-          <td>{{ z.zone_unmarried_male }}</td>
-        </tr>
-        <tr>
-          <td>Married Female</td>
-          <td>{{ z.zone_married_female }}</td>
-        </tr>
-        <tr>
-          <td>Unmarried Female</td>
-          <td>{{ z.zone_unmarried_female }}</td>
-        </tr>
-        <tr>
-          <td>Active Leaders in Zone</td>
-          <td>{{ z.active_leaders_in_zone }}</td>
-        </tr>
-      </tbody>
-    </table>
-  {% endfor %}
+  <!-- Print area (only this prints) -->
+  <div id="printArea">
 
-  <!-- 6) Community Statistics in table format -->
-  <div class="spacer"></div>
-  <h3>Community Statistics</h3>
-  <p class="light-note">A breakdown of each community (showing its zone):</p>
-  {% for c in community_stats %}
-    <h4 class="subheader">{{ c.community.name }} (Zone: {{ c.community.zone.name }})</h4>
-    <table>
-      <thead>
-        <tr>
-          <th>Stat</th>
-          <th>Value</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Baptized</td>
-          <td>{{ c.comm_baptized }}</td>
-        </tr>
-        <tr>
-          <td>Unbaptized</td>
-          <td>{{ c.comm_unbaptized }}</td>
-        </tr>
-        <tr>
-          <td>Confirmed</td>
-          <td>{{ c.comm_confirmed }}</td>
-        </tr>
-        <tr>
-          <td>Unconfirmed</td>
-          <td>{{ c.comm_unconfirmed }}</td>
-        </tr>
-        <tr>
-          <td>Married Male</td>
-          <td>{{ c.comm_married_male }}</td>
-        </tr>
-        <tr>
-          <td>Unmarried Male</td>
-          <td>{{ c.comm_unmarried_male }}</td>
-        </tr>
-        <tr>
-          <td>Married Female</td>
-          <td>{{ c.comm_married_female }}</td>
-        </tr>
-        <tr>
-          <td>Unmarried Female</td>
-          <td>{{ c.comm_unmarried_female }}</td>
-        </tr>
-        <tr>
-          <td>Active Leaders in Community</td>
-          <td>{{ c.active_leaders_in_comm }}</td>
-        </tr>
-      </tbody>
-    </table>
-  {% endfor %}
-</div> <!-- end #printArea -->
+    <!-- Membership Overview -->
+    <section class="sec">
+      <div class="sec-h">
+        <div>
+          <h3 class="sec-title">Membership Overview</h3>
+          <p class="sec-note">Active vs inactive members summary.</p>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Stat</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Active Members</td><td>{{ total_active_members }}</td></tr>
+            <tr><td>Inactive Members</td><td>{{ total_inactive_members }}</td></tr>
+            <tr><td><strong>Total Members</strong></td><td><strong>{{ total_active_members|add:total_inactive_members }}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Member Details Active -->
+    <section class="sec">
+      <div class="sec-h">
+        <div>
+          <h3 class="sec-title">Member Details (Active Only)</h3>
+          <p class="sec-note">Baptism, confirmation and marital stats for active members.</p>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Stat</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Baptized</td><td>{{ active_baptized }}</td></tr>
+            <tr><td>Unbaptized</td><td>{{ active_unbaptized }}</td></tr>
+            <tr><td>Confirmed</td><td>{{ active_confirmed }}</td></tr>
+            <tr><td>Unconfirmed</td><td>{{ active_unconfirmed }}</td></tr>
+            <tr><td>Married Male</td><td>{{ active_married_male }}</td></tr>
+            <tr><td>Inactive Unmarried Male</td><td>{{ inactive_unmarried_male }}</td></tr>
+            <tr><td>Married Female</td><td>{{ active_married_female }}</td></tr>
+            <tr><td>Inactive Unmarried Female</td><td>{{ inactive_unmarried_female }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Leaders -->
+    <section class="sec">
+      <div class="sec-h">
+        <div>
+          <h3 class="sec-title">Leaders Stats</h3>
+          <p class="sec-note">Active vs inactive leaders summary.</p>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Stat</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Active Leaders</td><td>{{ overall_active_leaders }}</td></tr>
+            <tr><td>Inactive Leaders</td><td>{{ overall_inactive_leaders }}</td></tr>
+            <tr><td><strong>Total Leaders</strong></td><td><strong>{{ overall_active_leaders|add:overall_inactive_leaders }}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Zones & Communities -->
+    <section class="sec">
+      <div class="sec-h">
+        <div>
+          <h3 class="sec-title">Zones & Communities Count</h3>
+          <p class="sec-note">Overall totals for your parish.</p>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Stat</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Total Zones</td><td>{{ total_zones }}</td></tr>
+            <tr><td>Total Communities</td><td>{{ total_communities }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Zone Statistics -->
+    <section class="sec">
+      <div class="sec-h">
+        <div>
+          <h3 class="sec-title">Zone Statistics</h3>
+          <p class="sec-note">Tap a zone to expand and view detailed stats.</p>
+        </div>
+      </div>
+
+      {% for z in zone_stats %}
+        <details class="acc">
+          <summary class="acc-sum">
+            <div class="acc-left">
+              <div class="acc-ico"><i class="bi bi-geo-alt-fill"></i></div>
+              <div class="acc-txt">
+                <div class="acc-title">{{ z.zone.name }}</div>
+                <div class="acc-sub">{{ z.zone.location }}</div>
+              </div>
+            </div>
+            <div class="acc-arrow"><i class="bi bi-chevron-right"></i></div>
+          </summary>
+
+          <div class="acc-body">
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Stat</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Baptized</td><td>{{ z.zone_baptized }}</td></tr>
+                  <tr><td>Unbaptized</td><td>{{ z.zone_unbaptized }}</td></tr>
+                  <tr><td>Confirmed</td><td>{{ z.zone_confirmed }}</td></tr>
+                  <tr><td>Unconfirmed</td><td>{{ z.zone_unconfirmed }}</td></tr>
+                  <tr><td>Married Male</td><td>{{ z.zone_married_male }}</td></tr>
+                  <tr><td>Unmarried Male</td><td>{{ z.zone_unmarried_male }}</td></tr>
+                  <tr><td>Married Female</td><td>{{ z.zone_married_female }}</td></tr>
+                  <tr><td>Unmarried Female</td><td>{{ z.zone_unmarried_female }}</td></tr>
+                  <tr><td>Active Leaders in Zone</td><td>{{ z.active_leaders_in_zone }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      {% empty %}
+        <p class="sec-note">No zone stats available.</p>
+      {% endfor %}
+    </section>
+
+    <!-- Community Statistics -->
+    <section class="sec">
+      <div class="sec-h">
+        <div>
+          <h3 class="sec-title">Community Statistics</h3>
+          <p class="sec-note">Tap a community to expand and view detailed stats.</p>
+        </div>
+      </div>
+
+      {% for c in community_stats %}
+        <details class="acc">
+          <summary class="acc-sum">
+            <div class="acc-left">
+              <div class="acc-ico" style="background:linear-gradient(135deg,#10b981,#22c55e);">
+                <i class="bi bi-house-heart-fill"></i>
+              </div>
+              <div class="acc-txt">
+                <div class="acc-title">{{ c.community.name }}</div>
+                <div class="acc-sub">Zone: {{ c.community.zone.name }}</div>
+              </div>
+            </div>
+            <div class="acc-arrow"><i class="bi bi-chevron-right"></i></div>
+          </summary>
+
+          <div class="acc-body">
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Stat</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Baptized</td><td>{{ c.comm_baptized }}</td></tr>
+                  <tr><td>Unbaptized</td><td>{{ c.comm_unbaptized }}</td></tr>
+                  <tr><td>Confirmed</td><td>{{ c.comm_confirmed }}</td></tr>
+                  <tr><td>Unconfirmed</td><td>{{ c.comm_unconfirmed }}</td></tr>
+                  <tr><td>Married Male</td><td>{{ c.comm_married_male }}</td></tr>
+                  <tr><td>Unmarried Male</td><td>{{ c.comm_unmarried_male }}</td></tr>
+                  <tr><td>Married Female</td><td>{{ c.comm_married_female }}</td></tr>
+                  <tr><td>Unmarried Female</td><td>{{ c.comm_unmarried_female }}</td></tr>
+                  <tr><td>Active Leaders in Community</td><td>{{ c.active_leaders_in_comm }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      {% empty %}
+        <p class="sec-note">No community stats available.</p>
+      {% endfor %}
+    </section>
+
+  </div><!-- /printArea -->
+
+</div>
 {% endblock %}

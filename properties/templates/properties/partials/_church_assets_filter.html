@@ -1,122 +1,147 @@
-<!-- 🔍 Search Form -->
+<!-- 🔍 Search / Filter (Modern, no heavy layer) -->
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e5e7eb;
+    --bg:#ffffff;
+    --blue:#2563eb;
+    --r:14px;
+  }
+
+  .filter-form{
+    width:100%;
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap:10px;
+    align-items:end;
+
+    /* ✅ no "leya" */
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0 0 12px;
+  }
+
+  .filter-form input,
+  .filter-form select{
+    width:100%;
+    height:44px;                 /* ✅ all same height */
+    padding: 0 12px;
+    border-radius: var(--r);     /* ✅ modern corners */
+    border:1px solid var(--line);
+    background: #fbfdff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+    outline: none;
+    box-sizing:border-box;
+    text-align:center;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+
+  .filter-form input::placeholder{ color: var(--mut); font-weight: 800; }
+
+  .filter-form input:focus,
+  .filter-form select:focus{
+    border-color: rgba(37,99,235,.55);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12); /* ✅ clean focus */
+  }
+
+  /* ✅ Make select look consistent */
+  .filter-form select{
+    padding-right: 34px;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--mut) 50%),
+      linear-gradient(135deg, var(--mut) 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) 18px,
+      calc(100% - 12px) 18px;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat:no-repeat;
+  }
+
+  /* 📱 Responsive: stack nicely on phones */
+  @media (max-width: 900px){
+    .filter-form{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px){
+    .filter-form{ grid-template-columns: 1fr; }
+    .filter-form input,
+    .filter-form select{ height:46px; font-size: 14px; border-radius: 16px; }
+  }
+</style>
+
 <div class="filter-form">
-    <!-- Filter by Name -->
-    <input type="text" id="searchName" placeholder="🔍 Search by name...">
+  <!-- Filter by Name -->
+  <input type="text" id="searchName" placeholder="Search by name...">
 
-    <!-- Filter by Asset Type -->
-    <select id="typeFilter">
-        <option value="all">📂 Filter by Type</option>
-        {% for type, label in church_assets.model.ASSET_TYPE_CHOICES %}
-            <option value="{{ type }}">{{ label }}</option>
-        {% endfor %}
-    </select>
+  <!-- Filter by Asset Type -->
+  <select id="typeFilter">
+    <option value="all">Filter by Type</option>
+    {% for type, label in church_assets.model.ASSET_TYPE_CHOICES %}
+      <option value="{{ type }}">{{ label }}</option>
+    {% endfor %}
+  </select>
 
-    <!-- ✅ New Filter by Status -->
-    <select id="statusFilter">
-        <option value="all">📂 Filter by Status</option>
-        {% for sValue, sLabel in church_assets.model.STATUS_CHOICES %}
-            <option value="{{ sValue }}">{{ sLabel }}</option>
-        {% endfor %}
-    </select>
+  <!-- Filter by Status -->
+  <select id="statusFilter">
+    <option value="all">Filter by Status</option>
+    {% for sValue, sLabel in church_assets.model.STATUS_CHOICES %}
+      <option value="{{ sValue }}">{{ sLabel }}</option>
+    {% endfor %}
+  </select>
 </div>
 
-<!-- JavaScript for Real-Time Filtering -->
 <script>
-    function filterChurchAssets() {
-        let nameFilter = document.getElementById("searchName").value.toLowerCase();
-        let typeFilter = document.getElementById("typeFilter").value;
-        let statusFilter = document.getElementById("statusFilter").value; // ✅ Read status
+  function filterChurchAssets() {
+    const nameFilter   = (document.getElementById("searchName").value || "").toLowerCase().trim();
+    const typeFilter   = document.getElementById("typeFilter").value;
+    const statusFilter = document.getElementById("statusFilter").value;
 
-        let assets = document.querySelectorAll(".church-asset-row");
+    const assets = document.querySelectorAll(".church-asset-row");
 
-        let totalQuantity = 0;
-        let totalValue = 0;
+    let totalQuantity = 0;
+    let totalValue = 0;
 
-        assets.forEach(asset => {
-            let name = asset.getAttribute("data-name").toLowerCase();
-            let type = asset.getAttribute("data-type");
-            let status = asset.getAttribute("data-status");  // ✅ Access status from row
+    assets.forEach(asset => {
+      const name   = (asset.getAttribute("data-name") || "").toLowerCase();
+      const type   = asset.getAttribute("data-type") || "";
+      const status = asset.getAttribute("data-status") || "";
 
-            // Evaluate each filter
-            let showByName  = name.includes(nameFilter);
-            let showByType  = (typeFilter === "all" || type === typeFilter);
-            let showByStatus = (statusFilter === "all" || status === statusFilter);
+      const showByName   = name.includes(nameFilter);
+      const showByType   = (typeFilter === "all" || type === typeFilter);
+      const showByStatus = (statusFilter === "all" || status === statusFilter);
 
-            // If all filter conditions are satisfied, show this row
-            if (showByName && showByType && showByStatus) {
-                asset.style.display = "table-row";
-                totalQuantity += parseInt(asset.getAttribute("data-quantity"));
-                totalValue += parseFloat(asset.getAttribute("data-value"));
-            } else {
-                asset.style.display = "none";
-            }
-        });
+      if (showByName && showByType && showByStatus) {
+        asset.style.display = "table-row";
 
-        // Update total quantity and value in your template
-        document.getElementById("totalQuantity").textContent = totalQuantity;
-        document.getElementById("totalValue").textContent = "TZS " + totalValue.toLocaleString();
+        const q = parseInt(asset.getAttribute("data-quantity") || "0", 10);
+        const v = parseFloat(asset.getAttribute("data-value") || "0");
+
+        totalQuantity += (isNaN(q) ? 0 : q);
+        totalValue += (isNaN(v) ? 0 : v);
+      } else {
+        asset.style.display = "none";
+      }
+    });
+
+    const qtyEl = document.getElementById("totalQuantity");
+    const valEl = document.getElementById("totalValue");
+
+    if (qtyEl) qtyEl.textContent = totalQuantity;
+
+    if (valEl){
+      // ✅ always keep "TZS " prefix
+      valEl.textContent = "TZS " + Math.round(totalValue).toLocaleString();
     }
+  }
 
-    // ✅ Attach event listeners
-    document.getElementById("searchName").addEventListener("input", filterChurchAssets);
-    document.getElementById("typeFilter").addEventListener("change", filterChurchAssets);
-    document.getElementById("statusFilter").addEventListener("change", filterChurchAssets);
+  document.getElementById("searchName").addEventListener("input", filterChurchAssets);
+  document.getElementById("typeFilter").addEventListener("change", filterChurchAssets);
+  document.getElementById("statusFilter").addEventListener("change", filterChurchAssets);
 
-    // Trigger initial filter to apply any pre-selected filters
-    filterChurchAssets();
+  // initial run
+  filterChurchAssets();
 </script>
-
-<!-- CSS for Styling -->
-<style>
-    /* 🌟 Full-Width Filter Section */
-    .filter-form {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 10px; /* Match _church_member_filter.html */
-        width: 100%; /* Full width within parent container */
-        margin-bottom: 10px; /* Match _church_member_filter.html */
-        padding: 0; /* No padding here, handled by parent */
-        box-sizing: border-box;
-    }
-
-    /* 🔍 iPhone-Like Input Fields */
-    .filter-form input,
-    .filter-form select {
-        padding: 10px; /* Match _church_member_filter.html */
-        border-radius: 20px; /* Match _church_member_filter.html for iPhone-like corners */
-        border: 1px solid #ccc; /* Match _church_member_filter.html */
-        width: 100%; /* Full width within parent */
-        max-width: 100vw; /* Prevent exceeding viewport */
-        box-sizing: border-box; /* Include padding and border in width */
-        text-align: center; /* Match _church_member_filter.html */
-        font-size: 16px; /* Match _church_member_filter.html */
-        outline: none; /* Clean focus state */
-        transition: border-color 0.3s ease; /* Smooth transition like iPhone */
-    }
-
-    /* 🎨 Input Focus Effect */
-    .filter-form input:focus,
-    .filter-form select:focus {
-        border-color: #007bff; /* Blue focus like iPhone */
-    }
-
-    /* 📱 Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 14px; /* Slightly smaller for tablets */
-            padding: 8px; /* Adjust padding */
-            border-radius: 18px; /* Slightly smaller radius */
-        }
-    }
-
-    @media (max-width: 480px) {
-        .filter-form input,
-        .filter-form select {
-            font-size: 13px; /* Smaller for phones */
-            padding: 6px; /* Minimal padding */
-            border-radius: 16px; /* Smaller radius */
-        }
-    }
-</style>

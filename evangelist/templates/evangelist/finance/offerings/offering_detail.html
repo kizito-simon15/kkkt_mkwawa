@@ -1,0 +1,709 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Offering Detail - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .od-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .od-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .od-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .od-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .od-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .od-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#ecfdf5;
+    color:#059669;
+    border:1px solid #d1fae5;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .od-badge{
+    background:#0f172a;
+    color:#86efac;
+    border-color:rgba(134,239,172,.18);
+  }
+
+  .od-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .od-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .od-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#ecfdf5;
+    border-color:#a7f3d0;
+    color:#059669;
+  }
+
+  .od-icon-btn i{
+    font-size:15px;
+  }
+
+  .od-icon-btn-primary{
+    background:#059669;
+    color:#fff;
+    border-color:#059669;
+    box-shadow:0 10px 18px rgba(5,150,105,.16);
+  }
+
+  .od-icon-btn-primary:hover{
+    background:#047857;
+    border-color:#047857;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .od-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .od-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(134,239,172,.22);
+    color:#86efac;
+  }
+
+  html[data-theme="dark"] .od-icon-btn-primary{
+    background:#059669;
+    border-color:#059669;
+    color:#fff;
+  }
+
+  .od-copy{
+    max-width:760px;
+  }
+
+  .od-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .od-hero h1{
+    color:#f8fafc;
+  }
+
+  .od-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .od-hero p{
+    color:#cbd5e1;
+  }
+
+  .od-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .od-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#059669;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .od-side-icon{
+    color:#86efac;
+  }
+
+  .od-grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+  }
+
+  .od-card{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .od-card{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .od-card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .od-card-head h3{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .od-card-head h3{
+    color:#f8fafc;
+  }
+
+  .od-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+    background:#dcfce7;
+    color:#059669;
+  }
+
+  .od-detail-list{
+    display:grid;
+    gap:12px;
+  }
+
+  .od-row{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    gap:14px;
+    align-items:start;
+    padding:13px 14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .od-row{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .od-key{
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+  }
+
+  html[data-theme="dark"] .od-key{
+    color:#cbd5e1;
+  }
+
+  .od-value{
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+    word-break:break-word;
+  }
+
+  html[data-theme="dark"] .od-value{
+    color:#f8fafc;
+  }
+
+  .od-amount{
+    font-size:18px;
+    font-weight:900;
+    color:#059669;
+  }
+
+  html[data-theme="dark"] .od-amount{
+    color:#86efac;
+  }
+
+  .od-note-box{
+    padding:16px;
+    border-radius:18px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:14px;
+    line-height:1.75;
+    font-weight:600;
+  }
+
+  html[data-theme="dark"] .od-note-box{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .od-mini-stats{
+    display:grid;
+    gap:12px;
+    margin-top:14px;
+  }
+
+  .od-mini{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-radius:16px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+  }
+
+  html[data-theme="dark"] .od-mini{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+  }
+
+  .od-mini-ico{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+    flex:0 0 auto;
+  }
+
+  .bg-green{background:linear-gradient(135deg,#059669,#10b981);}
+  .bg-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+  .bg-orange{background:linear-gradient(135deg,#ea580c,#f97316);}
+
+  .od-mini-text{
+    min-width:0;
+  }
+
+  .od-mini-text h4{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .od-mini-text h4{
+    color:#f8fafc;
+  }
+
+  .od-mini-text p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .od-mini-text p{
+    color:#cbd5e1;
+  }
+
+  .od-empty{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .od-empty{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .od-empty h3{
+    margin:0 0 8px;
+    color:#0f172a;
+    font-size:20px;
+    font-weight:900;
+  }
+
+  html[data-theme="dark"] .od-empty h3{
+    color:#f8fafc;
+  }
+
+  .od-empty p{
+    margin:0 0 16px;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.7;
+  }
+
+  html[data-theme="dark"] .od-empty p{
+    color:#cbd5e1;
+  }
+
+  .od-empty-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .od-empty-btn{
+    min-height:44px;
+    padding:11px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .od-empty-btn-primary{
+    background:#059669;
+    color:#fff;
+    border-color:#059669;
+  }
+
+  @media (max-width: 900px){
+    .od-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .od-copy{
+      max-width:100%;
+    }
+
+    .od-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .od-side-icon{
+      font-size:30px;
+    }
+
+    .od-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .od-wrap{
+      gap:14px;
+    }
+
+    .od-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .od-head-row{
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .od-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .od-icon-actions{
+      gap:6px;
+    }
+
+    .od-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .od-icon-btn i{
+      font-size:13px;
+    }
+
+    .od-side-icon{
+      font-size:26px;
+    }
+
+    .od-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .od-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .od-card{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .od-row{
+      grid-template-columns:1fr;
+      gap:6px;
+      padding:12px;
+    }
+
+    .od-key,
+    .od-value,
+    .od-note-box,
+    .od-mini-text p{
+      font-size:13px;
+    }
+
+    .od-amount{
+      font-size:16px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="od-wrap">
+  <section class="od-hero">
+    <div class="od-hero-main">
+      <div class="od-head-row">
+        <span class="od-badge">
+          <i class="bi bi-cash-coin"></i> Offering Detail
+        </span>
+
+        <div class="od-icon-actions">
+          <a href="{% url 'evangelist_offering_list' %}" class="od-icon-btn" title="Back to Offerings" aria-label="Back to Offerings">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <a href="{% url 'evangelist_offering_add' %}" class="od-icon-btn od-icon-btn-primary" title="Add Another Offering" aria-label="Add Another Offering">
+            <i class="bi bi-plus-lg"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="od-copy">
+        <h1>Offering Detail</h1>
+        <p>
+          Review the full information for this offering record as stored in the
+          finance system.
+        </p>
+      </div>
+    </div>
+
+    <div class="od-side">
+      <i class="bi bi-cash-stack od-side-icon"></i>
+    </div>
+  </section>
+
+  {% if offering %}
+    <section class="od-grid">
+      <div class="od-card">
+        <div class="od-card-head">
+          <h3>Record Information</h3>
+          <span class="od-chip">
+            <i class="bi bi-cash-stack"></i> Offering
+          </span>
+        </div>
+
+        <div class="od-detail-list">
+          <div class="od-row">
+            <div class="od-key">Type</div>
+            <div class="od-value">Offering</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Collected By</div>
+            <div class="od-value">{{ offering.collected_by.full_name|default:offering.collected_by }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Recorded By</div>
+            <div class="od-value">
+              {% if offering.recorded_by %}
+                {{ offering.recorded_by.full_name|default:offering.recorded_by }}
+              {% else %}
+                --
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Amount</div>
+            <div class="od-value od-amount">Tsh {{ offering.amount|default:0|floatformat:0 }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Service Time</div>
+            <div class="od-value">{{ offering.service_time|default:"--" }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Mass / Service Name</div>
+            <div class="od-value">{{ offering.mass_name|default:"--" }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Offering Category</div>
+            <div class="od-value">{{ offering.offering_category.name|default:offering.offering_category|default:"--" }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Outstation</div>
+            <div class="od-value">{{ offering.outstation.name|default:offering.outstation|default:"--" }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Date Given</div>
+            <div class="od-value">{{ offering.date_given|date:"Y-m-d" }}</div>
+          </div>
+
+          <div class="od-row">
+            <div class="od-key">Year</div>
+            <div class="od-value">{{ offering.year|default:"--" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="od-card">
+        <div class="od-card-head">
+          <h3>Notes & Summary</h3>
+        </div>
+
+        <div class="od-note-box">
+          {% if offering.notes %}
+            {{ offering.notes }}
+          {% else %}
+            This offering record was saved successfully in the finance system and is
+            now available for review by evangelist, accountant, and superuser.
+          {% endif %}
+        </div>
+
+        <div class="od-mini-stats">
+          <div class="od-mini">
+            <span class="od-mini-ico bg-blue">
+              <i class="bi bi-person"></i>
+            </span>
+            <div class="od-mini-text">
+              <h4>Collected By</h4>
+              <p>{{ offering.collected_by.full_name|default:offering.collected_by }}</p>
+            </div>
+          </div>
+
+          <div class="od-mini">
+            <span class="od-mini-ico bg-green">
+              <i class="bi bi-calendar-check"></i>
+            </span>
+            <div class="od-mini-text">
+              <h4>Recorded Date</h4>
+              <p>{{ offering.date_given|date:"Y-m-d" }}</p>
+            </div>
+          </div>
+
+          <div class="od-mini">
+            <span class="od-mini-ico bg-orange">
+              <i class="bi bi-currency-dollar"></i>
+            </span>
+            <div class="od-mini-text">
+              <h4>Amount Summary</h4>
+              <p>Tsh {{ offering.amount|default:0|floatformat:0 }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <section class="od-empty">
+      <h3>No offering record found</h3>
+      <p>
+        There is no offering record to display right now. Add a new offering or go
+        back to the offering list.
+      </p>
+
+      <div class="od-empty-actions">
+        <a href="{% url 'evangelist_offering_add' %}" class="od-empty-btn od-empty-btn-primary">
+          <i class="bi bi-plus-circle"></i> Add Offering
+        </a>
+        <a href="{% url 'evangelist_offering_list' %}" class="od-empty-btn">
+          <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

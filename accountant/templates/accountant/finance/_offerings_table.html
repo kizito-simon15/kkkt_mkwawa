@@ -1,232 +1,469 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --line:#e5e7eb;
+    --line-soft:#eef2f7;
+    --card:#ffffff;
+    --head:#f8fafc;
+    --blue:#1e3a8a;
+    --green:#16a34a;
+    --red:#dc2626;
+    --shadow:0 10px 24px rgba(15,23,42,.06);
+    --shadow-soft:0 6px 16px rgba(15,23,42,.04);
+    --r:18px;
+  }
+
+  /* Wrap */
+  #offeringsTableWrapper{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:18px;
+    border:1px solid var(--line);
+    background:var(--card);
+    box-shadow:var(--shadow);
+  }
+
+  #offeringsTableWrapper::-webkit-scrollbar{
+    height:10px;
+  }
+
+  #offeringsTableWrapper::-webkit-scrollbar-thumb{
+    background:rgba(148,163,184,.45);
+    border-radius:999px;
+  }
+
+  #offeringsTable{
+    width:100%;
+    min-width:1080px;
+    border-collapse:separate;
+    border-spacing:0;
+    text-align:left;
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+  }
+
+  /* Header */
+  #offeringsTable thead tr{
+    background:var(--head);
+    color:var(--blue);
+    font-weight:900;
+  }
+
+  #offeringsTable th{
+    padding:14px 14px;
+    white-space:nowrap;
+    font-size:13px;
+    letter-spacing:.02em;
+    border-bottom:1px solid var(--line);
+    color:var(--blue);
+    text-align:left;
+  }
+
+  #offeringsTable th i{
+    margin-right:6px;
+    color:var(--blue);
+  }
+
+  /* Body */
+  #offeringsTable td{
+    padding:14px 14px;
+    border-bottom:1px solid var(--line-soft);
+    font-size:13px;
+    white-space:nowrap;
+    vertical-align:middle;
+    color:var(--ink);
+    background:#fff;
+  }
+
+  #offeringsTable tbody tr{
+    transition: background .2s ease;
+  }
+
+  #offeringsTable tbody tr:nth-child(even) td{
+    background:#fcfcfd;
+  }
+
+  #offeringsTable tbody tr:hover td{
+    background:#f8fafc;
+  }
+
+  #offeringsTable tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  /* Cell-specific styles */
+  .offering-sn{
+    font-weight:800;
+    color:#334155;
+  }
+
+  .date-given{
+    white-space:normal !important;
+    min-width:220px;
+    line-height:1.45;
+    font-weight:700;
+    color:#1e293b;
+  }
+
+  .amount{
+    font-weight:900;
+    color:var(--green);
+    text-align:right;
+  }
+
+  .collected-by,
+  .recorded-by,
+  .mass-name{
+    color:#0f172a;
+    font-weight:700;
+  }
+
+  .notes-cell{
+    white-space:normal !important;
+    text-align:left;
+    min-width:240px;
+    max-width:420px;
+    line-height:1.5;
+    color:#475569;
+  }
+
+  .date-meta{
+    white-space:normal !important;
+    min-width:155px;
+    line-height:1.4;
+    color:#334155;
+    font-weight:700;
+  }
+
+  .date-meta small{
+    display:block;
+    margin-top:4px;
+    color:var(--mut);
+    font-size:11.5px;
+    font-weight:700;
+  }
+
+  /* Actions */
+  .actions-cell{
+    width:92px;
+    text-align:center;
+  }
+
+  .action-wrap{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    flex-wrap:nowrap;
+    margin:0 auto;
+  }
+
+  .action-icon{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:18px;
+    height:18px;
+    text-decoration:none;
+    background:transparent;
+    border:none;
+    box-shadow:none;
+    padding:0;
+    transition:transform .12s ease, opacity .12s ease, color .12s ease;
+  }
+
+  .action-icon:hover{
+    transform:translateY(-1px) scale(1.06);
+    opacity:.9;
+    text-decoration:none;
+  }
+
+  .action-icon i{
+    font-size:17px;
+    line-height:1;
+  }
+
+  .action-icon.edit{
+    color:#2563eb;
+  }
+
+  .action-icon.delete{
+    color:#dc2626;
+  }
+
+  /* Empty / no results */
+  .no-results{
+    text-align:center;
+    font-style:normal;
+    font-weight:800;
+    color:#64748b;
+    padding:18px 14px;
+    background:#fff !important;
+  }
+
+  #noResultsMessage{
+    text-align:center;
+    font-size:16px;
+    font-weight:800;
+    color:var(--red);
+    margin-top:12px;
+    display:none;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid rgba(220,38,38,.16);
+    background:#fff7f7;
+  }
+
+  @media (max-width: 768px){
+    #offeringsTable{
+      min-width:980px;
+      font-size:13px;
+    }
+
+    #offeringsTable th,
+    #offeringsTable td{
+      padding:12px 12px;
+    }
+
+    .notes-cell{
+      min-width:220px;
+      max-width:320px;
+    }
+
+    .action-wrap{
+      gap:8px;
+    }
+
+    .action-icon i{
+      font-size:16px;
+    }
+
+    #noResultsMessage{
+      font-size:14px;
+    }
+  }
+
+  @media (max-width: 480px){
+    #offeringsTableWrapper{
+      border-radius:14px;
+    }
+
+    #offeringsTable{
+      min-width:920px;
+      font-size:12.5px;
+    }
+
+    #offeringsTable th,
+    #offeringsTable td{
+      padding:11px 10px;
+    }
+
+    .date-given{
+      min-width:200px;
+    }
+
+    .notes-cell{
+      min-width:200px;
+      max-width:260px;
+    }
+
+    .date-meta{
+      min-width:145px;
+    }
+  }
+</style>
+
 <!-- 📌 Offerings Table Wrapper -->
-<div id="offeringsTableWrapper" style="overflow-x: auto; border-radius: 10px;">
-    <table id="offeringsTable" style="
-        width: 100%;
-        border-collapse: collapse;
-        text-align: center;
-    ">
-        <thead>
-            <tr style="background: #007bff; color: white; font-weight: bold;">
-                <th style="padding: 10px;">#️⃣ S/N</th>
-                <th style="padding: 10px;">📅 Date Given</th>
-                <th style="padding: 10px;">💰 Amount (TZS)</th>
-                <th style="padding: 10px;">🙋‍♂️ Collected By</th>
-                <th style="padding: 10px;">📝 Recorded By</th>
-                <th style="padding: 10px;">⛪ Mass Name</th>
-                <th style="padding: 10px;">🗒️ Notes</th>
-                <th style="padding: 10px;">⏳ Date Created</th>
-                <th style="padding: 10px;">🔄 Date Updated</th>
-                <th style="padding: 10px;">⚡ Actions</th>
-            </tr>
-        </thead>
-        <tbody id="offeringsTableBody">
-            {% for offering in offerings %}
-            <tr class="offering-row" style="border-bottom: 1px solid #ddd; transition: background 0.3s;">
-                <td style="padding: 10px;">{{ forloop.counter }}</td>
+<div id="offeringsTableWrapper">
+  <table id="offeringsTable">
+    <thead>
+      <tr>
+        <th><i class="bi bi-hash"></i> S/N</th>
+        <th><i class="bi bi-calendar-event"></i> Date Given</th>
+        <th><i class="bi bi-cash-coin"></i> Amount (TZS)</th>
+        <th><i class="bi bi-person-check"></i> Collected By</th>
+        <th><i class="bi bi-person-lines-fill"></i> Recorded By</th>
+        <th><i class="bi bi-building"></i> Mass Name</th>
+        <th><i class="bi bi-journal-text"></i> Notes</th>
+        <th><i class="bi bi-clock-history"></i> Created</th>
+        <th><i class="bi bi-arrow-repeat"></i> Updated</th>
+        <th><i class="bi bi-lightning-charge"></i> Actions</th>
+      </tr>
+    </thead>
 
-                <!-- Date Given & Service Time -->
-                <td class="date-given" style="padding: 10px;">
-                    {{ offering.date_given|date:"l, d M Y" }} ({{ offering.service_time }})
-                </td>
+    <tbody id="offeringsTableBody">
+      {% for offering in offerings %}
+      <tr class="offering-row">
+        <td class="offering-sn">{{ forloop.counter }}</td>
 
-                <!-- Amount -->
-                <td class="amount" style="padding: 10px; font-weight: bold; color: #28a745;">
-                    {{ offering.amount|floatformat:2 }}
-                </td>
+        <!-- Date Given & Service Time -->
+        <td class="date-given">
+          {{ offering.date_given|date:"l, d M Y" }} ({{ offering.service_time }})
+        </td>
 
-                <!-- Collected By -->
-                <td class="collected-by" style="padding: 10px;">
-                    {{ offering.collected_by.full_name }}
-                </td>
+        <!-- Amount -->
+        <td class="amount">
+          {{ offering.amount|floatformat:2 }}
+        </td>
 
-                <!-- Recorded By -->
-                <td class="recorded-by" style="padding: 10px;">
-                    {{ offering.recorded_by.full_name }}
-                </td>
+        <!-- Collected By -->
+        <td class="collected-by">
+          {{ offering.collected_by.full_name }}
+        </td>
 
-                <!-- Mass Name -->
-                <td class="mass-name" style="padding: 10px;">
-                    {{ offering.mass_name }}
-                </td>
+        <!-- Recorded By -->
+        <td class="recorded-by">
+          {{ offering.recorded_by.full_name }}
+        </td>
 
-                <!-- Notes -->
-                <td style="padding: 10px;">
-                    {{ offering.notes|default:"-" }}
-                </td>
+        <!-- Mass Name -->
+        <td class="mass-name">
+          {{ offering.mass_name }}
+        </td>
 
-                <!-- Date Created -->
-                <td style="padding: 10px;">
-                    {{ offering.date_created|date:"d M Y, H:i" }}
-                    <br><small style="color: #6c757d;">({{ offering.time_since_created }} ago)</small>
-                </td>
+        <!-- Notes -->
+        <td class="notes-cell">
+          {{ offering.notes|default:"-" }}
+        </td>
 
-                <!-- Date Updated -->
-                <td style="padding: 10px;">
-                    {{ offering.date_updated|date:"d M Y, H:i" }}
-                    <br><small style="color: #6c757d;">({{ offering.time_since_updated }} ago)</small>
-                </td>
+        <!-- Date Created -->
+        <td class="date-meta">
+          {{ offering.date_created|date:"d M Y, H:i" }}
+          <small>({{ offering.time_since_created }} ago)</small>
+        </td>
 
-                <!-- Actions -->
-                <td style="padding: 10px; display: flex; justify-content: center; gap: 5px;">
-                    <a href="{% url 'accountant_offerings_update' offering.pk %}" style="
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 5px;
-                        padding: 8px 12px;
-                        font-size: 14px;
-                        text-decoration: none;
-                        background: linear-gradient(130deg, #FFC107, #FFB300);
-                        color: black;
-                        border-radius: 20px;
-                        transition: 0.2s ease-in-out;
-                        font-weight: bold;
-                        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-                    ">✏️ Edit</a>
+        <!-- Date Updated -->
+        <td class="date-meta">
+          {{ offering.date_updated|date:"d M Y, H:i" }}
+          <small>({{ offering.time_since_updated }} ago)</small>
+        </td>
 
-                    <a href="{% url 'accountant_offerings_delete' offering.pk %}" style="
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 5px;
-                        padding: 8px 12px;
-                        font-size: 14px;
-                        text-decoration: none;
-                        background: linear-gradient(130deg, #FF3D00, #D32F2F);
-                        color: white;
-                        border-radius: 20px;
-                        transition: 0.2s ease-in-out;
-                        font-weight: bold;
-                        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-                    ">🗑️ Delete</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="10" class="no-results" style="text-align: center; font-style: italic; color: #777; padding: 10px;">
-                    ❌ No offerings recorded yet.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <!-- Actions -->
+        <td class="actions-cell">
+          <div class="action-wrap">
+            <a href="{% url 'accountant_offerings_update' offering.pk %}"
+               class="action-icon edit" title="Edit" aria-label="Edit">
+              <i class="bi bi-pencil-square"></i>
+            </a>
+
+            <a href="{% url 'accountant_offerings_delete' offering.pk %}"
+               class="action-icon delete" title="Delete" aria-label="Delete">
+              <i class="bi bi-trash3"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+
+      {% empty %}
+      <tr>
+        <td colspan="10" class="no-results">
+          No offerings recorded yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <!-- 🚨 No Results Message -->
-<p id="noResultsMessage" style="
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    color: red;
-    margin-top: 10px;
-    display: none;
-">
-    ❌ No results matching the current filtering.
+<p id="noResultsMessage">
+  ❌ No results matching the current filtering.
 </p>
 
 <!-- 📜 JavaScript for Filtering and Updating the Display -->
 <script>
-    // We parse the entire "Thursday, 12 Jan 2025 (Morning)" and get the year from the final Date object
-    function parseDateFromCell(dateStr) {
-        // afterComma = "12 Jan 2025 (Morning)"
-        let afterComma = dateStr.split(",")[1]?.trim() || "";
-        // splitted => "12 Jan 2025"
-        let splitted = afterComma.split("(")[0]?.trim();
+  function parseDateFromCell(dateStr) {
+    let afterComma = dateStr.split(",")[1]?.trim() || "";
+    let splitted = afterComma.split("(")[0]?.trim();
 
-        let parts = splitted.split(" "); // e.g. ["12", "Jan", "2025"]
-        if (parts.length < 3) return new Date(); // fallback if parse fails
+    let parts = splitted.split(" ");
+    if (parts.length < 3) return new Date();
 
-        let day = parts[0];
-        let monthName = parts[1];
-        let year = parts[2];
+    let day = parts[0];
+    let monthName = parts[1];
+    let year = parts[2];
 
-        let months = {
-            Jan: "01", Feb: "02", Mar: "03", Apr: "04",
-            May: "05", Jun: "06", Jul: "07", Aug: "08",
-            Sep: "09", Oct: "10", Nov: "11", Dec: "12"
-        };
-        let month = months[monthName] || "01";
+    let months = {
+      Jan: "01", Feb: "02", Mar: "03", Apr: "04",
+      May: "05", Jun: "06", Jul: "07", Aug: "08",
+      Sep: "09", Oct: "10", Nov: "11", Dec: "12"
+    };
+    let month = months[monthName] || "01";
 
-        // Construct ISO date "yyyy-mm-dd"
-        return new Date(`${year}-${month}-${day}`);
-    }
+    return new Date(`${year}-${month}-${day}`);
+  }
 
-    function filterOfferings() {
-        let year = document.getElementById("filterYear").value;
-        let massName = document.getElementById("filterMassName").value.toLowerCase();
-        let collectedBy = document.getElementById("filterCollectedBy").value;
-        let recordedBy = document.getElementById("filterRecordedBy").value;
-        let startDate = document.getElementById("filterStartDate").value;
-        let endDate = document.getElementById("filterEndDate").value;
+  function filterOfferings() {
+    let year = document.getElementById("filterYear").value;
+    let massName = document.getElementById("filterMassName").value.toLowerCase();
+    let collectedBy = document.getElementById("filterCollectedBy").value;
+    let recordedBy = document.getElementById("filterRecordedBy").value;
+    let startDate = document.getElementById("filterStartDate").value;
+    let endDate = document.getElementById("filterEndDate").value;
 
-        let rows = document.querySelectorAll(".offering-row");
-        let totalAmount = 0;
-        let visibleRows = 0;
+    let rows = document.querySelectorAll(".offering-row");
+    let totalAmount = 0;
+    let visibleRows = 0;
 
-        rows.forEach(row => {
-            // Extract data
-            let dateGivenText = row.querySelector(".date-given")?.textContent.trim();
-            let rowDate = parseDateFromCell(dateGivenText);
+    rows.forEach(row => {
+      let dateGivenText = row.querySelector(".date-given")?.textContent.trim();
+      let rowDate = parseDateFromCell(dateGivenText);
 
-            let massNameText = row.querySelector(".mass-name")?.textContent.toLowerCase();
-            let collectedByText = row.querySelector(".collected-by")?.textContent.trim();
-            let recordedByText = row.querySelector(".recorded-by")?.textContent.trim();
+      let massNameText = row.querySelector(".mass-name")?.textContent.toLowerCase();
+      let collectedByText = row.querySelector(".collected-by")?.textContent.trim();
+      let recordedByText = row.querySelector(".recorded-by")?.textContent.trim();
 
-            let amountText = row.querySelector(".amount")?.textContent.replace(/,/g, '');
-            let rowAmount = parseFloat(amountText) || 0;
+      let amountText = row.querySelector(".amount")?.textContent.replace(/,/g, '');
+      let rowAmount = parseFloat(amountText) || 0;
 
-            // Extract numeric year from date object
-            let rowYear = rowDate.getFullYear().toString(); // e.g. "2025"
+      let rowYear = rowDate.getFullYear().toString();
 
-            let showRow = true;
+      let showRow = true;
 
-            // Year Filter
-            if (year && year !== rowYear) showRow = false;
+      if (year && year !== rowYear) showRow = false;
+      if (massName && !massNameText.includes(massName)) showRow = false;
+      if (collectedBy && collectedByText !== collectedBy) showRow = false;
+      if (recordedBy && recordedByText !== recordedBy) showRow = false;
 
-            // Mass Name Filter
-            if (massName && !massNameText.includes(massName)) showRow = false;
+      if (startDate) {
+        let sDate = new Date(startDate);
+        if (rowDate < sDate) showRow = false;
+      }
+      if (endDate) {
+        let eDate = new Date(endDate);
+        if (rowDate > eDate) showRow = false;
+      }
 
-            // Collected By Filter
-            if (collectedBy && collectedByText !== collectedBy) showRow = false;
-
-            // Recorded By Filter
-            if (recordedBy && recordedByText !== recordedBy) showRow = false;
-
-            // Date Range Filtering
-            if (startDate) {
-                let sDate = new Date(startDate);
-                if (rowDate < sDate) showRow = false;
-            }
-            if (endDate) {
-                let eDate = new Date(endDate);
-                if (rowDate > eDate) showRow = false;
-            }
-
-            if (showRow) {
-                row.style.display = "";
-                totalAmount += rowAmount;
-                visibleRows++;
-            } else {
-                row.style.display = "none";
-            }
-        });
-
-        // Update filtered total
-        let filteredTotalElement = document.getElementById("filteredTotal");
-        let noResultsMessage = document.getElementById("noResultsMessage");
-        let tableWrapper = document.getElementById("offeringsTableWrapper");
-
-        if (visibleRows > 0) {
-            filteredTotalElement.textContent = `💰 Total Filtered Amount: ${totalAmount.toLocaleString()} TZS`;
-            tableWrapper.style.display = "";
-            noResultsMessage.style.display = "none";
-        } else {
-            filteredTotalElement.textContent = "💰 Total Amount: 0 TZS";
-            tableWrapper.style.display = "none";
-            noResultsMessage.style.display = "block";
-        }
-    }
-
-    // Automatically run filter on page load
-    document.addEventListener("DOMContentLoaded", function () {
-        filterOfferings();
+      if (showRow) {
+        row.style.display = "";
+        totalAmount += rowAmount;
+        visibleRows++;
+      } else {
+        row.style.display = "none";
+      }
     });
+
+    let filteredTotalElement = document.getElementById("filteredTotal");
+    let noResultsMessage = document.getElementById("noResultsMessage");
+    let tableWrapper = document.getElementById("offeringsTableWrapper");
+
+    if (visibleRows > 0) {
+      filteredTotalElement.textContent = `💰 Total Filtered Amount: ${totalAmount.toLocaleString()} TZS`;
+      tableWrapper.style.display = "";
+      noResultsMessage.style.display = "none";
+    } else {
+      filteredTotalElement.textContent = "💰 Total Amount: 0 TZS";
+      tableWrapper.style.display = "none";
+      noResultsMessage.style.display = "block";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    filterOfferings();
+  });
 </script>

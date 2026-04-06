@@ -1,101 +1,211 @@
 {% extends 'accountant_base.html' %}
 
 {% block content %}
-<div class="container">
-    <!-- 🗑️ Header Title -->
-    <h2 class="header-title">🗑️ Delete Church Asset</h2>
-    
-    <!-- ⚠️ Warning Message -->
-    <div class="warning-message">
-        <p>Are you sure you want to delete the asset <strong>"{{ church_asset.name }}"</strong>?</p>
-        <p>This action <strong>cannot be undone</strong>. All associated media will be permanently removed.</p>
+<div class="cad-page">
+
+  <!-- HERO -->
+  <div class="cad-hero">
+    <div class="cad-hero-inner">
+      <div class="cad-hero-badge">
+        <i class="bi bi-trash3"></i>
+      </div>
+      <div class="cad-hero-txt">
+        <h2 class="cad-title">Delete Church Asset</h2>
+        <p class="cad-sub">This action is permanent.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD -->
+  <div class="cad-card">
+    <div class="cad-warning">
+      <div class="cad-warning-icon">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <div class="cad-warning-body">
+        <p class="cad-warning-title">
+          Are you sure you want to delete
+          <span class="cad-asset">“{{ church_asset.name }}”</span>?
+        </p>
+        <p class="cad-warning-note">
+          This action <strong>cannot be undone</strong>. All associated media will be permanently removed.
+        </p>
+      </div>
     </div>
 
-    <!-- ❌ Delete Confirmation Form -->
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit" class="delete-button">❌ Delete</button>
-        <a href="{% url 'accountant_church_assets_list' %}" class="cancel-button">⬅️ Cancel</a>
+    <form method="POST" class="cad-actions">
+      {% csrf_token %}
+
+      <button type="submit" class="cad-btn cad-btn-danger">
+        <i class="bi bi-trash3"></i>
+        Delete
+      </button>
+
+      <a href="{% url 'accountant_church_assets_list' %}" class="cad-btn cad-btn-ghost">
+        <i class="bi bi-arrow-left-circle"></i>
+        Cancel
+      </a>
     </form>
+  </div>
+
 </div>
 
-<!-- 🎨 **CSS Styling (No Frame, Free Layout)** -->
 <style>
-    /* ✅ Prevent Any Extra Margins or Frames */
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+  /* ✅ Scoped styles only for this page */
+  .cad-page{
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8px 12px 24px;
+  }
 
-    /* 🌟 Ensure the Template Fills the Viewport */
-    .container {
-        width: 100%;
-        max-width: 100%;
-        margin: 0 auto;
-        padding: 20px;
-        text-align: center;
-    }
+  /* Hero */
+  .cad-hero{
+    background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 45%, #ef4444 100%);
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 14px 34px rgba(2,8,23,.08);
+    overflow: hidden;
+    margin-top: 6px;
+    margin-bottom: 12px;
+  }
+  .cad-hero-inner{
+    padding: 14px 14px 12px;
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    color:#fff;
+  }
+  .cad-hero-badge{
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.18);
+    flex: 0 0 auto;
+  }
+  .cad-hero-badge i{ font-size: 20px; }
+  .cad-title{
+    margin: 0;
+    font-size: 18px;
+    font-weight: 1000;
+    line-height: 1.1;
+  }
+  .cad-sub{
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: rgba(255,255,255,.82);
+  }
 
-    /* 🔴 Header Title */
-    .header-title {
-        font-size: 22px;
-        font-weight: bold;
-        color: #dc3545;
-        margin-bottom: 15px;
-        margin-top: 40px; /* Adjusts spacing from topbar */
-    }
+  /* Card */
+  .cad-card{
+    background: #fff;
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 18px;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+    overflow: hidden;
+    position: relative;
+  }
+  .cad-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, #ef4444 0%, #fb7185 100%);
+  }
 
-    /* ⚠️ Warning Message */
-    .warning-message {
-        color: #d32f2f;
-        font-size: 16px;
-        font-weight: bold;
-        margin-bottom: 15px;
-    }
+  .cad-warning{
+    padding: 14px;
+    padding-left: 18px;
+    display:flex;
+    gap: 12px;
+    align-items:flex-start;
+    text-align:left;
+  }
+  .cad-warning-icon{
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.20);
+    color: #b91c1c;
+    flex: 0 0 auto;
+  }
+  .cad-warning-icon i{ font-size: 18px; }
+  .cad-warning-title{
+    margin: 0;
+    font-weight: 1000;
+    color: #0f172a;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .cad-asset{
+    color: #b91c1c;
+    font-weight: 1100;
+  }
+  .cad-warning-note{
+    margin: 6px 0 0;
+    color: #64748b;
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
 
-    /* ❌ Delete & ⬅️ Cancel Buttons */
-    .delete-button, .cancel-button {
-        display: inline-block;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-size: 16px;
-        cursor: pointer;
-        text-decoration: none;
-        font-weight: bold;
-        border: none;
-        transition: all 0.3s ease;
-    }
+  /* Actions */
+  .cad-actions{
+    padding: 0 14px 14px;
+    padding-left: 18px;
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-top: 1px solid rgba(15,23,42,.08);
+    padding-top: 12px;
+  }
 
-    .delete-button {
-        background: #dc3545;
-        color: white;
-    }
+  .cad-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 1000;
+    font-size: 13px;
+    border: 1px solid rgba(15,23,42,.12);
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    white-space: nowrap;
+    cursor:pointer;
+  }
+  .cad-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(2,6,23,.10);
+    opacity: .98;
+  }
+  .cad-btn-danger{
+    border: 0;
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: #fff;
+  }
+  .cad-btn-ghost{
+    background: #fff;
+    color: #64748b;
+    border-color: rgba(100,116,139,.22);
+  }
 
-    .cancel-button {
-        background: #6c757d;
-        color: white;
-    }
-
-    /* 🚀 Hover Effects */
-    .delete-button:hover {
-        background: #c82333;
-    }
-
-    .cancel-button:hover {
-        background: #5a6268;
-    }
-
-    /* 📱 Responsive Fixes */
-    @media screen and (max-width: 768px) {
-        .header-title {
-            font-size: 20px;
-        }
-        
-        .delete-button, .cancel-button {
-            font-size: 14px;
-            padding: 8px 12px;
-        }
-    }
+  /* Responsive */
+  @media (max-width: 520px){
+    .cad-warning{ flex-direction: column; align-items: stretch; }
+    .cad-actions{ justify-content: stretch; }
+    .cad-btn{ width: 100%; }
+  }
 </style>
 {% endblock %}

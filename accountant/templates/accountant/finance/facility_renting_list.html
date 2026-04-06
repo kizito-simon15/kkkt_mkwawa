@@ -2,23 +2,203 @@
 {% load static %}
 
 {% block content %}
+<style>
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
 
-    <!-- 📋 Title & Add Button -->
-    {% include 'accountant/finance/facility_renting/_header.html' %}
+    --blue:#2563eb;
+    --green:#16a34a;
+    --amber:#f59e0b;
 
-    <!-- ✅ Filter Section (New) -->
-    {% include 'accountant/finance/facility_renting/_filters.html' with years=years properties=properties %}
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
+  }
 
-    <!-- ✅ Display Messages -->
-    {% include 'accountant/finance/facility_renting/_messages.html' %}
+  .fr-wrap{
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 14px 40px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
 
-    <!-- 📊 Renting Table -->
+  .fr-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: calc(var(--r) + 4px);
+    padding: 18px;
+    color:#fff;
+    box-shadow: var(--shadow);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .fr-hero h2{
+    margin:0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing:.2px;
+  }
+  .fr-hero .sub{
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    opacity: .92;
+    font-weight: 700;
+  }
+
+  .fr-grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .cardx{
+    grid-column: span 12;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
+  }
+  .cardx::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--blue) 0%, #60a5fa 100%);
+    pointer-events:none;
+  }
+  .cardx.green::before{
+    background: linear-gradient(180deg, var(--green) 0%, #22c55e 100%);
+  }
+  .cardx.amber::before{
+    background: linear-gradient(180deg, var(--amber) 0%, #fb923c 100%);
+  }
+
+  .cardx .inner{
+    padding: 14px;
+    padding-left: 16px;
+  }
+
+  /* Make included partials look consistent WITHOUT editing them */
+  .cardx .inner :is(h1,h2,h3,h4){ color: var(--ink); }
+  .cardx .inner :is(p,small,span,label,li){ color: inherit; }
+  .cardx .inner a{ text-decoration: none; }
+
+  /* Inputs/selects inside partials */
+  .cardx .inner input[type="text"],
+  .cardx .inner input[type="number"],
+  .cardx .inner input[type="date"],
+  .cardx .inner select,
+  .cardx .inner textarea{
+    border-radius: 14px !important;
+    border: 1px solid var(--line) !important;
+    min-height: 42px;
+    padding: 10px 12px !important;
+    font-weight: 800;
+    color: var(--ink);
+    outline: none;
+    background: #fbfdff;
+    transition: border-color .15s ease, box-shadow .15s ease;
+    max-width: 100%;
+  }
+  .cardx .inner input:focus,
+  .cardx .inner select:focus,
+  .cardx .inner textarea:focus{
+    border-color: rgba(37,99,235,.55) !important;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12) !important;
+  }
+
+  /* Tables wrapper */
+  .table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .table-scroll::-webkit-scrollbar{ height: 10px; }
+  .table-scroll::-webkit-scrollbar-thumb{ background: rgba(15,23,42,.18); border-radius: 999px; }
+
+  .cardx .inner table{
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .cardx .inner thead tr{ background: #eff6ff; }
+  .cardx .inner th, .cardx .inner td{
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    font-size: 13px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .cardx .inner tbody tr:nth-child(even){ background: #f8fafc; }
+  .cardx .inner tbody tr:hover{ background: rgba(37,99,235,.06); }
+
+  .empty{
+    grid-column: span 12;
+    background:#fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: var(--r);
+    padding: 22px;
+    text-align:center;
+    color: var(--mut);
+    font-weight: 800;
+  }
+</style>
+
+<div class="fr-wrap">
+
+  <div class="fr-hero">
+    <div>
+      <h2>Facility Renting</h2>
+      <div class="sub">Manage facility rentings, apply filters, and view records in a clean modern layout.</div>
+    </div>
+  </div>
+
+  <div class="fr-grid">
+
+    <!-- Header -->
+    <div class="cardx">
+      <div class="inner">
+        {% include 'accountant/finance/facility_renting/_header.html' %}
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="cardx">
+      <div class="inner">
+        {% include 'accountant/finance/facility_renting/_filters.html' with years=years properties=properties %}
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="cardx green">
+      <div class="inner">
+        {% include 'accountant/finance/facility_renting/_messages.html' %}
+      </div>
+    </div>
+
+    <!-- Table -->
     {% if rentings %}
-        {% include 'accountant/finance/facility_renting/_table.html' with rentings=rentings %}
+      <div class="cardx amber">
+        <div class="inner">
+          <div class="table-scroll">
+            {% include 'accountant/finance/facility_renting/_table.html' with rentings=rentings %}
+          </div>
+        </div>
+      </div>
     {% else %}
-        <p style="text-align: center; font-weight: bold; color: #6c757d; margin-top: 20px;">
-            No facility rentings found.
-        </p>
+      <div class="empty">
+        No facility rentings found.
+      </div>
     {% endif %}
 
+  </div>
+</div>
 {% endblock %}

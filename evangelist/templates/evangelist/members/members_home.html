@@ -2,183 +2,686 @@
 {% load static %}
 
 {% block content %}
-<h2 class="header-title">👥 Church Members Overview</h2>
+<div class="evm-page">
 
-<div class="button-stack">
-    <a href="{% url 'evangelist_church_member_list' %}" class="big-button active-button">
-        <div class="button-text">
-            <span class="button-emoji">✅</span>
-            <div class="text-content">
-                <h3>Active Members</h3>
-                <p>View all active members in your outstation ({{ total_active_members }}).</p>
-            </div>
-            <span class="arrow-emoji">➡️</span>
+  <!-- Header -->
+  <section class="evm-hero">
+    <div class="evm-hero-glow"></div>
+
+    <div class="evm-hero-top">
+      <div class="evm-title-wrap">
+        <div class="evm-badge">
+          <i class="bi bi-people-fill"></i>
         </div>
+
+        <div class="evm-title-box">
+          <span class="evm-kicker">Members Dashboard</span>
+          <h2 class="evm-h">Church Members</h2>
+          <p class="evm-sub">
+            Overview ya washirika wa parokia yako — active na inactive.
+          </p>
+        </div>
+      </div>
+
+      <div class="evm-chips">
+        <span class="evm-chip evm-chip-ok">
+          <i class="bi bi-check-circle-fill"></i>
+          Active
+          <b>{{ total_active_members }}</b>
+        </span>
+
+        <span class="evm-chip evm-chip-bad">
+          <i class="bi bi-x-circle-fill"></i>
+          Inactive
+          <b>{{ total_inactive_members }}</b>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Action Cards -->
+  <section class="evm-grid">
+    <a href="{% url 'evangelist_church_member_list' %}" class="evm-card evm-card-ok">
+      <div class="evm-card-inner">
+        <div class="evm-ico evm-ico-ok">
+          <i class="bi bi-person-check-fill"></i>
+        </div>
+
+        <div class="evm-txt">
+          <div class="evm-topline">
+            <h3>Active Members</h3>
+            <span class="evm-mini-badge">ACTIVE</span>
+          </div>
+
+          <p>Orodha ya washirika walio Active ({{ total_active_members }}).</p>
+
+          <div class="evm-meta">
+            <span class="evm-pill"><i class="bi bi-filter"></i> Filter & Search</span>
+            <span class="evm-pill"><i class="bi bi-eye"></i> View list</span>
+          </div>
+        </div>
+
+        <div class="evm-go">
+          <i class="bi bi-arrow-right-short"></i>
+        </div>
+      </div>
     </a>
 
-    <a href="{% url 'evangelist_inactive_church_member_list' %}" class="big-button inactive-button">
-        <div class="button-text">
-            <span class="button-emoji">❌</span>
-            <div class="text-content">
-                <h3>Inactive Members</h3>
-                <p>Check inactive members in your outstation ({{ total_inactive_members }}).</p>
-            </div>
-            <span class="arrow-emoji">➡️</span>
+    <a href="{% url 'evangelist_inactive_church_member_list' %}" class="evm-card evm-card-bad">
+      <div class="evm-card-inner">
+        <div class="evm-ico evm-ico-bad">
+          <i class="bi bi-person-x-fill"></i>
         </div>
-    </a>
-</div>
 
-<div class="members-distribution-section">
-    {% include 'members/partials/membership_distribution_analysis.html' %}
+        <div class="evm-txt">
+          <div class="evm-topline">
+            <h3>Inactive Members</h3>
+            <span class="evm-mini-badge">INACTIVE</span>
+          </div>
+
+          <p>Angalia washirika walioko Inactive ({{ total_inactive_members }}).</p>
+
+          <div class="evm-meta">
+            <span class="evm-pill"><i class="bi bi-clock-history"></i> Follow-up</span>
+            <span class="evm-pill"><i class="bi bi-eye"></i> View list</span>
+          </div>
+        </div>
+
+        <div class="evm-go">
+          <i class="bi bi-arrow-right-short"></i>
+        </div>
+      </div>
+    </a>
+  </section>
+
+  <!-- Distribution / analytics -->
+  <section class="evm-section">
+    <div class="evm-section-head">
+      <div>
+        <h3 class="evm-sec-h">
+          <i class="bi bi-bar-chart-line-fill"></i>
+          Membership Distribution
+        </h3>
+        <p class="evm-sec-sub">
+          Muhtasari wa usambazaji wa washirika kwa vigezo vya msingi.
+        </p>
+      </div>
+    </div>
+
+    <div class="evm-panel">
+      {% include 'members/partials/membership_distribution_analysis.html' %}
+    </div>
+  </section>
+
 </div>
 
 <style>
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        width: 100%;
-        overflow-x: hidden;
-    }
+.evm-page{
+  --ink:#0f172a;
+  --mut:#475569;
+  --line:#e5e7eb;
+  --card:#ffffff;
 
-    :root {
-        --text-color: #fff;
-        --shadow: rgba(0, 0, 0, 0.3);
-    }
+  --pri:#2563eb;
+  --pri-soft:#dbeafe;
 
-    [data-theme="dark"] {
-        --text-color: #e0e0e0;
-        --shadow: rgba(0, 0, 0, 0.5);
-    }
+  --ok:#16a34a;
+  --ok-soft:#dcfce7;
 
-    .header-title {
-        font-size: 22px;
-        font-weight: bold;
-        margin: 15px;
-        color: #007bff;
-        text-align: center;
-    }
+  --bad:#ef4444;
+  --bad-soft:#fee2e2;
 
-    .button-stack {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        align-items: center;
-        padding: 0 10px;
-        box-sizing: border-box;
-    }
+  --hero:#31abc8;
+  --hero-dark:#2597b3;
 
-    .big-button {
-        width: 100%;
-        max-width: 100vw;
-        height: 100px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        color: var(--text-color);
-        background: linear-gradient(130deg, #4CAF50, #388E3C);
-        box-shadow: 0 3px 8px var(--shadow);
-        transition: transform 0.2s ease;
-        margin: 8px 0;
-        border-radius: 12px;
-        box-sizing: border-box;
-    }
+  --shadow-sm:0 8px 20px rgba(15,23,42,.06);
+  --shadow-md:0 14px 34px rgba(2,6,23,.09);
+  --shadow-lg:0 20px 50px rgba(2,6,23,.13);
 
-    .active-button {
-        background: linear-gradient(130deg, #4CAF50, #388E3C);
-    }
-    .inactive-button {
-        background: linear-gradient(130deg, #FF5722, #E64A19);
-    }
+  max-width:1040px;
+  margin:0 auto;
+  padding:16px 12px 30px;
+  color:var(--ink) !important;
+}
 
-    .button-text {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 90%;
-        padding: 10px;
-    }
+.evm-page h1,
+.evm-page h2,
+.evm-page h3,
+.evm-page h4,
+.evm-page h5,
+.evm-page h6{
+  color:var(--ink) !important;
+}
 
-    .button-emoji {
-        font-size: 28px;
-        flex-shrink: 0;
-    }
+.evm-page p,
+.evm-page span,
+.evm-page small,
+.evm-page li{
+  color:inherit;
+}
 
-    .text-content {
-        flex-grow: 1;
-        text-align: left;
-        margin: 0 15px;
-    }
+html[data-theme="dark"] .evm-page{
+  --ink:#e5e7eb;
+  --mut:#a3b2c7;
+  --line:rgba(255,255,255,.12);
+  --card:rgba(255,255,255,.07);
 
-    .big-button h3 {
-        font-size: 18px;
-        font-weight: bold;
-        margin: 0;
-    }
+  --pri-soft:rgba(37,99,235,.18);
+  --ok-soft:rgba(22,163,74,.16);
+  --bad-soft:rgba(239,68,68,.16);
 
-    .big-button p {
-        font-size: 13px;
-        margin: 2px 0 0;
-    }
+  --shadow-sm:0 10px 24px rgba(0,0,0,.34);
+  --shadow-md:0 18px 40px rgba(0,0,0,.44);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.52);
+}
 
-    .arrow-emoji {
-        font-size: 26px;
-        flex-shrink: 0;
-        transition: transform 0.2s ease;
-    }
+/* Hero */
+.evm-hero{
+  position:relative;
+  overflow:hidden;
+  border-radius:24px;
+  padding:18px;
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(135deg, var(--hero) 0%, var(--hero-dark) 100%);
+  box-shadow:var(--shadow-lg);
+  margin-bottom:16px;
+}
 
-    .big-button:hover {
-        transform: scale(1.02);
-    }
+.evm-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(700px 220px at 10% 0%, rgba(255,255,255,.16), transparent 60%),
+    radial-gradient(500px 220px at 100% 0%, rgba(255,255,255,.10), transparent 60%);
+  pointer-events:none;
+}
 
-    .big-button:hover .arrow-emoji {
-        transform: translateX(5px);
-    }
+.evm-hero-glow{
+  position:absolute;
+  right:-40px;
+  top:-40px;
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  filter:blur(10px);
+  pointer-events:none;
+}
 
-    .big-button:active {
-        transform: scale(0.98);
-    }
+.evm-hero-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
 
-    .members-distribution-section {
-        width: 100%;
-        max-width: 800px;
-        margin: 20px auto;
-        padding: 0 10px;
-        box-sizing: border-box;
-    }
+.evm-title-wrap{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  min-width:260px;
+  flex:1;
+}
 
-    @media screen and (max-width: 768px) {
-        .big-button {
-            height: 90px;
-        }
-        .button-text {
-            width: 95%;
-        }
-        .button-emoji {
-            font-size: 26px;
-        }
-        .big-button h3 {
-            font-size: 16px;
-        }
-        .big-button p {
-            font-size: 12px;
-        }
-        .arrow-emoji {
-            font-size: 24px;
-        }
-        .header-title {
-            font-size: 20px;
-        }
-        .members-distribution-section {
-            padding: 0 5px;
-        }
-    }
+.evm-badge{
+  width:52px;
+  height:52px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+  flex:0 0 auto;
+}
+.evm-badge i{
+  font-size:22px;
+  color:#facc15 !important;
+}
 
-    html, body {
-        height: 100%;
-        overflow-y: auto;
-        overflow-x: hidden;
-    }
+.evm-title-box{
+  min-width:0;
+}
+
+.evm-kicker{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.20);
+  color:#ffffff !important;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+
+.evm-h{
+  margin:0;
+  font-size:26px;
+  font-weight:950;
+  letter-spacing:-.03em;
+  color:#ffffff !important;
+  line-height:1.08;
+}
+
+.evm-sub{
+  margin:6px 0 0;
+  color:rgba(255,255,255,.92) !important;
+  font-weight:700;
+  font-size:13.5px;
+  line-height:1.6;
+  max-width:620px;
+}
+
+/* Chips */
+.evm-chips{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.evm-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  border-radius:999px;
+  font-weight:900;
+  font-size:12px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.20);
+  color:#ffffff !important;
+  white-space:nowrap;
+}
+.evm-chip b{
+  color:#ffffff !important;
+  font-size:13px;
+}
+.evm-chip-ok i{
+  color:#22c55e !important;
+}
+.evm-chip-bad i{
+  color:#f87171 !important;
+}
+
+/* Cards */
+.evm-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:14px;
+  margin-bottom:18px;
+}
+
+.evm-card{
+  text-decoration:none;
+  border-radius:22px;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:var(--shadow-md);
+  overflow:hidden;
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+
+.evm-card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow-lg);
+  text-decoration:none;
+}
+
+.evm-card-inner{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  padding:16px;
+}
+
+.evm-card-ok{
+  background:
+    linear-gradient(180deg, rgba(22,163,74,.08), transparent 60%),
+    var(--card);
+  border-color:rgba(22,163,74,.22);
+}
+
+.evm-card-bad{
+  background:
+    linear-gradient(180deg, rgba(239,68,68,.08), transparent 60%),
+    var(--card);
+  border-color:rgba(239,68,68,.20);
+}
+
+.evm-ico{
+  width:54px;
+  height:54px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  flex:0 0 auto;
+  box-shadow:var(--shadow-sm);
+}
+
+.evm-ico i{
+  font-size:24px;
+}
+
+.evm-ico-ok{
+  background:var(--ok-soft);
+  border-color:rgba(22,163,74,.18);
+}
+.evm-ico-ok i{
+  color:#16a34a !important;
+}
+
+.evm-ico-bad{
+  background:var(--bad-soft);
+  border-color:rgba(239,68,68,.18);
+}
+.evm-ico-bad i{
+  color:#ef4444 !important;
+}
+
+.evm-txt{
+  min-width:0;
+  flex:1;
+}
+
+.evm-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.evm-txt h3{
+  margin:0;
+  font-size:18px;
+  font-weight:950;
+  color:var(--ink) !important;
+  letter-spacing:-.02em;
+}
+
+.evm-mini-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#f8fafc;
+  border:1px solid var(--line);
+  color:var(--mut) !important;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.05em;
+}
+
+.evm-txt p{
+  margin:7px 0 0;
+  font-size:13px;
+  font-weight:700;
+  color:var(--mut) !important;
+  line-height:1.55;
+}
+
+.evm-meta{
+  margin-top:12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.evm-pill{
+  display:inline-flex;
+  gap:6px;
+  align-items:center;
+  padding:7px 10px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:900;
+  border:1px solid var(--line);
+  background:#f8fafc;
+  color:var(--ink) !important;
+}
+.evm-pill .bi-filter{ color:#3b82f6 !important; }
+.evm-pill .bi-eye{ color:#8b5cf6 !important; }
+.evm-pill .bi-clock-history{ color:#f59e0b !important; }
+
+html[data-theme="dark"] .evm-pill,
+html[data-theme="dark"] .evm-mini-badge{
+  background:rgba(255,255,255,.08);
+}
+
+.evm-go{
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  background:#f8fafc;
+  margin-left:auto;
+  flex:0 0 auto;
+  transition:transform .16s ease, background .16s ease;
+}
+
+.evm-go i{
+  font-size:30px;
+  color:#2563eb !important;
+}
+
+.evm-card:hover .evm-go{
+  transform:translateX(2px);
+  background:#ffffff;
+}
+
+html[data-theme="dark"] .evm-go{
+  background:rgba(255,255,255,.08);
+}
+
+/* Section */
+.evm-section{
+  margin-top:4px;
+}
+
+.evm-section-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:0 4px 10px;
+}
+
+.evm-sec-h{
+  margin:0;
+  font-size:16px;
+  font-weight:950;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:var(--ink) !important;
+  letter-spacing:-.02em;
+}
+.evm-sec-h i{
+  color:#06b6d4 !important;
+}
+
+.evm-sec-sub{
+  margin:0;
+  color:var(--mut) !important;
+  font-size:12.5px;
+  font-weight:700;
+}
+
+/* Panel */
+.evm-panel{
+  border-radius:22px;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:var(--shadow-md);
+  padding:16px;
+  overflow:visible;
+}
+
+.evm-panel canvas{
+  width:100% !important;
+  min-height:280px !important;
+  height:280px !important;
+  display:block;
+}
+
+.evm-panel,
+.evm-panel *{
+  color:var(--ink) !important;
+}
+
+.evm-panel a{
+  color:var(--pri) !important;
+  font-weight:800;
+}
+
+.evm-panel small,
+.evm-panel .text-muted{
+  color:var(--mut) !important;
+}
+
+/* Responsive */
+@media (max-width: 860px){
+  .evm-grid{
+    grid-template-columns:1fr;
+  }
+
+  .evm-chips{
+    justify-content:flex-start;
+  }
+}
+
+@media (max-width: 640px){
+  .evm-page{
+    padding:12px 10px 24px;
+  }
+
+  .evm-hero{
+    padding:16px 14px;
+    border-radius:20px;
+  }
+
+  .evm-title-wrap{
+    gap:12px;
+  }
+
+  .evm-badge{
+    width:46px;
+    height:46px;
+    border-radius:16px;
+  }
+
+  .evm-badge i{
+    font-size:20px;
+  }
+
+  .evm-h{
+    font-size:22px;
+  }
+
+  .evm-sub{
+    font-size:13px;
+  }
+
+  .evm-chip{
+    font-size:11.5px;
+    padding:9px 11px;
+  }
+
+  .evm-card{
+    border-radius:18px;
+  }
+
+  .evm-card-inner{
+    padding:14px;
+    gap:12px;
+  }
+
+  .evm-ico{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+  }
+
+  .evm-ico i{
+    font-size:21px;
+  }
+
+  .evm-txt h3{
+    font-size:16px;
+  }
+
+  .evm-txt p{
+    font-size:12.5px;
+  }
+
+  .evm-go{
+    width:40px;
+    height:40px;
+  }
+
+  .evm-panel{
+    border-radius:18px;
+    padding:12px;
+  }
+
+  .evm-panel canvas{
+    min-height:240px !important;
+    height:240px !important;
+  }
+}
+
+@media (max-width: 420px){
+  .evm-page{
+    padding:10px 8px 22px;
+  }
+
+  .evm-hero{
+    padding:14px 12px;
+  }
+
+  .evm-h{
+    font-size:20px;
+  }
+
+  .evm-sub{
+    font-size:12.5px;
+  }
+
+  .evm-card-inner{
+    padding:12px;
+  }
+
+  .evm-topline{
+    align-items:flex-start;
+  }
+
+  .evm-mini-badge{
+    font-size:10.5px;
+  }
+
+  .evm-sec-h{
+    font-size:15px;
+  }
+
+  .evm-sec-sub{
+    font-size:12px;
+  }
+}
 </style>
 {% endblock %}

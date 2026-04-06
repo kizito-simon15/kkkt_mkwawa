@@ -1,101 +1,260 @@
 <!-- Table Wrapper -->
-<div class="table-container" style="width: 100%; overflow-x: auto;">
-    <table class="styled-table"
-           style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1rem; border: 1px solid #ddd; table-layout: auto;">
+<div class="pm-tablewrap">
+
+  <!-- Small mobile hint -->
+  <div class="pm-swipehint" aria-hidden="true">
+    <span class="pm-swipechip">
+      <i class="bi bi-arrow-left-right"></i>
+      Swipe
+    </span>
+  </div>
+
+  <div class="pm-table-card">
+    <div class="pm-table-scroll" role="region" aria-label="Church members table" tabindex="0">
+      <table class="pm-table">
         <thead>
-            <tr>
-                <th>🔢 S/N</th>
-                <th>🔢 Member ID</th>
-                <th>✅ Status</th>
-                <th>🖼️ Passport</th>
-                <th>📛 Full Name</th>
-                <th>⚥ Gender</th>
-                <th>📞 Phone</th>
-                <th>🏡 Community (Zone)</th>
-                <th>⏳ Created</th>
-                <th>⚙️ Actions</th>
-            </tr>
+          <tr>
+            <th class="pm-col-sn">S/N</th>
+            <th>Member ID</th>
+            <th>Status</th>
+            <th>Passport</th>
+            <th>Full Name</th>
+            <th>Gender</th>
+            <th>Phone</th>
+            <th>Community</th>
+            <th>Created</th>
+            <th class="pm-col-actions">Actions</th>
+          </tr>
         </thead>
+
         <tbody>
-            {% for member in church_members %}
-                {% include 'pastor/members/partials/_church_member_row.html' with member=member counter=forloop.counter %}
-            {% endfor %}
+          {% for member in church_members %}
+            {% include 'pastor/members/partials/_church_member_row.html' with member=member counter=forloop.counter %}
+          {% endfor %}
         </tbody>
-    </table>
+      </table>
+    </div>
+  </div>
+
+  {% if not church_members %}
+    <div class="pm-empty">
+      <div class="pm-empty-ico"><i class="bi bi-x-circle"></i></div>
+      <div>
+        <div class="pm-empty-title">No church members found</div>
+        <div class="pm-empty-sub">Try adjusting filters or search keywords.</div>
+      </div>
+    </div>
+  {% endif %}
 </div>
 
-{% if not church_members %}
-    <p class="no-results"
-       style="color: red; font-size: 1.2rem; text-align: center; margin-top: 20px;">
-        ❌ No church members found. 
-    </p>
-{% endif %}
-
-<!-- ✅ Inline Table Styling -->
 <style>
-    /* 📌 Table Styling */
-    .styled-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 16px;
-        text-align: left;
-        min-width: 800px;
-        overflow: hidden;
+  .pm-tablewrap{
+    width:100%;
+    padding:8px;
+  }
+
+  .pm-table-card{
+    border-radius:16px;
+    border:1px solid #e5e7eb;
+    background:#ffffff;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+
+  .pm-table-scroll{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    background:transparent;
+  }
+
+  .pm-table-scroll::-webkit-scrollbar{
+    height:8px;
+  }
+
+  .pm-table-scroll::-webkit-scrollbar-thumb{
+    background:rgba(15,23,42,.14);
+    border-radius:999px;
+  }
+
+  .pm-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    min-width:820px;
+    font-size:13px;
+    color:#0f172a;
+  }
+
+  .pm-table thead th{
+    position:sticky;
+    top:0;
+    z-index:3;
+    padding:10px 10px;
+    text-align:left;
+    white-space:nowrap;
+    font-weight:900;
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:#1e3a8a;
+    background:#f8fafc;
+    border-bottom:1px solid #e5e7eb;
+  }
+
+  .pm-table tbody td{
+    padding:10px 10px;
+    border-bottom:1px solid rgba(226,232,240,.85);
+    white-space:nowrap;
+    font-weight:600;
+    vertical-align:middle;
+    background:#ffffff;
+    line-height:1.35;
+  }
+
+  .pm-table tbody tr:nth-child(even) td{
+    background:#fcfcfd;
+  }
+
+  .pm-table tbody tr:hover td{
+    background:#f8fafc;
+  }
+
+  .pm-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .pm-col-sn{
+    width:56px;
+  }
+
+  .pm-col-actions{
+    width:110px;
+  }
+
+  .profile-pic{
+    width:38px;
+    height:38px;
+    border-radius:999px;
+    object-fit:cover;
+    border:2px solid #e2e8f0;
+    box-shadow:0 6px 14px rgba(15,23,42,.08);
+    background:#fff;
+  }
+
+  .pm-empty{
+    margin-top:10px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    border-radius:16px;
+    border:1px solid rgba(15,23,42,.10);
+    background:#ffffff;
+    padding:12px 13px;
+    box-shadow:0 8px 18px rgba(15,23,42,.04);
+  }
+
+  .pm-empty-ico{
+    width:40px;
+    height:40px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#64748b;
+    font-size:17px;
+    flex:0 0 auto;
+  }
+
+  .pm-empty-title{
+    font-weight:900;
+    color:#0f172a;
+    letter-spacing:-.01em;
+    font-size:14px;
+  }
+
+  .pm-empty-sub{
+    color:#64748b;
+    font-weight:600;
+    font-size:13px;
+    margin-top:2px;
+    line-height:1.4;
+  }
+
+  .pm-swipehint{
+    display:none;
+    margin:0 0 6px;
+    justify-content:flex-end;
+  }
+
+  .pm-swipechip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 9px;
+    border-radius:999px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.10);
+    color:rgba(15,23,42,.70);
+    font-weight:800;
+    font-size:11px;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  @media (max-width: 768px){
+    .pm-tablewrap{
+      padding:6px;
     }
 
-    /* 📌 Table Header */
-    .styled-table thead {
-        display: table-header-group;
+    .pm-table{
+      font-size:12.5px;
+      min-width:760px;
     }
 
-    .styled-table thead tr {
-        background-color: #007bff;
-        color: white;
-        text-align: left;
-        font-weight: bold;
+    .pm-table thead th{
+      padding:9px 9px;
+      font-size:10.5px;
     }
 
-    .styled-table th, .styled-table td {
-        padding: 12px 15px;
-        border-bottom: 1px solid #ddd;
-        white-space: nowrap;
+    .pm-table tbody td{
+      padding:9px 9px;
     }
 
-
-    /* 🖼️ Profile Picture */
-    .profile-pic {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #ccc;
+    .profile-pic{
+      width:34px;
+      height:34px;
     }
 
-    /* ✅ Mobile Responsiveness */
-    @media (max-width: 768px) {
-        .styled-table {
-            font-size: 14px;
-            min-width: 100%;
-        }
+    .pm-swipehint{
+      display:flex;
+    }
+  }
 
-        .styled-table th, .styled-table td {
-            padding: 8px;
-        }
+  @media (max-width: 480px){
+    .pm-table{
+      min-width:700px;
+      font-size:12px;
     }
 
-    @media (max-width: 480px) {
-        .styled-table {
-            font-size: 13px;
-        }
-
-        .styled-table th, .styled-table td {
-            padding: 6px;
-        }
-
-        .profile-pic {
-            width: 40px;
-            height: 40px;
-        }
+    .pm-table thead th{
+      padding:8px 8px;
+      font-size:10px;
     }
+
+    .pm-table tbody td{
+      padding:8px 8px;
+    }
+
+    .profile-pic{
+      width:32px;
+      height:32px;
+    }
+
+    .pm-swipechip{
+      font-size:10.5px;
+      padding:6px 8px;
+    }
+  }
 </style>

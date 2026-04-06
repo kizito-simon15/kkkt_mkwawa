@@ -1,0 +1,797 @@
+{% extends "evangelist_base.html" %}
+{% load static %}
+
+{% block title %}Add / Edit Pledge - KKKT Mkwawa{% endblock title %}
+
+{% block styles %}
+<style>
+  .pf-wrap{
+    display:grid;
+    gap:16px;
+    width:100%;
+  }
+
+  .pf-hero{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    gap:22px;
+    align-items:start;
+    width:100%;
+    padding:24px 22px;
+    min-height:210px;
+    border-radius:22px;
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pf-hero{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pf-hero-main{
+    min-width:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+  }
+
+  .pf-head-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+    width:100%;
+  }
+
+  .pf-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:11px;
+    font-weight:800;
+    width:fit-content;
+    flex:0 0 auto;
+  }
+
+  html[data-theme="dark"] .pf-badge{
+    background:#0f172a;
+    color:#93c5fd;
+    border-color:rgba(147,197,253,.18);
+  }
+
+  .pf-icon-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+  }
+
+  .pf-icon-btn{
+    width:40px;
+    height:40px;
+    border-radius:13px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#0f172a;
+    transition:.18s ease;
+    box-shadow:0 4px 10px rgba(15,23,42,.04);
+  }
+
+  .pf-icon-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+    color:#1d4ed8;
+  }
+
+  .pf-icon-btn i{
+    font-size:15px;
+  }
+
+  .pf-icon-btn-primary{
+    background:#1d4ed8;
+    color:#fff;
+    border-color:#1d4ed8;
+    box-shadow:0 10px 18px rgba(29,78,216,.16);
+  }
+
+  .pf-icon-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .pf-icon-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+    box-shadow:none;
+  }
+
+  html[data-theme="dark"] .pf-icon-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .pf-icon-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .pf-copy{
+    max-width:760px;
+  }
+
+  .pf-hero h1{
+    margin:0 0 10px;
+    color:#0f172a;
+    font-size:clamp(21px, 3vw, 29px);
+    line-height:1.22;
+    font-weight:900;
+    max-width:100%;
+  }
+
+  html[data-theme="dark"] .pf-hero h1{
+    color:#f8fafc;
+  }
+
+  .pf-hero p{
+    margin:0;
+    max-width:100%;
+    color:#64748b;
+    font-size:14px;
+    line-height:1.75;
+  }
+
+  html[data-theme="dark"] .pf-hero p{
+    color:#cbd5e1;
+  }
+
+  .pf-side{
+    display:flex;
+    justify-content:flex-end;
+    align-items:flex-start;
+    padding-top:4px;
+  }
+
+  .pf-side-icon{
+    font-size:34px;
+    line-height:1;
+    color:#1d4ed8;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  html[data-theme="dark"] .pf-side-icon{
+    color:#93c5fd;
+  }
+
+  .pf-layout{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+  }
+
+  .pf-form-card,
+  .pf-side-panel{
+    background:#ffffff;
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:22px;
+    padding:20px;
+    box-shadow:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  html[data-theme="dark"] .pf-form-card,
+  html[data-theme="dark"] .pf-side-panel{
+    background:#111827;
+    border-color:rgba(255,255,255,.08);
+    box-shadow:none;
+  }
+
+  .pf-form-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+
+  .pf-form-head h3,
+  .pf-side-panel h4{
+    margin:0;
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+  }
+
+  html[data-theme="dark"] .pf-form-head h3,
+  html[data-theme="dark"] .pf-side-panel h4{
+    color:#f8fafc;
+  }
+
+  .pf-form-note{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  html[data-theme="dark"] .pf-form-note{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .pf-form{
+    display:grid;
+    gap:16px;
+  }
+
+  .pf-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px;
+  }
+
+  .pf-field{
+    display:grid;
+    gap:8px;
+  }
+
+  .pf-field-full{
+    grid-column:1 / -1;
+  }
+
+  .pf-label{
+    font-size:13px;
+    font-weight:800;
+    color:#334155;
+  }
+
+  html[data-theme="dark"] .pf-label{
+    color:#e2e8f0;
+  }
+
+  .pf-field input,
+  .pf-field select,
+  .pf-field textarea,
+  .pf-field .form-control{
+    width:100%;
+    border:1px solid #dbe3ee;
+    background:#f8fafc;
+    color:#0f172a;
+    border-radius:16px;
+    padding:13px 14px;
+    font-size:14px;
+    outline:none;
+    transition:.18s ease;
+  }
+
+  .pf-field input:focus,
+  .pf-field select:focus,
+  .pf-field textarea:focus,
+  .pf-field .form-control:focus{
+    border-color:#93c5fd;
+    background:#ffffff;
+    box-shadow:0 0 0 4px rgba(59,130,246,.10);
+  }
+
+  .pf-field textarea{
+    min-height:120px;
+    resize:vertical;
+  }
+
+  html[data-theme="dark"] .pf-field input,
+  html[data-theme="dark"] .pf-field select,
+  html[data-theme="dark"] .pf-field textarea,
+  html[data-theme="dark"] .pf-field .form-control{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .pf-field input:focus,
+  html[data-theme="dark"] .pf-field select:focus,
+  html[data-theme="dark"] .pf-field textarea:focus,
+  html[data-theme="dark"] .pf-field .form-control:focus{
+    background:#111827;
+    border-color:rgba(147,197,253,.38);
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
+  }
+
+  .pf-help{
+    font-size:12px;
+    color:#64748b;
+    line-height:1.5;
+  }
+
+  html[data-theme="dark"] .pf-help{
+    color:#cbd5e1;
+  }
+
+  .pf-error-box{
+    padding:12px 14px;
+    border-radius:14px;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#b91c1c;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .pf-error-box{
+    background:rgba(127,29,29,.18);
+    border-color:rgba(248,113,113,.28);
+    color:#fecaca;
+  }
+
+  .pf-field-errors{
+    margin:0;
+    padding-left:18px;
+    color:#dc2626;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  html[data-theme="dark"] .pf-field-errors{
+    color:#fca5a5;
+  }
+
+  .pf-year-box{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    border:1px solid #dbeafe;
+    color:#1d4ed8;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  html[data-theme="dark"] .pf-year-box{
+    background:#0f172a;
+    border-color:rgba(147,197,253,.18);
+    color:#93c5fd;
+  }
+
+  .pf-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:4px;
+    flex-wrap:wrap;
+  }
+
+  .pf-actions-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .pf-btn{
+    min-height:46px;
+    padding:12px 16px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:800;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    transition:.18s ease;
+  }
+
+  .pf-btn:hover{
+    transform:translateY(-2px);
+    background:#eff6ff;
+    border-color:#bfdbfe;
+  }
+
+  .pf-btn-primary{
+    background:#1d4ed8;
+    border-color:#1d4ed8;
+    color:#fff;
+    box-shadow:0 12px 20px rgba(29,78,216,.16);
+  }
+
+  .pf-btn-primary:hover{
+    background:#1e40af;
+    border-color:#1e40af;
+    color:#fff;
+  }
+
+  html[data-theme="dark"] .pf-btn{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#f8fafc;
+  }
+
+  html[data-theme="dark"] .pf-btn:hover{
+    background:#172033;
+    border-color:rgba(147,197,253,.22);
+    color:#93c5fd;
+  }
+
+  html[data-theme="dark"] .pf-btn-primary{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+  }
+
+  .pf-info-list{
+    display:grid;
+    gap:10px;
+    margin-top:12px;
+  }
+
+  .pf-info-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:12px 14px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  html[data-theme="dark"] .pf-info-item{
+    background:#0f172a;
+    border-color:rgba(255,255,255,.08);
+    color:#e2e8f0;
+  }
+
+  .pf-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-top:5px;
+    flex:0 0 auto;
+    background:#3b82f6;
+  }
+
+  @media (max-width: 900px){
+    .pf-hero{
+      grid-template-columns:1fr;
+      padding:20px 18px;
+      gap:16px;
+      min-height:auto;
+    }
+
+    .pf-copy{
+      max-width:100%;
+    }
+
+    .pf-side{
+      justify-content:flex-start;
+      padding-top:0;
+    }
+
+    .pf-side-icon{
+      font-size:30px;
+    }
+
+    .pf-layout{
+      grid-template-columns:1fr;
+    }
+
+    .pf-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .pf-wrap{
+      gap:14px;
+    }
+
+    .pf-hero{
+      padding:18px 16px;
+      border-radius:20px;
+    }
+
+    .pf-head-row{
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .pf-badge{
+      font-size:10.5px;
+      padding:6px 10px;
+    }
+
+    .pf-icon-actions{
+      gap:6px;
+    }
+
+    .pf-icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+    }
+
+    .pf-icon-btn i{
+      font-size:13px;
+    }
+
+    .pf-side-icon{
+      font-size:26px;
+    }
+
+    .pf-hero h1{
+      font-size:22px;
+      margin-bottom:8px;
+      line-height:1.2;
+    }
+
+    .pf-hero p{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .pf-form-card,
+    .pf-side-panel{
+      border-radius:18px;
+      padding:16px;
+    }
+
+    .pf-actions{
+      flex-direction:column;
+      align-items:stretch;
+    }
+
+    .pf-actions-left{
+      width:100%;
+      flex-direction:column;
+    }
+
+    .pf-btn{
+      width:100%;
+    }
+
+    .pf-field input,
+    .pf-field select,
+    .pf-field textarea,
+    .pf-field .form-control{
+      font-size:16px;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block content %}
+<div class="pf-wrap">
+  <section class="pf-hero">
+    <div class="pf-hero-main">
+      <div class="pf-head-row">
+        <span class="pf-badge">
+          <i class="bi bi-journal-check"></i> Pledge Form
+        </span>
+
+        <div class="pf-icon-actions">
+          <a href="{% url 'evangelist_pledge_list' %}" class="pf-icon-btn" title="Back to Pledges" aria-label="Back to Pledges">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <a href="{% url 'evangelist_finance_dashboard' %}" class="pf-icon-btn pf-icon-btn-primary" title="Finance Dashboard" aria-label="Finance Dashboard">
+            <i class="bi bi-grid"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="pf-copy">
+        <h1>Add / Edit Pledge</h1>
+        <p>
+          Create a new pledge entry and save it directly into the finance system
+          so it becomes visible to the accountant and superuser.
+        </p>
+      </div>
+    </div>
+
+    <div class="pf-side">
+      <i class="bi bi-journal-text pf-side-icon"></i>
+    </div>
+  </section>
+
+  <section class="pf-layout">
+    <div class="pf-form-card">
+      <div class="pf-form-head">
+        <h3>Pledge Information</h3>
+
+        {% if current_year %}
+          <span class="pf-year-box">
+            <i class="bi bi-calendar-event"></i> Current Year: {{ current_year }}
+          </span>
+        {% else %}
+          <span class="pf-form-note">
+            <i class="bi bi-exclamation-triangle"></i> Current year not set
+          </span>
+        {% endif %}
+      </div>
+
+      <form method="post" class="pf-form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="pf-error-box">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="pf-grid">
+          <div class="pf-field">
+            <label for="{{ form.member.id_for_label }}" class="pf-label">Member</label>
+            {{ form.member }}
+            {% if form.member.help_text %}
+              <div class="pf-help">{{ form.member.help_text }}</div>
+            {% endif %}
+            {% if form.member.errors %}
+              <ul class="pf-field-errors">
+                {% for error in form.member.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="pf-field">
+            <label for="{{ form.envelope_number.id_for_label }}" class="pf-label">Envelope Number</label>
+            {{ form.envelope_number }}
+            {% if form.envelope_number.help_text %}
+              <div class="pf-help">{{ form.envelope_number.help_text }}</div>
+            {% endif %}
+            {% if form.envelope_number.errors %}
+              <ul class="pf-field-errors">
+                {% for error in form.envelope_number.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="pf-field">
+            <label for="{{ form.pledge_amount.id_for_label }}" class="pf-label">Pledge Amount</label>
+            {{ form.pledge_amount }}
+            {% if form.pledge_amount.help_text %}
+              <div class="pf-help">{{ form.pledge_amount.help_text }}</div>
+            {% endif %}
+            {% if form.pledge_amount.errors %}
+              <ul class="pf-field-errors">
+                {% for error in form.pledge_amount.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="pf-field">
+            <label for="{{ form.pledge_for_construction.id_for_label }}" class="pf-label">Construction Amount</label>
+            {{ form.pledge_for_construction }}
+            <div class="pf-help">Optional amount for construction support.</div>
+            {% if form.pledge_for_construction.errors %}
+              <ul class="pf-field-errors">
+                {% for error in form.pledge_for_construction.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="pf-field">
+            <label for="{{ form.month.id_for_label }}" class="pf-label">Month</label>
+            {{ form.month }}
+            {% if form.month.help_text %}
+              <div class="pf-help">{{ form.month.help_text }}</div>
+            {% endif %}
+            {% if form.month.errors %}
+              <ul class="pf-field-errors">
+                {% for error in form.month.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="pf-field">
+            <label for="{{ form.date_given.id_for_label }}" class="pf-label">Date Given</label>
+            {{ form.date_given }}
+            {% if form.date_given.help_text %}
+              <div class="pf-help">{{ form.date_given.help_text }}</div>
+            {% endif %}
+            {% if form.date_given.errors %}
+              <ul class="pf-field-errors">
+                {% for error in form.date_given.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="pf-actions">
+          <div class="pf-actions-left">
+            <button type="submit" class="pf-btn pf-btn-primary">
+              <i class="bi bi-check2-circle"></i> Save Pledge
+            </button>
+
+            <button type="reset" class="pf-btn">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset Form
+            </button>
+          </div>
+
+          <a href="{% url 'evangelist_pledge_list' %}" class="pf-btn">
+            <i class="bi bi-x-circle"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="pf-side-panel">
+      <h4>Quick Guide</h4>
+
+      <div class="pf-info-list">
+        <div class="pf-info-item">
+          <span class="pf-dot"></span>
+          <span>Select the correct member so the pledge appears under the right person in finance records.</span>
+        </div>
+
+        <div class="pf-info-item">
+          <span class="pf-dot"></span>
+          <span>Use the envelope number exactly as recorded for easier tracking and verification.</span>
+        </div>
+
+        <div class="pf-info-item">
+          <span class="pf-dot"></span>
+          <span>Enter the main pledge amount, and only fill the construction field if part of the pledge is for construction.</span>
+        </div>
+
+        <div class="pf-info-item">
+          <span class="pf-dot"></span>
+          <span>Once saved here, the record is stored in the finance system and can be seen by accountant and superuser.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+{{ block.super }}
+{% endblock scripts %}

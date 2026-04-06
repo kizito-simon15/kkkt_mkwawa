@@ -1,0 +1,730 @@
+{% extends "finance/finance_chair_base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Pledge List{% endblock title %}
+
+{% block styles %}
+{% include 'finance/partials/_pledge_header.html' with only_styles=True %}
+{% include 'finance/partials/_pledge_button.html' with only_styles=True %}
+{% include 'finance/partials/_pledge_filters.html' with only_styles=True %}
+{% include 'finance/partials/_pledge_table.html' with only_styles=True %}
+
+<style>
+  :root{
+    --fc-bg:#f5f7fb;
+    --fc-card:#ffffff;
+    --fc-card-2:#f8fbff;
+    --fc-border:rgba(15,23,42,.10);
+    --fc-border-strong:rgba(15,23,42,.16);
+    --fc-text:#0f172a;
+    --fc-muted:#64748b;
+    --fc-primary:#2563eb;
+    --fc-primary-2:#1d4ed8;
+    --fc-success:#16a34a;
+    --fc-amber:#f59e0b;
+    --fc-cyan:#06b6d4;
+    --fc-danger:#ef4444;
+    --fc-radius:22px;
+    --fc-radius-sm:16px;
+    --fc-shadow:0 18px 40px rgba(15,23,42,.08);
+    --fc-shadow-sm:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  .fc-pledges-page{
+    max-width:1200px;
+    margin:0 auto;
+    padding:18px 16px 28px;
+  }
+
+  .fc-pledges-hero{
+    display:grid;
+    grid-template-columns:1.5fr auto;
+    gap:18px;
+    align-items:center;
+    padding:24px;
+    border-radius:28px;
+    background:
+      radial-gradient(900px 320px at 15% 0%, rgba(37,99,235,.10), transparent 55%),
+      radial-gradient(700px 260px at 90% 0%, rgba(6,182,212,.10), transparent 55%),
+      linear-gradient(180deg,#ffffff,#fbfdff);
+    border:1px solid rgba(148,163,184,.22);
+    box-shadow:var(--fc-shadow);
+    margin-bottom:18px;
+  }
+
+  .fc-pledges-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:16px;
+  }
+
+  .fc-pledges-hero-main{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+
+  .fc-pledges-hero-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,var(--fc-primary),var(--fc-primary-2));
+    color:#fff;
+    font-size:24px;
+    flex:0 0 auto;
+    box-shadow:0 16px 28px rgba(37,99,235,.24);
+  }
+
+  .fc-pledges-title{
+    margin:0 0 8px;
+    font-size:clamp(1.5rem,2.7vw,2rem);
+    line-height:1.12;
+    font-weight:900;
+    color:var(--fc-text);
+  }
+
+  .fc-pledges-sub{
+    margin:0;
+    color:var(--fc-muted);
+    font-size:15px;
+    line-height:1.7;
+    max-width:760px;
+  }
+
+  .fc-pledges-hero-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .fc-btn-mini{
+    border:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-width:84px;
+    height:38px;
+    padding:0 12px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:12px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.16s ease;
+    box-shadow:0 8px 18px rgba(15,23,42,.08);
+    white-space:nowrap;
+  }
+
+  .fc-btn-mini i{
+    font-size:14px;
+    line-height:1;
+  }
+
+  .fc-btn-mini-back{
+    background:#ffffff;
+    color:#1d4ed8;
+    border:1px solid #dbeafe;
+  }
+
+  .fc-btn-mini-back:hover{
+    transform:translateY(-1px);
+    background:#eef5ff;
+    color:#1d4ed8;
+  }
+
+  .fc-btn-mini-print{
+    background:linear-gradient(135deg,var(--fc-cyan),#0891b2);
+    color:#fff;
+    border:1px solid transparent;
+  }
+
+  .fc-btn-mini-print:hover{
+    transform:translateY(-1px);
+    background:linear-gradient(135deg,#0891b2,#0e7490);
+  }
+
+  .fc-summary-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+    margin-bottom:18px;
+  }
+
+  .fc-summary-card{
+    background:var(--fc-card);
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:22px;
+    box-shadow:var(--fc-shadow-sm);
+    padding:18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+  }
+
+  .fc-summary-icon{
+    width:54px;
+    height:54px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:22px;
+    flex:0 0 auto;
+  }
+
+  .fc-summary-icon.blue{ background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+  .fc-summary-icon.amber{ background:linear-gradient(135deg,#f59e0b,#ea580c); }
+  .fc-summary-icon.green{ background:linear-gradient(135deg,#16a34a,#15803d); }
+
+  .fc-summary-body{
+    min-width:0;
+  }
+
+  .fc-summary-label{
+    margin:0 0 6px;
+    color:var(--fc-muted);
+    font-size:13px;
+    font-weight:800;
+  }
+
+  .fc-summary-value{
+    margin:0;
+    color:var(--fc-text);
+    font-size:clamp(1.05rem,2vw,1.3rem);
+    font-weight:900;
+    line-height:1.2;
+    word-break:break-word;
+  }
+
+  .fc-main-card{
+    background:var(--fc-card);
+    border:1px solid rgba(148,163,184,.20);
+    border-radius:24px;
+    box-shadow:var(--fc-shadow);
+    overflow:hidden;
+  }
+
+  .fc-main-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:18px 18px 8px;
+    flex-wrap:wrap;
+  }
+
+  .fc-main-head-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+
+  .fc-main-head-icon{
+    width:48px;
+    height:48px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#eff6ff;
+    color:#2563eb;
+    border:1px solid #bfdbfe;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+
+  .fc-main-head h2{
+    margin:0;
+    font-size:1.12rem;
+    font-weight:900;
+    color:var(--fc-text);
+  }
+
+  .fc-main-head p{
+    margin:4px 0 0;
+    font-size:13px;
+    color:var(--fc-muted);
+  }
+
+  .fc-filters-wrap{
+    padding:12px 18px 8px;
+  }
+
+  .fc-filters-card{
+    background:var(--fc-card-2);
+    border:1px solid #e2e8f0;
+    border-radius:20px;
+    padding:16px;
+  }
+
+  a[href*="pledge"][href*="create"],
+  a[href*="pledges"][href*="create"],
+  .create-button, .create-actions{
+    display:none !important;
+  }
+
+  .fc-main-card input,
+  .fc-main-card select,
+  .fc-main-card textarea{
+    width:100% !important;
+    border-radius:14px !important;
+    padding:11px 14px !important;
+    border:1px solid rgba(2,6,23,.14) !important;
+    background:#ffffff !important;
+    color:var(--fc-text) !important;
+    outline:none !important;
+    box-shadow:none !important;
+    min-height:44px;
+  }
+
+  .fc-main-card input:focus,
+  .fc-main-card select:focus,
+  .fc-main-card textarea:focus{
+    border-color:rgba(37,99,235,.42) !important;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10) !important;
+  }
+
+  .fc-main-card label{
+    font-weight:800;
+    color:var(--fc-text);
+  }
+
+  .fc-main-card small,
+  .fc-main-card .text-muted{
+    color:var(--fc-muted) !important;
+  }
+
+  .fc-table-section{
+    padding:12px 18px 20px;
+  }
+
+  .fc-table-wrap{
+    overflow:auto;
+    border-radius:18px;
+    border:1px solid rgba(2,6,23,.10);
+    background:#fff;
+  }
+
+  .fc-table-wrap table{
+    width:100% !important;
+    min-width:900px;
+    border-collapse:separate !important;
+    border-spacing:0 !important;
+    background:#fff;
+    margin:0 !important;
+  }
+
+  .fc-table-wrap thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:linear-gradient(135deg,var(--fc-primary),var(--fc-primary-2));
+    color:#fff;
+    font-weight:800;
+    font-size:12px;
+    letter-spacing:.02em;
+    border-bottom:1px solid rgba(255,255,255,.20) !important;
+    padding:13px 12px !important;
+    white-space:nowrap;
+  }
+
+  .fc-table-wrap tbody td{
+    padding:13px 12px !important;
+    border-bottom:1px solid rgba(2,6,23,.08) !important;
+    vertical-align:middle !important;
+    white-space:nowrap;
+    color:var(--fc-text);
+    font-weight:600;
+  }
+
+  .fc-table-wrap tbody tr:nth-child(even){
+    background:#fbfdff;
+  }
+
+  .fc-table-wrap tbody tr:hover{
+    background:rgba(37,99,235,.05);
+  }
+
+  .print-only{ display:none; }
+
+  @media (max-width: 1100px){
+    .fc-summary-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  @media (max-width: 992px){
+    .fc-pledges-hero{
+      grid-template-columns:1fr;
+      padding:20px;
+    }
+
+    .fc-pledges-hero-actions{
+      justify-content:flex-start;
+    }
+  }
+
+  @media (max-width: 768px){
+    .fc-pledges-page{
+      padding:12px 10px 22px;
+    }
+
+    .fc-pledges-hero{
+      padding:18px 14px;
+      border-radius:20px;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .fc-pledges-badge{
+      font-size:11px;
+      padding:7px 10px;
+      margin-bottom:12px;
+    }
+
+    .fc-pledges-hero-main{
+      gap:12px;
+    }
+
+    .fc-pledges-hero-icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:20px;
+    }
+
+    .fc-pledges-title{
+      font-size:1.3rem;
+    }
+
+    .fc-pledges-sub{
+      font-size:13.5px;
+      line-height:1.65;
+    }
+
+    .fc-pledges-hero-actions{
+      width:100%;
+      display:grid;
+      grid-template-columns:auto auto;
+      justify-content:start;
+      gap:8px;
+    }
+
+    .fc-btn-mini{
+      min-width:72px;
+      width:auto;
+      height:34px;
+      padding:0 10px;
+      font-size:11.5px;
+      gap:5px;
+      box-shadow:0 6px 14px rgba(15,23,42,.07);
+    }
+
+    .fc-btn-mini i{
+      font-size:13px;
+    }
+
+    .fc-summary-grid{
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .fc-summary-card{
+      border-radius:18px;
+      padding:14px;
+      gap:12px;
+    }
+
+    .fc-summary-icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      font-size:20px;
+    }
+
+    .fc-main-card{
+      border-radius:20px;
+    }
+
+    .fc-main-head{
+      padding:14px 14px 8px;
+    }
+
+    .fc-main-head-icon{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      font-size:18px;
+    }
+
+    .fc-main-head h2{
+      font-size:1rem;
+    }
+
+    .fc-main-head p{
+      font-size:12px;
+    }
+
+    .fc-filters-wrap{
+      padding:10px 14px 6px;
+    }
+
+    .fc-filters-card{
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .fc-table-section{
+      padding:10px 14px 16px;
+    }
+
+    .fc-table-wrap{
+      border-radius:16px;
+    }
+  }
+
+  @media print {
+    @page { size: A4; margin: 22mm 18mm; }
+
+    .no-print{ display:none !important; }
+    .print-only{ display:block !important; }
+
+    body, html, main, .container, .wrapper, .content{
+      background:#fff !important;
+      box-shadow:none !important;
+      border:none !important;
+    }
+
+    form, input, select, textarea, label[for],
+    .btn, .button, .buttons, .toolbar, .controls, .filters, .filter-bar,
+    .header-actions, .actions, .action-buttons, .create-button, .create-actions{
+      display:none !important;
+    }
+
+    .fc-pledges-page,
+    .fc-main-card,
+    .fc-summary-card,
+    .fc-pledges-hero{
+      box-shadow:none !important;
+      border:1px solid #ddd !important;
+      background:#fff !important;
+    }
+
+    table{ width:100% !important; }
+    thead{ display:table-header-group !important; }
+    tr{ page-break-inside:avoid !important; break-inside:avoid-page !important; }
+    th,td{
+      border:1px solid #000 !important;
+      padding:8px !important;
+      white-space:normal !important;
+    }
+    thead tr{
+      background:#eee !important;
+      color:#000 !important;
+    }
+  }
+</style>
+{% endblock styles %}
+
+{% block fc_content %}
+<div class="fc-pledges-page">
+
+  <section class="fc-pledges-hero">
+    <div>
+      <div class="fc-pledges-badge">
+        <i class="bi bi-journal-check"></i>
+        Finance Chair • Pledges Report
+      </div>
+
+      <div class="fc-pledges-hero-main">
+        <div class="fc-pledges-hero-icon">
+          <i class="bi bi-cash-coin"></i>
+        </div>
+
+        <div>
+          <h1 class="fc-pledges-title">Pledge List</h1>
+          <p class="fc-pledges-sub">
+            Review all pledges, construction amounts, totals, and filtered records
+            in one clean modern view for desktop and mobile.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-pledges-hero-actions no-print">
+      <a href="{% url 'finance_chair_dashboard' %}" class="fc-btn-mini fc-btn-mini-back" title="Back">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+      </a>
+
+      <button type="button" class="fc-btn-mini fc-btn-mini-print" onclick="prepareAndPrintPledges()" title="Print">
+        <i class="bi bi-printer-fill"></i>
+        <span>Print</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="fc-summary-grid">
+    <article class="fc-summary-card">
+      <div class="fc-summary-icon blue">
+        <i class="bi bi-wallet2"></i>
+      </div>
+      <div class="fc-summary-body">
+        <p class="fc-summary-label">Total Pledge</p>
+        <p class="fc-summary-value" id="totalPledge">
+          {{ total_pledge|default:0|floatformat:2|intcomma }}
+        </p>
+      </div>
+    </article>
+
+    <article class="fc-summary-card">
+      <div class="fc-summary-icon amber">
+        <i class="bi bi-building-add"></i>
+      </div>
+      <div class="fc-summary-body">
+        <p class="fc-summary-label">Total Construction</p>
+        <p class="fc-summary-value" id="totalConstruction">
+          {{ total_construction|default:0|floatformat:2|intcomma }}
+        </p>
+      </div>
+    </article>
+
+    <article class="fc-summary-card">
+      <div class="fc-summary-icon green">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+      <div class="fc-summary-body">
+        <p class="fc-summary-label">Overall Total</p>
+        <p class="fc-summary-value" id="overallTotal">
+          {{ overall_total|default:0|floatformat:2|intcomma }}
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="fc-main-card">
+
+    <div class="print-only" style="text-align:center; padding:18px 18px 0;">
+      <img src="{% static 'images/church.png' %}" alt="Church Logo"
+           style="display:block; margin:0 auto 8px; max-height:70px; width:auto;">
+      <div style="font-size:20px; font-weight:700;">Pledges Report</div>
+      <div id="pledge-print-meta" style="font-size:12px; color:#333;"></div>
+      <div style="font-size:14px; margin-top:6px;">
+        Total Pledge: <strong id="p_print_total_pledge">—</strong> &nbsp;&nbsp;
+        Total Construction: <strong id="p_print_total_construction">—</strong> &nbsp;&nbsp;
+        Overall Total: <strong id="p_print_overall_total">—</strong>
+      </div>
+    </div>
+
+    <div class="fc-main-head">
+      <div class="fc-main-head-left">
+        <div class="fc-main-head-icon">
+          <i class="bi bi-table"></i>
+        </div>
+        <div>
+          <h2>Pledge Records</h2>
+          <p>Filter and review all available pledge entries</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-filters-wrap no-print">
+      <div class="fc-filters-card">
+        {% include 'finance/partials/_pledge_filters.html' %}
+      </div>
+    </div>
+
+    <div class="fc-table-section">
+      <div class="fc-table-wrap">
+        {% include 'finance/partials/_pledge_table.html' %}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function getNumberFromText(txt) {
+    if (!txt) return 0;
+    const n = txt.toString().replace(/[^0-9.\-]/g, '');
+    return n ? parseFloat(n) : 0;
+  }
+
+  function computeTotalsFromTable() {
+    let table = null;
+    const tables = Array.from(document.querySelectorAll('table'));
+    for (const t of tables) {
+      const hdr = t.querySelector('thead');
+      if (!hdr) continue;
+      const headerText = hdr.innerText.toLowerCase();
+      if (headerText.includes('pledge amount')) { table = t; break; }
+    }
+    if (!table) return { totalPledge: 0, totalConstruction: 0 };
+
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    let totalPledge = 0, totalConstruction = 0;
+
+    const ths = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim().toLowerCase());
+    const idxPledge = ths.findIndex(t => t.includes('pledge amount'));
+    const idxConstr = ths.findIndex(t => t.includes('construction'));
+
+    rows.forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (idxPledge >= 0 && tds[idxPledge]) totalPledge += getNumberFromText(tds[idxPledge].innerText);
+      if (idxConstr >= 0 && tds[idxConstr]) totalConstruction += getNumberFromText(tds[idxConstr].innerText);
+    });
+
+    return { totalPledge, totalConstruction };
+  }
+
+  function syncPledgePrintHeader() {
+    const elTP = document.getElementById('totalPledge');
+    const elTC = document.getElementById('totalConstruction');
+    const elTO = document.getElementById('overallTotal');
+
+    let totalPledge = elTP ? getNumberFromText(elTP.textContent) : null;
+    let totalConstruction = elTC ? getNumberFromText(elTC.textContent) : null;
+    let overall = elTO ? getNumberFromText(elTO.textContent) : null;
+
+    if (totalPledge === null || totalConstruction === null) {
+      const comp = computeTotalsFromTable();
+      if (totalPledge === null) totalPledge = comp.totalPledge;
+      if (totalConstruction === null) totalConstruction = comp.totalConstruction;
+    }
+    if (overall === null) overall = (totalPledge || 0) + (totalConstruction || 0);
+
+    const fmt = (n) => (isNaN(n) ? '0.00' : n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}));
+    const pP = document.getElementById('p_print_total_pledge');
+    const pC = document.getElementById('p_print_total_construction');
+    const pO = document.getElementById('p_print_overall_total');
+    if (pP) pP.textContent = fmt(totalPledge);
+    if (pC) pC.textContent = fmt(totalConstruction);
+    if (pO) pO.textContent = fmt(overall);
+
+    const meta = document.getElementById('pledge-print-meta');
+    if (meta) meta.textContent = "Printed: " + new Date().toLocaleString();
+  }
+
+  function prepareAndPrintPledges() {
+    syncPledgePrintHeader();
+    window.print();
+  }
+</script>
+{% endblock fc_content %}

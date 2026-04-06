@@ -1,162 +1,230 @@
 {% extends 'accountant_base.html' %}
 {% block content %}
-<div class="container">
-    <h2 class="header-title">✏️ Update Church Asset</h2>
 
-    <form method="post" class="update-form">
-        {% csrf_token %}
-        
-        {% for field in form %}
-            <div class="form-group">
-                <label class="form-label">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                    <div class="error-message">
-                        {{ field.errors|join:", " }}
-                    </div>
-                {% endif %}
+<div class="ca-form-page">
+  <!-- Header -->
+  <div class="ca-form-hero">
+    <div class="ca-form-hero-inner">
+      <h2 class="ca-form-title">
+        <span class="ca-form-icon">✏️</span>
+        Update Church Asset
+      </h2>
+      <p class="ca-form-sub">Edit details below and save changes.</p>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="ca-form-card">
+    <form method="post" class="ca-form">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="ca-field">
+          <label class="ca-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+          <div class="ca-control">
+            {{ field }}
+          </div>
+
+          {% if field.help_text %}
+            <small class="ca-help">{{ field.help_text }}</small>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="ca-error">
+              {{ field.errors|join:", " }}
             </div>
-        {% endfor %}
-
-        <div class="button-group">
-            <button type="submit" class="submit-button">✅ Update</button>
-            <a href="{% url 'accountant_church_assets_list' %}" class="cancel-button">❌ Cancel</a>
+          {% endif %}
         </div>
+      {% endfor %}
+
+      <div class="ca-actions">
+        <button type="submit" class="ca-btn ca-btn-primary">
+          <i class="bi bi-check2-circle"></i>
+          Update
+        </button>
+
+        <a href="{% url 'accountant_church_assets_list' %}" class="ca-btn ca-btn-ghost">
+          <i class="bi bi-x-circle"></i>
+          Cancel
+        </a>
+      </div>
     </form>
+  </div>
 </div>
 
-<!-- 🎨 Updated CSS -->
 <style>
-    /* 🌍 Global Styles to Prevent Viewport Shaking */
-    html, body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        overflow-x: hidden; /* Prevents horizontal scrolling */
-    }
+  /* ✅ Scoped (won't mess other pages) */
+  .ca-form-page{
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8px 12px 24px;
+  }
 
-    /* 📌 Container */
-    .container {
-        width: 100%;
-        max-width: 400px; /* Adjusted to fit even smaller phones */
-        margin: auto;
-        padding: 15px;
-        text-align: center;
-    }
+  /* HERO like your other pages */
+  .ca-form-hero{
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(2,8,23,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    overflow: hidden;
+    margin-top: 6px; /* ✅ closer to topbar (your base already has padding-top) */
+    margin-bottom: 12px;
+  }
+  .ca-form-hero-inner{
+    padding: 14px 14px 12px;
+    color: #fff;
+  }
+  .ca-form-title{
+    margin: 0;
+    font-size: 18px;
+    font-weight: 1000;
+    letter-spacing: .2px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .ca-form-icon{
+    width: 34px; height: 34px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius: 12px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .ca-form-sub{
+    margin: 6px 0 0;
+    color: rgba(255,255,255,.80);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
 
-    /* 🏷️ Fixed Header Title (Prevents Overlap) */
-    .header-title {
-        font-size: 22px;
-        font-weight: bold;
-        color: #007bff;
-        margin-bottom: 10px;
-        margin-top: 55px; /* Ensures spacing from the topbar */
-    }
+  /* Card */
+  .ca-form-card{
+    background: #fff;
+    border: 1px solid rgba(15,23,42,.10);
+    border-radius: 18px;
+    box-shadow: 0 10px 22px rgba(2,8,23,.06);
+    overflow: hidden;
+    position: relative;
+  }
+  .ca-form-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, #2563eb 0%, #60a5fa 100%);
+  }
 
-    /* 📋 Form Fields */
-    .form-group {
-        text-align: left;
-        margin-bottom: 15px;
-    }
+  .ca-form{
+    padding: 14px 14px 12px;
+    padding-left: 18px; /* space from accent bar */
+  }
 
-    .form-label {
-        font-weight: bold;
-        color: #444;
-        display: block;
-        margin-bottom: 5px;
-    }
+  /* Fields */
+  .ca-field{ margin-bottom: 12px; text-align:left; }
+  .ca-label{
+    display:block;
+    font-size: 12px;
+    font-weight: 900;
+    color: #475569;
+    margin-bottom: 6px;
+  }
 
-    /* 🔥 Increased Vertical Height for Form Fields */
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-        width: 100%;
-        max-width: 100%;
-        padding: 15px; /* Increased padding for taller fields */
-        border-radius: 25px;
-        border: 2px solid #ccc;
-        font-size: 16px;
-        outline: none;
-        transition: all 0.3s ease-in-out;
-        box-sizing: border-box;
-    }
+  /* Make Django fields look iPhone-clean (without changing your base globally) */
+  .ca-control :is(input, select, textarea){
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 12px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(15,23,42,.14) !important;
+    background: #fbfdff !important;
+    color: #0f172a !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+  .ca-control textarea{ min-height: 90px; resize: vertical; }
 
-    /* 💡 Focus Effect */
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-        border-color: #007bff;
-        box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
-    }
+  .ca-control :is(input, select, textarea):focus{
+    border-color: rgba(37,99,235,.55) !important;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12) !important;
+    background: #fff !important;
+  }
 
-    /* 📅 Date Input */
-    .form-group input[type="date"] {
-        text-align: center;
-    }
+  /* Dates center for clarity */
+  .ca-control input[type="date"]{ text-align: center; }
 
-    /* ✅ Submit & ❌ Cancel Buttons */
-    .button-group {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin-top: 15px;
-    }
+  /* Help / error */
+  .ca-help{
+    display:block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .ca-error{
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #b91c1c;
+    background: rgba(239,68,68,.08);
+    border: 1px solid rgba(239,68,68,.18);
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
 
-    .submit-button, .cancel-button {
-        padding: 10px 15px;
-        font-size: 14px;
-        border-radius: 15px;
-        text-decoration: none;
-        font-weight: bold;
-        display: inline-block;
-        width: auto;
-        min-width: 80px;
-        text-align: center;
-        box-sizing: border-box;
-    }
+  /* Buttons */
+  .ca-actions{
+    display:flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .ca-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    text-decoration:none;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid rgba(15,23,42,.12);
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    white-space: nowrap;
+  }
+  .ca-btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(2,6,23,.10);
+    opacity: .98;
+  }
+  .ca-btn-primary{
+    border: 0;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+  }
+  .ca-btn-ghost{
+    background: #fff;
+    color: #dc2626;
+    border-color: rgba(220,38,38,.18);
+  }
 
-    .submit-button {
-        background: linear-gradient(135deg, #28a745, #1f8d41);
-        color: white;
-        border: none;
-    }
+  /* Mobile */
+  @media (max-width: 480px){
+    .ca-form-page{ padding: 8px 10px 22px; }
+    .ca-actions{ justify-content: stretch; }
+    .ca-btn{ width: 100%; }
+  }
 
-    .cancel-button {
-        background: linear-gradient(135deg, #dc3545, #b02a37);
-        color: white;
-        border: none;
-    }
-
-    .submit-button:hover, .cancel-button:hover {
-        opacity: 0.9;
-    }
-
-    /* 🔴 Error Messages */
-    .error-message {
-        color: red;
-        font-size: 12px;
-        margin-top: 5px;
-    }
-
-    /* 📱 Mobile-Friendly Adjustments */
-    @media screen and (max-width: 450px) {
-        .container {
-            padding: 10px;
-            max-width: 95%;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            font-size: 15px;
-            padding: 18px; /* Further increased height for touch-friendly fields */
-        }
-
-        .submit-button, .cancel-button {
-            font-size: 13px;
-            padding: 8px 12px;
-            min-width: 75px;
-        }
-    }
+  /* Prevent horizontal overflow issues */
+  .ca-form-page, .ca-form-card, .ca-form *{ max-width: 100%; }
 </style>
+
 {% endblock %}

@@ -3,87 +3,287 @@
 
 {% block content %}
 <style>
-  .delete-container {
-    max-width: 600px;
-    margin: 2rem auto;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    text-align: center;
+  :root{
+    --ink:#0f172a;
+    --mut:#64748b;
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --line:#e5e7eb;
+
+    --red:#ef4444;
+    --red2:#dc2626;
+
+    --blue:#2563eb;
+
+    --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --r: 18px;
   }
 
-  .delete-title {
-    font-size: 1.8rem;
-    margin-bottom: 1rem;
-    color: #333;
+  .del-wrap{
+    max-width: 760px;
+    margin: 1.2rem auto 2rem;
+    padding: 0 14px 28px;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    color: var(--ink);
   }
 
-  .delete-warning {
-    font-size: 1.2rem;
-    margin-bottom: 2rem;
-    color: #555;
+  /* HERO */
+  .del-hero{
+    background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 45%, #ef4444 100%);
+    border-radius: calc(var(--r) + 6px);
+    padding: 18px 18px;
+    color:#fff;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow:hidden;
+  }
+  .del-hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(900px 280px at 12% 0%, rgba(255,255,255,.16) 0%, transparent 60%),
+      radial-gradient(850px 260px at 92% 0%, rgba(255,255,255,.10) 0%, transparent 65%);
+    opacity:.9;
+    pointer-events:none;
+  }
+  .del-hero-in{
+    position: relative;
+    z-index: 1;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .del-title{
+    margin:0;
+    font-size: 18px;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    line-height: 1.12;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .del-sub{
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    font-weight: 750;
+    opacity: .92;
+    max-width: 62ch;
+  }
+  .del-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.14);
+    font-weight: 900;
+    font-size: 12.5px;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
-  .delete-info {
-    display: inline-block;
-    text-align: left;
-    margin-bottom: 2rem;
+  /* CARD */
+  .del-card{
+    margin-top: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position: relative;
   }
-  .delete-info li {
-    margin: 0.5rem 0;
-  }
-
-  /* Buttons */
-  .delete-button,
-  .cancel-button {
-    display: inline-block;
-    padding: 0.6rem 1.2rem;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 1rem;
-    text-decoration: none; /* for the anchor version */
-    margin: 0 0.5rem;
+  .del-card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--red) 0%, #fca5a5 100%);
   }
 
-  .delete-button {
-    background-color: #e53e3e; /* red */
-    color: #fff;
+  .del-card-hd{
+    padding: 14px 14px 12px 20px;
+    border-bottom: 1px solid rgba(15,23,42,.06);
+    background: linear-gradient(180deg, rgba(248,250,252,.9), #fff);
   }
-  .delete-button:hover {
-    background-color: #c53030;
+  .del-card-hd h3{
+    margin:0;
+    font-size: 14.5px;
+    font-weight: 950;
+  }
+  .del-card-hd p{
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    font-weight: 750;
+    color: rgba(100,116,139,.95);
   }
 
-  .cancel-button {
-    background-color: #f0f0f0;
-    color: #333;
+  .del-card-bd{
+    padding: 14px 14px 16px 20px;
   }
-  .cancel-button:hover {
-    background-color: #e2e2e2;
+
+  /* info list */
+  .del-info{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 10px;
+  }
+  .del-info li{
+    grid-column: span 6;
+    border: 1px solid rgba(226,232,240,.95);
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: #fbfdff;
+  }
+  .del-info .k{
+    display:block;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(100,116,139,.95);
+    margin-bottom: 4px;
+  }
+  .del-info .v{
+    font-weight: 900;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  /* actions */
+  .del-actions{
+    margin-top: 12px;
+    display:flex;
+    gap: 10px;
+    justify-content:flex-end;
+    flex-wrap: wrap;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(15,23,42,.10);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 950;
+    font-size: 13px;
+    cursor:pointer;
+    text-decoration:none;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px rgba(2,6,23,.10);
+    background: #f8fafc;
+    text-decoration:none;
+    color: var(--ink);
+  }
+
+  .btn-danger{
+    background: var(--red);
+    border-color: rgba(255,255,255,.18);
+    color:#fff;
+    box-shadow: 0 10px 22px rgba(239,68,68,.18);
+  }
+  .btn-danger:hover{
+    background: var(--red2);
+    color:#fff;
+  }
+
+  .btn-ghost{
+    background: #fff;
+    border-color: rgba(226,232,240,.95);
+    color: var(--ink);
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px){
+    .del-wrap{ padding: 0 10px 22px; margin: .9rem auto 1.5rem; }
+    .del-hero{ padding: 16px 14px; }
+    .del-title{ font-size: 16px; }
+    .del-badge{ width: 100%; justify-content:center; }
+
+    .del-card-hd{ padding: 12px 12px 10px 18px; }
+    .del-card-bd{ padding: 12px 12px 14px 18px; }
+
+    .del-info li{ grid-column: span 12; }
+
+    .del-actions{ justify-content: stretch; }
+    .btn{ width: 100%; }
   }
 </style>
 
-<div class="delete-container">
-  <h1 class="delete-title">Delete Pastor Report</h1>
+<div class="del-wrap">
 
-  <p class="delete-warning">
-    Are you sure you want to permanently delete this report?
-  </p>
+  <!-- HERO -->
+  <div class="del-hero">
+    <div class="del-hero-in">
+      <div>
+        <h1 class="del-title">🗑️ Delete Pastor Report</h1>
+        <p class="del-sub">
+          This action is permanent. Once deleted, the report cannot be recovered.
+        </p>
+      </div>
+      <div class="del-badge">⚠️ Confirm Deletion</div>
+    </div>
+  </div>
 
-  <ul class="delete-info">
-    <li><strong>Month:</strong> {{ report.month }}</li>
-    <li><strong>Year:</strong> {{ report.year.year }}</li>
-    <li><strong>Date Created:</strong> {{ report.date_created }}</li>
-    <!-- Add any other key fields if desired -->
-  </ul>
+  <!-- CARD -->
+  <div class="del-card">
+    <div class="del-card-hd">
+      <h3>Are you sure you want to delete this report?</h3>
+      <p>Please confirm the details below before proceeding.</p>
+    </div>
 
-  <form method="post" style="display: inline;">
-    {% csrf_token %}
-    <button type="submit" class="delete-button">
-      Yes, Delete
-    </button>
-  </form>
+    <div class="del-card-bd">
 
-  <a href="{% url 'pastor_report_detail' report.pk %}" class="cancel-button">
-    Cancel
-  </a>
+      <ul class="del-info">
+        <li>
+          <span class="k">Month</span>
+          <span class="v">{{ report.month }}</span>
+        </li>
+        <li>
+          <span class="k">Year</span>
+          <span class="v">{{ report.year.year }}</span>
+        </li>
+        <li>
+          <span class="k">Date Created</span>
+          <span class="v">{{ report.date_created }}</span>
+        </li>
+        <li>
+          <span class="k">Report ID</span>
+          <span class="v">#{{ report.pk }}</span>
+        </li>
+      </ul>
+
+      <div class="del-actions">
+        <a href="{% url 'pastor_report_detail' report.pk %}" class="btn btn-ghost">
+          ← Cancel
+        </a>
+
+        <form method="post" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">
+            ✅ Yes, Delete
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 {% endblock %}
