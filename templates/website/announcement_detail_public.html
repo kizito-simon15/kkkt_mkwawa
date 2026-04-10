@@ -1,0 +1,306 @@
+{% extends "website/base.html" %}
+{% load static %}
+{% block title %}{{ announcement.title }} · KKKT Usharika wa Mkwawa{% endblock %}
+{% block content %}
+
+<style>
+  :root{
+    --ad-bg: #f8fafc;
+    --ad-surface: #ffffff;
+    --ad-text: #0f172a;
+    --ad-muted: #64748b;
+    --ad-line: #e2e8f0;
+    --ad-primary: #0f172a;
+    --ad-primary-2: #1e293b;
+    --ad-accent-bg: #eff6ff;
+    --ad-accent-text: #1d4ed8;
+    --ad-radius-xl: 28px;
+    --ad-radius-lg: 22px;
+    --ad-radius-md: 16px;
+    --ad-shadow: 0 20px 50px rgba(15,23,42,.08);
+    --ad-shadow-sm: 0 10px 24px rgba(15,23,42,.06);
+  }
+
+  .announcement-page{
+    min-height: 100vh;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef4ff 100%);
+    padding: 110px 16px 40px;
+  }
+
+  .announcement-detail-wrap{
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .announcement-detail-card{
+    background: var(--ad-surface);
+    border: 1px solid rgba(15,23,42,.08);
+    border-radius: var(--ad-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--ad-shadow);
+  }
+
+  .announcement-detail-image{
+    background: #e2e8f0;
+  }
+
+  .announcement-detail-image img{
+    width: 100%;
+    height: 430px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .announcement-detail-body{
+    padding: 30px;
+  }
+
+  .announcement-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--ad-accent-bg);
+    color: var(--ad-accent-text);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    border: 1px solid #bfdbfe;
+  }
+
+  .announcement-title{
+    margin: 0 0 12px;
+    font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+    font-weight: 900;
+    color: var(--ad-text);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+  }
+
+  .announcement-meta{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .announcement-meta-item{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--ad-line);
+    color: #334155;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .announcement-summary{
+    margin: 0 0 20px;
+    font-size: 1.06rem;
+    color: #334155;
+    font-weight: 700;
+    line-height: 1.9;
+  }
+
+  .announcement-content{
+    font-size: 1rem;
+    color: var(--ad-text);
+    line-height: 1.95;
+    font-weight: 500;
+    white-space: pre-line;
+  }
+
+  .announcement-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid #eef2f7;
+  }
+
+  .announcement-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: .18s ease;
+  }
+
+  .announcement-btn:hover{
+    transform: translateY(-1px);
+  }
+
+  .announcement-btn-primary{
+    background: linear-gradient(135deg, var(--ad-primary) 0%, var(--ad-primary-2) 100%);
+    color: #fff;
+    box-shadow: var(--ad-shadow-sm);
+  }
+
+  .announcement-btn-primary:hover{
+    background: linear-gradient(135deg, #111827 0%, #334155 100%);
+    color: #fff;
+  }
+
+  .announcement-btn-light{
+    background: #fff;
+    color: var(--ad-text);
+    border: 1px solid #dbe2ea;
+  }
+
+  .announcement-btn-light:hover{
+    background: #f8fafc;
+    color: var(--ad-text);
+  }
+
+  @media (max-width: 768px){
+    .announcement-page{
+      padding: 96px 12px 24px;
+    }
+
+    .announcement-detail-card{
+      border-radius: 22px;
+    }
+
+    .announcement-detail-image img{
+      height: 240px;
+    }
+
+    .announcement-detail-body{
+      padding: 18px;
+    }
+
+    .announcement-title{
+      font-size: 1.45rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .announcement-meta{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .announcement-meta-item{
+      width: 100%;
+      justify-content: flex-start;
+      border-radius: 16px;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 12px;
+      white-space: normal;
+    }
+
+    .announcement-summary{
+      font-size: .98rem;
+      line-height: 1.8;
+      margin-bottom: 18px;
+    }
+
+    .announcement-content{
+      font-size: .96rem;
+      line-height: 1.85;
+    }
+
+    .announcement-actions{
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 18px;
+    }
+
+    .announcement-btn{
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 420px){
+    .announcement-meta{
+      grid-template-columns: 1fr;
+    }
+
+    .announcement-detail-image img{
+      height: 220px;
+    }
+  }
+</style>
+
+<div class="announcement-page">
+  <div class="announcement-detail-wrap">
+    <div class="announcement-detail-card">
+
+      {% if announcement.image %}
+        <div class="announcement-detail-image">
+          <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}">
+        </div>
+      {% endif %}
+
+      <div class="announcement-detail-body">
+        {% if announcement.badge_text %}
+          <div class="announcement-badge">
+            <i class="bi bi-megaphone"></i>
+            {{ announcement.badge_text }}
+          </div>
+        {% endif %}
+
+        <h1 class="announcement-title">{{ announcement.title }}</h1>
+
+        <div class="announcement-meta">
+          {% if announcement.event_time_text %}
+            <div class="announcement-meta-item">
+              <i class="bi bi-calendar-event"></i>
+              <span>{{ announcement.event_time_text }}</span>
+            </div>
+          {% endif %}
+
+          {% if announcement.start_date or announcement.end_date %}
+            <div class="announcement-meta-item">
+              <i class="bi bi-clock-history"></i>
+              <span>{{ announcement.start_date|default:"-" }}{% if announcement.end_date %} - {{ announcement.end_date }}{% endif %}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if announcement.summary %}
+          <div class="announcement-summary">
+            {{ announcement.summary }}
+          </div>
+        {% endif %}
+
+        <div class="announcement-content">
+          {{ announcement.content }}
+        </div>
+
+        <div class="announcement-actions">
+          <a href="/" class="announcement-btn announcement-btn-primary">
+            <i class="bi bi-house-door"></i>
+            <span>Rudi Homepage</span>
+          </a>
+
+          {% if announcement.button_text and announcement.button_url %}
+            <a href="{{ announcement.button_url }}" class="announcement-btn announcement-btn-light">
+              <i class="bi bi-box-arrow-up-right"></i>
+              <span>{{ announcement.button_text }}</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

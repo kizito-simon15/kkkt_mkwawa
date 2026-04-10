@@ -120,7 +120,6 @@
       box-shadow:0 12px 30px rgba(16,36,58,.16);
     }
 
-    /* ===== BRAND / LOGO AREA IMPROVEMENT ===== */
     .navwrap {
       display:flex;
       align-items:center;
@@ -615,6 +614,117 @@
       pointer-events:auto;
     }
 
+    /* ===== GOOGLE TRANSLATE TOPBAR ICON ===== */
+    .topbar-translate-wrap{
+      position:relative;
+      display:flex;
+      align-items:center;
+      margin-left:8px;
+      flex-shrink:0;
+    }
+
+    .translate-toggle{
+      width:38px;
+      height:38px;
+      min-width:38px;
+      border:none;
+      outline:none;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      background:rgba(255,255,255,.10);
+      color:#ffffff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 8px 20px rgba(0,0,0,.14);
+      transition:.18s ease;
+    }
+
+    .translate-toggle:hover{
+      background:rgba(255,255,255,.18);
+      transform:translateY(-1px);
+    }
+
+    .translate-toggle i{
+      font-size:1rem;
+      line-height:1;
+    }
+
+    .translate-menu{
+      position:absolute;
+      top:calc(100% + 10px);
+      right:0;
+      min-width:165px;
+      padding:8px;
+      border-radius:16px;
+      background:#ffffff;
+      border:1px solid rgba(15,23,42,.08);
+      box-shadow:0 18px 38px rgba(15,23,42,.16);
+      display:none;
+      z-index:1200;
+    }
+
+    .translate-menu.open{
+      display:block;
+    }
+
+    .translate-option{
+      width:100%;
+      border:none;
+      background:transparent;
+      text-align:left;
+      cursor:pointer;
+      padding:11px 12px;
+      border-radius:12px;
+      font-size:13px;
+      font-weight:800;
+      color:#0f172a;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      transition:.18s ease;
+    }
+
+    .translate-option:hover{
+      background:#f8fafc;
+    }
+
+    .translate-option.is-active{
+      background:#eff6ff;
+      color:#1d4ed8;
+    }
+
+    .translate-option small{
+      color:#64748b;
+      font-weight:700;
+      font-size:11px;
+    }
+
+    #google_translate_element_holder{
+      position:absolute;
+      left:-9999px;
+      width:1px;
+      height:1px;
+      overflow:hidden;
+    }
+
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-gadget-icon,
+    .goog-logo-link,
+    .goog-te-gadget span{
+      display:none !important;
+    }
+
+    .goog-te-gadget{
+      font-size:0 !important;
+    }
+
+    body{
+      top:0 !important;
+    }
+
     @media (max-width:1199px){
       .navmenu { display:none !important; }
     }
@@ -679,6 +789,17 @@
       .service-item,
       .schedule-card,
       .contact-card { padding:1.05rem; }
+
+      .translate-toggle{
+        width:34px;
+        height:34px;
+        min-width:34px;
+      }
+
+      .translate-menu{
+        right:0;
+        min-width:150px;
+      }
     }
 
     @media (max-width:480px){
@@ -724,6 +845,29 @@
 <body>
   {% block content %}{% endblock %}
 
+  <div id="topbarTranslate" class="topbar-translate-wrap" aria-label="Chagua lugha ya tovuti">
+    <button type="button" class="translate-toggle" id="translateToggle" aria-label="Badili lugha" aria-expanded="false">
+      <i class="bi bi-translate"></i>
+    </button>
+
+    <div class="translate-menu" id="translateMenu">
+      <button type="button" class="translate-option is-active" data-lang="sw">
+        Kiswahili
+        <small>SW</small>
+      </button>
+      <button type="button" class="translate-option" data-lang="en">
+        English
+        <small>EN</small>
+      </button>
+      <button type="button" class="translate-option" data-lang="fr">
+        Français
+        <small>FR</small>
+      </button>
+    </div>
+
+    <div id="google_translate_element_holder" aria-hidden="true"></div>
+  </div>
+
   <script defer src="{% static 'theme/assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
   <script defer src="{% static 'theme/assets/vendor/aos/aos.js' %}"></script>
   <script defer src="{% static 'theme/assets/vendor/glightbox/js/glightbox.min.js' %}"></script>
@@ -733,6 +877,45 @@
   <script defer src="{% static 'theme/assets/vendor/isotope-layout/isotope.pkgd.min.js' %}"></script>
 
   <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'sw',
+          includedLanguages: 'sw,en,fr',
+          autoDisplay: false
+        },
+        'google_translate_element_holder'
+      );
+    }
+
+    function triggerHtmlEvent(element, eventName) {
+      if (!element) return;
+      const event = document.createEvent('HTMLEvents');
+      event.initEvent(eventName, true, true);
+      element.dispatchEvent(event);
+    }
+
+    function markActiveLanguage(lang) {
+      document.querySelectorAll('.translate-option').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.dataset.lang === lang);
+      });
+    }
+
+    function getCurrentGoogleLang() {
+      const match = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/);
+      return match ? match[1] : 'sw';
+    }
+
+    function setGoogleLanguage(lang) {
+      const combo = document.querySelector('.goog-te-combo');
+      if (!combo) return false;
+
+      combo.value = lang;
+      triggerHtmlEvent(combo, 'change');
+      markActiveLanguage(lang);
+      return true;
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
       const btn = document.querySelector('.mobile-nav-toggle');
       const drawer = document.getElementById('mobileDrawer');
@@ -783,8 +966,56 @@
           new Isotope(grid, { itemSelector: '.isotope-item', layoutMode: 'masonry' });
         });
       }
+
+      const translateWrap = document.getElementById('topbarTranslate');
+      const topbarTarget = document.querySelector('.topbar-inner');
+      if (translateWrap && topbarTarget) {
+        topbarTarget.appendChild(translateWrap);
+      }
+
+      markActiveLanguage(getCurrentGoogleLang());
+
+      const translateToggle = document.getElementById('translateToggle');
+      const translateMenu = document.getElementById('translateMenu');
+
+      if (translateToggle && translateMenu) {
+        translateToggle.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = translateMenu.classList.toggle('open');
+          translateToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!translateWrap.contains(e.target)) {
+            translateMenu.classList.remove('open');
+            translateToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      document.querySelectorAll('.translate-option').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const targetLang = this.dataset.lang;
+          let tries = 0;
+
+          const timer = setInterval(function () {
+            tries += 1;
+
+            if (setGoogleLanguage(targetLang) || tries > 25) {
+              clearInterval(timer);
+            }
+          }, 250);
+
+          if (translateMenu && translateToggle) {
+            translateMenu.classList.remove('open');
+            translateToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
     });
   </script>
+
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
   {% block extra_js %}{% endblock %}
 </body>

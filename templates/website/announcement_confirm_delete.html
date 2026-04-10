@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Delete Announcement{% endblock %}
+{% block content %}
+
+<style>
+  .wd-wrap{
+    max-width: 760px;
+    margin: 120px auto 40px;
+    padding: 0 16px;
+  }
+  .wd-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:26px;
+    box-shadow:0 18px 40px rgba(15,23,42,.06);
+    padding:28px;
+  }
+  .wd-title{
+    margin:0 0 10px;
+    font-size:1.8rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+  .wd-copy{
+    color:#475569;
+    font-size:15px;
+    line-height:1.8;
+    font-weight:700;
+  }
+  .wd-name{
+    color:#991b1b;
+    font-weight:900;
+  }
+  .wd-actions{
+    margin-top:22px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .wd-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 18px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:900;
+    border:none;
+    cursor:pointer;
+  }
+  .wd-btn-danger{
+    background:#991b1b;
+    color:#fff;
+  }
+  .wd-btn-danger:hover{
+    color:#fff;
+    background:#7f1d1d;
+  }
+  .wd-btn-light{
+    background:#fff;
+    color:#0f172a;
+    border:1px solid #dbe2ea;
+  }
+  .wd-btn-light:hover{
+    color:#0f172a;
+    background:#f8fafc;
+  }
+</style>
+
+<div class="wd-wrap">
+  <div class="wd-card">
+    <h1 class="wd-title">Futa Tangazo</h1>
+    <p class="wd-copy">
+      Una uhakika unataka kufuta tangazo hili:
+      <span class="wd-name">“{{ announcement.title }}”</span>?
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="wd-actions">
+        <button type="submit" class="wd-btn wd-btn-danger">Ndiyo, Futa</button>
+        <a href="{% url 'website_announcement_list' %}" class="wd-btn wd-btn-light">Ghairi</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

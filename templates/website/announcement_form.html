@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+
+<style>
+  :root{
+    --wf-bg:#f8fafc;
+    --wf-card:#ffffff;
+    --wf-text:#0f172a;
+    --wf-muted:#64748b;
+    --wf-line:#e2e8f0;
+    --wf-line-strong:#cbd5e1;
+    --wf-primary:#0f172a;
+    --wf-primary-2:#1e293b;
+    --wf-soft:#f8fafc;
+    --wf-soft-blue:#eff6ff;
+    --wf-accent:#2563eb;
+    --wf-danger-bg:#fef2f2;
+    --wf-danger-border:#fecaca;
+    --wf-danger-text:#b91c1c;
+    --wf-radius-xl:28px;
+    --wf-radius-lg:22px;
+    --wf-radius-md:16px;
+    --wf-shadow:0 18px 50px rgba(15,23,42,.08);
+    --wf-shadow-sm:0 10px 24px rgba(15,23,42,.06);
+  }
+
+  .wf-wrap{
+    max-width: 1020px;
+    margin: 110px auto 40px;
+    padding: 0 16px;
+  }
+
+  .wf-card{
+    background: var(--wf-card);
+    border:1px solid var(--wf-line);
+    border-radius: var(--wf-radius-xl);
+    box-shadow: var(--wf-shadow);
+    overflow: hidden;
+  }
+
+  .wf-head{
+    padding: 28px 28px 22px;
+    background:
+      radial-gradient(circle at top right, rgba(96,165,250,.30), transparent 28%),
+      linear-gradient(135deg, #020617 0%, #0f172a 60%, #1e293b 100%);
+    color:#fff;
+  }
+
+  .wf-badge{
+    display:inline-flex;
+    align-items:center;
+    padding:8px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+
+  .wf-head h1{
+    margin:0;
+    font-size:clamp(1.5rem, 2vw, 2.15rem);
+    line-height:1.15;
+    font-weight:900;
+  }
+
+  .wf-head p{
+    margin:10px 0 0;
+    max-width:720px;
+    color:rgba(255,255,255,.84);
+    font-size:.96rem;
+    line-height:1.65;
+    font-weight:600;
+  }
+
+  .wf-body{
+    padding:24px;
+    background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  }
+
+  .wf-errors{
+    margin-bottom:18px;
+    padding:14px 16px;
+    border-radius:18px;
+    background:var(--wf-danger-bg);
+    color:var(--wf-danger-text);
+    border:1px solid var(--wf-danger-border);
+    font-weight:800;
+  }
+
+  .wf-errors ul{
+    margin:8px 0 0;
+    padding-left:18px;
+  }
+
+  .wf-grid{
+    display:grid;
+    grid-template-columns:repeat(12, minmax(0, 1fr));
+    gap:18px;
+  }
+
+  .wf-group{
+    min-width:0;
+  }
+
+  .wf-col-6{ grid-column:span 6; }
+  .wf-col-12{ grid-column:span 12; }
+
+  .wf-label{
+    display:block;
+    margin-bottom:8px;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:#334155;
+  }
+
+  .wf-body input[type="text"],
+  .wf-body input[type="url"],
+  .wf-body input[type="number"],
+  .wf-body input[type="date"],
+  .wf-body input[type="file"],
+  .wf-body textarea,
+  .wf-body select{
+    width:100%;
+    border:1px solid #dbe2ea;
+    border-radius:18px;
+    padding:14px 15px;
+    background:#fff;
+    font-size:14px;
+    font-weight:700;
+    color:var(--wf-text);
+    outline:none;
+    box-sizing:border-box;
+    transition:.2s ease;
+    box-shadow:none;
+  }
+
+  .wf-body textarea{
+    min-height:140px;
+    resize:vertical;
+    line-height:1.6;
+  }
+
+  .wf-body input:focus,
+  .wf-body textarea:focus,
+  .wf-body select:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    transform:translateY(-1px);
+  }
+
+  .wf-upload{
+    padding:18px;
+    border:1.5px dashed var(--wf-line-strong);
+    border-radius:20px;
+    background:linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  }
+
+  .wf-help{
+    margin-top:8px;
+    color:var(--wf-muted);
+    font-size:12px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  .wf-preview{
+    margin-top:14px;
+  }
+
+  .wf-preview img{
+    width:220px;
+    max-width:100%;
+    display:block;
+    border-radius:18px;
+    border:1px solid var(--wf-line);
+    box-shadow:var(--wf-shadow-sm);
+  }
+
+  .wf-checks{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:12px;
+  }
+
+  .wf-check{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 14px;
+    min-height:62px;
+    border:1px solid var(--wf-line);
+    border-radius:18px;
+    background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    font-weight:800;
+    color:var(--wf-text);
+    cursor:pointer;
+    transition:.2s ease;
+  }
+
+  .wf-check:hover{
+    border-color:#bfdbfe;
+    background:var(--wf-soft-blue);
+    transform:translateY(-1px);
+  }
+
+  .wf-check input{
+    width:18px;
+    height:18px;
+    margin:0;
+    accent-color:var(--wf-accent);
+    flex:0 0 auto;
+  }
+
+  .wf-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:24px;
+    padding-top:18px;
+    border-top:1px solid var(--wf-line);
+  }
+
+  .wf-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:50px;
+    padding:12px 20px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:900;
+    border:none;
+    cursor:pointer;
+    transition:.2s ease;
+  }
+
+  .wf-btn:hover{
+    transform:translateY(-1px);
+  }
+
+  .wf-btn-primary{
+    background:linear-gradient(135deg, var(--wf-primary) 0%, var(--wf-primary-2) 100%);
+    color:#fff;
+    box-shadow:0 14px 24px rgba(15,23,42,.16);
+  }
+
+  .wf-btn-primary:hover{
+    color:#fff;
+    background:linear-gradient(135deg, #111827 0%, #334155 100%);
+  }
+
+  .wf-btn-light{
+    background:#fff;
+    color:var(--wf-text);
+    border:1px solid var(--wf-line);
+  }
+
+  .wf-btn-light:hover{
+    color:var(--wf-text);
+    background:#f8fafc;
+  }
+
+  @media (max-width: 768px){
+    .wf-wrap{
+      margin-top:95px;
+      padding:0 12px;
+    }
+
+    .wf-head{
+      padding:22px 18px 18px;
+    }
+
+    .wf-body{
+      padding:16px;
+    }
+
+    .wf-col-6,
+    .wf-col-12{
+      grid-column:span 12;
+    }
+
+    .wf-checks{
+      grid-template-columns:1fr;
+    }
+
+    .wf-actions{
+      flex-direction:column;
+    }
+
+    .wf-btn{
+      width:100%;
+    }
+  }
+</style>
+
+<div class="wf-wrap">
+  <div class="wf-card">
+    <div class="wf-head">
+      <div class="wf-badge">Announcement Form</div>
+      <h1>{{ page_title }}</h1>
+      <p>Jaza taarifa za tangazo litakaloonekana kwenye homepage na ticker.</p>
+    </div>
+
+    <div class="wf-body">
+      {% if form.errors %}
+        <div class="wf-errors">
+          Tafadhali rekebisha sehemu zenye makosa.
+          {{ form.errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="wf-grid">
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.badge_text.id_for_label }}">Badge Text</label>
+            {{ form.badge_text }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+          </div>
+
+          <div class="wf-group wf-col-12">
+            <label class="wf-label" for="{{ form.summary.id_for_label }}">Summary</label>
+            {{ form.summary }}
+          </div>
+
+          <div class="wf-group wf-col-12">
+            <label class="wf-label" for="{{ form.content.id_for_label }}">Content</label>
+            {{ form.content }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.event_time_text.id_for_label }}">Event Time Text</label>
+            {{ form.event_time_text }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.sort_order.id_for_label }}">Sort Order</label>
+            {{ form.sort_order }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.button_text.id_for_label }}">Button Text</label>
+            {{ form.button_text }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.button_url.id_for_label }}">Button URL</label>
+            {{ form.button_url }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.start_date.id_for_label }}">Start Date</label>
+            {{ form.start_date }}
+          </div>
+
+          <div class="wf-group wf-col-6">
+            <label class="wf-label" for="{{ form.end_date.id_for_label }}">End Date</label>
+            {{ form.end_date }}
+          </div>
+
+          <div class="wf-group wf-col-12">
+            <label class="wf-label" for="{{ form.image.id_for_label }}">Image</label>
+            <div class="wf-upload">
+              {{ form.image }}
+              <div class="wf-help">
+                Picha ikiwekwa itaonekana kwenye card ya tangazo kwenye homepage.
+              </div>
+
+              {% if is_edit and announcement.image %}
+                <div class="wf-preview">
+                  <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}">
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="wf-group wf-col-12">
+            <label class="wf-label">Display Settings</label>
+            <div class="wf-checks">
+              <label class="wf-check">{{ form.is_active }} <span>Active</span></label>
+              <label class="wf-check">{{ form.show_on_homepage }} <span>Show on Homepage</span></label>
+              <label class="wf-check">{{ form.show_on_ticker }} <span>Show on Ticker</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="wf-actions">
+          <button type="submit" class="wf-btn wf-btn-primary">{{ submit_text }}</button>
+          <a href="{% url 'website_announcement_list' %}" class="wf-btn wf-btn-light">Rudi kwenye Orodha</a>
+          <a href="/" class="wf-btn wf-btn-light">Rudi Website</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

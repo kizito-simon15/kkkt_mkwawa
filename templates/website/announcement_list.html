@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Manage Website Announcements{% endblock %}
+{% block content %}
+
+<style>
+  .wa-wrap{
+    max-width: 1200px;
+    margin: 120px auto 40px;
+    padding: 0 16px;
+  }
+  .wa-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .wa-title{
+    margin:0;
+    font-size:2rem;
+    font-weight:900;
+    color:#0f172a;
+  }
+  .wa-sub{
+    margin:6px 0 0;
+    color:#64748b;
+    font-weight:600;
+  }
+  .wa-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 18px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:800;
+    border:none;
+    cursor:pointer;
+  }
+  .wa-btn-primary{
+    background:#0f172a;
+    color:#fff;
+  }
+  .wa-btn-primary:hover{
+    color:#fff;
+    background:#1e293b;
+  }
+  .wa-btn-light{
+    background:#fff;
+    color:#0f172a;
+    border:1px solid #dbe2ea;
+  }
+  .wa-btn-light:hover{
+    color:#0f172a;
+    background:#f8fafc;
+  }
+  .wa-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:24px;
+    box-shadow:0 18px 40px rgba(15,23,42,.06);
+    overflow:hidden;
+  }
+  .wa-table-wrap{
+    overflow-x:auto;
+  }
+  .wa-table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  .wa-table th,
+  .wa-table td{
+    padding:14px 16px;
+    border-bottom:1px solid #eef2f7;
+    text-align:left;
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+  .wa-table th{
+    font-size:13px;
+    color:#64748b;
+    font-weight:900;
+    background:#f8fafc;
+  }
+  .wa-table td{
+    font-size:14px;
+    color:#0f172a;
+    font-weight:700;
+  }
+  .wa-badge{
+    display:inline-flex;
+    align-items:center;
+    padding:7px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+    border:1px solid transparent;
+  }
+  .wa-ok{
+    background:#f0fdf4;
+    color:#166534;
+    border-color:#86efac;
+  }
+  .wa-no{
+    background:#fef2f2;
+    color:#b91c1c;
+    border-color:#fca5a5;
+  }
+  .wa-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .wa-link{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 12px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:800;
+    font-size:13px;
+    border:1px solid #dbe2ea;
+    color:#0f172a;
+    background:#fff;
+  }
+  .wa-link:hover{
+    color:#0f172a;
+    background:#f8fafc;
+  }
+  .wa-link-danger{
+    color:#991b1b;
+    border-color:#fecaca;
+    background:#fff7f7;
+  }
+  .wa-link-danger:hover{
+    color:#991b1b;
+    background:#fef2f2;
+  }
+  .wa-empty{
+    padding:28px;
+    text-align:center;
+    color:#64748b;
+    font-weight:700;
+  }
+  .wa-alerts{
+    display:grid;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .wa-alert{
+    padding:14px 16px;
+    border-radius:16px;
+    font-weight:800;
+  }
+  .wa-alert-success{
+    background:#f0fdf4;
+    color:#166534;
+    border:1px solid #86efac;
+  }
+  @media (max-width: 768px){
+    .wa-wrap{
+      margin-top: 105px;
+    }
+    .wa-title{
+      font-size:1.55rem;
+    }
+  }
+</style>
+
+<div class="wa-wrap">
+  <div class="wa-head">
+    <div>
+      <h1 class="wa-title">Manage Website Announcements</h1>
+      <p class="wa-sub">Ongeza, hariri na futa matangazo ya website bila kupitia Django admin.</p>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="/" class="wa-btn wa-btn-light">Rudi Website</a>
+      <a href="{% url 'website_announcement_create' %}" class="wa-btn wa-btn-primary">+ Ongeza Tangazo</a>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="wa-alerts">
+      {% for message in messages %}
+        <div class="wa-alert wa-alert-success">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="wa-card">
+    {% if announcements %}
+      <div class="wa-table-wrap">
+        <table class="wa-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Badge</th>
+              <th>Homepage</th>
+              <th>Ticker</th>
+              <th>Active</th>
+              <th>Dates</th>
+              <th>Order</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in announcements %}
+              <tr>
+                <td>{{ item.title }}</td>
+                <td>{{ item.badge_text }}</td>
+                <td>
+                  {% if item.show_on_homepage %}
+                    <span class="wa-badge wa-ok">Yes</span>
+                  {% else %}
+                    <span class="wa-badge wa-no">No</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.show_on_ticker %}
+                    <span class="wa-badge wa-ok">Yes</span>
+                  {% else %}
+                    <span class="wa-badge wa-no">No</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.is_active %}
+                    <span class="wa-badge wa-ok">Active</span>
+                  {% else %}
+                    <span class="wa-badge wa-no">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ item.start_date|default:"-" }} → {{ item.end_date|default:"-" }}
+                </td>
+                <td>{{ item.sort_order }}</td>
+                <td>
+                  <div class="wa-actions">
+                    <a href="{% url 'website_announcement_update' item.pk %}" class="wa-link">Edit</a>
+                    <a href="{% url 'website_announcement_delete' item.pk %}" class="wa-link wa-link-danger">Delete</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="wa-empty">
+        Hakuna tangazo bado. Bonyeza <strong>Ongeza Tangazo</strong> kuanza.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
